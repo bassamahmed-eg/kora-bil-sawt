@@ -1,7 +1,7 @@
 {
-  "version": "2.3.1",
-  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-2.3.1.html",
-  "sha256": "1cdf1cd990be7b86a2fe911fd33a5cb7f17567bb92b99c3435880ec5e5f308ea",
-  "size": 2202463,
-  "notes": "game voice by default, version on menu, help sections, updater log"
+  "version": "2.4.1",
+  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-2.4.1.html",
+  "sha256": "e9222b9652dc1c02e48703161e5266490f5341b3540f33de55521590b54ee632",
+  "size": 2206891,
+  "notes": "real stereo: decorrelated crowd bed, goal panned to its side, stereo test in settings"
 }
