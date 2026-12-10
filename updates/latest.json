@@ -1,7 +1,7 @@
 {
-  "version": "1.5.4",
-  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.5.4.html",
-  "sha256": "aabea6b37c3af503751921efe76ac0146ff13bae398a287386bfb7bc768c30c7",
+  "version": "1.5.5",
+  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.5.5.html",
+  "sha256": "b369c104ef2d57a3f635d1a37594d6c76943dd1289065702e23395806caefe36",
   "size": 2141455,
-  "notes": "إنتر على شاشة الخصم بيبدأ الماتش على طول."
+  "notes": "اختبار تحديث تاني فوق 1.5.4 (نفس محتوى 1.5.3)."
 }
