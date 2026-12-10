@@ -1,7 +1,7 @@
 {
-  "version": "2.5.1",
-  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-2.5.1.html",
-  "sha256": "e014e1146de17bf5a7bb82b6a33f1423d8f6e14e5267174d226c963fbb65edbb",
-  "size": 2210527,
-  "notes": "key test screen, focus hardening, input event log"
+  "version": "2.6.1",
+  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-2.6.1.html",
+  "sha256": "76f4318a8acbda36820a479e938cd245ca7e718f469fbd90c9afb64e449d5a80",
+  "size": 2220219,
+  "notes": "PES-style front end: main menu, team+formation screen with lineup, pre-match walk-on, pause menu"
 }
