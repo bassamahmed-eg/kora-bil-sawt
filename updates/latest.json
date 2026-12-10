@@ -1,7 +1,7 @@
 {
-  "version": "1.5.5",
-  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.5.5.html",
-  "sha256": "b369c104ef2d57a3f635d1a37594d6c76943dd1289065702e23395806caefe36",
+  "version": "1.5.6",
+  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.5.6.html",
+  "sha256": "1cae5b9fede29e75ad5de254e4b5502203a4270597749964302f8e65f9939a2c",
   "size": 2141455,
-  "notes": "اختبار تحديث تاني فوق 1.5.4 (نفس محتوى 1.5.3)."
+  "notes": "اختبار تحديث تاني فوق 1.5.5 (نفس محتوى 1.5.3)."
 }
