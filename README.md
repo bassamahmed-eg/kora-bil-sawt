@@ -11,3 +11,21 @@ Full audio-first football game for blind players, keyboard only, Egyptian Arabic
 No install, no internet needed. Settings are saved inside the program.
 
 إذا ظهر تحذير SmartScreen: More info ثم Run anyway (البرنامج مش موقّع).
+
+## مكتبة الأصوات (Sound library) — الإصدار 1.2.1
+
+كل صوت في اللعبة تسجيل حر مرخّص للاستخدام المجاني، والملفات كلها 48 كيلوهرتز Opus ومدمجة جوه اللعبة (بتشتغل أوفلاين، مفيش نت).
+الترخيص والمصدر لكل صوت مكتوبين في `src/kora-assets.js` جوه `window.KORA_LIB`، وبيتقالوا بالصوت في شاشة المساعدة جوه اللعبة.
+
+| المفتاح | الوصف | الترخيص | المؤلف | المصدر |
+|---|---|---|---|---|
+| whistle | صافرة الحكم | CC0 | SpliceSound | https://commons.wikimedia.org/wiki/File:218318_splicesound_referee-whistle-blow-gymnasium.wav |
+| crowd_1..3 | جمهور الاستاد | CC BY-SA 4.0 | Kj1595 | https://commons.wikimedia.org/wiki/File:Arrowhead_Stadium_crowd_noise.wav |
+| kick | لمسة الكورة | CC BY-SA 3.0 | Frogfriend99 | https://commons.wikimedia.org/wiki/File:Soccer_kick_effect.ogg |
+| horn_up / horn_low | بوق الجول | CC BY-SA 4.0 | Fog signal Bremerhaven | https://commons.wikimedia.org/wiki/Category:Fog_signals |
+| flourish | أجراس الجول | CC0 + CC BY-SA 4.0 | Timpani 64-c-p5 / Schrauber5 | https://commons.wikimedia.org/wiki/Category:Timpani |
+| cue_my_1..5 | تنبيه لاعيبتك | PD / CC0 / CC BY-SA 4.0 | Clave, LatinTriangle, Headless tambourine, Blok music, Castanuelas | https://commons.wikimedia.org/wiki/Category:Percussion_instruments |
+| cue_opp_1..5 | تنبيه الخصم | PD / CC0 / CC BY-SA 4.0 | نفس المجموعة | https://commons.wikimedia.org/wiki/Category:Percussion_instruments |
+| music | مزيكا المينيو | CC BY 4.0 | Scott Buckley — "Clarion" | https://www.scottbuckley.com.au/library/clarion/ |
+
+مفيش أي صوت مدفوع، ومفيش تقليد لصوت شخص حقيقي.
