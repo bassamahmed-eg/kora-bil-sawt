@@ -58,6 +58,8 @@ try:
     import kora_sim as sim
     import speech as speechmod
     import league as lg
+    import lang as L
+    import updater as up
 except Exception as exc:
     filelog('import game modules failed: %r' % (exc,))
     fatal('كورة بالصوت: ملفات اللعبة مش موجودة',
@@ -216,6 +218,11 @@ class Tones:
 # ---------- البيانات ----------
 
 def ar_num(n):
+    """الأرقام باللغة الحالية: كلام عربي، أو أرقام عادية."""
+    return L.num(n)
+
+
+def _ar_num_words(n):
     n = int(n)
     if n == 0:
         return 'صفر'
@@ -264,9 +271,11 @@ class Game:
     def __init__(self):
         self.settings = self.load_settings()
         self.spk = speechmod.Speech(mode=self.settings.get('voice', 'auto'))
-        self.comm = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8))
+        self.comm = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8),
+                                          language=self.settings.get('lang', 'ar'))
         self.bed = None
         self.spk.set_rate(self.settings.get('speech_rate', 1))
+        self.spk.set_language(self.settings.get('lang', 'ar'))
         self.sfx = Sfx()
         self.tones = Tones()
         self.reader_gap = 0.0
@@ -408,7 +417,7 @@ class Game:
         base = {'level': 1, 'length': 3, 'tempo': 1, 'crowd': 0.7,
                 'commentary': True, 'music': True, 'pan_width': 1.0, 'voice': 'auto',
                 'ball_tone': True, 'reader': True, 'speech_rate': 1, 'sentence': 1,
-                'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8}
+                'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar'}
         path = os.path.join(BASE, 'settings.json')
         try:
             with open(path, encoding='utf-8') as fh:
@@ -417,6 +426,7 @@ class Game:
                 base.update({k: v for k, v in saved.items() if k in base})
         except Exception:
             pass
+        L.set_lang(base.get('lang', 'ar'))
         return base
 
     def save_settings(self):
@@ -429,20 +439,20 @@ class Game:
     # -- الكلام والصوت --
 
     def say(self, text):
-        self.spk.say(text)
+        self.spk.say(L.tr(text))
 
     def say_comm(self, text):
         """كلام المعلق: بيروح لصوت المعلق لو شغال، وإلا لقارئ الشاشة عشان المعلومة متضيعش."""
         if self.settings.get('commentary') and self.settings.get('vol_comm', 0.8) > 0.02:
-            if self.comm.say(text):
+            if self.comm.say(L.tr(text)):
                 return
-        self.spk.say(text)
+        self.spk.say(L.tr(text))
 
     def say_ref(self, text):
         """الحكم: بيتقال دايماً، بصوت المعلق لو شغال، وإلا بقارئ الشاشة."""
-        if self.settings.get('vol_comm', 0.8) > 0.02 and self.comm.say(text):
+        if self.settings.get('vol_comm', 0.8) > 0.02 and self.comm.say(L.tr(text)):
             return
-        self.spk.say(text)
+        self.spk.say(L.tr(text))
 
     def set_bed(self):
         """أرضية الملعب: صوت ستيريو حقيقي بيلف في الخلفية على قد إعداد الجمهور."""
@@ -470,6 +480,77 @@ class Game:
         self.say('دلوقتي الشمال.')
         self.pending_test = 1
         self.test_at = time.time() + 0.9
+
+    # -- التحديث من جيت هب --
+
+    def open_update(self):
+        self.screen = 'update'
+        self.idx = 0
+        self.upd_announced = None
+        try:
+            self.job = up.UpdateJob(BASE)
+            self.job.start()
+        except Exception as exc:
+            self.job = None
+            self.say('التنزيل فشل. اللعبة زي ما هي وشغالة.')
+            log('updater start fail: %s' % exc)
+            return
+        self.say('بتدوّر على تحديثات...')
+
+    def update_items(self):
+        job = getattr(self, 'job', None)
+        if not job:
+            return ['رجوع']
+        rows = [job.progress_text(L.tr, L.num)]
+        if job.state == 'ready':
+            rows.append('التحديث جاهز. إنتر يقفل اللعبة ويحدّثها.')
+        elif job.state in ('latest', 'error'):
+            rows.append('رجوع')
+        else:
+            rows.append('دوس سبيس تسمع النسبة.')
+        return rows
+
+    def say_update_progress(self):
+        job = getattr(self, 'job', None)
+        if not job:
+            self.say('مفيش نسخة جديدة.')
+            return
+        self.say(job.progress_text(L.tr, L.num))
+
+    def tick_update(self):
+        job = getattr(self, 'job', None)
+        if not job or self.screen != 'update':
+            return
+        if getattr(self, 'apply_at', None) and time.time() >= self.apply_at:
+            self.apply_at = None
+            self.apply_update()
+            return
+        if job.state == getattr(self, 'upd_announced', None):
+            return
+        self.upd_announced = job.state
+        if job.state == 'downloading':
+            self.say(job.progress_text(L.tr, L.num))
+        elif job.state == 'ready':
+            self.say('نزلت النسخة الجديدة. اللعبة هتقفل وتفتح لوحدها.')
+            self.say('التحديث جاهز. إنتر يقفل اللعبة ويحدّثها.')
+            self.apply_at = time.time() + 4.0      # بيثبّت لوحده، من غير ما يدوس حاجة
+        elif job.state == 'error':
+            self.apply_at = None
+        elif job.state == 'latest':
+            self.say('انت على آخر نسخة.')
+        elif job.state == 'error':
+            log('update error: %s' % job.error)
+            self.say('التنزيل فشل. اللعبة زي ما هي وشغالة.')
+
+    def apply_update(self):
+        job = getattr(self, 'job', None)
+        if not job or job.state != 'ready':
+            return
+        self.say('اللعبة هتقفل دلوقتي وتفتح على النسخة الجديدة.')
+        if up.apply_now(BASE):
+            self.running = False
+        else:
+            self.say('التنزيل فشل. اللعبة زي ما هي وشغالة.')
 
     def stereo_test_step(self):
         if getattr(self, 'pending_test', 0) == 1:
@@ -509,13 +590,14 @@ class Game:
 
     def menu_items(self):
         return ['ماتش ودية', 'الدوري', 'الكأس', 'تدريب ركلات الترجيح',
-                'الإعدادات', 'المساعدة']
+                'الإعدادات', 'البحث عن تحديثات', 'المساعدة']
 
     SENTENCES = ['قصيرة', 'متوسطة', 'طويلة']
     RATES = ['بطيء', 'عادي', 'سريع']
 
     def settings_rows(self):
         return [
+            ('lang', 'اللغة', L.LANG_NAMES.get(self.settings.get('lang', 'ar'), 'العربية')),
             ('level', 'المستوى', LEVELS[self.settings['level']]),
             ('length', 'طول الماتش', LENGTHS[self.settings['length']][0]),
             ('tempo', 'سرعة اللعب', TEMPOS[self.settings['tempo']][0]),
@@ -579,9 +661,9 @@ class Game:
         if self.screen == 'league':
             return [n for _, n in self.leagues()]
         if self.screen == 'team':
-            return [t['name'] for t in self.league_teams()]
+            return [L.club(t['name']) for t in self.league_teams()]
         if self.screen == 'opp':
-            names = [t['name'] for t in self.league_teams()]
+            names = [L.club(t['name']) for t in self.league_teams()]
             return [n for i, n in enumerate(names) if i != self.team]
         if self.screen == 'settings':
             return self.settings_items()
@@ -597,8 +679,26 @@ class Game:
             return self.cup_items()
         if self.screen in ('table', 'fixtures'):
             return self.list_items or ['رجوع']
+        if self.screen == 'update':
+            if k == 'escape':
+                self.screen = 'menu'
+                self.idx = 0
+                self.announce_row()
+            elif k == 'space':
+                self.say_update_progress()
+            elif k in ('enter', 'up', 'down'):
+                job = getattr(self, 'job', None)
+                if job and job.state == 'ready':
+                    self.apply_update()
+                elif job and job.state in ('latest', 'error'):
+                    self.open_update()
+                else:
+                    self.say_update_progress()
+            return
         if self.screen == 'pens':
             return self.pen_items()
+        if self.screen == 'update':
+            return self.update_items()
         return []
 
     def announce_row(self):
@@ -629,7 +729,14 @@ class Game:
             key = self.settings_rows()[self.idx][0]
             if key in ('stop', 'back'):
                 return
-            if key == 'level':
+            if key == 'lang':
+                cur = L.LANGS.index(self.settings.get('lang', 'ar'))
+                new_lang = L.LANGS[(cur + step) % len(L.LANGS)]
+                self.settings['lang'] = new_lang
+                L.set_lang(new_lang)
+                self.spk.set_language(new_lang)
+                self.comm.set_language(new_lang)
+            elif key == 'level':
                 self.settings['level'] = (self.settings['level'] + step) % len(LEVELS)
             elif key == 'length':
                 self.settings['length'] = (self.settings['length'] + step) % len(LENGTHS)
@@ -695,6 +802,8 @@ class Game:
                 self.open_pens()
             elif pick == 4:
                 self.go('settings')
+            elif pick == 5:
+                self.open_update()
             else:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
             return
@@ -892,12 +1001,13 @@ class Game:
         mode = self.settings['sentence']
         if mode == 0:
             return ' '.join(core.split(' ')[:3])
-        near = 'قريبة منك' if z['dist'] < 18 else 'بعيدة عنك'
+        extra = 'قرب من مرمى الخصم' if z['opp_goal_dist'] < 25 else 'لسه بعيدة عن المرمى'
         if who == 'عندك':
-            near = 'الكورة في رجلك'
+            # الكورة في رجلك: مش محتاج نقول تاني إنها قريبة أو بعيدة عنك
+            return core if mode == 0 else (core + '، ' + extra)
+        near = 'قريبة منك' if z['dist'] < 18 else 'بعيدة عنك'
         if mode == 1:
             return core + '، ' + near
-        extra = 'قرب من مرمى الخصم' if z['opp_goal_dist'] < 25 else 'لسه بعيدة عن المرمى'
         return core + '، ' + near + '، ' + extra
 
     def reader_tick(self, dt):
@@ -1282,6 +1392,7 @@ def selftest():
     pygame.init()
     pygame.mixer.init(SR, -16, CHANNELS, 512)
     g = Game()
+    up.write_lock(BASE)
     g.sfx.load()
     out = {}
     out['mixer'] = pygame.mixer.get_init()
@@ -1458,6 +1569,18 @@ def selftest():
     out['settings_rows'] = [r[0] for r in g.settings_rows()]
     g.stop_bed()
     g.match = None
+    # اللغات والتحديث
+    langs = {}
+    for code in ('ar', 'en', 'it', 'es'):
+        L.set_lang(code)
+        langs[code] = [L.tr(x) for x in g.menu_items()][:3] + [L.tr('الترتيب')]
+    L.set_lang('ar')
+    out['languages'] = langs
+    out['update_menu_row'] = 'البحث عن تحديثات' in g.menu_items()
+    out['version_compare'] = [up.parse_version('2.8.0') > up.parse_version('2.7.9'),
+                              up.parse_version('2.8') == up.parse_version('2.8.0'),
+                              up.parse_version('2.10.0') > up.parse_version('2.9.9')]
+    out['update_dir_sibling'] = os.path.basename(up.update_dir(BASE))
     # الموسم والكأس والحفظ
     g.progress.clear()
     g.season = None
@@ -1592,9 +1715,12 @@ def main():
                 if k in ('up', 'down', 'left', 'right') and getattr(g, 'held', (0, 0)) != (0, 0):
                     g.held = (0, 0)
         g.update(dt)
+        g.tick_update()
         if getattr(g, 'pending_test', 0) == 1 and time.time() >= getattr(g, 'test_at', 0.0):
             g.stereo_test_step()
     g.spk.close()
+    g.comm.close()
+    up.clear_lock(BASE)
     pygame.quit()
 
 

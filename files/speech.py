@@ -120,8 +120,10 @@ class SapiBackend:
         "Add-Type -AssemblyName System.Speech;"
         "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer;"
         "$s.Rate = %d; $s.Volume = %d;"
-        "$ar = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like 'ar*' };"
-        "if ($ar) { $s.SelectVoice($ar[0].VoiceInfo.Name) };"
+        "$want = '%s';"
+        "$v = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like ($want + '*') };"
+        "if (-not $v) { $v = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like 'ar*' } };"
+        "if ($v) { $s.SelectVoice($v[0].VoiceInfo.Name) };"
         "while ($true) { $line = [Console]::In.ReadLine();"
         " if ($line -eq $null) { break }"
         " if ($line -eq '') { continue }"
@@ -129,11 +131,12 @@ class SapiBackend:
         " $s.Speak($line) }"
     )
 
-    def __init__(self, rate=0, volume=100):
+    def __init__(self, rate=0, volume=100, culture='ar'):
         self.ok = False
         self.proc = None
         self.rate = rate
         self.volume = volume
+        self.culture = culture
         if not sys.platform.startswith('win'):
             return
         self.start()
@@ -142,7 +145,8 @@ class SapiBackend:
         try:
             creation = 0x08000000
             self.proc = subprocess.Popen(
-                ['powershell', '-NoProfile', '-NonInteractive', '-Command', self.PS % (rate, volume)],
+                ['powershell', '-NoProfile', '-NonInteractive', '-Command',
+                 self.PS % (rate, volume, self.culture)],
                 stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 creationflags=creation, encoding='utf-8', errors='replace')
             self.ok = True
@@ -154,6 +158,17 @@ class SapiBackend:
         if rate == self.rate:
             return
         self.rate = rate
+        self.close()
+        self.ok = False
+        if sys.platform.startswith('win'):
+            self.start()
+
+    def set_culture(self, culture):
+        """لغة الصوت: بنعيد تشغيل العملية بصوت اللغة الجديدة."""
+        culture = (culture or 'ar')[:2]
+        if culture == self.culture:
+            return
+        self.culture = culture
         self.close()
         self.ok = False
         if sys.platform.startswith('win'):
@@ -217,6 +232,7 @@ class Speech:
         self.last_check = 0.0
         self.nvda_running = False
         self.rate_index = 1
+        self.language = 'ar'
         self._check(force=True)
 
     def _check(self, force=False):
@@ -260,6 +276,12 @@ class Speech:
                 return
         self.sapi.say(text, interrupt)
 
+    def set_language(self, code):
+        """لغة كلام اللعبة: بيختار صوت ويندوز اللي بنفس اللغة."""
+        code = (code or 'ar')[:2]
+        self.language = code
+        self.sapi.set_culture(code)
+
     RATE_MAP = [-2, 0, 3]     # بطيء، عادي، سريع
 
     def set_rate(self, index):
@@ -282,14 +304,22 @@ class Commentator:
     وبيقول إنه مقفول، عشان الإعداد يبان في التشخيص بدل ما يفضل سر.
     """
 
-    def __init__(self, volume=0.8):
+    def __init__(self, volume=0.8, language='ar'):
         self.volume = float(max(0.0, min(1.0, volume)))
-        self.backend = SapiBackend(rate=0, volume=int(self.volume * 100))
+        self.language = (language or 'ar')[:2]
+        self.backend = SapiBackend(rate=0, volume=int(self.volume * 100), culture=self.language)
 
     def say(self, text, interrupt=False):
         if not text or self.volume <= 0.01:
             return False
         return self.backend.say(text, interrupt)
+
+    def set_language(self, code):
+        code = (code or 'ar')[:2]
+        if code == self.language:
+            return
+        self.language = code
+        self.backend.set_culture(code)
 
     def set_volume(self, v):
         v = float(max(0.0, min(1.0, v)))

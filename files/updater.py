@@ -1,0 +1,331 @@
+# -*- coding: utf-8 -*-
+"""تحديث اللعبة من جيت هب من غير ما المستخدم ينزّل زيب بيده.
+
+الفكرة: اللعبة بتقرا ملف صغير على جيت هب فيه رقم آخر نسخة ولينك الزيب والبصمة.
+لو النسخة أحدث، بتنزّل الزيب في فولدر جنب اللعبة (مش جواها)، بتتأكد من البصمة،
+بتفك الضغط، وبعدين بتقفل نفسها وبتشغّل سكربت صغير بيعمل الحكاية كلها:
+
+  ١. يستنى اللعبة تقفل.
+  ٢. ياخد نسخة احتياطية كاملة من الفولدر الحالي.
+  ٣. ينسخ الملفات الجديدة فوق القديمة (من غير settings.json و progress.json).
+  ٤. لو النسخ فشل، بيرجّع النسخة الاحتياطية ويكمّل باللعبة القديمة.
+  ٥. بيفتح اللعبة تاني.
+
+كل خطوة فاشلة معناها إن اللعبة القديمة لسه موجودة وبتشتغل. مفيش لحظة بيبقى
+فيها المستخدم من غير لعبة تشتغل.
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import zipfile
+
+FEED_URL = 'https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/python.json'
+KEEP_USER_FILES = ('settings.json', 'progress.json', 'start-log.txt')
+
+
+def log(msg):
+    print(msg)
+
+
+def parse_version(text):
+    parts = []
+    for bit in str(text).strip().replace('-', '.').split('.'):
+        try:
+            parts.append(int(bit))
+        except ValueError:
+            parts.append(0)
+    while len(parts) < 3:
+        parts.append(0)
+    return tuple(parts[:4])
+
+
+def local_version(base):
+    try:
+        with open(os.path.join(base, 'version.txt'), encoding='utf-8') as fh:
+            return fh.read().strip()
+    except Exception:
+        return '0.0.0'
+
+
+def fetch_feed(url=FEED_URL, timeout=20):
+    """بيرجّع dict فيه version, url, sha256, size. بيرمي exception لو الشبكة وحشة."""
+    import urllib.request
+    req = urllib.request.Request(url, headers={'User-Agent': 'KoraBilSawt-updater'})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+    data = json.loads(raw.decode('utf-8'))
+    if not isinstance(data, dict) or 'version' not in data or 'url' not in data:
+        raise ValueError('feed is not shaped like an update file')
+    return data
+
+
+def update_dir(base):
+    """فولدر التحديث جنب فولدر اللعبة، عشان مايتنسخش مع نفسه."""
+    parent = os.path.dirname(os.path.abspath(base))
+    return os.path.join(parent, 'KoraBilSawt-update')
+
+
+def download(url, dest, sha256=None, size=None, timeout=60, progress=None):
+    """بينزّل الملف وبيتحقق من البصمة والحجم. لو أي حاجة غلط، الملف بيتشال."""
+    import urllib.request
+    tmp = dest + '.part'
+    h = hashlib.sha256()
+    got = 0
+    req = urllib.request.Request(url, headers={'User-Agent': 'KoraBilSawt-updater'})
+    with urllib.request.urlopen(req, timeout=timeout) as resp, open(tmp, 'wb') as fh:
+        while True:
+            chunk = resp.read(262144)
+            if not chunk:
+                break
+            fh.write(chunk)
+            h.update(chunk)
+            got += len(chunk)
+            if progress:
+                progress(got, size)
+    if size is not None and got != int(size):
+        os.remove(tmp)
+        raise ValueError('size mismatch: got %d expected %d' % (got, int(size)))
+    if sha256 and h.hexdigest().lower() != str(sha256).lower():
+        os.remove(tmp)
+        raise ValueError('sha256 mismatch: got %s' % h.hexdigest())
+    os.replace(tmp, dest)
+    return dest
+
+
+def stage(zip_path, upd):
+    """بيفك الزيب في فولدر payload ويرجّع مسار فولدر اللعبة الجديد جوه الـ payload."""
+    payload = os.path.join(upd, 'payload')
+    if os.path.isdir(payload):
+        _rmtree(payload)
+    os.makedirs(payload, exist_ok=True)
+    with zipfile.ZipFile(zip_path) as z:
+        names = z.namelist()
+        if not any(n.startswith('KoraBilSawt/') for n in names):
+            raise ValueError('zip does not contain a KoraBilSawt folder')
+        z.extractall(payload)
+    new_game = os.path.join(payload, 'KoraBilSawt')
+    if not os.path.exists(os.path.join(new_game, 'kora.py')):
+        raise ValueError('zip has no kora.py')
+    return new_game
+
+
+def _rmtree(path):
+    import shutil
+    shutil.rmtree(path, ignore_errors=True)
+
+
+APPLY_BAT = r'''@echo off
+setlocal
+title KoraBilSawt update
+set "UPD=%~dp0"
+set "GAME=%~dp0.."
+set "WAITED=0"
+
+echo Waiting for the game to close...
+:wait
+if not exist "%GAME%\running.lock" goto go
+timeout /t 1 /nobreak >nul
+set /a WAITED+=1
+if %WAITED% GEQ 90 goto go
+goto wait
+
+:go
+echo Backing up the current game...
+if exist "%UPD%backup" rd /s /q "%UPD%backup"
+robocopy "%GAME%" "%UPD%backup" /E /XD "%UPD%" /NFL /NDL /NJH /NJS /NP >nul
+
+echo Copying the new version...
+robocopy "%UPD%payload\KoraBilSawt" "%GAME%" /E /XF settings.json progress.json start-log.txt running.lock /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 goto rollback
+
+echo Done. Starting the game...
+start "" "%GAME%\KoraBilSawt.bat"
+timeout /t 2 /nobreak >nul
+exit /b 0
+
+:rollback
+echo The copy failed. Putting the previous version back...
+robocopy "%UPD%backup" "%GAME%" /E /NFL /NDL /NJH /NJS /NP >nul
+echo The previous version has been restored.
+start "" "%GAME%\KoraBilSawt.bat"
+timeout /t 5 /nobreak >nul
+exit /b 1
+'''
+
+
+def write_apply_bat(upd):
+    path = os.path.join(upd, 'apply-update.bat')
+    with open(path, 'w', encoding='ascii', newline='\r\n') as fh:
+        fh.write(APPLY_BAT)
+    return path
+
+
+
+class UpdateJob(threading.Thread):
+    """التحديث في الخلفية، عشان اللعبة تفضل مستجيبة وتقول النسبة في أي وقت.
+
+    Space في أي لحظة بيقرا الحالة: النسبة، اللي اتنزّل، والباقي قد إيه.
+    """
+
+    def __init__(self, base, feed_url=FEED_URL):
+        threading.Thread.__init__(self)
+        self.daemon = True
+        self.base = os.path.abspath(base)
+        self.feed_url = feed_url
+        self.state = 'checking'      # checking / downloading / verifying / staging / ready / latest / error
+        self.got = 0
+        self.total = 0
+        self.version = ''
+        self.current = local_version(self.base)
+        self.error = ''
+        self.bat = None
+        self.started = time.time()
+        self.finished = None
+        self.rate = 0.0
+
+    # --- الحساب ---
+    def percent(self):
+        if not self.total:
+            return 0
+        return int(max(0.0, min(100.0, 100.0 * self.got / float(self.total))))
+
+    def eta_seconds(self):
+        if self.state != 'downloading' or not self.total or self.got <= 0:
+            return None
+        elapsed = max(0.001, time.time() - self.started)
+        rate = self.got / elapsed
+        if rate <= 0:
+            return None
+        return max(0, int((self.total - self.got) / rate))
+
+    def mb(self, n):
+        return round(n / (1024.0 * 1024.0), 1)
+
+    def progress_text(self, t=None, num=None):
+        """جملة الحالة بلغة المستخدم. t و num بييجوا من lang عشان الترجمة."""
+        t = t or (lambda x: x)
+        num = num or (lambda n: str(n))
+        if self.state == 'checking':
+            return t('بتدوّر على تحديثات...')
+        if self.state == 'downloading':
+            pct = self.percent()
+            eta = self.eta_seconds()
+            done = num(self.mb(self.got))
+            total = num(self.mb(self.total)) if self.total else '?'
+            if eta is None:
+                return t('بنزّل التحديث: ') + num(pct) + t(' في المية، ') + done + ' / ' + total + t(' ميجا.')
+            return (t('بنزّل التحديث: ') + num(pct) + t(' في المية، ') + done + ' / ' + total +
+                    t(' ميجا، فاضل حوالي ') + num(max(1, int(round(eta / 60.0)))) + t(' دقيقة.'))
+        if self.state == 'verifying':
+            return t('بنتأكد من الملف اللي نزل...')
+        if self.state == 'staging':
+            return t('بنفك الضغط ونجهّز النسخة الجديدة...')
+        if self.state == 'ready':
+            return (t('نزلت النسخة الجديدة. اللعبة هتقفل وتفتح لوحدها.'))
+        if self.state == 'latest':
+            return t('انت على آخر نسخة.')
+        if self.state == 'error':
+            return t('التنزيل فشل. اللعبة زي ما هي وشغالة.')
+        return ''
+
+    # --- التنفيذ ---
+    def _progress(self, got, total):
+        self.got = got
+        if total:
+            self.total = int(total)
+
+    def run(self):
+        try:
+            self.state = 'checking'
+            info = fetch_feed(self.feed_url)
+            self.version = str(info.get('version', '')).strip()
+            if parse_version(self.version) <= parse_version(self.current):
+                self.state = 'latest'
+                self.finished = time.time()
+                return
+            self.total = int(info.get('size') or 0)
+            upd = update_dir(self.base)
+            os.makedirs(upd, exist_ok=True)
+            zip_path = os.path.join(upd, 'new.zip')
+            self.state = 'downloading'
+            self.started = time.time()
+            download(info['url'], zip_path, info.get('sha256'), info.get('size'),
+                     progress=self._progress)
+            self.state = 'verifying'
+            self.state = 'staging'
+            stage(zip_path, upd)
+            self.bat = write_apply_bat(upd)
+            self.state = 'ready'
+        except Exception as exc:
+            self.error = str(exc)
+            self.state = 'error'
+        finally:
+            self.finished = time.time()
+
+
+def apply_now(base):
+    """بعد ما Job يخلص: بنشغّل السكربت وبنقفل. بيرجّع True لو السكربت اشتغل."""
+    upd = update_dir(base)
+    bat = os.path.join(upd, 'apply-update.bat')
+    if not os.path.exists(bat):
+        return False
+    return launch_apply(bat)
+
+
+def prepare(base, feed=None, on_progress=None):
+    """بينزّل ويجهّز كل حاجة من غير ما يلمس اللعبة الشغالة.
+
+    بيرجّع dict: {ok, reason, version, bat, new_game}
+    """
+    base = os.path.abspath(base)
+    cur = local_version(base)
+    info = feed or fetch_feed()
+    new = str(info.get('version', '')).strip()
+    if parse_version(new) <= parse_version(cur):
+        return {'ok': False, 'reason': 'already-latest', 'version': cur}
+    upd = update_dir(base)
+    os.makedirs(upd, exist_ok=True)
+    zip_path = os.path.join(upd, 'new.zip')
+    download(info['url'], zip_path, info.get('sha256'), info.get('size'), progress=on_progress)
+    new_game = stage(zip_path, upd)
+    bat = write_apply_bat(upd)
+    return {'ok': True, 'reason': 'ready', 'version': new, 'bat': bat,
+            'new_game': new_game, 'from': cur}
+
+
+def launch_apply(bat):
+    """بيشغّل سكربت التحديث بعيد عن اللعبة، ويقفل."""
+    if sys.platform.startswith('win'):
+        creation = 0x00000008 | 0x00000200      # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+        subprocess.Popen(['cmd', '/c', bat], creationflags=creation, close_fds=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL)
+        return True
+    # على غير ويندوز (اختبار) بنشغّله في الخلفية عادي
+    subprocess.Popen(['sh', bat], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+    return True
+
+
+def lock_path(base):
+    return os.path.join(base, 'running.lock')
+
+
+def write_lock(base):
+    try:
+        with open(lock_path(base), 'w', encoding='utf-8') as fh:
+            fh.write(str(os.getpid()))
+        return True
+    except Exception:
+        return False
+
+
+def clear_lock(base):
+    try:
+        os.remove(lock_path(base))
+    except Exception:
+        pass
