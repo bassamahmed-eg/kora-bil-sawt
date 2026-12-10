@@ -1,7 +1,7 @@
 {
-  "version": "1.8.1",
-  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.8.1.html",
-  "sha256": "2e71e3e5eaeef0e08e8c9c84e1585d456d5bfe92198ccd19bd32884cb720068c",
-  "size": 2179159,
-  "notes": "league season + cup"
+  "version": "1.9.1",
+  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.9.1.html",
+  "sha256": "b55fd70faffe5cdf1f4353c166ce67e661df16adb746d2696b7c480e1132d4ee",
+  "size": 2187689,
+  "notes": "coach: formation, plan, live changes"
 }
