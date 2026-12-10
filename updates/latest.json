@@ -1,7 +1,7 @@
 {
-  "version": "1.1.1",
-  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.1.1.html",
-  "sha256": "fe7967639fa5b97f2f63291e50e5fb7e239f6701a66d592aca6f146b63453aea",
-  "size": 1795735,
-  "notes": "تحديث صغير: اللعبة بتحدّث نفسها لوحدها."
+  "version": "1.2.1",
+  "url": "updates/kora-1.2.1.html",
+  "sha256": "6d597b7c96f35da31f0e4c21f7b223a2cd52c95f2495821756c1ff642e891656",
+  "size": 1962531,
+  "notes": "مكتبة أصوات جديدة: صافرة حقيقية، ٤٨ كيلوهرتز، تراخيص مكتوبة في المساعدة."
 }
