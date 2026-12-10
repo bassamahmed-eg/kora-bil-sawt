@@ -108,6 +108,20 @@ class Sfx:
             except Exception as exc:
                 log('sound fail %s: %s' % (key, exc))
 
+    def loop(self, key, vol=0.5):
+        """صوت في الخلفية بيلف على نفسه (أرضية الملعب والجمهور)."""
+        snd = self.sounds.get(key)
+        if not snd:
+            return None
+        v = max(0.0, min(1.0, vol * self.vol))
+        try:
+            ch = snd.play(loops=-1)
+            if ch is not None:
+                ch.set_volume(v, v)
+            return ch
+        except Exception:
+            return None
+
     def play(self, key, pan=0.0, vol=1.0):
         snd = self.sounds.get(key)
         if not snd:
@@ -250,6 +264,8 @@ class Game:
     def __init__(self):
         self.settings = self.load_settings()
         self.spk = speechmod.Speech(mode=self.settings.get('voice', 'auto'))
+        self.comm = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8))
+        self.bed = None
         self.spk.set_rate(self.settings.get('speech_rate', 1))
         self.sfx = Sfx()
         self.tones = Tones()
@@ -391,7 +407,8 @@ class Game:
     def load_settings(self):
         base = {'level': 1, 'length': 3, 'tempo': 1, 'crowd': 0.7,
                 'commentary': True, 'music': True, 'pan_width': 1.0, 'voice': 'auto',
-                'ball_tone': True, 'reader': True, 'speech_rate': 1, 'sentence': 1}
+                'ball_tone': True, 'reader': True, 'speech_rate': 1, 'sentence': 1,
+                'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8}
         path = os.path.join(BASE, 'settings.json')
         try:
             with open(path, encoding='utf-8') as fh:
@@ -413,6 +430,52 @@ class Game:
 
     def say(self, text):
         self.spk.say(text)
+
+    def say_comm(self, text):
+        """كلام المعلق: بيروح لصوت المعلق لو شغال، وإلا لقارئ الشاشة عشان المعلومة متضيعش."""
+        if self.settings.get('commentary') and self.settings.get('vol_comm', 0.8) > 0.02:
+            if self.comm.say(text):
+                return
+        self.spk.say(text)
+
+    def say_ref(self, text):
+        """الحكم: بيتقال دايماً، بصوت المعلق لو شغال، وإلا بقارئ الشاشة."""
+        if self.settings.get('vol_comm', 0.8) > 0.02 and self.comm.say(text):
+            return
+        self.spk.say(text)
+
+    def set_bed(self):
+        """أرضية الملعب: صوت ستيريو حقيقي بيلف في الخلفية على قد إعداد الجمهور."""
+        if self.bed is not None:
+            try:
+                self.bed.stop()
+            except Exception:
+                pass
+            self.bed = None
+        if self.settings['crowd'] <= 0.02:
+            return
+        self.bed = self.sfx.loop('crowd_wide', 0.42 * self.settings['crowd'])
+
+    def stop_bed(self):
+        if self.bed is not None:
+            try:
+                self.bed.stop()
+            except Exception:
+                pass
+            self.bed = None
+
+    def stereo_test(self):
+        """تشغيل نغمة شمال وبعدين يمين، عشان يتأكد إن الاستريو واصل فعلاً."""
+        self.sfx.play('whistle_wide', -0.9, 0.9)
+        self.say('دلوقتي الشمال.')
+        self.pending_test = 1
+        self.test_at = time.time() + 0.9
+
+    def stereo_test_step(self):
+        if getattr(self, 'pending_test', 0) == 1:
+            self.pending_test = 0
+            self.sfx.play('whistle_wide', 0.9, 0.9)
+            self.say('دلوقتي اليمين.')
 
     def tick(self):
         now = time.time()
@@ -457,7 +520,10 @@ class Game:
             ('length', 'طول الماتش', LENGTHS[self.settings['length']][0]),
             ('tempo', 'سرعة اللعب', TEMPOS[self.settings['tempo']][0]),
             ('crowd', 'صوت الجمهور', ar_num(int(self.settings['crowd'] * 100)) + ' في المية'),
+            ('vol_my', 'صوت لاعيبتك', ar_num(int(self.settings['vol_my'] * 100)) + ' في المية'),
+            ('vol_opp', 'صوت لاعيبة الخصم', ar_num(int(self.settings['vol_opp'] * 100)) + ' في المية'),
             ('commentary', 'التعليق', 'شغال' if self.settings['commentary'] else 'مقفول'),
+            ('vol_comm', 'صوت المعلق', ar_num(int(self.settings['vol_comm'] * 100)) + ' في المية'),
             ('music', 'المزيكا', 'شغالة' if self.settings['music'] else 'مقفولة'),
             ('pan_width', 'عرض الاستريو', ar_num(int(self.settings['pan_width'] * 100)) + ' في المية'),
             ('voice', 'الصوت اللي بيتكلم', self.voice_label()),
@@ -465,6 +531,7 @@ class Game:
             ('reader', 'قارئ اللعب', 'شغال' if self.settings['reader'] else 'مقفول'),
             ('speech_rate', 'سرعة الكلام', self.RATES[self.settings['speech_rate']]),
             ('sentence', 'طول الجملة', self.SENTENCES[self.settings['sentence']]),
+            ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
             ('stop', 'إيقاف الكلام', 'دوس كيو في أي وقت'),
             ('back', 'رجوع', 'إنتر أو إسكيب'),
         ]
@@ -570,6 +637,12 @@ class Game:
                 self.settings['tempo'] = (self.settings['tempo'] + step) % len(TEMPOS)
             elif key == 'crowd':
                 self.settings['crowd'] = max(0.0, min(1.0, self.settings['crowd'] + 0.1 * step))
+                self.set_bed()
+            elif key in ('vol_my', 'vol_opp'):
+                self.settings[key] = max(0.0, min(1.0, self.settings[key] + 0.1 * step))
+            elif key == 'vol_comm':
+                self.settings['vol_comm'] = max(0.0, min(1.0, self.settings['vol_comm'] + 0.1 * step))
+                self.comm.set_volume(self.settings['vol_comm'])
             elif key in ('commentary', 'music', 'ball_tone', 'reader'):
                 self.settings[key] = not self.settings[key]
                 if key == 'ball_tone' and not self.settings[key]:
@@ -638,6 +711,8 @@ class Game:
             key = self.settings_rows()[self.idx][0]
             if key == 'back':
                 self.go('menu')
+            elif key == 'stereo':
+                self.stereo_test()
             elif key == 'stop':
                 self.spk.stop()
                 self.say('الوقوف ده مش محتاج تأكيد. أي كلام بيتكلم بيتقفل بكيو.')
@@ -702,8 +777,11 @@ class Game:
         self.screen = 'prematch'
         self.idx = 0
         if self.settings['crowd'] > 0.02:
-            self.sfx.play('crowd_1', 0.0, 0.35 * self.settings['crowd'])
+            self.sfx.play('crowd_wide', 0.0, 0.35 * self.settings['crowd'])
         self.say('اللاعبين بيدخلوا الملعب. %s قصاد %s.' % (self.match.names[0], self.match.names[1]))
+        self.half_said = False
+        self.comm_gap = 12.0
+        self.set_bed()
 
     def update(self, dt):
         if self.screen != 'match' or not self.match:
@@ -719,8 +797,8 @@ class Game:
             self.sfx.play('flourish', 0.0, 0.7)
             self.sfx.play('crowd_roar', 0.0, 0.9 * max(0.15, self.settings['crowd']))
             if self.settings['commentary']:
-                self.say('جوووول! ' + (m.names[0] if mine else m.names[1]) + '. النتيجة ' +
-                         ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
+                self.say_comm('جوووول! ' + (m.names[0] if mine else m.names[1]) + '. النتيجة ' +
+                              ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
         elif ev == 'end':
             self.end_match()
             return
@@ -728,17 +806,41 @@ class Game:
         self.cue_timer -= dt
         if self.cue_timer <= 0:
             self.cue_timer = 0.24
+            vol_my = self.settings.get('vol_my', 0.7)
+            vol_opp = self.settings.get('vol_opp', 0.7)
             for item in m.audible(radius=26.0):
                 pan = item['pan'] * self.settings['pan_width']
                 if item['kind'] == 'ball':
-                    self.sfx.play('kick', pan, 0.28)
+                    self.sfx.play('kick', pan, 0.30)
+                elif item['side'] == 0:
+                    if vol_my > 0.02:
+                        self.sfx.play('cue_my_%d' % (1 + (item.get('i', 0) % 5)), pan, 0.34 * vol_my)
                 else:
-                    key = ('cue_my_%d' if item['side'] == 0 else 'cue_opp_%d') % (1 + (item.get('i', 0) % 5))
-                    self.sfx.play(key, pan, 0.16)
+                    if vol_opp > 0.02:
+                        self.sfx.play('cue_opp_%d' % (1 + (item.get('i', 0) % 5)), pan, 0.34 * vol_opp)
         self.crowd_cool = max(0.0, getattr(self, 'crowd_cool', 0.0) - dt)
         if self.settings['crowd'] > 0.02 and self.crowd_cool <= 0.0:
-            self.crowd_cool = 0.35
-            self.sfx.play('crowd_2', m.ball['y'] / 34.0 * 0.5, 0.05 * self.settings['crowd'])
+            self.crowd_cool = 1.6
+            self.sfx.play('crowd_2_wide', m.ball['y'] / 34.0 * 0.35, 0.06 * self.settings['crowd'])
+        # المعلق: جملة كل شوية عن مكان اللعب، ونص الماتش
+        if self.settings.get('commentary'):
+            if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
+                self.half_said = True
+                self.say_comm('نص الماتش. النتيجة ' + ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
+            self.comm_gap = getattr(self, 'comm_gap', 12.0) - dt
+            if self.comm_gap <= 0:
+                self.comm_gap = 14.0
+                z = m.zone()
+                who = z['who']
+                if who == 'عندك':
+                    line = 'الكورة عندك ' + z['side'] + '.'
+                elif who == 'مع زميلك':
+                    line = 'الكورة مع زميلك ' + z['third'] + '.'
+                elif who == 'مع الخصم':
+                    line = 'الخصم معاه الكورة ' + z['third'] + '.'
+                else:
+                    line = 'الكورة سايبة ' + z['third'] + '.'
+                self.say_comm(line)
         pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
         if self.settings['ball_tone']:
             self.tones.set_ball(m.ball_distance(), pan, 0.85)
@@ -762,18 +864,18 @@ class Game:
             self.ev_seen += 1
             kind = e[0]
             if kind in self.REF_WORDS:
-                self.sfx.play('whistle', 0.0, 0.75)
+                self.sfx.play('whistle_wide', 0.0, 0.75)
                 if self.settings['commentary']:
-                    self.say(self.REF_WORDS[kind])
+                    self.say_comm(self.REF_WORDS[kind])
             elif kind == 'foul':
                 card = e[3]
                 self.sfx.play('whistle', 0.0, 0.8)
                 if card == 'red':
-                    self.say('طرد! ' + ('لاعب منك' if e[1] == 0 else 'لاعب من الخصم') + ' خرج من الملعب.')
+                    self.say_ref('طرد! ' + ('لاعب منك' if e[1] == 0 else 'لاعب من الخصم') + ' خرج من الملعب.')
                 elif card == 'yellow':
-                    self.say('إنذار، بطاقة صفراء.')
+                    self.say_ref('إنذار، بطاقة صفراء.')
                 elif self.settings['commentary']:
-                    self.say('خطأ.')
+                    self.say_comm('خطأ.')
 
     def reader_line(self, z):
         who, third, side, eta = z['who'], z['third'], z['side'], z['eta']
@@ -818,12 +920,15 @@ class Game:
 
     def end_match(self):
         self.tones.stop_ball()
+        self.stop_bed()
         m = self.match
         if not m:
             self.go('menu')
             return
         self.say('الماتش خلص. %s %s، %s %s.' % (m.names[0], ar_num(m.score[0]),
                                                 m.names[1], ar_num(m.score[1])))
+        self.say_comm('نهاية الماتش. %s %s، %s %s.' % (m.names[0], ar_num(m.score[0]),
+                                                       m.names[1], ar_num(m.score[1])))
         mode = self.match_mode
         self.match_mode = None
         if mode == 'season' and self.season:
@@ -1101,7 +1206,7 @@ class Game:
                 self.sfx.play('whistle', 0.0, 0.9)
                 self.say('الماتش بدأ.')
                 if self.settings['commentary']:
-                    self.say('إحنا في الملعب، %s بيستقبل %s.' % (self.match.names[0], self.match.names[1]))
+                    self.say_comm('إحنا في الملعب، %s بيستقبل %s.' % (self.match.names[0], self.match.names[1]))
             return
         if self.screen == 'end':
             if k in ('enter', 'escape'):
@@ -1287,6 +1392,72 @@ def selftest():
                    'misses': g.pen['misses'], 'done': g.pen['done'], 'rows': g.pen_items()}
     g.pen = None
     g.screen = 'match'
+    # الأصوات: ستيريو حقيقي في الملفات، ومستويات الفريقين، وأرضية الملعب
+    import wave as _wave
+    def _stereo_stats(name):
+        wp = os.path.join(SOUNDS, name)
+        w = _wave.open(wp, 'rb')
+        ch, sr_, n_ = w.getnchannels(), w.getframerate(), w.getnframes()
+        raw = w.readframes(n_)
+        w.close()
+        import struct as _st
+        a = _st.unpack('<%dh' % (len(raw) // 2), raw)
+        l = a[0::2]
+        r = a[1::2]
+        ml = sum(l) / len(l)
+        mr = sum(r) / len(r)
+        num = sum((l[i] - ml) * (r[i] - mr) for i in range(0, len(l), 11))
+        dl = math.sqrt(sum((x - ml) ** 2 for x in l[::11]))
+        dr = math.sqrt(sum((x - mr) ** 2 for x in r[::11]))
+        return {'ch': ch, 'sr': sr_, 'corr': round(num / (dl * dr), 3) if dl and dr else 1.0}
+    out['crowd_wide'] = _stereo_stats('crowd_wide.wav')
+    out['crowd_1_old'] = _stereo_stats('crowd_1.wav')
+    # مستويات صوت الفريقين: صفر معناها مفيش صوت، وواحد معناها أعلى صوت
+    g.match = None
+    g.settings['vol_my'] = 0.0
+    g.settings['vol_opp'] = 1.0
+    g.settings['crowd'] = 0.3
+    g.start_match()
+    g.screen = 'match'
+    plays = []
+    real_play = g.sfx.play
+    def _rec(key, pan=0.0, vol=1.0):
+        plays.append((key, round(pan, 3), round(vol, 3)))
+        return None
+    g.sfx.play = _rec
+    t = 0.0
+    while t < 6.0 and g.screen == 'match':
+        g.update(1 / 60.0)
+        t += 1 / 60.0
+    g.sfx.play = real_play
+    mine = [p for p in plays if p[0].startswith('cue_my')]
+    theirs_ = [p for p in plays if p[0].startswith('cue_opp')]
+    theirs = theirs_
+    theirs = [p for p in plays if p[0].startswith('cue_opp')]
+    out['cues_my_off'] = {'my': len(mine), 'opp': len(theirs),
+                          'opp_max_vol': max([v for k, pn, v in theirs]) if theirs else None,
+                          'opp_pans': sorted({pn for k, pn, v in theirs})[:5]}
+    # ودلوقتي الاتنين شغالين: لازم يبقى فيه صوتين وباتجاهات مختلفة
+    g.settings['vol_my'] = 1.0
+    g.settings['vol_opp'] = 1.0
+    plays2 = []
+    g.sfx.play = lambda key, pan=0.0, vol=1.0: plays2.append((key, round(pan, 3), round(vol, 3)))
+    t = 0.0
+    while t < 6.0 and g.screen == 'match':
+        g.update(1 / 60.0)
+        t += 1 / 60.0
+    g.sfx.play = real_play
+    mine2 = [p for p in plays2 if p[0].startswith('cue_my')]
+    opp2 = [p for p in plays2 if p[0].startswith('cue_opp')]
+    out['cues_both_on'] = {'my': len(mine2), 'opp': len(opp2),
+                           'my_max_vol': max([v for k, pn, v in mine2]) if mine2 else None,
+                           'my_pans': sorted({pn for k, pn, v in mine2})[:5],
+                           'opp_pans': sorted({pn for k, pn, v in opp2})[:5]}
+    out['bed'] = g.bed is not None
+    out['commentator'] = g.comm.describe()
+    out['settings_rows'] = [r[0] for r in g.settings_rows()]
+    g.stop_bed()
+    g.match = None
     # الموسم والكأس والحفظ
     g.progress.clear()
     g.season = None
@@ -1347,6 +1518,42 @@ def diag():
         lines.append('FAIL mixer %r' % (exc,))
     for path in (os.path.join(BASE, 'sounds'), os.path.join(BASE, 'data', 'squads.json')):
         lines.append(('OK   ' if os.path.exists(path) else 'FAIL ') + path)
+    # الاستريو: هل ملفات الجمهور فعلاً ستيريو مختلف اليمين عن الشمال؟
+    try:
+        import wave as _w
+        for nm in ('crowd_wide.wav', 'crowd_2_wide.wav'):
+            wp = os.path.join(SOUNDS, nm)
+            if not os.path.exists(wp):
+                lines.append('FAIL missing ' + nm)
+                continue
+            w = _w.open(wp, 'rb')
+            ch, sr_, n_ = w.getnchannels(), w.getframerate(), w.getnframes()
+            raw = w.readframes(min(n_, sr_))
+            w.close()
+            import struct as _st
+            a = _st.unpack('<%dh' % (len(raw) // 2), raw)
+            l, r = a[0::2], a[1::2]
+            ml, mr = sum(l) / len(l), sum(r) / len(r)
+            num = sum((l[i] - ml) * (r[i] - mr) for i in range(0, len(l), 9))
+            dl = math.sqrt(sum((x - ml) ** 2 for x in l[::9]))
+            dr = math.sqrt(sum((x - mr) ** 2 for x in r[::9]))
+            corr = num / (dl * dr) if dl and dr else 1.0
+            lines.append('OK   %-16s %dch %dHz corr %.3f' % (nm, ch, sr_, corr))
+    except Exception as exc:
+        lines.append('FAIL stereo check %r' % (exc,))
+    # الكلام والمعلق
+    try:
+        sp = speechmod.Speech()
+        lines.append('voice %s' % sp.describe())
+        sp.close()
+    except Exception as exc:
+        lines.append('FAIL voice %r' % (exc,))
+    try:
+        cm = speechmod.Commentator()
+        lines.append('commentator %s' % cm.describe())
+        cm.close()
+    except Exception as exc:
+        lines.append('FAIL commentator %r' % (exc,))
     report = '\n'.join(lines)
     filelog(report)
     try:
@@ -1385,8 +1592,8 @@ def main():
                 if k in ('up', 'down', 'left', 'right') and getattr(g, 'held', (0, 0)) != (0, 0):
                     g.held = (0, 0)
         g.update(dt)
-        if g.screen == 'match' and g.settings['crowd'] > 0.02:
-            g.sfx.play('crowd_2', g.ball_pan() * 0.4, 0.06 * g.settings['crowd'])
+        if getattr(g, 'pending_test', 0) == 1 and time.time() >= getattr(g, 'test_at', 0.0):
+            g.stereo_test_step()
     g.spk.close()
     pygame.quit()
 
