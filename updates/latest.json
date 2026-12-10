@@ -1,7 +1,7 @@
 {
-  "version": "1.5.1",
-  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.5.1.html",
-  "sha256": "cafd6ddc81d2c39958597ca3634d8c16ced166498920a1632987c8cc5672618e",
+  "version": "1.5.2",
+  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.5.2.html",
+  "sha256": "8fddcb26f0224eacb797a3edd602e55be453462483eccb8730ea83bde5714b02",
   "size": 2141406,
-  "notes": "إصلاح الكيبورد في القوايم: اللعبة بتاخد الأسهم والإنتر على مستوى النافذة، وبتتعامل صح مع قارئ الشاشة."
+  "notes": "اختبار تحديث تاني فوق 1.5.1."
 }
