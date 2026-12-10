@@ -1,7 +1,7 @@
 {
-  "version": "1.5.6",
-  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.5.6.html",
-  "sha256": "1cae5b9fede29e75ad5de254e4b5502203a4270597749964302f8e65f9939a2c",
-  "size": 2141455,
-  "notes": "اختبار تحديث تاني فوق 1.5.5 (نفس محتوى 1.5.3)."
+  "version": "1.6.1",
+  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.6.1.html",
+  "sha256": "9bf3f7ee859d6ab0f37e5ed3126ee0a842774e6c7076dd4fa3d67ca698b3a27d",
+  "size": 2153998,
+  "notes": "دكة بدلاء لكل الفرق، ملاعب بصوت مختلف، واللعبة ساكتة افتراضيًا."
 }
