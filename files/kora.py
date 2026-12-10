@@ -735,7 +735,9 @@ class Game:
                 else:
                     key = ('cue_my_%d' if item['side'] == 0 else 'cue_opp_%d') % (1 + (item.get('i', 0) % 5))
                     self.sfx.play(key, pan, 0.16)
-        if self.settings['crowd'] > 0.02:
+        self.crowd_cool = max(0.0, getattr(self, 'crowd_cool', 0.0) - dt)
+        if self.settings['crowd'] > 0.02 and self.crowd_cool <= 0.0:
+            self.crowd_cool = 0.35
             self.sfx.play('crowd_2', m.ball['y'] / 34.0 * 0.5, 0.05 * self.settings['crowd'])
         pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
         if self.settings['ball_tone']:
@@ -788,10 +790,13 @@ class Game:
         mode = self.settings['sentence']
         if mode == 0:
             return ' '.join(core.split(' ')[:3])
-        if mode == 2:
-            extra = 'قرب من مرمى الخصم' if z['opp_goal_dist'] < 25 else 'لسه بعيدة عن المرمى'
-            return core + '، ' + extra
-        return core
+        near = 'قريبة منك' if z['dist'] < 18 else 'بعيدة عنك'
+        if who == 'عندك':
+            near = 'الكورة في رجلك'
+        if mode == 1:
+            return core + '، ' + near
+        extra = 'قرب من مرمى الخصم' if z['opp_goal_dist'] < 25 else 'لسه بعيدة عن المرمى'
+        return core + '، ' + near + '، ' + extra
 
     def reader_tick(self, dt):
         if not self.settings['reader'] or self.screen != 'match' or not self.match:
