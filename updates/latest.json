@@ -1,7 +1,7 @@
 {
-  "version": "2.2.1",
-  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-2.2.1.html",
-  "sha256": "b76a5032ade6c4e7c7d87f566d14b491772321f71fa0a9a98428996c07dd28b1",
-  "size": 2196116,
-  "notes": "squads feed + proof marker"
+  "version": "2.3.1",
+  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-2.3.1.html",
+  "sha256": "1cdf1cd990be7b86a2fe911fd33a5cb7f17567bb92b99c3435880ec5e5f308ea",
+  "size": 2202463,
+  "notes": "game voice by default, version on menu, help sections, updater log"
 }
