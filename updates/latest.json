@@ -1,7 +1,7 @@
 {
-  "version": "1.2.1",
-  "url": "updates/kora-1.2.1.html",
-  "sha256": "6d597b7c96f35da31f0e4c21f7b223a2cd52c95f2495821756c1ff642e891656",
-  "size": 1962531,
-  "notes": "مكتبة أصوات جديدة: صافرة حقيقية، ٤٨ كيلوهرتز، تراخيص مكتوبة في المساعدة."
+  "version": "1.3.1",
+  "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/kora-1.3.1.html",
+  "sha256": "5d873ee63b768944ff7afdcf598c8561eb25769a892cfa824a1116ae1e4df3e0",
+  "size": 2131854,
+  "notes": "جمهور بيتفاعل: هتاف جول، تنهيدة فرصة ضايعة، استنكار تدخّل وحش."
 }
