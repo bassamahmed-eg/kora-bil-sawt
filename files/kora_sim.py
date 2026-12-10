@@ -30,6 +30,13 @@ FORMATIONS = {
 }
 
 PLAN_SHIFT = {'def': -0.12, 'bal': 0.0, 'att': 0.12}
+# المستوى: سرعة الخصم، شراسته في القطع، وقد إيه بيشوط ويمرر
+PICK_R_FAST = 1.35
+PICK_SKIP = 0.35
+AI_SHOOT_RANGE = 24.0
+LEVEL_FX = {'easy': {'sp': 5.2, 'tackle': 0.5, 'shoot': 0.35, 'pass': 0.30, 'dribble': 3.4},
+            'normal': {'sp': 6.6, 'tackle': 1.0, 'shoot': 0.55, 'pass': 0.45, 'dribble': 4.4},
+            'hard': {'sp': 7.8, 'tackle': 1.7, 'shoot': 0.75, 'pass': 0.55, 'dribble': 5.4}}
 
 
 class Player:
@@ -294,7 +301,8 @@ class Match:
             self._pickup()
         else:
             b['x'], b['y'] = b['owner'].x, b['owner'].y
-        # الذكاء البسيط: الخصم بيلحق ويمرر ويشوط
+        # الذكاء البسيط: الفريقين بيتحركوا، والخصم بيلحق ويمرر ويشوط
+        self._ai(0, dt)
         self._ai(1, dt)
         # الجول
         if abs(b['x']) > HALF_X - 0.2 and abs(b['y']) < GOAL_HALF:
@@ -334,7 +342,9 @@ class Match:
         speed = math.hypot(b['vx'], b['vy'])
         for side in (0, 1):
             p, d = self.nearest_to_ball(side)
-            if not p or d > 1.8:
+            # كورة سريعة محتاجة قرب أكتر عشان تتلمس، وإلا كل تسديدة بتتحوّل لاستحواذ
+            radius = 1.8 if speed < 18.0 else PICK_R_FAST
+            if not p or d > radius:
                 continue
             if p is self.last_touch and self.kick_cool > 0:
                 continue
@@ -348,7 +358,7 @@ class Match:
                     self.events.append(('save', p.side, round(self.clock, 1)))
                     break
                 continue
-            if speed > 26.0 and self.rng.random() < 0.25:
+            if speed > 22.0 and self.rng.random() < PICK_SKIP:
                 continue
             b['owner'] = p
             b['vx'] = b['vy'] = 0.0
@@ -357,13 +367,32 @@ class Match:
 
     def _ai(self, side, dt):
         b = self.ball
-        opp_side = 1 - side
+        fx = LEVEL_FX.get(self.level, LEVEL_FX['normal'])
+        me = self.controlled_player() if side == 0 else None
         # صاحب الكورة
         if b['owner'] is not None and b['owner'].side == side:
             p = b['owner']
+            if side == 0:
+                # زمايلك بيتحركوا لوحدهم: اللي قريب بيدعم، والباقي بيرجع لمركزه
+                for q in self.players[0]:
+                    if q is me:
+                        continue
+                    # الزمايل بتطلع قدام عشان يبقى فيه حد تتمرر له
+                    tx = q.home_x + 9.0
+                    if q is not p and abs(q.x - p.x) < 12.0 and abs(q.y - p.y) < 12.0:
+                        tx = p.x
+                    q.x += (tx - q.x) * 0.5 * dt
+                    q.y += (q.home_y - q.y) * 0.5 * dt
+                return
             if side == 1:
+                # جري بالكورة ناحية المرمى، من غيرها الخصم بيفضل يمرر في نصه
+                dxg = -HALF_X - p.x
+                dyg = -p.y * 0.35
+                dg = math.hypot(dxg, dyg) or 1
+                p.x += dxg / dg * fx['dribble'] * dt
+                p.y += dyg / dg * fx['dribble'] * dt
                 goal_dist = abs(-HALF_X - p.x)
-                if goal_dist < 26 and self.rng.random() < 0.55 * dt:
+                if goal_dist < AI_SHOOT_RANGE and self.rng.random() < fx['shoot'] * dt:
                     gy = self.rng.uniform(-GOAL_HALF, GOAL_HALF)
                     dx = -HALF_X - p.x
                     dy = gy - p.y
@@ -374,7 +403,7 @@ class Match:
                     self.stats['shots'][1] += 1
                     self.last_touch = p
                     self.kick_cool = 0.35
-                elif self.rng.random() < 0.45 * dt:
+                elif self.rng.random() < fx['pass'] * dt:
                     mates = [q for q in self.players[1] if q is not p]
                     t = mates[self.rng.randrange(len(mates))]
                     d = math.hypot(t.x - p.x, t.y - p.y) or 1
@@ -385,19 +414,29 @@ class Match:
                     self.last_touch = p
                     self.kick_cool = 0.35
             return
-        # من غير كورة: أقرب واحد يلحق
+        # من غير كورة: أقرب واحد يلحق (اللاعب اللي بتتحكم فيه مش بيتحرك لوحده)
         chaser, d = self.nearest_to_ball(side)
-        if not chaser:
+        if not chaser or chaser is me:
             return
         tx, ty = b['x'], b['y']
         dx, dy = tx - chaser.x, ty - chaser.y
         dist = math.hypot(dx, dy) or 1
-        sp = 6.6 if side == 1 else 5.2
+        sp = fx['sp'] if side == 1 else 5.4
         chaser.x += dx / dist * sp * dt
         chaser.y += dy / dist * sp * dt
+        # محاولة قطع: من غيرها الكورة مش بتتغير من رجلك غير لما انت تدوس
+        owner = b['owner']
+        if owner is not None and owner.side != side and dist < 1.9:
+            chance = (0.55 + (chaser.str - owner.str) / 200.0) * fx['tackle'] * dt * 2.2
+            if self.rng.random() < max(0.0, chance):
+                b['owner'] = chaser
+                self.stats['tackles'][side] += 1
+                self.last_touch = chaser
+                self.kick_cool = 0.2
+                return
         # الباقي بيرجع لمراكزه
         for p in self.players[side]:
-            if p is chaser:
+            if p is chaser or p is me:
                 continue
             p.x += (p.home_x - p.x) * 0.6 * dt
             p.y += (p.home_y - p.y) * 0.6 * dt
