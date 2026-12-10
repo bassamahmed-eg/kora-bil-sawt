@@ -1,0 +1,246 @@
+# -*- coding: utf-8 -*-
+"""الدوري والكأس: جدول، مباريات، ترتيب، وحفظ التقدم على الجهاز.
+
+كله بيانات صافية، عشان يتجرّب من غير شاشة.
+"""
+import json
+import os
+import random
+
+
+class Season:
+    """دوري من دور واحد: كل فريق يلعب مع كل فريق مرة."""
+
+    def __init__(self, teams, my_id, rng=None):
+        self.rng = rng or random.Random(1)
+        self.teams = list(teams)                 # [{'id','name'}]
+        self.my_id = my_id
+        self.results = {}                        # 'a|b' -> [goals_a, goals_b]
+        self.rounds = self._fixtures()
+        self.round_idx = 0
+
+    def _fixtures(self):
+        ids = [t['id'] for t in self.teams]
+        if len(ids) % 2:
+            ids.append(None)                     # فريق فاضي لو العدد فردي
+        n = len(ids)
+        rounds = []
+        arr = ids[:]
+        for _ in range(n - 1):
+            pairs = []
+            for i in range(n // 2):
+                a, b = arr[i], arr[n - 1 - i]
+                if a and b:
+                    pairs.append((a, b) if (i % 2 == 0) else (b, a))
+            rounds.append(pairs)
+            arr = [arr[0]] + [arr[-1]] + arr[1:-1]
+        return rounds
+
+    def table(self):
+        rows = {}
+        for t in self.teams:
+            rows[t['id']] = {'id': t['id'], 'name': t['name'], 'played': 0, 'won': 0,
+                             'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'points': 0}
+        for key, (ga, gb) in self.results.items():
+            a, b = key.split('|')
+            if a not in rows or b not in rows:
+                continue
+            rows[a]['played'] += 1
+            rows[b]['played'] += 1
+            rows[a]['gf'] += ga
+            rows[a]['ga'] += gb
+            rows[b]['gf'] += gb
+            rows[b]['ga'] += ga
+            if ga > gb:
+                rows[a]['won'] += 1
+                rows[a]['points'] += 3
+                rows[b]['lost'] += 1
+            elif ga < gb:
+                rows[b]['won'] += 1
+                rows[b]['points'] += 3
+                rows[a]['lost'] += 1
+            else:
+                rows[a]['drawn'] += 1
+                rows[b]['drawn'] += 1
+                rows[a]['points'] += 1
+                rows[b]['points'] += 1
+        out = sorted(rows.values(), key=lambda r: (-r['points'], -(r['gf'] - r['ga']), -r['gf']))
+        for i, r in enumerate(out):
+            r['pos'] = i + 1
+        return out
+
+    def my_position(self):
+        for r in self.table():
+            if r['id'] == self.my_id:
+                return r
+        return None
+
+    def next_fixture(self):
+        """المباراة الجاية ليك: (خصم, جولة) أو None."""
+        for ri in range(self.round_idx, len(self.rounds)):
+            for a, b in self.rounds[ri]:
+                if self.my_id in (a, b):
+                    key = a + '|' + b
+                    if key not in self.results:
+                        opp = b if a == self.my_id else a
+                        return {'opp': opp, 'round': ri + 1, 'home': a == self.my_id}
+        return None
+
+    def record(self, my_goals, opp_goals, fixture=None):
+        fx = fixture or self.next_fixture()
+        if not fx:
+            return {'ok': False, 'msg': 'مفيش مباراة جاية.'}
+        a, b = (self.my_id, fx['opp']) if fx['home'] else (fx['opp'], self.my_id)
+        ga, gb = (my_goals, opp_goals) if fx['home'] else (opp_goals, my_goals)
+        self.results[a + '|' + b] = [ga, gb]
+        # نتايج باقي الجولة بسرعة
+        for x, y in self.rounds[fx['round'] - 1]:
+            key = x + '|' + y
+            if key in self.results:
+                continue
+            if self.my_id in (x, y):
+                continue
+            self.results[key] = [self.rng.randint(0, 3), self.rng.randint(0, 3)]
+        self.round_idx = fx['round'] - 1
+        while self.round_idx < len(self.rounds):
+            if any((a2 + '|' + b2) not in self.results for a2, b2 in self.rounds[self.round_idx]):
+                break
+            self.round_idx += 1
+        pos = self.my_position()
+        return {'ok': True, 'position': pos['pos'] if pos else None,
+                'points': pos['points'] if pos else 0,
+                'played': pos['played'] if pos else 0,
+                'total': len(self.rounds)}
+
+    def finished(self):
+        return self.next_fixture() is None
+
+    def to_dict(self):
+        return {'teams': self.teams, 'my_id': self.my_id, 'results': self.results,
+                'round_idx': self.round_idx}
+
+    @classmethod
+    def from_dict(cls, d):
+        s = cls(d['teams'], d['my_id'])
+        s.results = {k: v for k, v in d['results'].items()}
+        s.round_idx = d.get('round_idx', 0)
+        return s
+
+
+class Cup:
+    """كأس خروج المغلوب: ٨ فرق، ٣ أدوار."""
+
+    def __init__(self, teams, my_id, rng=None):
+        self.rng = rng or random.Random(2)
+        self.teams = list(teams)
+        self.my_id = my_id
+        self.rounds = []            # [[(a,b,score?)...]]
+        self.round_idx = 0
+        self.done = False
+        self.champion = None
+        self.ids = [t['id'] for t in self.teams]
+        self._draw(self.ids)
+
+    def _draw(self, ids):
+        ids = ids[:]
+        self.rng.shuffle(ids)
+        pairs = [(ids[i], ids[i + 1]) for i in range(0, len(ids) - 1, 2)]
+        self.rounds = [pairs]
+        self.round_idx = 0
+
+    def name_of(self, tid):
+        for t in self.teams:
+            if t['id'] == tid:
+                return t['name']
+        return tid
+
+    def next_fixture(self):
+        if self.round_idx >= len(self.rounds):
+            return None
+        for a, b, *_ in [(a, b) for a, b in self.rounds[self.round_idx]]:
+            if self.my_id in (a, b) and not self._played(a, b):
+                return {'opp': b if a == self.my_id else a, 'round': self.round_idx + 1,
+                        'home': a == self.my_id}
+        return None
+
+    def _played(self, a, b):
+        return any(len(r) > 2 and set(r[:2]) == {a, b} for r in self.rounds[self.round_idx])
+
+    def record(self, my_goals, opp_goals, fixture=None):
+        fx = fixture or self.next_fixture()
+        if not fx:
+            return {'ok': False, 'msg': 'مفيش مباراة جاية.'}
+        a, b = (self.my_id, fx['opp']) if fx['home'] else (fx['opp'], self.my_id)
+        ga, gb = (my_goals, opp_goals) if fx['home'] else (opp_goals, my_goals)
+        cur = self.rounds[self.round_idx]
+        for i, row in enumerate(cur):
+            if set(row[:2]) == {a, b}:
+                cur[i] = (a, b, ga, gb)
+        # باقي مباريات الدور
+        winners = []
+        for row in cur:
+            if len(row) > 2:
+                x, y, gx, gy = row
+            else:
+                x, y = row[0], row[1]
+                gx, gy = self.rng.randint(0, 3), self.rng.randint(0, 3)
+                if gx == gy:
+                    gx += 1
+                cur[cur.index(row)] = (x, y, gx, gy)
+            winners.append(x if gx > gy else y)
+        if self.my_id not in winners:
+            self.done = True
+            return {'ok': True, 'eliminated': True, 'round': self.round_idx + 1}
+        if len(winners) == 1:
+            self.done = True
+            self.champion = winners[0]
+            return {'ok': True, 'champion': winners[0] == self.my_id,
+                    'round': self.round_idx + 1, 'finished': True}
+        self.rounds.append([(winners[i], winners[i + 1]) for i in range(0, len(winners), 2)])
+        self.round_idx += 1
+        return {'ok': True, 'advanced': True, 'round': self.round_idx}
+
+    def finished(self):
+        return self.done or self.round_idx >= len(self.rounds)
+
+    def to_dict(self):
+        return {'teams': self.teams, 'my_id': self.my_id,
+                'rounds': [[list(r) for r in rd] for rd in self.rounds],
+                'round_idx': self.round_idx, 'done': self.done, 'champion': self.champion}
+
+    @classmethod
+    def from_dict(cls, d):
+        c = cls(d['teams'], d['my_id'])
+        c.rounds = [[tuple(r) for r in rd] for rd in d['rounds']]
+        c.round_idx = d.get('round_idx', 0)
+        c.done = d.get('done', False)
+        c.champion = d.get('champion')
+        return c
+
+
+class Progress:
+    """حفظ الموسم والكأس في ملف جوه فولدر اللعبة."""
+
+    def __init__(self, path):
+        self.path = path
+
+    def load(self):
+        try:
+            with open(self.path, encoding='utf-8') as fh:
+                return json.load(fh)
+        except Exception:
+            return {}
+
+    def save(self, data):
+        try:
+            with open(self.path, 'w', encoding='utf-8') as fh:
+                json.dump(data, fh, ensure_ascii=False, indent=1)
+            return True
+        except Exception:
+            return False
+
+    def clear(self):
+        try:
+            os.remove(self.path)
+        except Exception:
+            pass
