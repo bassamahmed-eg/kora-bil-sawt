@@ -1210,14 +1210,30 @@ class Game:
                 codes[code] = action
         saved = self.settings.get('keys') or {}
         for action, default in DEFAULT_KEYS:
-            name = saved.get(action, default)
-            code = getattr(pygame, name, None)
+            code = self._resolve_key(saved.get(action, default))
             if code is None:
-                code = getattr(pygame, default, None)
+                code = self._resolve_key(default)
             if code is not None:
                 codes[code] = action
         self.keycodes = codes
         return codes
+
+    @staticmethod
+    def _resolve_key(val):
+        """الزرار بيتخزن كود رقم، وبنقبل الاسم القديم كمان."""
+        if isinstance(val, bool):
+            return None
+        if isinstance(val, int):
+            return val
+        if isinstance(val, str):
+            code = getattr(pygame, val, None)
+            if code is None:
+                try:
+                    code = int(val)
+                except Exception:
+                    code = None
+            return code
+        return None
 
     def action_for(self, code):
         return self.keycodes.get(code)
@@ -1226,7 +1242,9 @@ class Game:
         rows = []
         saved = self.settings.get('keys') or {}
         for action, default in DEFAULT_KEYS:
-            code = getattr(pygame, saved.get(action, default), None)
+            code = self._resolve_key(saved.get(action, default))
+            if code is None:
+                code = self._resolve_key(default)
             rows.append((action, KEY_LABELS.get(action, action), key_name(code)))
         rows.append(('back', 'رجوع', 'إنتر أو إسكيب'))
         return rows
@@ -1259,23 +1277,28 @@ class Game:
             self.say('اتلغى. الزرار زي ما هو.')
             self.announce_row()
             return
-        raw = pygame.key.name(code)
-        name = None
-        for cand in ('K_' + raw, 'K_' + raw.upper()):
-            if getattr(pygame, cand, None) is not None:
-                name = cand
-                break
-        if name is None:
-            self.say('الزرار ده مش ينفع. جرب زرار تاني.')
+        if code in FIXED_CODES:
+            self.say('الزرار ده أساسي للقوايم ومش بيتغير، اختار زرار تاني.')
             self.announce_row()
             return
         saved = dict(self.settings.get('keys') or {})
-        # لو الزرار ده مربوط بحاجة تانية، التاني بيرجع للافتراضي
+        defaults = dict(DEFAULT_KEYS)
+        # الزرار القديم بيتحوّل للحاجة اللي كانت واخدة الزرار الجديد (تبديل)
+        prev = self._resolve_key(saved.get(action, defaults.get(action)))
+        if prev is None:
+            prev = self._resolve_key(defaults.get(action))
+        saved[action] = int(code)
         for other, default in DEFAULT_KEYS:
-            if other != action and saved.get(other, default) == name:
-                saved.pop(other, None)
-                self.say('الزرار ده كان لـ' + KEY_LABELS.get(other, other) + '، رجّعته للافتراضي.')
-        saved[action] = name
+            if other == action:
+                continue
+            if self._resolve_key(saved.get(other, default)) == code:
+                if prev is not None and prev != code:
+                    saved[other] = int(prev)
+                    self.say('الزرار ده كان لـ' + KEY_LABELS.get(other, other) +
+                             '، وخد الزرار القديم ' + key_name(prev) + '.')
+                else:
+                    saved.pop(other, None)
+                    self.say('الزرار ده كان لـ' + KEY_LABELS.get(other, other) + '، رجّعته للافتراضي.')
         self.settings['keys'] = saved
         self.build_keycodes()
         self.save_settings()
@@ -4058,8 +4081,11 @@ HELP_TOPICS = [
     ]),
     ('الأزرار', [
         '«الأزرار» في الإعدادات بتخليك تغيّر كل زرار: إنتر على البند وبعدين دوس الزرار الجديد.',
-        'لو الزرار الجديد كان مربوط بحاجة تانية، التانية بترجع للافتراضي وبيقولك.',
-        'الأسهم ثابتة للحركة، وإنتر للاختيار، وإسكيب للرجوع.',
+        'كل زرار ينفع يتغيّر، حتى أزرار الحركة الأربعة: تنقل الحركة على دبليو وإس وإيه ودي مثلاً.',
+        'لو الزرار الجديد كان مربوط بحاجة تانية، التانية بتاخد الزرار القديم بتاعك، وبيقولك.',
+        'أي زرار في الكيبورد ينفع: الحروف والأرقام وأزرار إف والكيباد.',
+        'إنتر للاختيار وإسكيب للرجوع ثابتين في القوايم مهما غيّرت، عشان ماتقفلش على نفسك.',
+        'زرار «رجوع» في آخر الشاشة بيرجعك للإعدادات من غير ما تغيّر حاجة.',
         'زرار «قول الاختصارات» بيقرا كل الأزرار زي ما هي مضبوطة دلوقتي.',
         'زرار «إعادة آخر هجمة» بيقرا آخر الأحداث اللي حصلت في الملعب.',
         'زرار «تغيير الخطة» و«تبديل سريع» بيشتغلوا في نص الماتش من غير قوايم.',
@@ -4119,6 +4145,7 @@ HELP_TOPICS = [
 
 # الأزرار اللي اللاعب يقدر يغيّرها. الأسهم ثابتة للحركة دايماً.
 DEFAULT_KEYS = [
+    ('up', 'K_UP'), ('down', 'K_DOWN'), ('left', 'K_LEFT'), ('right', 'K_RIGHT'),
     ('pass', 'K_x'), ('cross', 'K_d'), ('shoot', 'K_a'), ('sprint', 'K_e'),
     ('dribble', 'K_s'), ('keeper', 'K_w'),
     ('switch', 'K_q'),
@@ -4127,6 +4154,7 @@ DEFAULT_KEYS = [
     ('sub', 'K_u'), ('update', 'K_F9'), ('pos', 'K_n'), ('readkeys', 'K_k'), ('replay', 'K_r'),
 ]
 KEY_LABELS = {
+    'up': 'حركة لقدام', 'down': 'حركة لورا', 'left': 'حركة شمال', 'right': 'حركة يمين',
     'pass': 'تمرير', 'cross': 'عرضية', 'shoot': 'تسديدة', 'sprint': 'جري أسرع',
     'dribble': 'مراوغة', 'loft': 'رفعة',
     'keeper': 'خروج الحارس', 'shoot_high': 'تسديدة عالية', 'tackle': 'عرقلة',
@@ -4136,8 +4164,13 @@ KEY_LABELS = {
     'plan': 'تغيير الخطة', 'sub': 'تبديل سريع', 'update': 'البحث عن تحديثات',
     'pos': 'مكاني أنا', 'readkeys': 'قول الاختصارات', 'replay': 'إعادة آخر هجمة',
 }
-FIXED_KEYS = [('K_UP', 'up'), ('K_DOWN', 'down'), ('K_LEFT', 'left'), ('K_RIGHT', 'right'),
-              ('K_ESCAPE', 'escape'), ('K_RETURN', 'enter'), ('K_KP_ENTER', 'enter')]
+# إسكيب وإنتر بيفضلوا شغالين في القوايم مهما اللاعب غيّر، عشان مايقفلش على نفسه
+FIXED_KEYS = [('K_ESCAPE', 'escape'), ('K_RETURN', 'enter'), ('K_KP_ENTER', 'enter')]
+FIXED_CODES = set()
+for _n, _a in FIXED_KEYS:
+    _c = getattr(pygame, _n, None)
+    if _c is not None:
+        FIXED_CODES.add(_c)
 
 
 def key_name(code):
@@ -4918,6 +4951,25 @@ def selftest():
     out['sfx_vol_after_change'] = g.sfx.group_vol.get(g.sfx_rows()[0][0])
     g.key('escape'); out['sfx_back'] = g.screen
     g.open_keys(); out['key_rows'] = [r[0] for r in g.key_rows()]
+    # كل زرار ينفع يتغيّر، حتى أزرار الحركة
+    g.settings['keys'] = {}
+    g.build_keycodes()
+    g.key_wait_action = 'pass'
+    g.bind_key(pygame.K_F2)
+    out['rebind_pass_f2'] = (g.code_for('pass') == pygame.K_F2)
+    g.key_wait_action = 'shoot'
+    g.bind_key(pygame.K_KP1)
+    out['rebind_shoot_kp1'] = (g.code_for('shoot') == pygame.K_KP1)
+    g.key_wait_action = 'up'
+    g.bind_key(pygame.K_w)
+    out['rebind_move_w'] = (g.action_for(pygame.K_w) == 'up')
+    out['old_arrow_free'] = (g.action_for(pygame.K_UP) != 'up')
+    g.key_wait_action = 'pass'
+    g.bind_key(pygame.K_ESCAPE)
+    out['fixed_key_refused'] = (g.code_for('pass') == pygame.K_F2)
+    out['keys_stored_as_codes'] = all(isinstance(v, int) for v in (g.settings.get('keys') or {}).values())
+    g.settings['keys'] = {}
+    g.build_keycodes()
     g.idx = 1; g.start_key_wait(); g.bind_key(pygame.K_z)
     out['rebound'] = g.settings['keys'].get('shoot')
     g.settings['keys'] = saved_keys; g.build_keycodes()
