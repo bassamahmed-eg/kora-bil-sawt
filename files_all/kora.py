@@ -4015,9 +4015,10 @@ class Game:
         else:
             keeper_line = 'مفيش حارس للخصم'
         left = int(round((m.minutes * 60 - m.clock) / 60.0))
+        where = third if flank == 'في النص' else (third + ' ' + flank)
         parts = ['الدقيقة %s' % ar_num(int(m.clock / 60.0) + 1),
                  'النتيجة %s مقابل %s' % (ar_num(m.score[0]), ar_num(m.score[1])),
-                 who + ' ' + third + ' ' + flank,
+                 who + ' ' + where,
                  'بينه وبين المرمى %s متر' % ar_num(dist_goal),
                  'قدامه %s من لاعيبة الخصم' % ar_num(blockers),
                  'فريقك طالع بـ%s لاعب قدام الكورة' % ar_num(ahead),
@@ -4119,8 +4120,9 @@ class Game:
             who = 'ومعاهم ' + owner.name
         mine = len([q for q in m.players[0] if q.role != 'GK' and (q.x - bx) * att > 0])
         theirs = len([q for q in m.players[1] if q.role != 'GK' and (bx - q.x) * att > 0])
-        return ('اللي شايف الملعب بيشوف الكورة %s %s، %s. انت طالع بـ%s لاعب قدام الكورة، '
-                'وهم راجعين بـ%s.' % (third, flank, who, ar_num(mine), ar_num(theirs)))
+        where = third if flank == 'في النص' else (third + ' ' + flank)
+        return ('اللي شايف الملعب بيشوف الكورة %s، %s. انت طالع بـ%s لاعب قدام الكورة، '
+                'وهم راجعين بـ%s.' % (where, who, ar_num(mine), ar_num(theirs)))
 
     def say_narrate(self):
         self.say(self.narrate_scene())
