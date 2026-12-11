@@ -4593,6 +4593,45 @@ def selftest():
     out['crowd_mid'] = mid_vol[:1]
     out['crowd_near_goal'] = near_vol[:1]
     out['crowd_rises'] = bool(mid_vol and near_vol and near_vol[0] > mid_vol[0])
+    # النداء على أقرب خصم: بيتسمع أعلى لما يقرب، والرادار بيميل ناحيته
+    g.start_match(); g.screen = 'match'
+    m11 = g.match
+    m11.phase = 'play'
+    plays4, pings = [], []
+    real4, realping = g.sfx.play, g.tones.ping
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays4.append((k, round(pan, 3), round(vol, 3)))
+    g.tones.ping = lambda pan=0.0, vol=1.0: pings.append((round(pan, 3), round(vol, 3)))
+    g.settings['pressure'] = True
+    g.settings['radar'] = True
+    me11 = m11.controlled_player()
+    opp11 = m11.players[1][0]
+    m11.ball['owner'] = me11
+    for q in m11.players[1][1:]:
+        q.x, q.y = me11.x + 40.0, me11.y - 20.0
+    opp11.x, opp11.y = me11.x + 3.0, me11.y + 4.0
+    g.press_cool = 0.0; g.radar_cool = 0.0
+    g.update(1 / 60.0)
+    near_cue = [v for k, p_, v in plays4 if k.startswith('cue_opp')]
+    near_ping = list(pings)
+    plays4.clear(); pings.clear()
+    opp11.x, opp11.y = me11.x + 9.0, me11.y - 8.0
+    g.press_cool = 0.0; g.radar_cool = 0.0
+    g.update(1 / 60.0)
+    far_cue = [v for k, p_, v in plays4 if k.startswith('cue_opp')]
+    far_ping = list(pings)
+    plays4.clear(); pings.clear()
+    g.settings['radar'] = False
+    g.radar_cool = 0.0
+    g.update(1 / 60.0)
+    off_ping = list(pings)
+    g.sfx.play, g.tones.ping = real4, realping
+    out['press_near'] = near_cue[:1]
+    out['press_far'] = far_cue[:1]
+    out['press_gets_louder'] = bool(near_cue and far_cue and near_cue[0] > far_cue[0])
+    out['radar_near_pan'] = near_ping[:1]
+    out['radar_far_pan'] = far_ping[:1]
+    out['radar_off_silent'] = (off_ping == [])
+    out['radar_follows_side'] = bool(near_ping and far_ping and far_ping[0][0] < near_ping[0][0])
     g.match = None; g.go('menu')
     g.open_search(); out['search_screen'] = g.screen
     g.query = 'محمد'
