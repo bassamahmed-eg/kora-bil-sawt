@@ -1,12 +1,12 @@
 {
- "version": "2.9.47",
+ "version": "2.9.48",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "49617169b253c8cab2d99252146f4b64d2e55cdd8f7d627c7308d1785da7b12d",
- "size": 78997999,
+ "sha256": "b60adfa513ba1ae30b88d641480b4cad5413227585b1f022fc119b8846f40e23",
+ "size": 78998581,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.47: تشكيلة باريس سان جيرمان الحقيقية من جدول التشكيلة المنشور على ويكيبيديا (٢٩ لاعب بالأسماء والأرقام).",
- "notes_ar": "2.9.47: تشكيلة باريس سان جيرمان",
- "notes_en": "2.9.47: real PSG squad from the published squad table",
+ "notes": "2.9.48: الكورة في الهوا بقت تسمع أهدى وأبعد، وتصدي الحارس له صوت جمهور.",
+ "notes_ar": "2.9.48: ارتفاع الكورة وصوت التصدي",
+ "notes_en": "2.9.48: ball height audible, keeper save crowd reaction",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "e80ae083215f4914f48ad2181c9461c5f2063f8d0952cdc6e9b64a1adfe45e2e"
+ "patch_sha256": "502ddee686e5611a303ed887afe4cf170689d9d237a586b56bd395b89da9e2fe"
 }

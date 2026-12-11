@@ -1101,9 +1101,15 @@ class Match:
         return d / sp
 
     def ball_distance(self):
+        """المسافة الحقيقية للكورة، بارتفاعها كمان: كورة عالية بتبقى أبعد."""
         p = self.controlled_player()
         b = self.ball
-        return math.hypot(p.x - b['x'], p.y - b['y'])
+        flat = math.hypot(p.x - b['x'], p.y - b['y'])
+        z = max(0.0, float(b.get('z') or 0.0))
+        return math.hypot(flat, z)
+
+    def ball_height(self):
+        return max(0.0, float(self.ball.get('z') or 0.0))
 
     def zone(self):
         """وصف مكان الكورة لكلام اللعب: ناحية، وثلث الملعب، ومين معاه."""

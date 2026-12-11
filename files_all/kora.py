@@ -2240,7 +2240,9 @@ class Game:
                 self.say_comm(line)
         pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
         if self.settings['ball_tone']:
-            self.tones.set_ball(m.ball_distance(), pan, 0.85)
+            # كورة في الهوا بتبقى أهدى وأبعد، والارتفاع داخل في المسافة
+            height = m.ball_height()
+            self.tones.set_ball(m.ball_distance(), pan, 0.85 / (1.0 + 0.30 * height))
         else:
             self.tones.stop_ball()
         if self.settings.get('pressure', True):
@@ -2335,6 +2337,14 @@ class Game:
                 pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
                 vol = max(0.08, min(0.45, 0.10 + abs(e[3] if len(e) > 3 else 1.0) * 0.035))
                 self.sfx.play('kick', pan, vol)
+            elif kind == 'save':
+                # تصدي الحارس: جمهور بيتنفس الصعداء
+                crowd = self.settings.get('crowd', 0.6)
+                pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                if crowd > 0.02:
+                    self.sfx.play('crowd_groan' if e[1] == 1 else 'crowd_cheer', pan, 0.30 * crowd)
+                if self.settings['commentary']:
+                    self.say_comm('تصدي!')
             elif kind == 'near_miss':
                 # عدت جنب المرمى: تنهيدة جمهور قوية في مكان الكورة
                 crowd = self.settings.get('crowd', 0.6)
@@ -4500,6 +4510,28 @@ def selftest():
             break
     out['out_events'] = [e[0] for e in m6.events if e[0] in ('corner', 'goalkick', 'near_miss')]
     out['near_miss_flagged'] = any(e[0] == 'near_miss' for e in m6.events)
+    # كورة في الهوا: النغمة أهدى، والمسافة بتحسب الارتفاع
+    m7 = g.match
+    m7.ball['owner'] = None
+    m7.ball['x'], m7.ball['y'] = m7.controlled_player().x + 6.0, m7.controlled_player().y
+    m7.ball['z'] = 0.0
+    d_ground = m7.ball_distance()
+    m7.ball['z'] = 3.0
+    d_air = m7.ball_distance()
+    out['dist_ground'] = round(d_ground, 2)
+    out['dist_air'] = round(d_air, 2)
+    out['height_counts'] = bool(d_air > d_ground + 0.4)
+    out['tone_vol_ground'] = round(0.85 / (1.0 + 0.30 * 0.0), 2)
+    out['tone_vol_air'] = round(0.85 / (1.0 + 0.30 * 3.0), 2)
+    # التصدي: صوت جمهور
+    plays2 = []
+    real2 = g.sfx.play
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays2.append(k)
+    m7.events.append(('save', 1, 30.0))
+    g.drain_events()
+    out['save_sounds'] = list(plays2)
+    out['save_crowd'] = bool(any('crowd' in str(x) for x in plays2))
+    g.sfx.play = real2
     g.match = None; g.go('menu')
     g.open_search(); out['search_screen'] = g.screen
     g.query = 'محمد'
