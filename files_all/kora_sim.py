@@ -1214,8 +1214,8 @@ class Match:
             self.last_touch = p
             self.kick_cool = 0.35
         elif self.rng.random() < fx['pass'] * dt * 0.9:
-            if side == 0 and self.rng.random() < 0.25:
-                self.events.append(('call', 0, round(self.clock, 1), round(p.y, 1)))
+            if self.rng.random() < (0.25 if side == 0 else 0.12):
+                self.events.append(('call', side, round(self.clock, 1), round(p.y, 1)))
             mates = [q for q in self.players[side] if q is not p and q.role != 'GK']
             pick = [mates[self.rng.randrange(len(mates))] for _ in range(3)] if mates else []
             t = min(pick, key=lambda q: abs(goal_x - q.x)) if pick else p
