@@ -2611,15 +2611,16 @@ class Game:
         if ev in ('goal0', 'goal1'):
             self.comm_flush('goal')
             mine = (ev == 'goal0')
-            self.sfx.play('horn_up' if mine else 'horn_low', 0.0, 0.9)
-            self.sfx.play('flourish', 0.0, 0.7)
             crowd_g = max(0.15, self.settings['crowd'])
             if mine:
-                self.sfx.play('crowd_roar', 0.0, 0.9 * crowd_g)
+                # جونك: زئير جمهور حقيقي، من غير أبواق ولا موسيقى
+                self.sfx.play('crowd_roar', 0.0, 0.95 * crowd_g)
+                self.sfx.play('crowd_2', 0.0, 0.35 * crowd_g)
             else:
-                # جون عليك: الملعب بيتهد، وجمهور الخصم اللي بيعلى شوية
-                self.sfx.play('crowd_groan', 0.0, 0.85 * crowd_g)
-                self.sfx.play('crowd_roar', 0.0, 0.35 * crowd_g)
+                # جون عليك: استهجان وصوافر، زي ما الملعب بيعمل
+                self.sfx.play('crowd_boo', 0.0, 0.9 * crowd_g)
+                self.sfx.play('whistle_8' if 'whistle_8' in self.sfx.sounds else 'whistle', 0.0, 0.55)
+                self.sfx.play('crowd_groan', 0.0, 0.45 * crowd_g)
             if self.settings['commentary']:
                 scorer = getattr(m, 'last_goal_scorer', '') or ''
                 if mine:
@@ -5908,6 +5909,43 @@ def selftest():
         g.update(1 / 60.0)
         tt += 1
     g.say_comm = real_comm
+    # صوت الجون: زئير حقيقي لجونك، واستهجان وصوافر لجون الخصم، ومن غير أبواق
+    def _goal_sounds(mine):
+        g.start_match()
+        g.screen = 'match'
+        got = []
+        real_play = g.sfx.play
+        g.sfx.play = lambda k, pan=0.0, vol=1.0: got.append(k)
+        mm = g.match
+        mm.clock = 60.0
+        mm.ball['owner'] = None
+        if mine:
+            mm.ball['x'] = mm.opp_goal_x - 1.0 * mm.dir
+            mm.ball['vx'] = mm.dir * 25.0
+            mm.last_touch = mm.players[0][9]
+        else:
+            mm.ball['x'] = mm.my_goal_x - 1.0 * mm.dir
+            mm.ball['vx'] = -mm.dir * 25.0
+            mm.last_touch = mm.players[1][9]
+        mm.ball['y'] = 0.0
+        mm.ball['vy'] = 0.0
+        mm.ball['z'] = 0.0
+        for _ in range(8):
+            g.update(1 / 60.0)
+            if mm.score[0] or mm.score[1]:
+                break
+        g.sfx.play = real_play
+        return got
+    my_goal = _goal_sounds(True)
+    their_goal = _goal_sounds(False)
+    out['goal_sounds'] = {
+        'mine': my_goal,
+        'no_horn_mine': not any(k.startswith('horn') or k == 'flourish' for k in my_goal),
+        'roar_mine': any(k.startswith('crowd_roar') for k in my_goal),
+        'theirs': their_goal,
+        'boo_theirs': any(k.startswith('crowd_boo') for k in their_goal),
+        'whistle_theirs': any(k.startswith('whistle') for k in their_goal),
+        'no_horn_theirs': not any(k.startswith('horn') for k in their_goal)}
     # لحظة كبيرة بتفرّغ طابور المعلق
     g.settings['commentary'] = True
     g.start_match()
