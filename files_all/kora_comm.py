@@ -10,6 +10,7 @@ import random
 # أولوية كل نوع: الأعلى بيتقال الأول
 PRIORITY = {
     'goal': 100,
+    'chance': 85,
     'tension': 60,
     'warn': 65,
     'shot': 70,
@@ -161,6 +162,12 @@ class Commentator:
                 'لعب هادي %s، والكرة مع %s.' % (zone, team),
                 '%s بيدوّروا على فتحة %s.' % (team, zone),
                 'الكورة بتتحرك %s بين لاعيبة %s.' % (zone, team)])
+        if k == 'chance':
+            return self.rng.choice([
+                'فرصة! انت لوحدك قدام الحارس!',
+                'مفيش حد جنبك، هجم!',
+                'دي فرصتك، انت في مساحة فاضية!',
+                'المرمى قدامك ومحدش بيعترضك!'])
         if k == 'tension':
             return self.rng.choice([
                 'ارفع! انت قريب من المرمى.',

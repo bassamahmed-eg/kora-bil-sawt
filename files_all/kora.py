@@ -606,12 +606,24 @@ class Game:
     def cast_tense(self, m, dt):
         """قرب المرمى: تنبيه وضغط في الكلام زي المعلق الحقيقي، من غير تكرار."""
         self.cast_tense_at = max(0.0, getattr(self, 'cast_tense_at', 0.0) - dt)
+        self.cast_chance_at = max(0.0, getattr(self, 'cast_chance_at', 0.0) - dt)
         if self.cast_tense_at > 0:
             return
         b = m.ball
         owner = b.get('owner')
         # قربك انت من المرمى، حتى لو الكورة مع حد تاني
         me = m.controlled_player() if hasattr(m, 'controlled_player') else None
+        # فرصة حقيقية: انت شايل الكورة ومفيش خصم قريب منك وقريب من المرمى
+        if me is not None and owner is not None and owner is me and getattr(self, 'cast_chance_at', 0.0) <= 0:
+            try:
+                opp = min((math.hypot(q.x - me.x, q.y - me.y) for q in m.players[1]), default=99.0)
+            except Exception:
+                opp = 99.0
+            if opp > 7.0 and (m.opp_goal_x - me.x) * m.dir < 30.0:
+                self.cast.feed({'kind': 'chance', 'who': me.name}, m.clock)
+                self.cast_chance_at = 14.0
+                self.cast_tense_at = 5.0
+                return
         if me is not None:
             my_near = (m.opp_goal_x - me.x) * m.dir
             if my_near < 22.0 and (owner is None or owner.side == 0):
@@ -2431,6 +2443,7 @@ class Game:
         self.comm_gap = 12.0
         self.cast = kora_comm.Commentator(self.settings.get('comm_density', 2))
         self.cast_tense_at = 0.0
+        self.cast_chance_at = 0.0
         self.set_bed()
 
     def update(self, dt):
@@ -5723,6 +5736,25 @@ def selftest():
                           'quiet_skips_pass': quiet_pass is None,
                           'quiet_keeps_tension': bool(quiet_tension and 'الجول' in quiet_tension
                                                       or 'شوت' in (quiet_tension or ''))}
+    # فرصة: انت شايل الكورة ومفيش خصم قريب وقريب من المرمى
+    g.settings['commentary'] = True
+    g.start_match()
+    g.screen = 'match'
+    chance_said = []
+    real_c2 = g.say_comm
+    g.say_comm = lambda t: chance_said.append(t)
+    mm2 = g.match
+    me2 = mm2.controlled_player()
+    me2.x, me2.y = mm2.opp_goal_x - mm2.dir * 20.0, 0.0
+    for q in mm2.players[1]:
+        q.x, q.y = -40.0, 30.0
+    mm2.ball['owner'] = me2
+    mm2.ball['x'], mm2.ball['y'] = me2.x, me2.y
+    mm2.clock = 30.0
+    g.update(1 / 60.0)
+    g.say_comm = real_c2
+    out['cast_chance'] = [t for t in chance_said
+                          if 'فرصة' in t or 'لوحدك' in t or 'هجم' in t or 'مساحة' in t or 'المرمى قدامك' in t]
     # تشغيل ٦٠ ثانية من ماتش وتعليق مستمر
     said_comm = []
     g.settings['commentary'] = True
