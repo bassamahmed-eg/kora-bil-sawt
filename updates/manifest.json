@@ -1,5 +1,5 @@
 {
- "version": "2.10.27",
+ "version": "2.10.28",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 80317,
-   "sha256": "e19c29364351eda54230f3a750d4eb386abf86806c1f137cc004b055a692b85e",
+   "size": 81385,
+   "sha256": "5e1059a70b0b073de28988ddc8f4d62fe9221d3b54438437e345cb35a4b5b4ef",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -63,8 +63,8 @@
   },
   {
    "path": "kora_sim.py",
-   "size": 68976,
-   "sha256": "9bfd420e8d138e9659f2f1ebebebbedd042d989e0fe2ae9e2d7150e566adef87",
+   "size": 69568,
+   "sha256": "825aa1f0dd44645bd007b51f2bdfcd9580ce154f8eb93e26d814318b4a267a30",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora_sim.py"
   },
   {
@@ -10950,7 +10950,7 @@
   {
    "path": "version.txt",
    "size": 8,
-   "sha256": "bce16bddd503f9790510e3ddfab07c9f88dbae0e542981247d35d93c96d5ceb3",
+   "sha256": "8fcd0bb60db6263b7d8a9f4496bfb62e3fec06aee2ab21efdc8c344e4d2b776e",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   }
  ]

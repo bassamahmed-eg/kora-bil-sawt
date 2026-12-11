@@ -1106,7 +1106,7 @@ class Match:
         for side in (0, 1):
             p, d = self.nearest_to_ball(side)
             # كورة سريعة محتاجة قرب أكتر عشان تتلمس، وإلا كل تسديدة بتتحوّل لاستحواذ
-            radius = 1.8 if speed < 18.0 else PICK_R_FAST
+            radius = 1.1 if speed < 18.0 else PICK_R_FAST
             if not p or d > radius:
                 continue
             if p is self.last_touch and self.kick_cool > 0:
@@ -1194,14 +1194,14 @@ class Match:
         goal_dist = abs(goal_x - p.x)
         self.shot_cool = max(0.0, getattr(self, 'shot_cool', 0.0) - dt)
         near = max(0.0, 1.0 - goal_dist / max(1.0, AI_SHOOT_RANGE))
-        shoot_chance = fx['shoot'] * dt * 0.16 * (0.25 + 0.75 * near)
+        shoot_chance = fx['shoot'] * dt * 0.10 * (0.25 + 0.75 * near)
         if self.hold_time < 1.2:
             shoot_chance = 0.0
         must_shoot = goal_dist < 7.5 and self.rng.random() < 2.5 * dt
         if self.shot_cool <= 0.0 and (must_shoot or (
                 goal_dist < AI_SHOOT_RANGE * 0.85 and self.rng.random() < shoot_chance)):
             self._comm('shot', who=p.name, side=side, zone='att')
-            err = 1.0 + 0.9 * (goal_dist / max(1.0, AI_SHOOT_RANGE))
+            err = 1.25 + 1.1 * (goal_dist / max(1.0, AI_SHOOT_RANGE))
             gy = self.rng.uniform(-GOAL_HALF * err, GOAL_HALF * err)
             dx = goal_x - p.x
             dy = gy - p.y
@@ -1217,14 +1217,22 @@ class Match:
             if self.rng.random() < (0.25 if side == 0 else 0.12):
                 self.events.append(('call', side, round(self.clock, 1), round(p.y, 1)))
             mates = [q for q in self.players[side] if q is not p and q.role != 'GK']
-            pick = [mates[self.rng.randrange(len(mates))] for _ in range(3)] if mates else []
-            t = min(pick, key=lambda q: abs(goal_x - q.x)) if pick else p
+            pick = [mates[self.rng.randrange(len(mates))] for _ in range(4)] if mates else []
+            opps = self.players[1 - side]
+            def _space(q):
+                # اللاعب الحر: أبعد مسافة عن أقرب خصم، وبعيد عن الكورة شوية
+                near = min((math.hypot(o.x - q.x, o.y - q.y) for o in opps), default=9.0)
+                prog = (q.x - p.x) * (1.0 if goal_x > p.x else -1.0)
+                return near + 0.12 * max(-6.0, min(12.0, prog))
+            t = max(pick, key=_space) if pick else p
             d = math.hypot(t.x - p.x, t.y - p.y) or 1
             self._comm('pass', who=p.name, to=t.name, side=side,
                        long=(d > 25.0), zone=self._zone_key(p.x))
             b['owner'] = None
-            b['vx'] = (t.x - p.x) / d * 20.0
-            b['vy'] = (t.y - p.y) / d * 20.0
+            # سرعة التمريرة على قد المسافة: التمريرة القصيرة هادية والطويلة أسرع
+            pspeed = max(7.0, min(23.0, 6.0 + d * 0.62))
+            b['vx'] = (t.x - p.x) / d * pspeed
+            b['vy'] = (t.y - p.y) / d * pspeed
             self.stats['passes'][side] += 1
             p.stat['passes'] += 1
             self.pass_from = p
