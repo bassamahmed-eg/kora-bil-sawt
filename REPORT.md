@@ -1,8 +1,10 @@
-Live build: 2.9.75. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 83f191780f35ae24e0301409a4844f972e0e6903f5e7f50f62074aa0ea1f736d, 79,323,768 bytes.
+Live build: 2.9.76. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 e886bb98fbf0c62764c5cc00d03c659750da49d4a53d44d9db32b0a88c12820c, 79,324,002 bytes. Patch sha256 0667f2a0c4add38a0296f8537d7808a63a136855e18c6930a8d68f216f2a2602, 24,983 bytes.
 
-2.9.75 is the current version and the working copy is byte-identical to it; selftest 270 checks pass, feature_check 43 pass.
+2.9.76: passing under pressure. A defender within six metres now lowers pass accuracy, which the game did not model before.
 
-What I did after that and did not ship: passing under pressure. Real football punishes a pass made with a defender on your shoulder, and the game currently has no such penalty - I measured the same pass error (0.15 m) with no defender, one at 2 m and one at 4 m. I wrote the penalty, then could not verify it: my measurement harness reported the nearest opponent as 14.7 m away while the defender I had placed was 2.1 m away, which means the harness is moving players in a way I do not understand yet. Rather than ship an unmeasured change to passing accuracy, I reverted it. The harness is the next thing to fix, then the pressure penalty goes in with numbers behind it.
+Measured, 80 passes per case, average error: nobody near 0.631 m, defender at 8 m 0.631 m, at 4 m 0.819 m, at 2 m 1.006 m. The measurement harness itself was wrong in my last report (it moved the passer after fixing his position, so it read the nearest defender as 14.7 m when he was 2.1 m away); that is fixed, and the numbers above come from the corrected harness.
+
+Selftest 270 checks pass, feature_check 43 checks, 0 failures. 2.9.75 was verified on the feed (zip sha matches) and a real update 2.9.74 -> 2.9.75 was incremental: ok true, 95 KB downloaded, 1.03 s.
 
 Delivery to you is still broken ("object not found" on every send). Reports are in REPORT.md and outbox/.
