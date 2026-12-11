@@ -2276,12 +2276,31 @@ class Game:
             if kind in self.REF_WORDS:
                 key, vol = self.EVENT_SFX.get(kind, ('whistle_wide', 0.75))
                 self.sfx.play(kind if (kind in self.sfx.map or kind in self.sfx.sounds) else key, 0.0, vol)
+                # الجمهور بيرد على الحدث بقوة على قد خطورته
+                crowd = self.settings.get('crowd', 0.6)
+                if crowd > 0.02:
+                    pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                    near = abs(abs(m.ball['x']) - sim.HALF_X)
+                    if kind == 'corner':
+                        self.sfx.play('crowd_groan', pan, (0.25 + 0.25 * max(0.0, 1.0 - near / 40.0)) * crowd)
+                    elif kind == 'goalkick':
+                        self.sfx.play('crowd_2', pan, 0.18 * crowd)
                 if self.settings['commentary']:
                     self.say_comm(self.REF_WORDS[kind])
             elif kind == 'offside':
                 key, vol = self.EVENT_SFX['offside']
                 self.sfx.play('offside' if ('offside' in self.sfx.map or 'offside' in self.sfx.sounds) else key, 0.0, vol)
                 self.say_ref('تسلل!')
+            elif kind == 'touch_heavy':
+                # لمسة تقيلة: صوت دوسة مش نظيفة على الكورة
+                pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                self.sfx.play('step', pan, 0.55)
+                self.tones.thud(pan, 0.35)
+            elif kind == 'bounce':
+                # ارتداد الكورة: بيتسمع في مكانه وبقوة الارتداد
+                pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                vol = max(0.08, min(0.45, 0.10 + abs(e[3] if len(e) > 3 else 1.0) * 0.035))
+                self.sfx.play('kick', pan, vol)
             elif kind == 'foul':
                 card = e[3]
                 self.sfx.play('whistle', 0.0, 0.8)
@@ -3828,6 +3847,10 @@ HELP_TOPICS = [
         'زرار «مكان الكورة» بيقول مكانها ومين شايلها من غير أي كلام زيادة.',
         'زرار «مكاني أنا» بيقول انت فين وبعدك عن مرمى الخصم.',
         'زرار «ساعدني» بيقول مكانك ومكان الكورة وإيه اللي المفروض تعمله دلوقتي.',
+        'اللاعب بقى له وزن وزخم: بياخد وقت لحد ما يجري بأقصى سرعة (نص ثانية تقريباً)، واللفة الحادة بتكلفه نص سرعته.',
+        'اللاعب التقيل بيتسارع أبطأ من السريع، ولمن تسيب الأسهم بيقف في أقل من نص ثانية.',
+        'الكورة بتطير وبتنط وبتدحرج: التمريرة المشدودة بتدحرج على النجيلة، والمرفوعة بتطير وبتنط مرتين وتقف أبعد.',
+        'لمسة الكورة الأولى ممكن تيجي نضيفة أو تقيلة، واللمسة التقيلة صوتها دوسة مش نظيفة.',
         'لما الكورة تبعد عنك بمسافة كبيرة اللعبة بتنبهك بنغمة قصيرة وجملة قصيرة.',
     ]),
     ('التحكم زي بي إي إس', [

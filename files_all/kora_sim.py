@@ -7,6 +7,15 @@
 import math
 import random
 
+# الزخم والكورة: أرقام فيزيائية مقاسة في selftest
+ACCEL = 13.0        # تسارع اللاعب م/ث² (بيتعدل بالسرعة والوزن)
+DECEL = 17.0        # تباطؤ لما تسيب الأسهم
+TURN_KEEP = 0.55    # نسبة السرعة اللي بتفضل بعد لفة حادة
+GRAVITY = 9.81
+BOUNCE = 0.55       # معامل ارتداد الكورة على النجيلة
+ROLL_FRICTION = 0.972   # دحرجة على النجيلة (كل إطار ٦٠)
+AIR_DRAG = 0.996        # مقاومة الهوا في الطيران
+
 PITCH_X = 105.0
 PITCH_Y = 68.0
 # قواعد الماتش اللي بتتغير من الإعدادات: صرامة الحكم، التسلل، مستوى الحارس.
@@ -71,7 +80,7 @@ def attributes_for(overall, role):
 
 class Player:
     __slots__ = ('i', 'side', 'name', 'num', 'str', 'x', 'y', 'home_x', 'home_y', 'role',
-                 'stat', 'energy', 'injury', 'attr', '_lx', '_ly')
+                 'stat', 'energy', 'injury', 'attr', '_lx', '_ly', 'vx', 'vy')
 
     def __init__(self, i, side, name, num, strength, x, y):
         self.i = i
@@ -89,6 +98,8 @@ class Player:
         self.energy = 1.0
         self.injury = 0.0
         self.attr = attributes_for(strength, self.role)
+        self.vx = 0.0
+        self.vy = 0.0
         self._lx, self._ly = x, y
 
 
@@ -104,7 +115,7 @@ class Match:
         self.players = [[], []]
         self.form = [form, opp_form]
         self.plan = [plan, opp_plan]
-        self.ball = {'x': 0.0, 'y': 0.0, 'vx': 0.0, 'vy': 0.0, 'owner': None}
+        self.ball = {'x': 0.0, 'y': 0.0, 'vx': 0.0, 'vy': 0.0, 'z': 0.0, 'vz': 0.0, 'owner': None}
         self.controlled = 9
         self.last_touch = None
         self.events = []
@@ -191,6 +202,7 @@ class Match:
         b = self.ball
         b['x'], b['y'] = 0.0, 0.0
         b['vx'], b['vy'] = 0.0, 0.0
+        b['z'], b['vz'] = 0.0, 0.0
         b['owner'] = None
         for s in (0, 1):
             for p in self.players[s]:
@@ -221,17 +233,54 @@ class Match:
     # ---------- الإدخال ----------
 
     def move(self, dx, dy, dt, sprint=False):
-        """حركة اللاعب اللي بيتحكم فيه. الجري بيزوّد السرعة وبيستهلك طاقة أكتر."""
+        """حركة بزخم: تسارع، تباطؤ، واللفة بتكلّف سرعة.
+
+        اللاعب التقيل بيتسارع أبطأ، والسريع بيوصل لأقصى سرعة أسرع. الأرقام
+        مقاسة في selftest: زمن الوصول لأقصى سرعة، والمسافة اللي بيقطعها في اللفة.
+        """
         if self.phase != 'play':
             return
         p = self.controlled_player()
-        speed = self.player_speed(p, sprint=sprint)
+        cap = self.player_speed(p, sprint=sprint)
         if sprint:
             p.energy = max(0.0, p.energy - 0.0006 * dt * 60.0)
-        p.x = max(-HALF_X + 1, min(HALF_X - 1, p.x + dx * speed * dt))
-        p.y = max(-HALF_Y + 1, min(HALF_Y - 1, p.y + dy * speed * dt))
+        if dx or dy:
+            n = math.hypot(dx, dy) or 1.0
+            tx, ty = dx / n * cap, dy / n * cap
+            cur = math.hypot(p.vx, p.vy)
+            if cur > 0.6:
+                dot = (p.vx * tx + p.vy * ty) / max(0.001, cur * cap)
+                if dot < 0.35:
+                    # لفة حادة: بيفقد سرعة قبل ما يبنيها في الاتجاه الجديد
+                    p.vx *= TURN_KEEP
+                    p.vy *= TURN_KEEP
+            acc = self.accel(p)
+            dvx, dvy = tx - p.vx, ty - p.vy
+            dv = math.hypot(dvx, dvy)
+            if dv > 0.001:
+                k = min(1.0, acc * dt / dv)
+                p.vx += dvx * k
+                p.vy += dvy * k
+        else:
+            sp = math.hypot(p.vx, p.vy)
+            dec = DECEL * dt
+            if sp <= dec:
+                p.vx = p.vy = 0.0
+            else:
+                p.vx -= p.vx / sp * dec
+                p.vy -= p.vy / sp * dec
+        p.x = max(-HALF_X + 1, min(HALF_X - 1, p.x + p.vx * dt))
+        p.y = max(-HALF_Y + 1, min(HALF_Y - 1, p.y + p.vy * dt))
         if self.ball['owner'] is p:
             self.ball['x'], self.ball['y'] = p.x, p.y
+
+    def accel(self, p):
+        """التسارع من سرعة اللاعب ووزنه: التقيل بيتسارع أبطأ."""
+        pace = p.attr.get('pace', 70)
+        weight = p.str or 70
+        a = ACCEL * (0.75 + (pace - 60) * 0.006)
+        a *= (1.18 - (weight - 60) * 0.0035)
+        return max(5.0, min(20.0, a))
 
     def player_speed(self, p, sprint=False):
         """السرعة من مهارة الجري، والطاقة، والإصابة، وزرار الجري."""
@@ -421,6 +470,8 @@ class Match:
         b['owner'] = None
         b['vx'] = (aim_x - src.x) / d * speed
         b['vy'] = (aim_y - src.y) / d * speed
+        b['z'] = 0.3
+        b['vz'] = 6.0 + 3.0 * power
         b['x'], b['y'] = src.x, src.y
         self.stats['passes'][0] += 1
         src.stat['passes'] += 1
@@ -447,6 +498,8 @@ class Match:
         b['owner'] = None
         b['vx'] = dx / d * speed
         b['vy'] = dy / d * speed
+        b['z'] = 0.4
+        b['vz'] = 7.0 + 3.0 * power
         b['x'], b['y'] = src.x, src.y
         self.chip_t = self.clock + 1.4
         self.stats['shots'][0] += 1
@@ -476,6 +529,8 @@ class Match:
         b['owner'] = None
         b['vx'] = (aim_x - src.x) / d * speed
         b['vy'] = (aim_y - src.y) / d * speed
+        b['z'] = 0.3
+        b['vz'] = 5.5 + 2.5 * power
         b['x'], b['y'] = src.x, src.y
         self.stats['passes'][0] += 1
         src.stat['passes'] += 1
@@ -701,9 +756,28 @@ class Match:
         if b['owner'] is None:
             b['x'] += b['vx'] * dt
             b['y'] += b['vy'] * dt
-            b['vx'] *= 0.985
-            b['vy'] *= 0.985
-            if abs(b['vx']) < 0.2 and abs(b['vy']) < 0.2:
+            if b.get('z', 0.0) > 0.0 or b.get('vz', 0.0) > 0.0:
+                # طيران: جاذبية ومقاومة هوا، وبيرتد لما يلمس النجيلة
+                b['vz'] -= GRAVITY * dt
+                b['z'] = b.get('z', 0.0) + b['vz'] * dt
+                b['vx'] *= AIR_DRAG
+                b['vy'] *= AIR_DRAG
+                if b['z'] <= 0.0:
+                    b['z'] = 0.0
+                    if abs(b['vz']) > 0.9:
+                        b['vz'] = -b['vz'] * BOUNCE
+                        b['vx'] *= 0.82
+                        b['vy'] *= 0.82
+                        self.events.append(('bounce', None, round(self.clock, 1),
+                                            round(abs(b['vz']), 1)))
+                    else:
+                        b['vz'] = 0.0
+            else:
+                # دحرجة على النجيلة: بتفقد سرعتها أسرع من الطيران
+                b['z'] = 0.0
+                b['vx'] *= ROLL_FRICTION
+                b['vy'] *= ROLL_FRICTION
+            if abs(b['vx']) < 0.2 and abs(b['vy']) < 0.2 and b.get('z', 0.0) <= 0.0:
                 b['vx'] = b['vy'] = 0.0
             self._pickup()
         else:
@@ -714,7 +788,7 @@ class Match:
         self._one_two_step(dt)
         self._drain(dt)
         # الجول
-        if abs(b['x']) > HALF_X - 0.2 and abs(b['y']) < GOAL_HALF:
+        if abs(b['x']) > HALF_X - 0.2 and abs(b['y']) < GOAL_HALF and b.get('z', 0.0) <= 2.44:
             side = 0 if b['x'] > 0 else 1
             self.score[side] += 1
             if self.last_touch is not None and self.last_touch.side == side:
@@ -816,8 +890,23 @@ class Match:
                 continue
             if speed > 22.0 and self.rng.random() < PICK_SKIP:
                 continue
+            # لمسة أولى: كورة سريعة ممكن تتلمس تقيل وتنط قدامه
+            touch = (p.attr.get('pass', 70) - 60) / 100.0
+            heavy = 0.55 - touch - min(0.35, speed / 90.0)
+            if speed > 8.0 and self.rng.random() < max(0.03, heavy):
+                ang = self.rng.uniform(0.0, 2 * math.pi)
+                b['owner'] = None
+                b['vx'] = math.cos(ang) * (3.0 + speed * 0.12)
+                b['vy'] = math.sin(ang) * (3.0 + speed * 0.12)
+                b['x'], b['y'] = p.x, p.y
+                self.last_touch = p
+                self.events.append(('touch_heavy', p.side, round(self.clock, 1),
+                                    round(speed, 1)))
+                return
             b['owner'] = p
             b['vx'] = b['vy'] = 0.0
+            b['z'] = 0.0
+            b['vz'] = 0.0
             if self.pass_from is not None and p is not self.pass_from and p.side == self.pass_from.side:
                 self.pass_from.stat['passes_ok'] += 1
                 self.pass_ok_events += 1
@@ -926,6 +1015,8 @@ class Match:
             'subs_left': list(self.subs_left), 'bench': [[dict(b) for b in side] for side in self.bench],
             'ball': {'x': round(self.ball['x'], 3), 'y': round(self.ball['y'], 3),
                      'vx': round(self.ball['vx'], 3), 'vy': round(self.ball['vy'], 3),
+                     'z': round(self.ball.get('z', 0.0), 3),
+                     'vz': round(self.ball.get('vz', 0.0), 3),
                      'owner': [owner.side, owner.i] if owner is not None else None},
             'players': [[pj(p) for p in side] for side in self.players],
             'pass_ok': self.pass_ok_events, 'last_goal_scorer': self.last_goal_scorer,
@@ -967,7 +1058,8 @@ class Match:
                 m.players[side].append(p)
         b = d.get('ball') or {}
         m.ball = {'x': b.get('x', 0.0), 'y': b.get('y', 0.0), 'vx': b.get('vx', 0.0),
-                  'vy': b.get('vy', 0.0), 'owner': None}
+                  'vy': b.get('vy', 0.0), 'z': b.get('z', 0.0), 'vz': b.get('vz', 0.0),
+                  'owner': None}
         own = b.get('owner')
         if own:
             try:
