@@ -8,6 +8,26 @@ import os
 import random
 
 
+def shootout(rng, rounds=5):
+    """ركلات ترجيح: ٥ لكل فريق وبعدين ترجيح واحد بواحد. بترجع (أ, ب)."""
+    a = b = 0
+    for i in range(rounds):
+        if rng.random() < 0.76:
+            a += 1
+        if rng.random() < 0.76:
+            b += 1
+    tries = 0
+    while a == b and tries < 20:
+        if rng.random() < 0.76:
+            a += 1
+        if rng.random() < 0.76:
+            b += 1
+        tries += 1
+    if a == b:
+        a += 1
+    return a, b
+
+
 class Season:
     """دوري من دور واحد: كل فريق يلعب مع كل فريق مرة."""
 
@@ -157,7 +177,8 @@ class Cup:
     def next_fixture(self):
         if self.round_idx >= len(self.rounds):
             return None
-        for a, b, *_ in [(a, b) for a, b in self.rounds[self.round_idx]]:
+        for row in self.rounds[self.round_idx]:
+            a, b = row[0], row[1]
             if self.my_id in (a, b) and not self._played(a, b):
                 return {'opp': b if a == self.my_id else a, 'round': self.round_idx + 1,
                         'home': a == self.my_id}
@@ -173,32 +194,40 @@ class Cup:
         a, b = (self.my_id, fx['opp']) if fx['home'] else (fx['opp'], self.my_id)
         ga, gb = (my_goals, opp_goals) if fx['home'] else (opp_goals, my_goals)
         cur = self.rounds[self.round_idx]
+        my_pens = None
         for i, row in enumerate(cur):
             if set(row[:2]) == {a, b}:
-                cur[i] = (a, b, ga, gb)
+                if ga == gb:
+                    my_pens = shootout(self.rng)
+                    cur[i] = (a, b, ga, gb, my_pens[0], my_pens[1])
+                else:
+                    cur[i] = (a, b, ga, gb)
         # باقي مباريات الدور
         winners = []
         for row in cur:
             if len(row) > 2:
-                x, y, gx, gy = row
+                x, y, gx, gy = row[0], row[1], row[2], row[3]
             else:
                 x, y = row[0], row[1]
                 gx, gy = self.rng.randint(0, 3), self.rng.randint(0, 3)
+                pens = None
                 if gx == gy:
-                    gx += 1
-                cur[cur.index(row)] = (x, y, gx, gy)
-            winners.append(x if gx > gy else y)
+                    pens = shootout(self.rng)
+                cur[cur.index(row)] = (x, y, gx, gy) if not pens else (x, y, gx, gy, pens[0], pens[1])
+            winners.append(x if gx > gy else (y if gy > gx else
+                            (x if len(row) > 4 and row[4] > row[5] else y)))
         if self.my_id not in winners:
             self.done = True
-            return {'ok': True, 'eliminated': True, 'round': self.round_idx + 1}
+            return {'ok': True, 'eliminated': True, 'round': self.round_idx + 1,
+                    'pens': my_pens}
         if len(winners) == 1:
             self.done = True
             self.champion = winners[0]
             return {'ok': True, 'champion': winners[0] == self.my_id,
-                    'round': self.round_idx + 1, 'finished': True}
+                    'round': self.round_idx + 1, 'finished': True, 'pens': my_pens}
         self.rounds.append([(winners[i], winners[i + 1]) for i in range(0, len(winners), 2)])
         self.round_idx += 1
-        return {'ok': True, 'advanced': True, 'round': self.round_idx}
+        return {'ok': True, 'advanced': True, 'round': self.round_idx, 'pens': my_pens}
 
     def finished(self):
         return self.done or self.round_idx >= len(self.rounds)
@@ -263,6 +292,7 @@ class ChampionsCup:
         self.ko = []                      # [[[a,b], ...], ...]
         self.done = False
         self.champion = None
+        self.last_pens = None
         ids = [t['id'] for t in self.teams]
         self.rng.shuffle(ids)
         n = len(ids)
@@ -406,6 +436,7 @@ class ChampionsCup:
         # خروج المغلوب
         cur = self.ko[self.koidx]
         winners = []
+        my_pens = None
         for row in cur:
             x, y = row[0], row[1]
             if len(row) > 2:
@@ -418,21 +449,26 @@ class ChampionsCup:
                     gx, gy = res
                 else:
                     gy, gx = res
-                if gx == gy:
-                    gx += 1                      # ترجيح
                 row.extend([gx, gy])
-            winners.append(x if gx > gy else y)
+                if gx == gy:
+                    px, py = shootout(self.rng)
+                    row.extend([px, py])
+                    if x == self.my_id or y == self.my_id:
+                        self.last_pens = (px, py) if x == self.my_id else (py, px)
+                        my_pens = self.last_pens
+            winners.append(x if gx > gy else (y if gy > gx else (x if len(row) > 4 and row[4] > row[5] else y)))
         if self.my_id not in winners:
             self.done = True
-            return {'ok': True, 'eliminated': True, 'round': self.koidx + 4}
+            return {'ok': True, 'eliminated': True, 'round': self.koidx + 4,
+                    'pens': my_pens}
         if len(winners) == 1:
             self.done = True
             self.champion = winners[0]
             return {'ok': True, 'champion': winners[0] == self.my_id,
-                    'finished': True, 'round': self.koidx + 4}
+                    'finished': True, 'round': self.koidx + 4, 'pens': my_pens}
         self.ko.append([[winners[i], winners[i + 1]] for i in range(0, len(winners), 2)])
         self.koidx += 1
-        return {'ok': True, 'advanced': True, 'round': self.koidx + 3}
+        return {'ok': True, 'advanced': True, 'round': self.koidx + 3, 'pens': my_pens}
 
     def _build_ko(self):
         tables = {gid: self.table_of(gid) for gid in self.groups}

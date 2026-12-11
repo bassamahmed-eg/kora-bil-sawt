@@ -3518,6 +3518,8 @@ class Game:
         elif mode == 'champ' and self.champ:
             out = self.champ.record(m.score[0], m.score[1])
             self.save_progress()
+            if out.get('pens'):
+                self.say('ركلات الترجيح: ' + ar_num(out['pens'][0]) + '-' + ar_num(out['pens'][1]))
             if out.get('eliminated'):
                 self.say('خرجت من كأس الأبطال.')
             elif out.get('champion'):
@@ -3535,6 +3537,8 @@ class Game:
         elif mode == 'cup' and self.cup:
             out = self.cup.record(m.score[0], m.score[1])
             self.save_progress()
+            if out.get('pens'):
+                self.say('ركلات الترجيح: ' + ar_num(out['pens'][0]) + '-' + ar_num(out['pens'][1]))
             if out.get('eliminated'):
                 self.say('خرجت من الكأس.')
             elif out.get('champion'):
@@ -5481,6 +5485,28 @@ def selftest():
                     'champion_is_me': ch.champion == ch.my_id,
                     'ko_sizes': [len(r) for r in ch.ko],
                     'my_group_rows': len(ch.table_of(ch.group_of(ch.my_id)))}
+    # تعادل في الخروج المغلوب: لازم يتحسم بركلات ترجيح معلنة، مش بعملة مخفية
+    pen_runs = [lg.shootout(random.Random(i)) for i in range(400)]
+    out['shootout'] = {'fair': round(sum(1 for a, b in pen_runs if a > b) / len(pen_runs), 2),
+                       'no_draws': all(a != b for a, b in pen_runs)}
+    g.champ = None
+    g.open_champ()
+    ch2 = g.champ
+    drew = None
+    guard = 0
+    while guard < 12:
+        guard += 1
+        fx = ch2.next_fixture()
+        if not fx:
+            break
+        res2 = ch2.record(3, 0) if fx['stage'] == 'group' else ch2.record(1, 1)
+        if res2.get('pens'):
+            drew = res2
+            break
+    out['champ_pens'] = {'pens': drew.get('pens') if drew else None,
+                         'decided': bool(drew and (drew.get('advanced') or drew.get('eliminated')
+                                                   or drew.get('champion') is not None))}
+    g.champ = ch
     g.save_progress()
     g4 = Game()
     out['progress_reload'] = {'season': bool(g4.season), 'cup': bool(g4.cup),
