@@ -1,12 +1,12 @@
 {
-  "version": "2.9.7",
+  "version": "2.9.8",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "059aff756e455c6d3d6ff08d5ffaa1f7241712488fcd1f1121e2238cbf5f04e2",
-  "size": 62810880,
+  "sha256": "fae559470a22380981aff745ccb7ba0def76617924bc2d87b5700795f4801b5f",
+  "size": 62812505,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.7: تشكيلات 33 فريق من 35 بأسماء وأرقام لاعيبة حقيقية من جداول التشكيلات المنشورة، ومصدر كل فريق مكتوب في data/squads-sources.json. مانشستر يونايتد وباريس سان جيرمان لسه مش متأكدين واللعبة بتقول كده صريح.",
-  "notes_ar": "2.9.7: تشكيلات حقيقية لـ33 فريق مع مصدر كل فريق",
-  "notes_en": "2.9.7: real squads for 33 of 35 teams with per-club sources; Manchester United and PSG still labelled unverified",
+  "notes": "2.9.8: «بحث بالاسم» في القايمة الرئيسية: تكتب حروف من اسم أي لاعب أو نادي في كل الدوريات وتسمع بياناته ومهاراته أو تشكيلة النادي وأقوى لاعبيه.",
+  "notes_ar": "2.9.8: بحث بالاسم عن أي لاعب أو نادي",
+  "notes_en": "2.9.8: search any player or club by name and hear his numbers",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "b5133b39763de783804877debf9e57d95861ec4f112f190e4daf4ab5338575c2"
+  "patch_sha256": "9d72a37c858abe77639f274faedf0222519b80e3add9e9e1f5272170c9b3d4ed"
 }

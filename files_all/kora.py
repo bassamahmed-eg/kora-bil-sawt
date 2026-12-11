@@ -891,7 +891,8 @@ class Game:
                 'الإعدادات', 'البحث عن تحديثات', 'إحصائياتك', 'سجل الماتشات',
                 'الإنجازات', 'بلّغ عن مشكلة', 'المساعدة',
                 'تدريب', 'اختبار التمرير', 'طاقتي وإحصائيات لاعيبتي',
-                'كمّل الماتش' if self.has_live() else 'كمّل الماتش، مفيش ماتش محفوظ']
+                'كمّل الماتش' if self.has_live() else 'كمّل الماتش، مفيش ماتش محفوظ',
+                'بحث بالاسم عن لاعب أو نادي']
 
     # -- بلّغ عن مشكلة: بيكتب ملف فيه كل حاجة محتاجينها للتشخيص --
 
@@ -1357,6 +1358,8 @@ class Game:
             return self.help_topic_items()
         if self.screen == 'changelog':
             return self.changelog_rows() + ['رجوع']
+        if self.screen == 'search':
+            return self.search_rows()
         if self.screen == 'training':
             return self.training_items()
         if self.screen == 'energy':
@@ -1563,6 +1566,8 @@ class Game:
                 self.open_energy()
             elif pick == 14:
                 self.resume_live()
+            elif pick == 15:
+                self.open_search()
             else:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
             return
@@ -1582,6 +1587,12 @@ class Game:
         if scr in ('report', 'archive', 'ach'):
             if k in ('escape', 'enter'):
                 self.go('menu')
+            return
+        if scr == 'search':
+            if self.idx >= len(self.search_hits):
+                self.go('menu')
+                return
+            self.speak_search_hit()
             return
         if scr == 'training':
             if self.idx >= len(TRAIN_ROWS):
@@ -2072,6 +2083,118 @@ class Game:
         except Exception as exc:
             filelog('gamepad read failed: %r' % (exc,))
             self.pad = None
+
+
+    # ---------- البحث بالاسم ----------
+
+    def open_search(self):
+        self.screen = 'search'
+        self.query = ''
+        self.search_hits = []
+        self.idx = 0
+        self.say('بحث بالاسم. اكتب حروف من اسم اللاعب أو النادي، وبعدين إنتر تسمع بياناته.')
+        self.announce_row()
+
+    def search_type(self, ev):
+        """بنجمع الحروف اللي بيتكتبها، والمسح بالباك سبيس."""
+        try:
+            if ev.key == pygame.K_BACKSPACE:
+                self.query = self.query[:-1]
+                self.refresh_search()
+                return True
+            ch = getattr(ev, 'unicode', '') or ''
+            if ch and (ch.isalnum() or ch in ' -'):
+                if len(self.query) < 24:
+                    self.query += ch
+                self.refresh_search()
+                return True
+        except Exception:
+            return False
+        return False
+
+    def search_pool(self):
+        """كل اللاعيبة في كل الدوريات، وكل نادي، من التشكيلات المحمّلة."""
+        if getattr(self, '_pool', None) is not None:
+            return self._pool
+        pool = []
+        for lid, league in (self.squads.get('leagues') or {}).items():
+            lname = (self.leagues() and dict((a, b) for a, b in self.leagues()).get(lid)) or lid
+            for t in league.get('teams') or []:
+                team_name = t.get('name', '')
+                verified = len(t.get('players') or []) >= 11
+                pool.append({'kind': 'club', 'name': team_name, 'team': team_name,
+                             'league': lname, 'team_id': t.get('id'), 'verified': verified,
+                             'str': t.get('str', 70), 'squad': len(t.get('players') or [])})
+                for p in (t.get('players') or []) + (t.get('bench') or []):
+                    pool.append({'kind': 'player', 'name': p.get('name', ''), 'team': team_name,
+                                 'league': lname, 'team_id': t.get('id'), 'verified': verified,
+                                 'num': p.get('num', 0), 'str': p.get('str', 70),
+                                 'pos': p.get('pos', '')})
+        self._pool = pool
+        return pool
+
+    def refresh_search(self):
+        q = self.query.strip().lower()
+        pool = self.search_pool()
+        if not q:
+            self.search_hits = []
+        else:
+            hits = [x for x in pool if q in (x['name'] or '').lower()]
+            hits.sort(key=lambda x: (not (x['name'] or '').lower().startswith(q), -int(x.get('str') or 0)))
+            self.search_hits = hits[:8]
+        self.idx = 0
+        if not self.query:
+            self.say('البحث فاضي. اكتب حروف.')
+        elif not self.search_hits:
+            self.say('مفيش نتيجة لـ ' + self.query)
+        else:
+            self.say(ar_num(len(self.search_hits)) + ' نتيجة، أولها ' + self.search_hits[0]['name'])
+            self.announce_row()
+
+    def search_rows(self):
+        if not self.search_hits:
+            return ['اكتب حروف من الاسم'] if not self.query else ['مفيش نتيجة', 'رجوع']
+        rows = []
+        for h in self.search_hits:
+            if h['kind'] == 'club':
+                rows.append('نادي %s، %s' % (h['name'], h['league']))
+            else:
+                rows.append('%s، رقم %s، %s' % (h['name'], ar_num(h['num']), h['team']))
+        return rows + ['رجوع']
+
+    def speak_search_hit(self):
+        if not self.search_hits:
+            self.say('اكتب حروف من الاسم الأول.')
+            return
+        h = self.search_hits[min(self.idx, len(self.search_hits) - 1)]
+        if h['kind'] == 'club':
+            self.say('نادي %s، في %s، تقييم الفريق %s.' % (h['name'], h['league'], ar_num(h['str'])))
+            if not h['verified']:
+                self.say('تشكيلة الفريق ده لسه مش متأكدة.')
+                return
+            team = None
+            for league in (self.squads.get('leagues') or {}).values():
+                for t in league.get('teams') or []:
+                    if t.get('id') == h['team_id'] and len(t.get('players') or []) >= 11:
+                        team = t
+                        break
+                if team:
+                    break
+            squad = (team or {}).get('players') or []
+            best = sorted(squad, key=lambda p: -int(p.get('str') or 0))[:3]
+            self.say('أقوى تلاتة: ' + '، '.join(
+                '%s %s' % (p.get('name', ''), ar_num(p.get('str', 0))) for p in best) + '.')
+            self.say('عدد لاعيبة التشكيلة ' + ar_num(len(squad)) + '.')
+        else:
+            role = 'GK' if h.get('num') == 1 else 'MID'
+            attrs = sim.attributes_for(h.get('str', 70), role)
+            self.say('%s، رقم %s، %s، في %s، تقييمه %s.' % (
+                h['name'], ar_num(h['num']), h['team'], h['league'], ar_num(h['str'])))
+            self.say('سرعة %s، تسديد %s، تمرير %s، قطع %s، تحمل %s.' % (
+                ar_num(attrs['pace']), ar_num(attrs['shoot']), ar_num(attrs['pass']),
+                ar_num(attrs['tackle']), ar_num(attrs['stam'])))
+            if not h['verified']:
+                self.say('تشكيلة الفريق ده لسه مش متأكدة.')
 
     # ---------- المساعدة وآخر التحديثات ----------
 
@@ -2908,7 +3031,7 @@ class Game:
                 self.announce_row()
             elif self.screen == 'help_topic':
                 self.go('help')
-            elif self.screen in ('training', 'energy'):
+            elif self.screen in ('training', 'energy', 'search'):
                 self.go('menu')
             elif self.screen in ('help', 'changelog'):
                 self.go('settings' if self.screen == 'changelog' else 'menu')
@@ -3165,6 +3288,17 @@ def selftest():
     out['captain_label'] = g.captain_label()
     out['pad_present'] = bool(g.pad)
     out['menu_rows'] = len(g.menu_items())
+    g.open_search(); out['search_screen'] = g.screen
+    g.query = 'محمد'
+    g.refresh_search()
+    out['search_hits'] = len(g.search_hits)
+    if g.search_hits:
+        g.idx = 0; g.speak_search_hit(); out['search_said'] = g.spk.last
+    g.query = 'ريال'; g.refresh_search(); out['search_club_hits'] = len(g.search_hits)
+    if g.search_hits:
+        g.idx = 0; g.speak_search_hit(); out['search_club_said'] = g.spk.last
+    g.query = 'zzzz'; g.refresh_search(); out['search_empty'] = g.search_rows()[0]
+    g.go('menu')
     out['verified_eg_teams'] = [g.squad_is_verified(t) for t in g.league_teams('eg')]
     out['team_labels'] = [g.team_label(t) for t in g.league_teams('en')][:2]
     out['comm_voice_default'] = g.settings.get('comm_voice', 'auto')
@@ -3583,6 +3717,8 @@ def main():
             elif ev.type == pygame.KEYDOWN:
                 if getattr(g, 'key_wait', False):
                     g.bind_key(ev.key)
+                    continue
+                if getattr(g, 'screen', '') == 'search' and g.search_type(ev):
                     continue
                 k = g.action_for(ev.key)
                 if k:
