@@ -1,5 +1,5 @@
 {
- "version": "2.9.35",
+ "version": "2.9.36",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 21145,
-   "sha256": "c352f31394254e139f8945e4126024b4ed6772db5cd6359d126475b8ad01a37d",
+   "size": 21508,
+   "sha256": "6942e08d075c1dc4670f2f00252d6246ee0d2afb63b38f6b1141042f88acd655",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -10271,14 +10271,14 @@
   },
   {
    "path": "sounds/CREDITS.txt",
-   "size": 5719,
-   "sha256": "210fc783147be9c7793c2861fddee0f603324d47d36c072a4e19925ab0362ff4",
+   "size": 7246,
+   "sha256": "bdf4cc6badfc47c7756ad1b5008c8cbdeb9398d14fb17608a0140f21e3e4c253",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/CREDITS.txt"
   },
   {
    "path": "sounds/INVENTORY.txt",
-   "size": 2184,
-   "sha256": "2566d1ec01d21e24d7ab70369ff62112a2410ceb7124f65955b7a3788293ca62",
+   "size": 2311,
+   "sha256": "14510862da869f377c3ab32570841b9f6f99542ba50c84b88847caf3cf837e52",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/INVENTORY.txt"
   },
   {
@@ -10583,32 +10583,32 @@
   },
   {
    "path": "sounds/kick.wav",
-   "size": 182478,
-   "sha256": "e3604e5bba20f46be9cb89512a5fc14bc0725034f0c5012bcefc431b78ac54a8",
+   "size": 96078,
+   "sha256": "0920d79ff9d0ec6c754fc9472f7213206afcd7ea209b446e44a4280bbf2450c5",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/kick.wav"
   },
   {
    "path": "sounds/kick_1.wav",
-   "size": 182444,
-   "sha256": "8062a342bc265894a4f2e483938a123e73a489a0cd18c6112d6f81fa5aa93456",
+   "size": 149582,
+   "sha256": "d6b5acdaa0b590956dd8cdfaddc8e6f1a6769093c22e44725d67080a8736ee6d",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/kick_1.wav"
   },
   {
    "path": "sounds/kick_2.wav",
-   "size": 182444,
-   "sha256": "4a4596bd368671ce9b4b7a18651d4838557166961d95630a54ffc69c8fc8fab7",
+   "size": 281174,
+   "sha256": "255441dda9b2fff6b1dfe82bc85047da5ce4b3fea65a0d18c0a554fb7e64de13",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/kick_2.wav"
   },
   {
    "path": "sounds/kick_3.wav",
-   "size": 182444,
-   "sha256": "f49da5595f78f691201f8544d43725a20ed5ceb40447cb42cf3f2fec42e39327",
+   "size": 400330,
+   "sha256": "f4e12f7c274a16df75f465774bab63a1845b1d5b36dbe4f857f089f1229d488b",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/kick_3.wav"
   },
   {
    "path": "sounds/kick_4.wav",
-   "size": 182444,
-   "sha256": "19cdab026b42a1d663f55c6025fb3cdafe0112bda54a6759cb6b31e5cf5c5269",
+   "size": 567486,
+   "sha256": "d56123fb7451632f601fae8ae52a0d2a821e4bbf4342d1f988b6f7fcc91613df",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/kick_4.wav"
   },
   {
@@ -10746,7 +10746,7 @@
   {
    "path": "version.txt",
    "size": 7,
-   "sha256": "68cf92d81f8e5500062011dab858785dbe268b8161222c941f76f638e4fa9c0b",
+   "sha256": "5c7d22948c578aa94be4930670e02e6e965b7d404bb20497c3dbccf8a0ca2f85",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   }
  ]

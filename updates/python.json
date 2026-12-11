@@ -1,12 +1,12 @@
 {
- "version": "2.9.35",
+ "version": "2.9.36",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "86fbc92860942041928e20677c29bd74e5db8e842d3268817e2ea4741ef41fd0",
- "size": 71744127,
+ "sha256": "9367b91856a8b73dacc434809b08503156999c0e6d9d55d3393f0e9b769bc21c",
+ "size": 71707246,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.35: أصوات اللاعب في sounds\\custom بقت تظهر كمرشح لكل نوع صوت وتنفع مكان أي صوت في اللعبة.",
- "notes_ar": "2.9.35: مكتبة أصواتك الخاصة",
- "notes_en": "2.9.35: custom sounds folder assignable to any sound",
+ "notes": "2.9.36: خمس تسجيلات CC0 حقيقية لضربات الكورة مكان الخمس المشتقة. الجرد ٢٧ حقيقي من ٧٤.",
+ "notes_ar": "2.9.36: ضربات كورة حقيقية",
+ "notes_en": "2.9.36: five real CC0 ball-kick recordings; inventory 27 of 74",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "f79766222138561498b49c27b501677705d2210211b2e404cd6b4fe026e9f0a1"
+ "patch_sha256": "7cf937331dd7e342d73dbf2966cbaa89ddce3df167106e98d04bcda8c3e7769f"
 }
