@@ -10,6 +10,7 @@ import json
 import math
 import time
 import random
+import zlib
 import threading
 import platform
 import traceback
@@ -2069,6 +2070,69 @@ class Game:
         self.idx = 0
         self.announce_row()
 
+    # أصوات جمهور حقيقية مسجّلة، وكل فريق بياخد واحدة ثابتة من اسمه
+    FAN_CHANTS = ('crowd_cheer_1', 'crowd_roar_2', 'crowd_roar_3', 'crowd_3',
+                  'crowd_roar_5', 'crowd_cheer', 'crowd_5', 'crowd_roar_6')
+    FAN_OOOH = ('crowd_groan_2', 'crowd_groan_4', 'crowd_groan_6', 'crowd_4')
+
+    def fans_sound(self, m, side, kind='chant'):
+        name = (m.names[side] if side < len(getattr(m, 'names', [])) else '') or ''
+        fam = self.FAN_CHANTS if kind == 'chant' else self.FAN_OOOH
+        have = [x for x in fam if x in getattr(self.sfx, 'sounds', {})]
+        if not have:
+            have = ['crowd_2'] if 'crowd_2' in getattr(self.sfx, 'sounds', {}) else ['crowd_1']
+        return have[zlib.crc32(name.encode('utf-8')) % len(have)]
+
+    def _fans_side_pan(self, side):
+        # جمهور فريقك ناحية المرمى اللي بتهجم عليه
+        return 0.5 * self.pan_sign() * (1.0 if side == 0 else -1.0)
+
+    def _team_fans(self, dt, m):
+        st = getattr(self, 'fans_state', None)
+        if st is None or st.get('match') is not m:
+            st = self.fans_state = {'match': m, 'scores': list(m.score),
+                                    'third': {0: False, 1: False}, 'kick': False,
+                                    'cool': 0.0, 'events': []}
+        crowd = self.settings.get('crowd', 0.6)
+        st['cool'] = max(0.0, st['cool'] - dt)
+        # بداية الماتش: كل جمهور بيعمل صوته
+        if not st['kick'] and m.clock > 0.2:
+            st['kick'] = True
+            for side in (0, 1):
+                snd = self.fans_sound(m, side)
+                self.sfx.play(snd, self._fans_side_pan(side), 0.40 * crowd)
+                st['events'].append(('kickoff', side, snd))
+        # جون: جمهور اللي سجل بيعمل صوته
+        if list(m.score) != st['scores']:
+            for side in (0, 1):
+                if m.score[side] > st['scores'][side]:
+                    snd = self.fans_sound(m, side)
+                    self.sfx.play(snd, self._fans_side_pan(side), 0.55 * crowd)
+                    st['events'].append(('goal', side, snd))
+            st['scores'] = list(m.score)
+        # دخول التلث الأخير: جمهور صاحب الكورة بيعلى بصوته هو
+        gx = getattr(m, 'my_goal_x', -sim.HALF_X)
+        att = {0: (1.0 if gx < 0 else -1.0), 1: (-1.0 if gx < 0 else 1.0)}
+        owner = m.ball.get('owner')
+        side = getattr(owner, 'side', None)
+        if side in (0, 1) and st['cool'] <= 0.0:
+            x = m.ball['x']
+            in_third = (x * att[side]) > sim.HALF_X * 0.62
+            if in_third and not st['third'][side]:
+                st['third'][side] = True
+                st['cool'] = 3.0
+                snd = self.fans_sound(m, side)
+                self.sfx.play(snd, self._fans_side_pan(side), 0.34 * crowd)
+                st['events'].append(('third', side, snd))
+            elif not in_third:
+                st['third'][side] = False
+        else:
+            for k in (0, 1):
+                if st['third'][k]:
+                    x = m.ball['x']
+                    if (x * att[k]) <= sim.HALF_X * 0.62:
+                        st['third'][k] = False
+
     def open_halftime(self):
         """قايمة نص الماتش: زي أي ماتش حقيقي، بتوقف اللعب وتسألك قبل الشوط التاني."""
         self.screen = 'halftime'
@@ -2799,6 +2863,9 @@ class Game:
                 boost *= 1.12
             self.sfx.play('crowd_2_wide', m.ball['y'] * self.pan_sign() / 34.0 * 0.35,
                           0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox) * boost)
+        # هوية صوت لكل فريق: جمهور فريقك ليه صوته هو، وجمهور الخصم ليه صوته
+        if self.settings['crowd'] > 0.02 and not weak:
+            self._team_fans(dt, m)
         # نص الماتش: صافرة وجمهور لكل حد، والكلام على قد إعداداته
         if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
             self.half_said = True
@@ -6366,6 +6433,37 @@ def selftest():
                       'narrator': g2.spk.describe()}
     g2.spk.close()
     g.spk.close()
+    # هوية صوت لكل فريق: كل فريق ليه جمهور بصوته، وبيسمع جوه المرمى وفي التلث الأخير
+    try:
+        g.start_match()
+        g.screen = 'match'
+        m = g.match
+        g.fans_state = None
+        for _ in range(300):
+            g.update(1 / 60.0)
+        ev = list(g.fans_state['events'])
+        out['fans_kickoff'] = [e for e in ev if e[0] == 'kickoff']
+        out['fans_kickoff_both'] = len([e for e in ev if e[0] == 'kickoff']) >= 2
+        out['fans_two_teams'] = [g.fans_sound(m, 0), g.fans_sound(m, 1)]
+        out['fans_distinct'] = out['fans_two_teams'][0] != out['fans_two_teams'][1]
+        out['fans_stable'] = g.fans_sound(m, 0) == g.fans_sound(m, 0)
+        att = 1.0 if m.my_goal_x < 0 else -1.0
+        me = m.controlled_player()
+        m.ball['owner'] = me
+        me.x = att * sim.HALF_X * 0.8
+        me.y = 0.0
+        m.ball['x'] = me.x
+        m.ball['y'] = 0.0
+        g.fans_state['cool'] = 0.0
+        for _ in range(6):
+            g.update(1 / 60.0)
+        third = [e for e in g.fans_state['events'] if e[0] == 'third']
+        out['fans_third'] = third
+        out['fans_third_uses_my_voice'] = bool(third) and third[-1][2] == g.fans_sound(m, 0)
+        out['fans_pan'] = [round(g._fans_side_pan(0), 2), round(g._fans_side_pan(1), 2)]
+        out['fans_pan_opposite'] = out['fans_pan'][0] == -out['fans_pan'][1]
+    except Exception as exc:
+        out['fans_error'] = repr(exc)
     print(json.dumps(out, ensure_ascii=False))
 
 
