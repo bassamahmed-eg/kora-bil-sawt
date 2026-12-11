@@ -1,12 +1,10 @@
-Live now: 2.9.68. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 761dfef88eb58226d064a4fd54a5b2b2b1107c3900265f6616afa9da44ff40ea, 79,006,519 bytes. Patch sha256 2ebcf8a3c5dfd2467b4cd93abd4b51c503752c96c670dbd239815d89a0e428b4, 70,773 bytes.
+Live now: 2.9.69. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 6c6193042e31964f645eea061df2530162ff526f516355295fa497245e388e29, 79,006,799 bytes. Patch sha256 1904b0e0645fc5bf4d31912b4b27622aaabf97befc61ef817e3b8ff03e8e81a7, 71,062 bytes.
 
-Shortcuts, continued (his top priority):
-- 2.9.67: every key rebindable including the four movement keys, keys stored as the key itself so F-keys, keypad and numbers all bind, and a swap instead of a reset when two actions want the same key.
-- 2.9.68: a "reset all keys to defaults" row in «الأزرار», and a new check that presses each of the 20 action keys in a live match and confirms something actually happens - 20 of 20 respond, with the two by-design exceptions (sprint only matters while moving, switching needs the ball free) measured the right way.
+2.9.69 - switching player with the key now says who you took: "مروان عطية، رقم ١٣" on top of the panning tone, and stays silent when the speech setting is off. Before, a blind player only got the tone and had to press the position key to learn who he was.
 
-The 20 keys that all respond: movement in four directions, pass, cross, shoot, sprint, dribble, keeper out, switch player, stop speech, statistics, help, speech amount, ball position, quick substitution, check for updates, my position, read shortcuts, replay last attack.
+Also re-measured the covering-defender idea with the fix from 2.9.60 (every trial now uses fresh randomness). With that fixed, 60 realistic passes: 0 broken by the defence without the cover, 1 broken with it. So the earlier "no effect" reading was measured on a broken harness and the conclusion still holds: not shipping it.
 
-Selftest 261 checks, feature_check 43 checks, all pass.
+Selftest 263 checks, feature_check 43 checks, all pass.
 
 Delivery to you is still broken ("object not found" on every send). This report is in REPORT.md and outbox/.
