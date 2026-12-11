@@ -867,6 +867,17 @@ class Game:
         league = self.squads.get('leagues', {}).get(lid, {})
         return league.get('teams', [])
 
+    @staticmethod
+    def squad_is_verified(team):
+        """الفريق عنده تشكيلة بأسماء حقيقية؟ الفرق اللي لسه مش متأكدة بتتقال صريحة."""
+        return len((team or {}).get('players') or []) >= 11
+
+    def team_label(self, team):
+        name = L.club((team or {}).get('name', ''))
+        if self.squad_is_verified(team):
+            return name
+        return name + '، التشكيلة مش متأكدة'
+
     def team_obj(self):
         teams = self.league_teams()
         if not teams:
@@ -1328,9 +1339,9 @@ class Game:
         if self.screen == 'league':
             return [n for _, n in self.leagues()]
         if self.screen == 'team':
-            return [L.club(t['name']) for t in self.league_teams()]
+            return [self.team_label(t) for t in self.league_teams()]
         if self.screen == 'opp':
-            names = [L.club(t['name']) for t in self.league_teams()]
+            names = [self.team_label(t) for t in self.league_teams()]
             return [n for i, n in enumerate(names) if i != self.team]
         if self.screen == 'settings':
             return self.settings_items()
@@ -1746,6 +1757,14 @@ class Game:
         if self.settings['crowd'] > 0.02:
             self.sfx.play('crowd_wide', 0.0, 0.35 * self.settings['crowd'])
         self.say('اللاعبين بيدخلوا الملعب. %s قصاد %s.' % (self.match.names[0], self.match.names[1]))
+        missing = []
+        if not self.squad_is_verified(team):
+            missing.append(self.match.names[0])
+        if not self.squad_is_verified(opp):
+            missing.append(self.match.names[1])
+        if missing:
+            self.say('تشكيلة %s لسه مش متأكدة في النسخة دي، أسماء اللاعيبة تقديرية مش حقيقية.' %
+                     ' و'.join(missing))
         self.half_said = False
         self.comm_gap = 12.0
         self.set_bed()
@@ -3140,6 +3159,8 @@ def selftest():
     out['captain_label'] = g.captain_label()
     out['pad_present'] = bool(g.pad)
     out['menu_rows'] = len(g.menu_items())
+    out['verified_eg_teams'] = [g.squad_is_verified(t) for t in g.league_teams('eg')]
+    out['team_labels'] = [g.team_label(t) for t in g.league_teams('en')][:2]
     out['comm_voice_default'] = g.settings.get('comm_voice', 'auto')
     probe = g.commentator_probe(force=True)
     out['comm_probe'] = {k: probe.get(k) for k in ('ok', 'seconds', 'peak', 'backend', 'error')}

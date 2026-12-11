@@ -1,12 +1,12 @@
 {
-  "version": "2.9.5",
+  "version": "2.9.6",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "cbf52fdd13f7b2915ad32acbf934b3b2f624cf215831a0a8404bc2d2633f3306",
-  "size": 62803579,
+  "sha256": "f3bb4beecc86da64663507dbcfc44c256368e9671a2375ec3b33fc6dd025bcc8",
+  "size": 62803985,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.5: تدريب حر بعدد مدافعين تختاره، اختبار تمرير عشر تمريرات، وكل لاعب بقى عنده مهارات مفصّلة وطاقة بتأثر على لعبه، وإصابات، وحفظ الماتش والرجوع له، واختيار الملعب وليل/نهار، وتنبيه النتيجة، ومساعدة التمرير، وكابتن الفريق، ويد التحكم، وأصواتك الخاصة.",
-  "notes_ar": "2.9.5: تدريب واختبار تمرير، مهارات وطاقة لكل لاعب، حفظ الماتش، الملعب والليل، تنبيه النتيجة، مساعدة التمرير، الكابتن، يد التحكم، وأصواتك",
-  "notes_en": "2.9.5: training and pass test, per-player skills and energy, mid-match save, stadium and night, score alert, pass assist, captain, gamepad, own sounds",
+  "notes": "2.9.6: الفرق اللي تشكيلتها لسه مش متأكدة اللعبة بتقول عليها صريح في اختيار الفريق وفي بداية الماتش، بدل ما تعرض أسماء تقديرية كأنها حقيقية.",
+  "notes_ar": "2.9.6: تحذير صريح للفرق اللي تشكيلتها مش متأكدة",
+  "notes_en": "2.9.6: unverified squads are labelled out loud instead of showing placeholder names as real",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "f4f4993aec17e8a3a87d3fa088fa2c576cb5899e0d2ad129986ad51f9726825e"
+  "patch_sha256": "09999938e70347da41d157dc2d4ccc57fc1bf17931eb458207c69c790ec37639"
 }
