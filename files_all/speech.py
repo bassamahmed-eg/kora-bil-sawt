@@ -588,6 +588,38 @@ class SapiCom:
         self.ok = False
 
 
+def _measure_wav(path):
+    """طول الملف ومستواه، من غير أي مكتبة صوتية خارجية."""
+    import wave
+    import struct
+    with wave.open(path, 'rb') as wf:
+        frames = wf.getnframes()
+        rate = wf.getframerate() or 1
+        width = wf.getsampwidth()
+        raw = wf.readframes(frames)
+    seconds = frames / float(rate)
+    peak = 0
+    total = 0.0
+    count = 0
+    if width == 2:
+        for (v,) in struct.iter_unpack('<h', raw[:len(raw) - (len(raw) % 2)]):
+            a = v if v >= 0 else -v
+            if a > peak:
+                peak = a
+            total += float(v) * v
+            count += 1
+    elif width == 1:
+        for (v,) in struct.iter_unpack('<B', raw):
+            v = v - 128
+            a = v if v >= 0 else -v
+            if a > peak:
+                peak = a
+            total += float(v) * v
+            count += 1
+    rms = (total / count) ** 0.5 if count else 0.0
+    return {'seconds': round(seconds, 2), 'peak': int(peak), 'rms': round(rms, 1)}
+
+
 class Commentator:
     """المعلق: طبقة صوت لوحدها، مش قارئ الشاشة، وبمستوى صوت مستقل.
 
@@ -631,6 +663,7 @@ class Commentator:
 
     def set_rate(self, rate):
         """سرعة كلام المعلق لوحده، من -2 لـ +2."""
+        self.rate = int(max(-2, min(2, rate)))
         try:
             self.com.set_rate(int(max(-2, min(2, rate))))
             if self.ps is not None:
@@ -664,6 +697,89 @@ class Commentator:
         return 'مقفول (باورشل مش راضي يشتغل)'
         return 'مقفول'
 
+
+    # ---------- التعليق عن طريق مكسر اللعبة ----------
+
+    def render_to_wav(self, text, path=None):
+        """بيسجّل الجملة بصوت ويندوز في ملف WAV ويرجّع مساره.
+
+        ليه: الكلام المباشر من SAPI بيروح لجهاز الصوت الافتراضي، وساعات
+        المكسر بيبقى ماسك الجهاز فيطلع صامت. التسجيل في ملف وتشغيله
+        بالمكسر بيخلي التعليق يمشي على نفس مسار الأصوات اللي بيسمعها.
+        """
+        if not sys.platform.startswith('win'):
+            return None
+        try:
+            import comtypes.client
+        except Exception as exc:
+            log('comm render: no comtypes %r' % (exc,))
+            return None
+        path = path or os.path.join(os.environ.get('TEMP', '.'), 'kora-comm-line.wav')
+        try:
+            if os.path.exists(path):
+                os.remove(path)
+        except Exception:
+            pass
+        stream = None
+        try:
+            voice = comtypes.client.CreateObject('SAPI.SpVoice')
+            stream = comtypes.client.CreateObject('SAPI.SpFileStream')
+            try:
+                stream.Open(path, 3, False)
+            except Exception:
+                stream.Open(path, 3)
+            voice.AudioOutputStream = stream
+            try:
+                voice.Volume = 100
+                voice.Rate = int(max(-2, min(2, getattr(self, 'rate', 0))))
+            except Exception:
+                pass
+            try:
+                self._pick_voice_on(voice)
+            except Exception:
+                pass
+            voice.Speak(str(text), 0)
+            try:
+                stream.Close()
+            except Exception:
+                pass
+            stream = None
+        except Exception as exc:
+            log('comm render failed %r' % (exc,))
+            return None
+        finally:
+            try:
+                if stream is not None:
+                    stream.Close()
+            except Exception:
+                pass
+        try:
+            info = _measure_wav(path)
+        except Exception:
+            info = {}
+        if info and (info.get('peak', 0) < 300 or info.get('seconds', 0) < 0.15):
+            log('comm render: file looks silent %r' % (info,))
+            return None
+        self.last_render = info
+        return path
+
+    def _pick_voice_on(self, voice):
+        """بيختار نفس صوت المعلق المختار للكلام المباشر."""
+        want = (self.language or 'ar')[:2].lower()
+        try:
+            voices = voice.GetVoices()
+        except Exception:
+            return
+        for i in range(getattr(voices, 'Count', 0)):
+            tok = voices.Item(i)
+            try:
+                desc = tok.GetDescription()
+            except Exception:
+                desc = ''
+            low = desc.lower()
+            if want in low or (want == 'ar' and ('arab' in low or 'ar-' in low)):
+                voice.Voice = tok
+                return
 
     # ---------- قياس حقيقي لصوت المعلق ----------
     def render_check(self, text='ده صوت المعلق جوه اللعبة.'):
@@ -733,37 +849,6 @@ class Commentator:
         out['ok'] = bool(out['seconds'] >= 0.4 and out['peak'] > 400)
         return out
 
-
-def _measure_wav(path):
-    """طول الملف ومستواه، من غير أي مكتبة صوتية خارجية."""
-    import wave
-    import struct
-    with wave.open(path, 'rb') as wf:
-        frames = wf.getnframes()
-        rate = wf.getframerate() or 1
-        width = wf.getsampwidth()
-        raw = wf.readframes(frames)
-    seconds = frames / float(rate)
-    peak = 0
-    total = 0.0
-    count = 0
-    if width == 2:
-        for (v,) in struct.iter_unpack('<h', raw[:len(raw) - (len(raw) % 2)]):
-            a = v if v >= 0 else -v
-            if a > peak:
-                peak = a
-            total += float(v) * v
-            count += 1
-    elif width == 1:
-        for (v,) in struct.iter_unpack('<B', raw):
-            v = v - 128
-            a = v if v >= 0 else -v
-            if a > peak:
-                peak = a
-            total += float(v) * v
-            count += 1
-    rms = (total / count) ** 0.5 if count else 0.0
-    return {'seconds': round(seconds, 2), 'peak': int(peak), 'rms': round(rms, 1)}
 
     def close(self):
         self.com.close()

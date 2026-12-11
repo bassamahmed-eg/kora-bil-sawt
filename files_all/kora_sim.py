@@ -281,7 +281,7 @@ class Match:
         last = max(defenders)
         return target.x > last + 0.6
 
-    def do_shoot(self):
+    def do_shoot(self, high=False):
         if self.phase != 'play' or not self._ready('shoot', 0.45):
             return None
         b = self.ball
@@ -295,14 +295,40 @@ class Match:
         dy = goal_y - src.y
         d = math.hypot(dx, dy)
         b['owner'] = None
-        b['vx'] = dx / d * 36.0
-        b['vy'] = dy / d * 36.0
+        power = 46.0 if high else 34.0
+        b['vx'] = dx / d * power
+        b['vy'] = dy / d * power
         b['x'], b['y'] = src.x, src.y
         self.stats['shots'][0] += 1
         src.stat['shots'] += 1
         self.last_touch = src
         self.kick_cool = 0.35
         return True
+
+    def do_throw(self):
+        """رمية: كورة قصيرة سريعة لقدام، من غير ما ترفع."""
+        if self.phase != 'play' or not self._ready('pass', 0.3):
+            return None
+        b = self.ball
+        if b['owner'] is None or b['owner'].side != 0:
+            return None
+        src = b['owner']
+        mates = [p for p in self.players[0] if p is not src and p.x > src.x - 6.0]
+        mates.sort(key=lambda p: (p.x - src.x) - abs(p.y - src.y) * 0.4, reverse=True)
+        target = mates[0] if mates else None
+        if not target:
+            return None
+        d = math.hypot(target.x - src.x, target.y - src.y) or 1
+        b['owner'] = None
+        b['vx'] = (target.x - src.x) / d * 17.0
+        b['vy'] = (target.y - src.y) / d * 17.0
+        b['x'], b['y'] = src.x, src.y
+        self.stats['passes'][0] += 1
+        src.stat['passes'] += 1
+        self.pass_from = src
+        self.last_touch = src
+        self.kick_cool = 0.3
+        return target
 
     def do_tackle(self):
         if self.phase != 'play' or not self._ready('tackle', 0.5):

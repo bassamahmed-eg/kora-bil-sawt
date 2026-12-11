@@ -683,7 +683,11 @@ class Game:
         self.spk.say(L.tr(text))
 
     def comm_speak(self, text, mode=None):
-        """بيتكلم بصوت المعلق لو ده اللي مضبوط ومقاس إنه شغال."""
+        """التعليق عن طريق مكسر اللعبة: نسجّل الجملة بصوت المعلق ونشغّلها كصوت.
+
+        المكسر هو نفس المسار اللي بيوصّل صوت الجمهور والكورة، فاللي بيتقال
+        بيتسمع فعلاً، وبصوت المعلق المختار ومستواه.
+        """
         mode = mode or self.settings.get('comm_voice', 'auto')
         if mode == 'reader':
             return False
@@ -691,11 +695,52 @@ class Game:
             return False
         if mode == 'auto' and not self.comm_voice_usable():
             return False
+        line = L.tr(text)
+        snd = self.comm_mix_sound(line)
+        if snd is not None:
+            try:
+                ch = snd.play()
+                if ch is not None:
+                    v = max(0.0, min(1.0, self.settings.get('vol_comm', 0.8) * self.sfx.vol))
+                    ch.set_volume(v, v)
+                    self.comm_lines_played = getattr(self, 'comm_lines_played', 0) + 1
+                    return True
+            except Exception as exc:
+                filelog('comm mix play failed: %r' % (exc,))
+        # لو التسجيل فشل، بنتكلم مباشرة بدل ما نسكت
         try:
-            return bool(self.comm.say(L.tr(text)))
+            return bool(self.comm.say(line))
         except Exception as exc:
             filelog('commentator say failed: %r' % (exc,))
             return False
+
+    def comm_mix_sound(self, line):
+        """نسجّل الجملة مرة واحدة ونحفظها كصوت في المكسر."""
+        cache = getattr(self, 'comm_cache', None)
+        if cache is None:
+            cache = self.comm_cache = {}
+        if line in cache:
+            return cache[line]
+        try:
+            path = self.comm.render_to_wav(line)
+        except Exception as exc:
+            filelog('comm render failed: %r' % (exc,))
+            return None
+        if not path:
+            filelog('comm render produced nothing for: %s' % line[:40])
+            return None
+        try:
+            snd = pygame.mixer.Sound(path)
+        except Exception as exc:
+            filelog('comm sound load failed: %r' % (exc,))
+            return None
+        if len(cache) > 60:
+            cache.clear()
+        cache[line] = snd
+        info = getattr(self.comm, 'last_render', {}) or {}
+        filelog('comm mix ready: %.2fs peak %s rms %s' % (
+            float(info.get('seconds') or 0), info.get('peak'), info.get('rms')))
+        return snd
 
     def say_ref(self, text):
         """الحكم: بيتقال دايماً، بصوت المعلق لو شغال، وإلا بقارئ الشاشة."""
@@ -733,6 +778,17 @@ class Game:
         self.say('دلوقتي الشمال.')
         self.pending_test = 1
         self.test_at = time.time() + 0.9
+
+    def check_install_place(self):
+        """لو اللعبة شغالة من جوه مجلد تحديث، بنقولها صريح بدل ما الإعدادات تتفرّق."""
+        parts = BASE.replace('\\', '/').split('/')
+        nested = any('KoraBilSawt-update' in p for p in parts[:-1])
+        self.install_nested = nested
+        if nested:
+            filelog('install is nested inside an update folder: %s' % BASE)
+            self.say('ملاحظة: اللعبة شغالة من جوه مجلد التحديث، مش من فولدرها الأصلي.')
+            self.say('الإعدادات والتقدم هنا منفصلين عن النسخة التانية. انقل فولدر KoraBilSawt لمكانه الصح مرة واحدة، وبعد كده التحديثات هتنزل مكانها.')
+        return nested
 
     def startup_voice(self):
         """بنتأكد إن فيه صوت فعلاً قبل أي حاجة. لو مفيش، بنحاول تاني بصوت اللعبة وبنكتب السبب."""
@@ -1192,7 +1248,7 @@ class Game:
                  ('cue_my', 'تنبيه لاعيبتي'), ('cue_opp', 'تنبيه لاعيبة الخصم'),
                  ('offside', 'صوت التسلل'), ('corner', 'صوت الكورنر'),
                  ('throwin', 'صوت الرمية الجانبية'), ('goalkick', 'صوت ضربة المرمى'),
-                 ('ball', 'صوت حركة الكورة')]
+                 ('step', 'صوت الخطوات والحركة'), ('ball', 'صوت حركة الكورة')]
 
     def sfx_families(self):
         """الأصوات الموجودة فعلاً في الفولدر، بترتيب ثابت."""
@@ -1859,6 +1915,22 @@ class Game:
         m = self.match
         if self.held != (0, 0):
             m.move(self.held[0], self.held[1], dt)
+            self.step_cool = getattr(self, 'step_cool', 0.0) - dt
+            if self.step_cool <= 0.0 and ('step' in self.sfx.sounds or 'step' in self.sfx.families):
+                # خطوة كل قد إيه: أسرع لما يجري، وأهدى لما يبقى تعبان
+                p = m.controlled_player()
+                rate = 0.26 + (1.0 - max(0.0, p.energy)) * 0.18
+                self.step_cool = max(0.16, min(0.6, rate))
+                dx, dy = self.held
+                pan = 0.75 * dx if dx else 0.0
+                vol = 0.30 + 0.25 * max(0.0, min(1.0, p.energy))
+                self.sfx.play('step', pan, vol)
+                if dy < 0:
+                    # لورا: نقرة واطية مع الخطوة، عشان اتجاه الحركة يبان
+                    self.tones.thud(pan, 0.35)
+                elif dy > 0 and ('step' in self.sfx.sounds or 'step' in self.sfx.families):
+                    # لقدام: خطوة أخف شوية وباينة
+                    self.sfx.play('step', pan, vol * 0.8)
         if self.pad:
             self.pad_input(dt)
         if m.skill and not getattr(self, 'skill_said', False) and m.stats['passes'][0] >= 10:
@@ -2514,8 +2586,16 @@ class Game:
         line = 'ده صوت المعلق جوه اللعبة، منفصل عن قارئ الشاشة.'
         if ok:
             self.say('صوت المعلق طلع كلام حقيقي، طوله ' + ar_num(res.get('seconds', 0)) + ' ثانية.')
-            self.say('دلوقتي هتسمع الجملة بصوت المعلق. لو سمعتها يبقى الصوتين منفصلين.')
-            self.comm.say(line)
+            snd = self.comm_mix_sound(line)
+            if snd is not None:
+                ch = snd.play()
+                if ch is not None:
+                    v = max(0.0, min(1.0, self.settings.get('vol_comm', 0.8)))
+                    ch.set_volume(v, v)
+                self.say('دلوقتي الجملة دي بتتسمع من مكسر اللعبة نفسه، نفس مسار صوت الجمهور.')
+            else:
+                self.comm.say(line)
+                self.say('التسجيل فشل، فبجرب الكلام المباشر.')
         else:
             self.say('صوت المعلق مش بيطلّع صوت على الجهاز ده.')
             self.say('التعليق هيشتغل بصوت قارئ الشاشة، والقياس مسجل في ملف التقرير.')
@@ -3272,12 +3352,18 @@ class Game:
                 dx = 1 if k == 'right' else (-1 if k == 'left' else 0)
                 dy = 1 if k == 'down' else (-1 if k == 'up' else 0)
                 self.held = (dx, dy)
-            elif k == 'space':
+            elif k in ('space', 'pass'):
                 m.do_pass()
                 self.sfx.play('kick', 0.0, 0.7)
+            elif k == 'throw':
+                if m.do_throw():
+                    self.sfx.play('kick', 0.0, 0.6)
             elif k == 'shoot':
                 if m.do_shoot():
-                    self.sfx.play('kick', 0.0, 0.95)
+                    self.sfx.play('kick', 0.0, 0.85)
+            elif k == 'shoot_high':
+                if m.do_shoot(high=True):
+                    self.sfx.play('kick', 0.0, 1.0)
             elif k == 'tackle':
                 if m.do_tackle():
                     self.sfx.play('kick', 0.0, 0.6)
@@ -3352,8 +3438,7 @@ class Game:
 KEYMAP = {
     pygame.K_UP: 'up', pygame.K_DOWN: 'down', pygame.K_LEFT: 'left', pygame.K_RIGHT: 'right',
     pygame.K_RETURN: 'enter', pygame.K_KP_ENTER: 'enter', pygame.K_SPACE: 'space',
-    pygame.K_ESCAPE: 'escape', pygame.K_w: 'up', pygame.K_s: 'down', pygame.K_a: 'left',
-    pygame.K_d: 'right', pygame.K_x: 'shoot', pygame.K_c: 'tackle',
+    pygame.K_ESCAPE: 'escape',
     pygame.K_q: 'stop', pygame.K_i: 'info', pygame.K_F9: 'update',
 }
 
@@ -3369,7 +3454,7 @@ HELP_TOPICS = [
     ]),
     ('الحركة والكورة', [
         'الأسهم بتحرك لاعبك في أربع اتجاهات، والكورة بتتلزق في رجلك.',
-        'سبيس تمرير، إكس تسديد، سي عرقلة. الأزرار دي كلها تتغير من الإعدادات.',
+        'الأزرار الافتراضية: إكس تمرير، واي تسديدة خفيفة، دي تسديدة عالية، دبليو رمية، سي عرقلة. كلها تتغير من الإعدادات.',
         'نغمة الكورة بتعلى لما تقرب وبتتغير مع مكانها يمين وشمال.',
         'زرار «مكان الكورة» بيقول مكانها ومين شايلها من غير أي كلام زيادة.',
         'زرار «مكاني أنا» بيقول انت فين وبعدك عن مرمى الخصم.',
@@ -3411,6 +3496,12 @@ HELP_TOPICS = [
         '«الملعب» تلات اختيارات، وكل واحد بيغيّر صوت الجمهور والصدى حواليك.',
         '«وقت الماتش» ليل أو نهار: بالليل الجمهور أهدى والصدى أطول.',
         '«صوت الجمهور» بيتحكم في علو أرضية الملعب كلها.',
+    ]),
+    ('صوت الأرض والحركة', [
+        'لما تتحرك بتسمع خطوات على الأرض، وإنت اللي بتختار صوتها من «أصوات اللعب».',
+        'الخطوة بتميل يمين وشمال مع اتجاه حركتك، ولما ترجع لورا بتسمع نقرة واطية معاها.',
+        'لما تجري الخطوات بتسرع، ولما طاقتك تقل بتبطأ.',
+        'فيه أربع نسخ للخطوة، وتقدر تحط تسجيلات خطواتك في sounds\\custom وتختارها.',
     ]),
     ('أمام وخلف وجهار الصوت', [
         '«أمام وخلف»: أي حاجة وراك بتسمع معاها نقرة واطية، عشان تعرف إنها وراك مش قدامك.',
@@ -3501,13 +3592,15 @@ HELP_TOPICS = [
 
 # الأزرار اللي اللاعب يقدر يغيّرها. الأسهم ثابتة للحركة دايماً.
 DEFAULT_KEYS = [
-    ('space', 'K_SPACE'), ('shoot', 'K_x'), ('tackle', 'K_c'),
+    ('pass', 'K_x'), ('shoot', 'K_y'), ('shoot_high', 'K_d'), ('throw', 'K_w'),
+    ('tackle', 'K_c'),
     ('stop', 'K_q'), ('info', 'K_i'), ('help', 'K_h'),
     ('verbosity', 'K_v'), ('ballpos', 'K_b'), ('plan', 'K_p'),
     ('sub', 'K_u'), ('update', 'K_F9'), ('pos', 'K_n'), ('readkeys', 'K_k'), ('replay', 'K_r'),
 ]
 KEY_LABELS = {
-    'space': 'تمرير', 'shoot': 'تسديد', 'tackle': 'عرقلة',
+    'pass': 'تمرير', 'shoot': 'تسديد خفيف', 'shoot_high': 'تسديدة عالية', 'throw': 'رمية',
+    'tackle': 'عرقلة',
     'stop': 'إيقاف الكلام', 'info': 'الإحصائيات', 'help': 'ساعدني',
     'verbosity': 'مقدار الكلام', 'ballpos': 'مكان الكورة',
     'plan': 'تغيير الخطة', 'sub': 'تبديل سريع', 'update': 'البحث عن تحديثات',
@@ -3598,6 +3691,34 @@ def selftest():
     out['captain_label'] = g.captain_label()
     out['pad_present'] = bool(g.pad)
     out['menu_rows'] = len(g.menu_items())
+    out['default_keys'] = {a: key_name(g.code_for(a)) for a, _ in DEFAULT_KEYS[:5]}
+    out['step_in_sounds'] = ('step' in g.sfx.sounds) or ('step' in g.sfx.families)
+    plays = []
+    real_play = g.sfx.play
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays.append((k, round(pan, 2)))
+    g.start_match(); g.screen = 'match'; g.held = (1, 0)
+    for _ in range(60):
+        g.update(1 / 60.0)
+    right_steps = [p for p in plays if p[0] == 'step']
+    g.held = (-1, 0); plays.clear()
+    for _ in range(60):
+        g.update(1 / 60.0)
+    left_steps = [p for p in plays if p[0] == 'step']
+    g.held = (0, -1); plays.clear()
+    for _ in range(60):
+        g.update(1 / 60.0)
+    back_steps = [p for p in plays if p[0] == 'step']
+    g.sfx.play = real_play
+    g.held = (0, 0); g.match = None; g.go('menu')
+    out['steps_right'] = len(right_steps)
+    out['steps_left'] = len(left_steps)
+    out['steps_back'] = len(back_steps)
+    out['step_pan_right'] = right_steps[0][1] if right_steps else None
+    out['step_pan_left'] = left_steps[0][1] if left_steps else None
+    out['step_family'] = g.sfx.families.get('step', [])
+    out['step_cheat'] = None
+    out['close_methods'] = {n: hasattr(o, 'close') for n, o in
+                            (('spk', g.spk), ('comm', g.comm), ('tones', g.tones))}
     # مراجعة: كل بند في الإعدادات لازم يعمل حاجة — تغيير قيمة أو يفتح شاشة
     audit = {}
     for i, row in enumerate(g.settings_rows()):
@@ -4104,6 +4225,7 @@ def main():
     g.say('كورة بالصوت. النسخة ' + ar_num(int(open(os.path.join(BASE, 'version.txt')).read().split('.')[0])) + '.')
     g.startup_voice()
     g.say('الصوت شغال من ' + g.spk.describe() + '.')
+    g.check_install_place()
     if not g.settings.get('first_run', False):
         g.open_first_run()
     else:
@@ -4135,8 +4257,18 @@ def main():
         g.tick_update_check()
         if getattr(g, 'pending_test', 0) == 1 and time.time() >= getattr(g, 'test_at', 0.0):
             g.stereo_test_step()
-    g.spk.close()
-    g.comm.close()
+    for _name, _obj in (('speech', getattr(g, 'spk', None)), ('commentator', getattr(g, 'comm', None)),
+                        ('tones', getattr(g, 'tones', None)), ('bed', getattr(g, 'bed', None))):
+        try:
+            if _obj is not None and hasattr(_obj, 'close'):
+                _obj.close()
+        except Exception as exc:
+            filelog('shutdown: %s close failed %r' % (_name, exc))
+    try:
+        if getattr(g, 'bed', None) is not None and hasattr(g.bed, 'stop'):
+            g.bed.stop()
+    except Exception as exc:
+        filelog('shutdown: bed stop failed %r' % (exc,))
     up.clear_lock(BASE)
     pygame.quit()
 

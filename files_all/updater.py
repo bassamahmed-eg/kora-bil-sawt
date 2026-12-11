@@ -149,7 +149,14 @@ if errorlevel 8 goto rollback
 
 echo Done. Starting the game...
 start "" "%GAME%\KoraBilSawt.bat"
-timeout /t 2 /nobreak >nul
+echo Cleaning up the update folder...
+timeout /t 3 /nobreak >nul
+cd /d "%TEMP%"
+rd /s /q "%UPD%payload" 2>nul
+rd /s /q "%UPD%backup" 2>nul
+del /q "%UPD%*.zip" 2>nul
+timeout /t 1 /nobreak >nul
+rd /s /q "%UPD%" 2>nul
 exit /b 0
 
 :rollback
@@ -181,22 +188,47 @@ def file_hash(path):
     return h.hexdigest()
 
 
-def fetch_manifest(info=None, timeout=20):
-    """ملف الفهرسة: كل ملف في اللعبة ببصمته وحجمه ولينك تنزيله."""
-    info = info or fetch_feed()
-    url = (info or {}).get('manifest_url') or ''
-    if not url:
-        return None
-    try:
-        import urllib.request
-        with urllib.request.urlopen(url, timeout=timeout) as resp:
-            return json.loads(resp.read().decode('utf-8'))
-    except Exception as exc:
-        log('manifest fetch failed: %r' % (exc,))
-        return None
+def manifest_urls(info=None):
+    """لينكات الفهرسة بالترتيب: لو واحد اتحجب على الشبكة، بنجرب اللي بعده."""
+    info = info or {}
+    out = []
+    first = (info or {}).get('manifest_url') or ''
+    if first:
+        out.append(first)
+    repo = (info or {}).get('repo') or 'bassamahmed-eg/kora-bil-sawt'
+    out.append('https://raw.githubusercontent.com/%s/main/updates/manifest.json' % repo)
+    out.append('https://github.com/%s/raw/main/updates/manifest.json' % repo)
+    out.append('https://cdn.jsdelivr.net/gh/%s@main/updates/manifest.json' % repo)
+    seen = []
+    for u in out:
+        if u and u not in seen:
+            seen.append(u)
+    return seen
 
 
-def incremental_plan(base, manifest, max_file=8000000, max_total=40000000):
+def fetch_manifest(info=None, timeout=25):
+    """ملف الفهرسة: كل ملف في اللعبة ببصمته وحجمه ولينك تنزيله.
+
+    بنجرب أكتر من لينك، وبنكتب في اللوج أي واحد نجح، عشان لو التحديث
+    الجزئي اتحول لزيب كامل يبان السبب من السجل بدل ما يبقى سر.
+    """
+    import urllib.request
+    for url in manifest_urls(info):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'KoraBilSawt-updater'})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode('utf-8'))
+            if isinstance(data, dict) and data.get('files'):
+                log('manifest ok from %s (%d files)' % (url, len(data['files'])))
+                data['_source'] = url
+                return data
+            log('manifest empty from %s' % url)
+        except Exception as exc:
+            log('manifest fetch failed from %s: %r' % (url, exc))
+    return None
+
+
+def incremental_plan(base, manifest, max_file=12000000, max_total=60000000):
     """الملفات اللي محتاجة تنزل: اللي بصمتها مختلفة عند اللاعب.
 
     بيرجّع (قائمة, مجموع البايتات) أو None لو التحديث الجزئي مش مناسب
@@ -226,6 +258,7 @@ def incremental_plan(base, manifest, max_file=8000000, max_total=40000000):
         todo.append(f)
         total += size
         if total > max_total:
+            log('incremental not possible: total %d bytes over the cap' % total)
             return None
     return todo, total
 

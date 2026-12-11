@@ -1,12 +1,12 @@
 {
-  "version": "2.9.18",
+  "version": "2.9.21",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "3ec1dcd7800af8cdcac48b2ba95fb89408a50da5130cf78b749fb1bf8b83c110",
-  "size": 63034265,
+  "sha256": "d5c8bd7263a49c2bad4ba66050291e0c259d61c5e73ccd1380b7b6fb739efce7",
+  "size": 63133582,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.18: أصوات التسلل والكورنر والرمية الجانبية وضربة المرمى بقت بنود في «أصوات اللعب»: تختار لكل واحد التسجيل اللي يعجبك وله مستوى لوحده، وأي WAV في sounds\\\\custom بيظهر في المرشحين فوراً.",
-  "notes_ar": "2.9.18: اختيار ومستوى لكل صوت حدث، وأصواتك الخاصة تظهر فوراً",
-  "notes_en": "2.9.18: each event sound is choosable with its own level, and his own WAVs show up immediately",
+  "notes": "2.9.21: صوت الأرض والخطوات أول ما تتحرك (بيميل يمين وشمال، ونقرة واطية لما ترجع لورا، أربع نسخ تختار منها)، والأزرار الافتراضية اللي طلبتها (إكس تمرير، واي تسديدة خفيفة، دي عالية، دبليو رمية، سي عرقلة)، والتعليق بقى بيتشغّل من مكسر اللعبة نفسه، وإصلاح قفلة الخروج، والتحديث الجزئي بقى بيجرب أربع لينكات للفهرسة وبيقول السبب في اللوج.",
+  "notes_ar": "2.9.21: خطوات وحركة، أزرارك الافتراضية، تعليق من مكسر اللعبة، إصلاح الخروج والتحديث",
+  "notes_en": "2.9.21: movement footsteps, his default keys, commentary through the game mixer, exit-crash and updater fixes",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "28e6f04a24be194d3756f7ad30d43f175384d512f4a908b2af10518e5144b5ac"
+  "patch_sha256": "3dc0af4faba124ed2791ab0c6a31480155e26a3d6690a4ee9433d95d8d40dbd4"
 }
