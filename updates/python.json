@@ -1,12 +1,12 @@
 {
-  "version": "2.9.8",
+  "version": "2.9.9",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "fae559470a22380981aff745ccb7ba0def76617924bc2d87b5700795f4801b5f",
-  "size": 62812505,
+  "sha256": "ca28b2f974172ef3a0db4ba59d0d83360feb84c432d3a662490da25fe35cbc46",
+  "size": 62812673,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.8: «بحث بالاسم» في القايمة الرئيسية: تكتب حروف من اسم أي لاعب أو نادي في كل الدوريات وتسمع بياناته ومهاراته أو تشكيلة النادي وأقوى لاعبيه.",
-  "notes_ar": "2.9.8: بحث بالاسم عن أي لاعب أو نادي",
-  "notes_en": "2.9.8: search any player or club by name and hear his numbers",
+  "notes": "2.9.9: تشكيلة مانشستر يونايتد الحقيقية، وبقى 34 فريق من 35 بأسماء لاعيبة حقيقية ومصدر كل فريق في data/squads-sources.json. باريس سان جيرمان لسه مش متأكدة واللعبة بتقول كده.",
+  "notes_ar": "2.9.9: مانشستر يونايتد اتضاف، 34 من 35 فريق بتشكيلة حقيقية",
+  "notes_en": "2.9.9: Manchester United squad added, 34 of 35 teams verified",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "9d72a37c858abe77639f274faedf0222519b80e3add9e9e1f5272170c9b3d4ed"
+  "patch_sha256": "46108ed4490fe1800c7aac5e9a34395533f185d86e3048683be1da7cbde4f033"
 }
