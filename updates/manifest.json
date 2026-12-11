@@ -1745,6 +1745,11 @@
    "sha256": "745aa159d89d0d9a16c5850fd683b3e90bef61bdf5aeb5822d13ab4bdb9f2fa1"
   },
   {
+   "path": "runtime/numpy/__pycache__/__init__.cpython-310.pyc",
+   "size": 22631,
+   "sha256": "311c01c369d7d9c9fd06a6186467e6459e182a23a8ca8b2110f2136fc3597892"
+  },
+  {
    "path": "runtime/numpy/_array_api_info.py",
    "size": 10864,
    "sha256": "feb8737051eb453b8364621d24b640fa635fd504e405654e998659651754c0f5"
@@ -10265,12 +10270,6 @@
    "sha256": "5bca86870468ecac2da9234c7157007e59bf5697b1ab86c5d0f4d85ffc2f0ab8"
   },
   {
-   "path": "sapi-voice.log",
-   "size": 0,
-   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sapi-voice.log"
-  },
-  {
    "path": "sounds/CREDITS.txt",
    "size": 3584,
    "sha256": "f9d073e55c399ee566122fd64ea2373a283b0c597b55e28ac7a59ca5ac360173",
@@ -10725,12 +10724,6 @@
    "size": 238008,
    "sha256": "872bbc66869330597dc72e80f607cb042a40d66463bb6ec9216e34808ceffb4a",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/whistle_wide.wav"
-  },
-  {
-   "path": "speech-log.txt",
-   "size": 268507,
-   "sha256": "efabe23b8de64ec66aa7396abc64dcaa59022412ee0525c8cc2b704408d6c68c",
-   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/speech-log.txt"
   },
   {
    "path": "speech.py",
