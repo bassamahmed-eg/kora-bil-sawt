@@ -422,10 +422,15 @@ class UpdateJob(threading.Thread):
                     if todo:
                         self.state = 'downloading'
                         self.total = total
-                        apply_incremental(self.base, todo, self._progress)
-                        self.incremental = True
-                        self.state = 'ready'
-                        return
+                        try:
+                            apply_incremental(self.base, todo, self._progress)
+                            self.incremental = True
+                            self.state = 'ready'
+                            return
+                        except Exception as exc:
+                            # الجزئي فشل (ملف مش مطابق للفهرسة): بنكمّل بالزيب الكامل
+                            log('incremental failed, falling back to full zip: %r' % (exc,))
+                            self.incremental = False
             upd = update_dir(self.base)
             os.makedirs(upd, exist_ok=True)
             zip_path = os.path.join(upd, 'new.zip')
