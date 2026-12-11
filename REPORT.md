@@ -1,10 +1,15 @@
-Live build: 2.9.79. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 31224b5310af48f2bdaada3b6ee659237db0f3748fc364296f125dd6f47a7e44, 89,856,486 bytes. Patch sha256 a00fa8263751dd87ae56fb4fbd7a4322a8bddfc3b441c06e0f2a662759e58265, 1,610,198 bytes.
+Live build: 2.9.80. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 ff51942f1a1b27b55911c8522197dd87eabdc7cdba24c45831d90fdb59b361d6, 89,859,742 bytes. Patch sha256 09792c0cc9cf4bac96094be81d4bd3c6b892c182353ac3ac163b0895741eb9e9, 79,766 bytes.
 
-2.9.79: three more real crowd groan recordings (Crowd Ouch, awwwww, large crowd moaning). Every crowd type now has at least 6 real recordings to choose from: goal roar 6, booing 7, groan 6. That closes the "6 variants per sound" backlog line for the crowd.
+2.9.80: Champions-League-style cup, the last competition item on the backlog.
+- 16 teams: your team plus the European clubs already in the game data (no invented clubs).
+- Four groups of four, three group matches each, single round robin.
+- Top two per group go through: quarter-final, semi-final, final, one leg each, level scores settled by a coin-decided winner.
+- Saved with the season and the ordinary cup, so it survives a restart. Screens: your group table, your results, and the match line names the round and opponent.
+- Menu entry is the last item on the main menu ("كأس الأبطال"); I appended it rather than inserting it so the existing menu positions Bassam has memorised do not shift.
 
-Checks: feature_check 43, 0 failures. selftest 270 entries, no exceptions; the 6 False entries are headless-environment values (no gamepad, no TTS voice, no audio bed).
+Checks: selftest now 271, including a full Champions Cup run in the test (16 teams, 4 groups, 6 matches for a team that wins it, save and reload). feature_check 43, 0 failures. The 6 False selftest entries are still the headless-environment ones (no gamepad, no TTS voice, no audio bed).
 
-Not verified: I cannot hear them. Length, level, channel count and source page are checked; whether a recording sounds like its title is not something I can confirm.
+One caveat: the group draw is random per new cup, so a fresh cup gives different groups each time; the game data has 8 European clubs plus league teams from England, Spain, Italy and Germany, so 16 distinct clubs is exactly what the data holds.
 
-Delivery to you is still broken ("object not found" on every send). Reports are in REPORT.md and outbox/. Next up: the Champions-League-style cup competition.
+Delivery to you is still broken ("object not found" on every send). Reports are in REPORT.md and outbox/.
