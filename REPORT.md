@@ -1,17 +1,17 @@
-Four versions published this run, each verified before starting the next: 2.9.37, 2.9.38, 2.9.39, 2.9.40. Live: 2.9.40.
+2.9.41 live, the fifth version published in this run (2.9.37 through 2.9.41), each verified before the next started.
 
 Clean full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 46a4a0173eaea08c4a2fe72807ab2e3e369b19fb89d91ddff4488ba28946b058, 79,176,891 bytes. patch sha256 8eeb529c07ff8bfadfbead7eb23a36966664cfb5b18a428b31bc22d04c150bd1.
+zip sha256 6546587ea987d2b41da352bf3f90594c8b2d60cbbbbbad2eb2dc89e15f991834, 80,042,503 bytes. patch sha256 2811adc1cf3a25e092a10716c55794ac1c7e80f3dac2cd5218aa3722aec68b37.
 
-2.9.37: pressure cue by defender distance (0.39 at 2 m, 0.16 at 10 m, panned to his side, own on/off setting); gamepad sprint/keeper/switch buttons; a clearer "still publishing, try in two minutes" message instead of a download failure.
-2.9.38: eleven real CC0 recordings (six crowd cheers for the end-of-match flourish, five low horns for conceding), sources and licences in sounds\CREDITS.txt.
-2.9.39: every event sound now placed where it happened (whistle, corner, foul panned to the ball's side, not centred); the crowd groans hard on a shot that goes just wide and boos lightly on a foul; and a real bug fixed: corners and goal kicks were being awarded to the wrong team.
-2.9.40: four real CC0 stadium crowd recordings from field recordings (a football stadium, a college game, a Norwegian match, Benfica), eight seconds each, replacing derived beds.
+The batch:
+- 2.9.37: pressure cue by defender distance (0.39 at 2 m, 0.16 at 10 m, panned to his side, own setting); gamepad sprint/keeper/switch buttons; clearer "still publishing, try in two minutes" message.
+- 2.9.38: eleven real CC0 recordings (six crowd cheers, five low horns).
+- 2.9.39: event sounds placed where they happened, crowd groans on a shot just wide and boos a foul, and a real bug fixed (corners and goal kicks were awarded to the wrong team).
+- 2.9.40: four real stadium crowd beds from field recordings.
+- 2.9.41: four more real crowd reactions (a goal roar, a near-miss groan, a wide crowd bed, a Milan derby boo).
 
-Sound library now 42 real recordings of 74 files, 32 still derived and named in sounds\INVENTORY.txt. The zip grew to 79 MB because the real crowd recordings are uncompressed 48 kHz stereo.
+Sound library: 46 real recordings of 74 files now, 28 still derived and named in sounds\INVENTORY.txt. The remaining ones are cue_my/opp (position pings, which are generated on purpose), flourish_6/wide, horn_up_4..6, kick_5/6, music, whistle_4..6/wide.
 
-Verification: feature_check.py 42 checks 0 failures on every build (all screens, rows, settings rows, key rebinds, help topics, sound files, match actions and combos, competitions, training, search, custom team, export/import, update screen). Self-test is at 200 checks, now including the pressure cue rising with distance, the near-miss event, and the corner/goal-kick attribution.
+Verification: feature_check.py 42 checks 0 failures on every one of the five builds; self-test at 200 checks including the pressure cue, the near-miss event and the corner fix. The last clean incremental measurement was 247,431 bytes in 1.08 s from a real 2.9.34 install; inside the first couple of minutes after a publish GitHub's cache serves the previous manifest, so a test started then falls back to the full zip automatically.
 
-Updater: the last clean incremental run I measured was 247,431 bytes in 1.08 s from a real 2.9.34 install. Right after each publish the GitHub cache serves the previous manifest, so a test started within a minute or two falls back to the full zip or waits; that is automatic and safe, and the incremental path works again once the cache turns.
-
-Still open: 32 derived sound files (the crowd-bed queries work now, so the next batch can take more), PSG's squad unverified. agent_message to you still fails with "recipient agent ... object not found", so this is in the repo as REPORT.md and in /downloads/pykora/outbox/.
+Still open: 28 derived sound files, PSG's squad unverified. agent_message to you still fails with "recipient agent ... object not found", so this is in the repo as REPORT.md and in /downloads/pykora/outbox/.

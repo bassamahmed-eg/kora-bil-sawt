@@ -1,7 +1,7 @@
 # حالة الشغل — 2026-12-11 14:58 EET
 
 ## المنشور (آخر تحديث 15:45)
-- الفيد بيخدم 2.9.40 (زيب 79,176,891 بايت، sha256 46a4a0173eaea08c4a2fe72807ab2e3e369b19fb89d91ddff4488ba28946b058، باتش 8eeb529c07ff8bfadfbead7eb23a36966664cfb5b18a428b31bc22d04c150bd1).
+- الفيد بيخدم 2.9.41 (زيب 80,042,503 بايت، sha256 6546587ea987d2b41da352bf3f90594c8b2d60cbbbbbad2eb2dc89e15f991834، باتش 2811adc1cf3a25e092a10716c55794ac1c7e80f3dac2cd5218aa3722aec68b37).
 - أصوات حقيقية: 22 من 74 (اتضاف في 2.9.33: whistle_1..3، horn_up..horn_up_3، كلها CC0 من Openverse).
 - الجرد والكريدتس محدثين: sounds/INVENTORY.txt و sounds/CREDITS.txt.
 
@@ -76,3 +76,7 @@
 أربع تسجيلات CC0 حقيقية لجمهور الملعب (ملعب كورة، ماتش جامعي، ماتش نرويجي، بنفيكا) ٨ ثواني كل واحدة، مكان المشتقة.
 الجرد 42 حقيقي من 74، والباقي 32: crowd_boo/crowd_groan/crowd_roar/crowd_wide/crowd_2_wide، cue_my/opp (نغمات)، flourish_6/wide، horn_up_4..6، kick_5/6، music، whistle_4..6/wide.
 كويري «football stadium / stadium atmosphere / crowd noise» على Openverse بقى بيجيب نتايج كويسة — استخدمه للدفعة الجاية.
+
+## 2.9.41 (16:50) — خامس نسخة في الرن ده
+أربع تسجيلات CC0 حقيقية لردود الجمهور: زئير جون (goalloop)، تنهيدة فرصة (Chance)، أرضية جمهور عريضة (Soccer Stadium 10)، استهجان من ديربي ميلانو.
+الجرد 46 حقيقي من 74، والباقي 28: cue_my/opp (نغمات مكان مقصودة)، flourish_6/wide، horn_up_4..6، kick_5/6، music، whistle_4..6/wide.
