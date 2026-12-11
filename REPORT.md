@@ -1,15 +1,13 @@
-Live now: 2.9.56. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 0bc0755055c700163a0fef751b89cf042a4a5d417f19b4bb11a45984bfb11345, 79,002,175 bytes. Patch sha256 071dc71d5678f1199a5d9e0778020d03246eced98a14f4f407d8166af27f1875, 66,765 bytes.
+Live now: 2.9.58. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
 
-2.9.56 - the crowd stays up for 5 seconds after a corner instead of dropping straight back to the normal bed: bed level 0.069 after a corner vs 0.04 in open play. Selftest 224 checks, all pass. feature_check 42 checks, 0 failures.
+Shipped in the last few minutes, each with a measured number from the selftest (now 227 checks, all pass; feature_check 42 checks, 0 failures):
+- 2.9.56 crowd stays up 5 s after a corner: bed 0.069 vs 0.04 in open play.
+- 2.9.57 crowd lifts when you shoot at goal: bed 0.087 vs 0.04.
+- 2.9.58 crowd tightens in the last 10 minutes when the score is within one goal: bed 0.05 vs 0.04 early in the match.
+All three ride the same crowd bed, so they add up rather than replace each other, and the ball-near-goal lift from 2.9.51 still works (0.04 midfield to 0.091 at a goal).
 
-What has shipped since 2.9.54 (all live and verified):
-- 2.9.54 defenders close down with weight: 12 m to tackling range in 1.92 s for a quick defender (6.4 m/s) vs 2.22 s for a heavy one (5.61 m/s).
-- 2.9.55 defender chases the intercept point of a moving ball: closest approach to a 10 m/s ball 1.87 m vs 2.67 m before.
-- 2.9.56 corner crowd lift.
+Hashes for 2.9.58: zip sha256 a363d9e8dbb9d746fbddc541209c49ba9e165cfe2cd74898810173db55623baf, 79,002,785 bytes; patch sha256 d23b524bdbdb515adc6dbf404521cc85255d6ecc747dba49e9c0093cf7a5adcf, 67,397 bytes.
 
-Two ideas I built, measured and did NOT ship:
-- Covering defender standing in the passing lane: 40/40 passes completed with it, 40/40 without it in realistic spacing. No audible difference, so no.
-- Keeper diving to the shot's crossing point: he does move (2.0 m on a shot 2 m off him, 3.4 m for a corner), but save rates came out 100% everywhere, which is a difficulty change I cannot defend. The save decision is made inside the per-frame pickup loop, so a correct version needs shots tracked as events. That is written up in REPORT.md as the next piece of work.
+One thing to know for tonight: for 2 to 10 minutes after each publish, GitHub serves the new feed but the old zip. The game copes (2.9.53 made it read the version inside the zip and it refuses a stale file rather than installing it), but if Bassam presses "check for updates" in that window he will see "the new version is still being published, try again in two minutes". That is expected, not a fault.
 
-Delivery problem, please note: every send from me to you since about 16:50 fails with "check messaging authority: load recipient agent agent-01M73BSTQ2JYB0B0H92A5DMWK: object not found". Your messages reach me, mine do not reach you. Reports are kept in the repo as REPORT.md and in outbox/. If you have another way to read them, that is where they are.
+Delivery to you is still broken: every send fails with "check messaging authority: load recipient agent agent-01M73BSTQ2JYB0B0H92A5DMWK: object not found". Your messages reach me; mine do not reach you. Everything above is also in REPORT.md in the repo and in outbox/.
