@@ -410,6 +410,8 @@ TEMPOS = [('هادي', 0.55), ('عادي', 0.7), ('سريع', 0.85)]
 class Game:
     def __init__(self):
         self.settings = self.load_settings()
+        self.key_wait = False
+        self.build_keycodes()
         self.career = self.load_career()
         self.spk = speechmod.Speech(mode=self.settings.get('voice', 'auto'))
         self.comm = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8),
@@ -560,7 +562,7 @@ class Game:
                 'commentary': True, 'music': True, 'pan_width': 1.0, 'voice': 'auto',
                 'ball_tone': True, 'reader': True, 'speech_rate': 1, 'sentence': 1,
                 'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar',
-                'sfx_vol': {}, 'sfx_map': {}}
+                'sfx_vol': {}, 'sfx_map': {}, 'keys': {}, 'verbosity': 1}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
         try:
@@ -957,6 +959,89 @@ class Game:
         self.idx = 0
         self.announce_row()
 
+    VERBOSITY = ['ساكت', 'عادي', 'مفصّل']
+
+    def build_keycodes(self):
+        """أزرار اللاعب: اللي غيّره من الإعدادات، وإلا الافتراضي."""
+        codes = {}
+        for code_name, action in FIXED_KEYS:
+            code = getattr(pygame, code_name, None)
+            if code is not None:
+                codes[code] = action
+        saved = self.settings.get('keys') or {}
+        for action, default in DEFAULT_KEYS:
+            name = saved.get(action, default)
+            code = getattr(pygame, name, None)
+            if code is None:
+                code = getattr(pygame, default, None)
+            if code is not None:
+                codes[code] = action
+        self.keycodes = codes
+        return codes
+
+    def action_for(self, code):
+        return self.keycodes.get(code)
+
+    def key_rows(self):
+        rows = []
+        saved = self.settings.get('keys') or {}
+        for action, default in DEFAULT_KEYS:
+            code = getattr(pygame, saved.get(action, default), None)
+            rows.append((action, KEY_LABELS.get(action, action), key_name(code)))
+        rows.append(('back', 'رجوع', 'إنتر أو إسكيب'))
+        return rows
+
+    def key_items(self):
+        return [label + ': ' + value for _, label, value in self.key_rows()]
+
+    def open_keys(self):
+        self.screen = 'keys'
+        self.idx = 0
+        self.key_wait = False
+        self.announce_row()
+
+    def start_key_wait(self):
+        action = self.key_rows()[self.idx][0]
+        if action == 'back':
+            self.go('settings')
+            return
+        self.key_wait_action = action
+        self.key_wait = True
+        self.say('دوس الزرار الجديد لـ' + KEY_LABELS.get(action, action) + '. إسكيب للإلغاء.')
+
+    def bind_key(self, code):
+        """اللاعب دوس زرار في وضع التعيين."""
+        action = getattr(self, 'key_wait_action', None)
+        self.key_wait = False
+        if action is None:
+            return
+        if code == pygame.K_ESCAPE:
+            self.say('اتلغى. الزرار زي ما هو.')
+            self.announce_row()
+            return
+        raw = pygame.key.name(code)
+        name = None
+        for cand in ('K_' + raw, 'K_' + raw.upper()):
+            if getattr(pygame, cand, None) is not None:
+                name = cand
+                break
+        if name is None:
+            self.say('الزرار ده مش ينفع. جرب زرار تاني.')
+            self.announce_row()
+            return
+        saved = dict(self.settings.get('keys') or {})
+        # لو الزرار ده مربوط بحاجة تانية، التاني بيرجع للافتراضي
+        for other, default in DEFAULT_KEYS:
+            if other != action and saved.get(other, default) == name:
+                saved.pop(other, None)
+                self.say('الزرار ده كان لـ' + KEY_LABELS.get(other, other) + '، رجّعته للافتراضي.')
+        saved[action] = name
+        self.settings['keys'] = saved
+        self.build_keycodes()
+        self.save_settings()
+        self.say(KEY_LABELS.get(action, action) + ' بقى على زرار ' + key_name(code) + '.')
+        self.announce_row()
+
     SENTENCES = ['قصيرة', 'متوسطة', 'طويلة']
     RATES = ['بطيء', 'عادي', 'سريع']
 
@@ -1073,6 +1158,8 @@ class Game:
             ('speech_rate', 'سرعة الكلام', self.RATES[self.settings['speech_rate']]),
             ('sentence', 'طول الجملة', self.SENTENCES[self.settings['sentence']]),
             ('sfx', 'أصوات اللعب', 'إنتر: مستوى وتعيين كل صوت'),
+            ('keys', 'الأزرار', 'إنتر: تغيير أزرار اللعب'),
+            ('verbosity', 'مقدار الكلام', self.VERBOSITY[self.settings.get('verbosity', 1)]),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
             ('stop', 'إيقاف الكلام', 'دوس كيو في أي وقت'),
             ('back', 'رجوع', 'إنتر أو إسكيب'),
@@ -1129,6 +1216,8 @@ class Game:
             return self.settings_items()
         if self.screen == 'sfx':
             return self.sfx_items()
+        if self.screen == 'keys':
+            return self.key_items()
         if self.screen == 'sfx_pick':
             return self.sfx_pick_items()
         if self.screen == 'lineup':
@@ -1233,6 +1322,11 @@ class Game:
                 self.settings['voice'] = modes[(cur + step) % len(modes)]
                 self.spk.mode = self.settings['voice']
                 self.spk._check(force=True)
+            elif key == 'verbosity':
+                v = (self.settings.get('verbosity', 1) + step) % 3
+                self.settings['verbosity'] = v
+                self.reader_last = ''
+                self.say(self.VERBOSITY[v])
             elif key == 'speech_rate':
                 self.settings['speech_rate'] = (self.settings['speech_rate'] + step) % len(self.RATES)
                 self.spk.set_rate(self.settings['speech_rate'])
@@ -1299,6 +1393,9 @@ class Game:
             if k in ('escape', 'enter'):
                 self.go('menu')
             return
+        if scr == 'keys':
+            self.start_key_wait()
+            return
         if scr == 'sfx':
             key = self.sfx_rows()[self.idx][0]
             if key == 'back':
@@ -1315,6 +1412,8 @@ class Game:
                 self.go('menu')
             elif key == 'sfx':
                 self.open_sfx()
+            elif key == 'keys':
+                self.open_keys()
             elif key == 'stereo':
                 self.stereo_test()
             elif key == 'stop':
@@ -1360,6 +1459,7 @@ class Game:
     # -- الماتش --
 
     def start_match(self, opp_id=None):
+        self.subbed_in = set()
         team = self.team_obj()
         opps = [t for i, t in enumerate(self.league_teams()) if i != self.team]
         opp = opps[min(self.opp, len(opps) - 1)] if opps else {'name': 'الخصم', 'players': []}
@@ -1455,6 +1555,16 @@ class Game:
         if eta is not None and 0.3 < eta < 0.75 and self.ping_cool <= 0:
             self.tones.ping(pan, 0.85)
             self.ping_cool = 0.9
+        self.far_cool = max(0.0, getattr(self, 'far_cool', 0.0) - dt)
+        if self.settings.get('verbosity', 1) > 0 and self.far_cool <= 0.0:
+            dist = m.ball_distance()
+            last = getattr(self, 'far_last', dist)
+            if dist > 30.0 and dist > last + 0.5:
+                self.far_cool = 7.0
+                pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                self.sfx.play('cue_opp', pan, 0.18)
+                self.say('الكورة بعدت عنك.')
+            self.far_last = dist
         self.reader_tick(dt)
 
     REF_WORDS = {'corner': 'ركنية', 'goalkick': 'ضربة مرمى', 'throwin': 'تماس'}
@@ -1481,6 +1591,123 @@ class Game:
                 elif self.settings['commentary']:
                     self.say_comm('خطأ.')
 
+    def say_ballpos(self):
+        """مكان الكورة بس، من غير أي كلام زيادة."""
+        m = self.match
+        if not m:
+            return
+        z = m.zone()
+        self.say('الكورة ' + z['third'] + ' ' + z['side'] + '، ' + z['who'] + '.')
+
+    def cycle_verbosity(self):
+        v = (self.settings.get('verbosity', 1) + 1) % 3
+        self.settings['verbosity'] = v
+        self.save_settings()
+        self.reader_last = ''
+        self.reader_gap = 0.0
+        self.say('الكلام بقى ' + self.VERBOSITY[v] + '.')
+        if v == 0:
+            self.say('مش هتكلم غير لما تطلب.')
+        else:
+            self.say_ballpos()
+
+    def cycle_plan_match(self):
+        """تغيير الخطة أثناء اللعب من غير ما تفتح قوايم."""
+        m = self.match
+        if not m:
+            return
+        self.plan = PLANS[(PLANS.index(self.plan) + 1) % len(PLANS)]
+        m.set_plan(0, self.plan)
+        self.tick()
+        self.say('الخطة بقت ' + PLAN_LABEL[self.plan] + '.')
+
+    def quick_sub(self):
+        """تبديل سريع: أضعف لاعب عندك يخرج، وأول بديل يخش."""
+        m = self.match
+        if not m:
+            return
+        avail = [(i, b) for i, b in m.available_bench(0) if b.get('pos') != 'GK']
+        if not avail:
+            self.say('مفيش بدلاء فاضلين في الملعب.')
+            return
+        subbed = getattr(self, 'subbed_in', set())
+        worst = None
+        worst_st = None
+        for i, p in enumerate(m.players[0]):
+            if i == 0 or i in subbed:
+                continue          # الحارس، واللي دخل بدل حد، مابيخرجوش تاني
+            st = getattr(p, 'stamina', None)
+            if st is None:
+                st = getattr(p, 'str', None)
+            if st is None:
+                continue
+            if worst_st is None or st < worst_st:
+                worst_st, worst = st, i
+        if worst is None:
+            self.say('مش لاقي حد يخرج.')
+            return
+        res = m.substitute(0, worst, avail[0][0])
+        if not res.get('ok'):
+            self.say(res.get('msg', 'مش عارف أبدّل.'))
+            return
+        self.subbed_in.add(worst)
+        left = res['left']
+        if left == 0:
+            tail = 'مفيش تبديلات فاضلة.'
+        elif left == 1:
+            tail = 'فاضل لك تبديل واحد.'
+        elif left == 2:
+            tail = 'فاضل لك تبديلين.'
+        else:
+            tail = 'فاضل لك %s تبديلات.' % ar_num(left)
+        self.say('تبديل سريع: دخل %s مكان %s. %s' % (res['in'], res['out'], tail))
+
+    def say_help(self):
+        """زرار «ساعدني»: يقول هو فين، وإيه اللي المفروض يعمله دلوقتي."""
+        m = self.match
+        if not m:
+            self.say('مفيش ماتش شغال. من القايمة اختار ماتش ودية.')
+            return
+        z = m.zone()
+        me = m.controlled_player()
+        parts = ['انت ' + self.where_am_i(me), 'الكورة ' + z['third'] + ' ' + z['side']]
+        who = z['who']
+        if who == 'عندك':
+            if z['opp_goal_dist'] < 30:
+                hint = 'قربت من مرماهم. جرب التسديد بزرار ' + key_name(self.code_for('shoot'))
+            else:
+                hint = 'الكورة عندك. زوّد لقدام بالتمرير، أو اجري ناحية مرماهم'
+        elif who == 'مع زميلك':
+            hint = 'زميلك معاه الكورة. اتحرك لعمل مساحة، أو استنى التمرير'
+        elif who == 'مع الخصم':
+            hint = 'الخصم معاه الكورة. اضغط ناحيته واعرقله بزرار ' + key_name(self.code_for('tackle'))
+        else:
+            hint = 'الكورة سايبة. اجري عليها'
+        self.say('، '.join(parts) + '.')
+        self.say(hint + '.')
+        self.say('لمكان الكورة بس: ' + key_name(self.code_for('ballpos')) + '.')
+
+    def code_for(self, action):
+        for code, act in self.keycodes.items():
+            if act == action:
+                return code
+        return None
+
+    def where_am_i(self, me):
+        if me is None:
+            return 'في الملعب'
+        hx = getattr(sim, 'HALF_X', 52.5)
+        hy = getattr(sim, 'HALF_Y', 34.0)
+        x = me.x
+        if x < -hx / 3:
+            third = 'في دفاعك'
+        elif x < hx / 3:
+            third = 'في وسط الملعب'
+        else:
+            third = 'في دفاع الخصم'
+        side = 'على الشمال' if me.y < -hy / 3 else ('على اليمين' if me.y > hy / 3 else 'في النص')
+        return third + ' ' + side
+
     def reader_line(self, z):
         who, third, side, eta = z['who'], z['third'], z['side'], z['eta']
         if who == 'عندك':
@@ -1506,6 +1733,9 @@ class Game:
         return core + '، ' + near + '، ' + extra
 
     def reader_tick(self, dt):
+        verb = self.settings.get('verbosity', 1)
+        if verb == 0:
+            return
         if not self.settings['reader'] or self.screen != 'match' or not self.match:
             return
         self.reader_gap -= dt
@@ -1515,7 +1745,7 @@ class Game:
         if not line or line == self.reader_last:
             return
         self.reader_last = line
-        self.reader_gap = 4.5
+        self.reader_gap = 4.5 if verb == 1 else 2.6
         self.say(line)
 
     def ball_pan(self):
@@ -1820,6 +2050,9 @@ class Game:
                     self.pen_shoot()
             return
         if self.screen == 'prematch':
+            if not self.match:
+                self.go('menu')
+                return
             if k in ('enter', 'escape', 'space'):
                 self.screen = 'match'
                 self.sfx.play('whistle', 0.0, 0.9)
@@ -1850,6 +2083,16 @@ class Game:
             elif k == 'tackle':
                 if m.do_tackle():
                     self.sfx.play('kick', 0.0, 0.6)
+            elif k == 'help':
+                self.say_help()
+            elif k == 'verbosity':
+                self.cycle_verbosity()
+            elif k == 'ballpos':
+                self.say_ballpos()
+            elif k == 'plan':
+                self.cycle_plan_match()
+            elif k == 'sub':
+                self.quick_sub()
             return
         if k in ('up', 'down'):
             self.move(-1 if k == 'up' else 1)
@@ -1870,6 +2113,8 @@ class Game:
                 self.screen = 'sfx'
                 self.idx = 0
                 self.announce_row()
+            elif self.screen == 'keys':
+                self.go('settings')
             elif self.screen == 'sfx':
                 self.go('settings')
             elif self.screen in ('settings', 'career', 'report', 'help', 'update'):
@@ -1899,6 +2144,30 @@ KEYMAP = {
 }
 
 
+# الأزرار اللي اللاعب يقدر يغيّرها. الأسهم ثابتة للحركة دايماً.
+DEFAULT_KEYS = [
+    ('space', 'K_SPACE'), ('shoot', 'K_x'), ('tackle', 'K_c'),
+    ('stop', 'K_q'), ('info', 'K_i'), ('help', 'K_h'),
+    ('verbosity', 'K_v'), ('ballpos', 'K_b'), ('plan', 'K_p'),
+    ('sub', 'K_u'), ('update', 'K_F9'),
+]
+KEY_LABELS = {
+    'space': 'تمرير', 'shoot': 'تسديد', 'tackle': 'عرقلة',
+    'stop': 'إيقاف الكلام', 'info': 'الإحصائيات', 'help': 'ساعدني',
+    'verbosity': 'مقدار الكلام', 'ballpos': 'مكان الكورة',
+    'plan': 'تغيير الخطة', 'sub': 'تبديل سريع', 'update': 'البحث عن تحديثات',
+}
+FIXED_KEYS = [('K_UP', 'up'), ('K_DOWN', 'down'), ('K_LEFT', 'left'), ('K_RIGHT', 'right'),
+              ('K_ESCAPE', 'escape'), ('K_RETURN', 'enter'), ('K_KP_ENTER', 'enter')]
+
+
+def key_name(code):
+    try:
+        return pygame.key.name(code)
+    except Exception:
+        return str(code)
+
+
 def selftest():
     """تشغيل من غير شاشة ولا صوت حقيقي: بنمشي على القوايم وبنقيس الاستريو."""
     os.environ['SDL_VIDEODRIVER'] = 'dummy'
@@ -1915,6 +2184,18 @@ def selftest():
     out['sounds'] = len(g.sfx.sounds)
     g.announce_row()
     out['menu'] = g.menu_items()
+    # شاشات الإعدادات الجديدة: الأصوات والأزرار
+    saved_keys = dict(g.settings.get('keys') or {})
+    g.open_sfx(); out['sfx_rows'] = [r[0] for r in g.sfx_rows()]
+    g.idx = 0; g.change(-1)
+    out['sfx_vol_after_change'] = g.sfx.group_vol.get(g.sfx_rows()[0][0])
+    g.key('escape'); out['sfx_back'] = g.screen
+    g.open_keys(); out['key_rows'] = [r[0] for r in g.key_rows()]
+    g.idx = 1; g.start_key_wait(); g.bind_key(pygame.K_z)
+    out['rebound'] = g.settings['keys'].get('shoot')
+    g.settings['keys'] = saved_keys; g.build_keycodes()
+    g.settings.setdefault('sfx_vol', {}).clear()
+    g.go('menu')
     g.key('enter'); out['after_enter'] = g.screen
     g.key('enter'); out['team_screen'] = g.screen
     g.key('enter'); out['opp_screen'] = g.screen
@@ -2302,11 +2583,14 @@ def main():
             if ev.type == pygame.QUIT:
                 g.running = False
             elif ev.type == pygame.KEYDOWN:
-                k = KEYMAP.get(ev.key)
+                if getattr(g, 'key_wait', False):
+                    g.bind_key(ev.key)
+                    continue
+                k = g.action_for(ev.key)
                 if k:
                     g.key(k)
             elif ev.type == pygame.KEYUP:
-                k = KEYMAP.get(ev.key)
+                k = g.action_for(ev.key)
                 if k in ('up', 'down', 'left', 'right') and getattr(g, 'held', (0, 0)) != (0, 0):
                     g.held = (0, 0)
         g.update(dt)
