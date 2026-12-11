@@ -854,12 +854,19 @@ class Game:
             log('updater start fail: %s' % exc)
             return
         self.say('بتدوّر على تحديثات...')
+        try:
+            self.upd_music = self.sfx.loop('music', 0.18)
+        except Exception as exc:
+            filelog('update music failed: %r' % (exc,))
+        self.upd_milestone = 0
 
     def update_items(self):
         job = getattr(self, 'job', None)
         if not job:
             return ['رجوع']
         rows = [job.progress_text(L.tr, L.num)]
+        pct = job.percent()
+        rows.append('[' + '#' * (pct // 5) + '-' * (20 - pct // 5) + '] ' + str(pct) + '%')
         if job.state == 'ready':
             rows.append('التحديث جاهز. إنتر يقفل اللعبة ويحدّثها.')
         elif job.state in ('latest', 'error'):
@@ -883,6 +890,11 @@ class Game:
             self.apply_at = None
             self.apply_update()
             return
+        if job.state == 'downloading':
+            pct = job.percent()
+            if pct >= getattr(self, 'upd_milestone', 0) + 25:
+                self.upd_milestone = pct
+                self.say(job.progress_text(L.tr, L.num))
         if job.state == getattr(self, 'upd_announced', None):
             return
         self.upd_announced = job.state
@@ -894,6 +906,13 @@ class Game:
             self.apply_at = time.time() + 4.0      # بيثبّت لوحده، من غير ما يدوس حاجة
         elif job.state == 'error':
             self.apply_at = None
+        if job.state in ('ready', 'latest', 'error'):
+            try:
+                if getattr(self, 'upd_music', None) is not None:
+                    self.upd_music.stop()
+                    self.upd_music = None
+            except Exception:
+                pass
         elif job.state == 'latest':
             self.say('انت على آخر نسخة.')
         elif job.state == 'error':
@@ -3698,6 +3717,16 @@ def selftest():
     out['captain_label'] = g.captain_label()
     out['pad_present'] = bool(g.pad)
     out['menu_rows'] = len(g.menu_items())
+    g.open_update()
+    out['update_rows'] = g.update_items()[:2]
+    try:
+        if getattr(g, 'job', None):
+            g.job.join(timeout=8)
+        out['update_state'] = getattr(g.job, 'state', None)
+        out['update_incremental'] = getattr(g.job, 'incremental', None)
+    except Exception as exc:
+        out['update_state'] = 'ERR %r' % (exc,)
+    g.screen = 'menu'
     out['default_keys'] = {a: key_name(g.code_for(a)) for a, _ in DEFAULT_KEYS[:6]}
     g.start_match(); g.screen = 'match'
     out['dribble_ok'] = bool(g.match.do_dribble())

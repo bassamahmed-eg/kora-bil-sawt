@@ -1,12 +1,12 @@
 {
-  "version": "2.9.22",
+  "version": "2.9.23",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "5f023beeac337b6bbb1d34dcd4598bfa2dc880624a67c97116a574c4f2438ad8",
-  "size": 63134005,
+  "sha256": "d51f93752af237be5e23a45e79a5a8627b02d6d9172ca4b2fd831986d04bdb41",
+  "size": 63134532,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.22: الأزرار الافتراضية زي ما أكدتها — إكس تمرير، إيه تسديدة خفيفة، إس مراوغة، إي رفعة، دبليو رمية، الأسهم للحركة. ومعاها مراوغة ورفعة جداد بيتسمعوا.",
-  "notes_ar": "2.9.22: أزرارك المؤكدة (X تمرير، A تسديدة، S مراوغة، E رفعة، W رمية) + مراوغة ورفعة",
-  "notes_en": "2.9.22: his confirmed defaults (X pass, A light shot, S dribble, E loft, W throw) plus dribble and loft actions",
+  "notes": "2.9.23: التحديث بهدوء — مزيكا خفيفة أثناء التنزيل، النسبة بتتقال لوحدها كل ٢٥%، شريط تقدم على الشاشة، ومفيش نافذة سودا لأن التركيب بيشتغل مخفي. والفهرسة بتتجرب من أربع لينكات.",
+  "notes_ar": "2.9.23: تحديث هادي بمزيكا ونسبة وشريط تقدم بدون نافذة سودا",
+  "notes_en": "2.9.23: quiet updates with music, spoken milestones and a progress bar, install script runs hidden",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "5863370e7ec82632fc70ace84a65bb6ac0b0d13c48c4064d7b32c5909d4ed5dd"
+  "patch_sha256": "4b0b091ab018adcd1a9314b6808f792b4be74e32b40dcea5bb9ca15026922314"
 }

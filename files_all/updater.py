@@ -434,6 +434,23 @@ def prepare(base, feed=None, on_progress=None):
 
 
 def launch_apply(bat):
+    """بيشغّل سكربت التركيب من غير ما تطلع نافذة سودا."""
+    import subprocess
+    import sys
+    try:
+        flags = 0
+        if sys.platform.startswith('win'):
+            flags = 0x08000000 | 0x00000001   # CREATE_NO_WINDOW | DETACHED_PROCESS
+        subprocess.Popen(['cmd', '/c', bat], creationflags=flags, close_fds=True)
+        return True
+    except Exception as exc:
+        log('launch hidden failed %r' % (exc,))
+        try:
+            subprocess.Popen(['cmd', '/c', bat])
+            return True
+        except Exception as exc2:
+            log('launch failed %r' % (exc2,))
+            return False
     """بيشغّل سكربت التحديث بعيد عن اللعبة، ويقفل."""
     if sys.platform.startswith('win'):
         creation = 0x00000008 | 0x00000200      # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
