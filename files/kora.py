@@ -157,9 +157,19 @@ def equal_power(pan):
 
 
 class Sfx:
+    """أصوات اللعبة.
+
+    أي صوت ليه أكتر من نسخة بيتسجل باسمه الأساسي، واللعبة بتختار نسخة
+    عشوائية كل مرة ومن غير ما تكرر نفس النسخة مرتين ورا بعض. يعني
+    `kick.wav` و`kick_1.wav` .. `kick_6.wav` كلهم تحت اسم `kick`.
+    """
+
     def __init__(self):
         self.sounds = {}
+        self.families = {}     # kick -> [kick_1, kick_2, ...]
+        self.last_pick = {}
         self.vol = 0.8
+        self.group_vol = {}    # مستوى لكل صوت لوحده، جاي من الإعدادات
 
     def load(self):
         if not os.path.isdir(SOUNDS):
@@ -172,6 +182,44 @@ class Sfx:
                 self.sounds[key] = pygame.mixer.Sound(os.path.join(SOUNDS, name))
             except Exception as exc:
                 log('sound fail %s: %s' % (key, exc))
+        self.families = {}
+        for key in sorted(self.sounds):
+            if key + '_1' in self.sounds:
+                fam = []
+                i = 1
+                while key + '_%d' % i in self.sounds:
+                    fam.append(key + '_%d' % i)
+                    i += 1
+                self.families[key] = fam
+        if self.families:
+            log('sfx families: %s' % ', '.join('%s(%d)' % (k, len(v))
+                                               for k, v in sorted(self.families.items())))
+
+    def pick(self, key):
+        """بيختار نسخة من الصوت، ومايكررش نفس النسخة مرتين ورا بعض."""
+        fam = self.families.get(key)
+        if not fam:
+            return key
+        if len(fam) == 1:
+            return fam[0]
+        last = self.last_pick.get(key)
+        choice = random.choice(fam)
+        for _ in range(6):
+            if choice != last:
+                break
+            choice = random.choice(fam)
+        self.last_pick[key] = choice
+        return choice
+
+    def volume_of(self, key):
+        """مستوى الصوت: إعداد خاص بالصوت ده، أو المستوى العام."""
+        base = key
+        if base not in self.group_vol:
+            for fam in self.families:
+                if key in self.families[fam]:
+                    base = fam
+                    break
+        return max(0.0, min(1.0, float(self.group_vol.get(base, 1.0))))
 
     def loop(self, key, vol=0.5):
         """صوت في الخلفية بيلف على نفسه (أرضية الملعب والجمهور)."""
@@ -188,11 +236,11 @@ class Sfx:
             return None
 
     def play(self, key, pan=0.0, vol=1.0):
-        snd = self.sounds.get(key)
+        snd = self.sounds.get(self.pick(key))
         if not snd:
             return None
         left, right = equal_power(pan)
-        v = max(0.0, min(1.0, vol * self.vol))
+        v = max(0.0, min(1.0, vol * self.vol * self.volume_of(key)))
         ch = snd.play()
         if ch is None:
             return None
