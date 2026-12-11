@@ -207,6 +207,11 @@ class Sfx:
             base = self.base_of(name)
             if base != name:
                 fams.setdefault(base, []).append(name)
+        # الصوت الأساسي نفسه جزء من عائلته: من غيره النسخة الأساسية كانت
+        # بتختفي من قايمة المرشحين أول ما تتحط أول نسخة زيادة.
+        for base in list(fams):
+            if base in self.sounds:
+                fams[base] = [base] + fams[base]
         self.families = {k: v for k, v in fams.items() if len(v) > 1}
         if self.families:
             log('sfx families: %s' % ', '.join('%s(%d)' % (k, len(v))

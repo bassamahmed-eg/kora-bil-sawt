@@ -1,5 +1,5 @@
 {
- "version": "2.9.76",
+ "version": "2.9.77",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 37809,
-   "sha256": "81b0b85bff4655489c825336e591315a0426c072d3de28500fe5c66ee6390c21",
+   "size": 38485,
+   "sha256": "1ba218fc88eeb6b2d431ff09cba9f65052f4494dd0ff5e593f0f689caf6bb4cd",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -51,8 +51,8 @@
   },
   {
    "path": "kora.py",
-   "size": 258764,
-   "sha256": "37544b4b1e9f587c7860d19f418debcf22c66a1e761359254a430723155b1a58",
+   "size": 259110,
+   "sha256": "fe4ccd6a9dccc36365ad8ec384b7bc0b063ba2204877932c3f041b6ab6451418",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora.py"
   },
   {
@@ -10271,14 +10271,14 @@
   },
   {
    "path": "sounds/CREDITS.txt",
-   "size": 18017,
-   "sha256": "e84b0742d76b315af915252167c2e724abc4b4a6db29def4e1c64ab2abb555b4",
+   "size": 18881,
+   "sha256": "522bf861f6d229e2f27ba9aa6bb090c610419cd3b975cd0fc5b147ddfee556a5",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/CREDITS.txt"
   },
   {
    "path": "sounds/INVENTORY.txt",
-   "size": 2745,
-   "sha256": "447cfd5e1d0929f7e8aaa1c2e27f4ec3970c0ba9e6101dc00e975976a308bccb",
+   "size": 2853,
+   "sha256": "627225ef735792e25b0f37ddd6131617047349d0cba84a6ded25e715ddd76305",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/INVENTORY.txt"
   },
   {
@@ -10342,6 +10342,12 @@
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/crowd_boo_2.wav"
   },
   {
+   "path": "sounds/crowd_boo_3.wav",
+   "size": 1920044,
+   "sha256": "f3c4e6ca8dbd79411b931a13b2eeb96f67cec68682ff3bcd0fd3766f9393af85",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/crowd_boo_3.wav"
+  },
+  {
    "path": "sounds/crowd_boo_wide.wav",
    "size": 1536078,
    "sha256": "02629b7bfe46462f72a1e2877014c877970843f0f8b90d6ec8eb38d6d9407381",
@@ -10358,6 +10364,12 @@
    "size": 1152078,
    "sha256": "a9ce55ffc4bed700c2d0263c31d1af7730b5b7ae3c4d3a87f1ac4bc46da62d68",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/crowd_groan.wav"
+  },
+  {
+   "path": "sounds/crowd_groan_2.wav",
+   "size": 383452,
+   "sha256": "00f75b7b3857aa82cd9de8ce0f165efe671bcaef73ac87a4cb951559fac1b45f",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/crowd_groan_2.wav"
   },
   {
    "path": "sounds/crowd_groan_wide.wav",
@@ -10382,6 +10394,12 @@
    "size": 1728078,
    "sha256": "a0b4176cc0cff0b6f9efe3af2bf4aca7f20b36b6038411ad8c0eb16f5ff90016",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/crowd_roar_3.wav"
+  },
+  {
+   "path": "sounds/crowd_roar_4.wav",
+   "size": 1536044,
+   "sha256": "fbae2bf31b5472a96dda5b8339531a2665afcd3d9089dd0e1545a8fed63edb5a",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/crowd_roar_4.wav"
   },
   {
    "path": "sounds/crowd_roar_wide.wav",
@@ -10728,7 +10746,7 @@
   {
    "path": "version.txt",
    "size": 6,
-   "sha256": "4b53d98d5968419463d39fc91ac3ceb6d9f585acc3af844bc7fb9f308f4b1520",
+   "sha256": "4befa3c1eac72a4b28600365da885a8c6caad1672dc45ca8556fb5d16cd92f23",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   }
  ]

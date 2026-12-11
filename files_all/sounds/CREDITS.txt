@@ -196,3 +196,13 @@ breath_1.wav — "Heavy Breath - 1.wav" — cc0 — freesound — https://freeso
 breath_2.wav — "Breath Human Sci.wav" — cc0 — freesound — https://freesound.org/people/506609/sounds/54961
     تنزيل: https://cdn.freesound.org/previews/54/54961_506609-hq.mp3
     ١.٢ ثانية من المقطع بعد التحويل لـ48 كيلو ستيريو.
+
+crowd_roar_4.wav — "19 Football Crowd - Reaction To Goal" — cc0 — freesound — https://freesound.org/people/11431915/sounds/528799
+    تنزيل: https://cdn.freesound.org/previews/528/528799_11431915-hq.mp3
+    8 ثانية من المقطع (من 2 لـ10) بعد التحويل لـ48 كيلو ستيريو.
+crowd_boo_3.wav — "Crowd Booing 3" — cc0 — freesound — https://freesound.org/people/781461/sounds/619047
+    تنزيل: https://cdn.freesound.org/previews/619/619047_781461-hq.mp3
+    10 ثواني من أول المقطع بعد التحويل لـ48 كيلو ستيريو.
+crowd_groan_2.wav — "aww" — cc0 — freesound — https://freesound.org/people/687791/sounds/124996
+    تنزيل: https://cdn.freesound.org/previews/124/124996_687791-hq.mp3
+    2 ثانية كاملة بعد التحويل لـ48 كيلو ستيريو.
