@@ -46,6 +46,7 @@ PLAN_SHIFT = {'def': -0.12, 'bal': 0.0, 'att': 0.12}
 PICK_R_FAST = 1.35
 PICK_SKIP = 0.35
 AI_SHOOT_RANGE = 24.0
+AI_LEAD = 0.55       # ثانية قد إيه المدافع بياخد في حسابه وهو بيلحق كورة متحركة
 LEVEL_FX = {'easy': {'sp': 5.2, 'tackle': 0.5, 'shoot': 0.35, 'pass': 0.30, 'dribble': 3.4},
             'normal': {'sp': 6.6, 'tackle': 1.0, 'shoot': 0.55, 'pass': 0.45, 'dribble': 4.4},
             'hard': {'sp': 7.8, 'tackle': 1.7, 'shoot': 0.75, 'pass': 0.55, 'dribble': 5.4}}
@@ -1011,7 +1012,14 @@ class Match:
             self.ai_chaser[side] = chaser.i
         if not chaser or chaser is me:
             return
-        tx, ty = b['x'], b['y']
+        # بنلحق النقطة اللي الكورة هتكون فيها، مش مكانها الحالي
+        spd_ball = math.hypot(b['vx'], b['vy'])
+        if b['owner'] is None and spd_ball > 2.0:
+            d0 = math.hypot(b['x'] - chaser.x, b['y'] - chaser.y)
+            lead = min(AI_LEAD, d0 / max(2.0, spd_ball))
+            tx, ty = b['x'] + b['vx'] * lead, b['y'] + b['vy'] * lead
+        else:
+            tx, ty = b['x'], b['y']
         dx, dy = tx - chaser.x, ty - chaser.y
         dist = math.hypot(dx, dy) or 1
         sp = (fx['sp'] * (0.85 + (chaser.attr.get('pace', 70) - 60) * 0.004)) if side == 1 else self.player_speed(chaser)
