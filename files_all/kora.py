@@ -2215,6 +2215,10 @@ class Game:
             # الجمهور بيعلى كل ما الكورة تقرب من أي مرمى، وبيفضل عالي شوية بعد الركنية
             prox = min(1.0, abs(m.ball['x']) / (sim.HALF_X or 52.5))
             boost = 1.0 + 0.7 * min(1.0, self.crowd_boost / 5.0)
+            # آخر عشر دقايق والنتيجة قريبة: الجمهور بيتوتر
+            left = m.minutes * 60 - m.clock
+            if left <= 600 and abs(m.score[0] - m.score[1]) <= 1:
+                boost *= 1.25
             self.sfx.play('crowd_2_wide', m.ball['y'] / 34.0 * 0.35,
                           0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox) * boost)
         # المعلق: جملة كل شوية عن مكان اللعب، ونص الماتش
@@ -4644,6 +4648,31 @@ def selftest():
     out['crowd_after_shot'] = shot_vol[:1]
     out['shot_raises_crowd'] = bool(shot_vol and plain_vol and shot_vol[0] > plain_vol[0])
     g.crowd_boost = 0.0
+    # آخر عشر دقايق والنتيجة قريبة: الجمهور بيتوتر
+    m14 = g.match
+    plays7 = []
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays7.append((k, round(vol, 3)))
+    m14.ball['owner'] = None
+    m14.ball['x'], m14.ball['y'] = 0.0, 0.0
+    m14.ball['vx'] = m14.ball['vy'] = 0.0
+    m14.score = [0, 0]
+    m14.clock = 60.0
+    g.crowd_cool = 0.0
+    g.crowd_boost = 0.0
+    g.update(1 / 60.0)
+    early_vol = [v for k, v in plays7 if k.startswith('crowd')]
+    plays7.clear()
+    m14.ball['x'], m14.ball['y'] = 0.0, 0.0
+    m14.ball['vx'] = m14.ball['vy'] = 0.0
+    m14.clock = m14.minutes * 60 - 120
+    g.crowd_cool = 0.0
+    g.crowd_boost = 0.0
+    g.update(1 / 60.0)
+    late_vol = [v for k, v in plays7 if k.startswith('crowd')]
+    g.sfx.play = real5
+    out['crowd_early'] = early_vol[:1]
+    out['crowd_last_minutes'] = late_vol[:1]
+    out['crowd_tightens_late'] = bool(early_vol and late_vol and late_vol[0] > early_vol[0])
     # النداء على أقرب خصم: بيتسمع أعلى لما يقرب، والرادار بيميل ناحيته
     g.start_match(); g.screen = 'match'
     m11 = g.match

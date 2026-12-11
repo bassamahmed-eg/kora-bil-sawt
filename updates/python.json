@@ -1,13 +1,13 @@
 {
- "version": "2.9.57",
+ "version": "2.9.58",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "6dd1a62bb85d3d15591313f99cb5c68b52117f250fe789a7e03163ece78af24b",
- "size": 79002432,
+ "sha256": "a363d9e8dbb9d746fbddc541209c49ba9e165cfe2cd74898810173db55623baf",
+ "size": 79002785,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "\u0644\u0645\u0627 \u062a\u0634\u0648\u0637 \u0646\u0627\u062d\u064a\u0629 \u0627\u0644\u0645\u0631\u0645\u0649 \u0627\u0644\u062c\u0645\u0647\u0648\u0631 \u0628\u064a\u062a\u0646\u0641\u0633: \u0623\u0631\u0636\u064a\u0629 \u0627\u0644\u062c\u0645\u0647\u0648\u0631 0.087 \u0628\u0639\u062f \u0627\u0644\u062a\u0633\u062f\u064a\u062f\u0629 \u0645\u0642\u0627\u0628\u0644 0.04 \u0641\u064a \u0627\u0644\u0644\u0639\u0628 \u0627\u0644\u0639\u0627\u062f\u064a.",
- "notes_ar": "\u0627\u0644\u062c\u0645\u0647\u0648\u0631 \u0628\u064a\u062a\u0646\u0641\u0633 \u0645\u0639 \u0627\u0644\u062a\u0633\u062f\u064a\u062f\u0629",
- "notes_en": "crowd lifts when you shoot at goal (0.087 vs 0.04 bed)",
+ "notes": "\u0622\u062e\u0631 \u0639\u0634\u0631 \u062f\u0642\u0627\u064a\u0642 \u0648\u0627\u0644\u0646\u062a\u064a\u062c\u0629 \u0642\u0631\u064a\u0628\u0629\u060c \u0627\u0644\u062c\u0645\u0647\u0648\u0631 \u0628\u064a\u062a\u0648\u062a\u0631 \u0648\u0628\u064a\u0631\u0641\u0639 \u0635\u0648\u062a\u0647: \u0623\u0631\u0636\u064a\u0629 \u0627\u0644\u062c\u0645\u0647\u0648\u0631 0.05 \u0645\u0642\u0627\u0628\u0644 0.04 \u0641\u064a \u0623\u0648\u0644 \u0627\u0644\u0645\u0627\u062a\u0634.",
+ "notes_ar": "\u0627\u0644\u062c\u0645\u0647\u0648\u0631 \u0628\u064a\u062a\u0648\u062a\u0631 \u0641\u064a \u0622\u062e\u0631 \u0639\u0634\u0631 \u062f\u0642\u0627\u064a\u0642",
+ "notes_en": "crowd tightens in the last 10 minutes when the score is close (0.05 vs 0.04)",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "894a6834f62c2271223726a2e2c3f7dcce86a03d5c6fc6ad0dd5642772708ca2",
- "patch_size": 67037
+ "patch_sha256": "d23b524bdbdb515adc6dbf404521cc85255d6ecc747dba49e9c0093cf7a5adcf",
+ "patch_size": 67397
 }
