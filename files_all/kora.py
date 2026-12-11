@@ -880,7 +880,20 @@ class Game:
         if lid is None:
             lid = self.leagues()[self.league][0]
         league = self.squads.get('leagues', {}).get(lid, {})
-        return league.get('teams', [])
+        teams = list(league.get('teams', []))
+        custom = self.settings.get('custom') or {}
+        if custom.get('name') and custom.get('league') == lid:
+            base = None
+            for t in teams:
+                if t.get('id') == custom.get('base'):
+                    base = t
+                    break
+            if base is not None:
+                mine = dict(base)
+                mine['id'] = 'custom'
+                mine['name'] = custom['name']
+                teams.append(mine)
+        return teams
 
     @staticmethod
     def squad_is_verified(team):
@@ -907,7 +920,7 @@ class Game:
                 'الإنجازات', 'بلّغ عن مشكلة', 'المساعدة',
                 'تدريب', 'اختبار التمرير', 'طاقتي وإحصائيات لاعيبتي',
                 'كمّل الماتش' if self.has_live() else 'كمّل الماتش، مفيش ماتش محفوظ',
-                'بحث بالاسم عن لاعب أو نادي']
+                'بحث بالاسم عن لاعب أو نادي', 'فريقي المخصص']
 
     # -- بلّغ عن مشكلة: بيكتب ملف فيه كل حاجة محتاجينها للتشخيص --
 
@@ -1378,6 +1391,8 @@ class Game:
             return self.help_topic_items()
         if self.screen == 'changelog':
             return self.changelog_rows() + ['رجوع']
+        if self.screen == 'custom':
+            return self.custom_rows()
         if self.screen == 'search':
             return self.search_rows()
         if self.screen == 'training':
@@ -1588,6 +1603,8 @@ class Game:
                 self.resume_live()
             elif pick == 15:
                 self.open_search()
+            elif pick == 16:
+                self.open_custom()
             else:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
             return
@@ -1609,6 +1626,9 @@ class Game:
         if scr in ('report', 'archive', 'ach'):
             if k in ('escape', 'enter'):
                 self.go('menu')
+            return
+        if scr == 'custom':
+            self.custom_activate()
             return
         if scr == 'search':
             if self.idx >= len(self.search_hits):
@@ -2129,6 +2149,101 @@ class Game:
 
 
 
+
+
+    # ---------- فريق مخصص ----------
+
+    def custom_rows(self):
+        custom = self.settings.get('custom') or {}
+        name = custom.get('name') or 'لسه مفيش اسم'
+        base = custom.get('base') or 'لسه مفيش فريق أساسي'
+        for t in self.squads.get('leagues', {}).get(self.comp_id(), {}).get('teams', []):
+            if t.get('id') == custom.get('base'):
+                base = t.get('name', base)
+                break
+        return ['اسم الفريق: ' + name, 'الفريق الأساسي: ' + base,
+                'اكتب الاسم', 'اختار الفريق الأساسي', 'امسح الفريق المخصص', 'رجوع']
+
+    def open_custom(self):
+        self.screen = 'custom'
+        self.idx = 0
+        self.naming = False
+        self.name_buf = ''
+        self.say('فريقك المخصص. اختار فريق أساسي من الدوري الحالي، واكتب الاسم اللي انت عايزه.')
+        self.announce_row()
+
+    def custom_type(self, ev):
+        """كتابة اسم الفريق حرف حرف."""
+        if not getattr(self, 'naming', False):
+            return False
+        try:
+            if ev.key == pygame.K_BACKSPACE:
+                self.name_buf = self.name_buf[:-1]
+                self.say(self.name_buf or 'الاسم فاضي')
+                return True
+            if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                name = self.name_buf.strip()
+                self.naming = False
+                if name:
+                    custom = dict(self.settings.get('custom') or {})
+                    custom['name'] = name
+                    custom.setdefault('league', self.comp_id())
+                    self.settings['custom'] = custom
+                    self.save_settings()
+                    self._pool = None
+                    self.say('اسم الفريق بقى ' + name + '.')
+                else:
+                    self.say('مفيش اسم، سيبت الاسم زي ما هو.')
+                self.announce_row()
+                return True
+            ch = getattr(ev, 'unicode', '') or ''
+            if ch and (ch.isalnum() or ch in ' -'):
+                self.name_buf += ch
+                self.say(self.name_buf)
+                return True
+        except Exception as exc:
+            filelog('custom name typing failed: %r' % (exc,))
+        return False
+
+    def custom_activate(self):
+        pick = self.idx
+        rows = self.custom_rows()
+        if pick == 2:
+            self.naming = True
+            self.name_buf = (self.settings.get('custom') or {}).get('name', '')
+            self.say('اكتب اسم الفريق، وبعدين إنتر. بتبدأ من الأول لو مسحت.')
+            return
+        if pick == 3:
+            teams = self.squads.get('leagues', {}).get(self.comp_id(), {}).get('teams', [])
+            if not teams:
+                self.say('مفيش فرق في الدوري ده.')
+                return
+            cur = (self.settings.get('custom') or {}).get('base')
+            idx = 0
+            for i, t in enumerate(teams):
+                if t.get('id') == cur:
+                    idx = i
+                    break
+            t = teams[idx]
+            custom = dict(self.settings.get('custom') or {})
+            custom['base'] = t.get('id')
+            custom['league'] = self.comp_id()
+            self.settings['custom'] = custom
+            self.save_settings()
+            self._pool = None
+            self.say('الفريق الأساسي بقى ' + t.get('name', '') + '. دوس تاني عشان تختار فريق تاني.')
+            self.announce_row()
+            return
+        if pick == 4:
+            self.settings.pop('custom', None)
+            self.save_settings()
+            self._pool = None
+            self.say('مسحت الفريق المخصص.')
+            self.announce_row()
+            return
+        if pick >= 5:
+            self.go('menu')
+            return
 
     # ---------- إعدادات لكل مسابقة ----------
 
@@ -3185,7 +3300,7 @@ class Game:
                 self.announce_row()
             elif self.screen == 'help_topic':
                 self.go('help')
-            elif self.screen in ('training', 'energy', 'search'):
+            elif self.screen in ('training', 'energy', 'search', 'custom'):
                 self.go('menu')
             elif self.screen in ('help', 'changelog'):
                 self.go('settings' if self.screen == 'changelog' else 'menu')
@@ -3331,6 +3446,12 @@ HELP_TOPICS = [
         'إعداداتك وتقدمك في الدوري والكأس مابيتلمسوش أثناء التحديث.',
         'لو حصل خطأ في التنزيل اللعبة بتفضل زي ما هي وشغالة.',
     ]),
+    ('فريقك المخصص', [
+        '«فريقي المخصص» في القايمة: تختار فريق أساسي من الدوري الحالي، وتكتب اسم فريقك بنفسك.',
+        'بعد كده فريقك بيظهر في آخر قايمة فرق الدوري بنفس التشكيلة واسمك اللي كتبته.',
+        '«امسح الفريق المخصص» بيرجّع القايمة زي ما كانت.',
+        'الاسم بيتكتب حرف حرف، والمسح بالباك سبيس، وإنتر يثبت.',
+    ]),
     ('إعدادات كل مسابقة', [
         'كل مسابقة بتفتكر تشكيلتها وخطتها وطول ماتشها لوحدها.',
         'اختار الدوري، وبعدين التشكيلة والخطة زي ما تحب: بيتحفظوا على المسابقة دي.',
@@ -3458,6 +3579,23 @@ def selftest():
     out['captain_label'] = g.captain_label()
     out['pad_present'] = bool(g.pad)
     out['menu_rows'] = len(g.menu_items())
+    g.open_custom(); out['custom_rows'] = len(g.custom_rows())
+    g.idx = 3; g.custom_activate()
+    g.naming = True; g.name_buf = ''
+    for ch in 'فريقي':
+        class E: pass
+        e = E(); e.key = 0; e.unicode = ch
+        g.custom_type(e)
+    class R: pass
+    r = R(); r.key = pygame.K_RETURN; r.unicode = ''
+    g.custom_type(r)
+    out['custom_name'] = (g.settings.get('custom') or {}).get('name')
+    teams = g.league_teams()
+    out['custom_in_list'] = any(t.get('id') == 'custom' for t in teams)
+    out['custom_squad'] = len([t for t in teams if t.get('id') == 'custom'][0].get('players') or []) if out['custom_in_list'] else 0
+    g.idx = 4; g.custom_activate()
+    out['custom_cleared'] = not any(t.get('id') == 'custom' for t in g.league_teams())
+    g.go('menu')
     g.form = '433'; g.plan = 'att'; g.settings['length'] = 2
     g.save_comp_settings()
     out['per_comp_saved'] = bool((g.settings.get('per_comp') or {}).get(g.comp_id()))
@@ -3934,6 +4072,8 @@ def main():
                     g.bind_key(ev.key)
                     continue
                 if getattr(g, 'screen', '') == 'search' and g.search_type(ev):
+                    continue
+                if getattr(g, 'screen', '') == 'custom' and g.custom_type(ev):
                     continue
                 k = g.action_for(ev.key)
                 if k:
