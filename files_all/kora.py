@@ -2102,7 +2102,8 @@ class Game:
         self.save_comp_settings()
         if training:
             opp = {'name': 'الدفاع', 'players': list(team.get('players') or [])}
-        self.match = sim.Match(team, opp, minutes=minutes, form=self.form,
+        # كل ماتش بعشوائية جديدة، وإلا كل ماتش بيتلعب بنفس الأحداث بالظبط
+        self.match = sim.Match(team, opp, minutes=minutes, rng=random.Random(), form=self.form,
                                plan=self.plan, level=level, training=training,
                                assist=self.settings.get('pass_assist', True),
                                captain=self.settings.get('captain', 9), skill=skill)
@@ -4673,6 +4674,14 @@ def selftest():
     out['crowd_early'] = early_vol[:1]
     out['crowd_last_minutes'] = late_vol[:1]
     out['crowd_tightens_late'] = bool(early_vol and late_vol and late_vol[0] > early_vol[0])
+    # كل ماتش بعشوائية جديدة: ماتشين ورا بعض مش بنفس الأحداث
+    g.start_match(); g.screen = 'match'
+    r1 = g.match.rng.random()
+    g.start_match(); g.screen = 'match'
+    r2 = g.match.rng.random()
+    out['match_rng_1'] = round(r1, 4)
+    out['match_rng_2'] = round(r2, 4)
+    out['matches_are_not_identical'] = (r1 != r2)
     # النداء على أقرب خصم: بيتسمع أعلى لما يقرب، والرادار بيميل ناحيته
     g.start_match(); g.screen = 'match'
     m11 = g.match

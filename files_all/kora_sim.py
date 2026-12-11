@@ -47,6 +47,7 @@ PICK_R_FAST = 1.35
 PICK_SKIP = 0.35
 AI_SHOOT_RANGE = 24.0
 AI_LEAD = 0.55       # ثانية قد إيه المدافع بياخد في حسابه وهو بيلحق كورة متحركة
+KEEPER_DIVE = True   # الحارس بيتحرك ناحية مكان ما الكورة هتعدي المرمى
 LEVEL_FX = {'easy': {'sp': 5.2, 'tackle': 0.5, 'shoot': 0.35, 'pass': 0.30, 'dribble': 3.4},
             'normal': {'sp': 6.6, 'tackle': 1.0, 'shoot': 0.55, 'pass': 0.45, 'dribble': 4.4},
             'hard': {'sp': 7.8, 'tackle': 1.7, 'shoot': 0.75, 'pass': 0.55, 'dribble': 5.4}}
@@ -124,6 +125,7 @@ class Match:
                       'possession': [0, 0], 'behind': False}
         self.phase = 'play'
         self.ai_vel = {}
+        self.keeper_roll = None
         self.ai_chaser = {}
         self.kick_cool = 0.0
         self.bench = [[], []]
@@ -203,6 +205,7 @@ class Match:
 
     def _kickoff(self, side):
         self.ai_vel = {}
+        self.keeper_roll = None
         self.ai_chaser = {}
         b = self.ball
         b['x'], b['y'] = 0.0, 0.0
@@ -669,6 +672,30 @@ class Match:
         self.controlled = best.i
         return best
 
+    def _keeper_react(self, dt):
+        """الحارس بيغطي المكان اللي الكورة هتعدي منه المرمى، بسرعة غطسة."""
+        if not KEEPER_DIVE:
+            return
+        b = self.ball
+        if b['owner'] is not None:
+            return
+        sp = math.hypot(b['vx'], b['vy'])
+        if sp < 8.0 or b['vx'] >= 0:
+            return
+        t = (-HALF_X - b['x']) / b['vx']
+        if not (0.0 < t < 1.3):
+            return
+        cross_y = b['y'] + b['vy'] * t
+        if abs(cross_y) > GOAL_HALF + 6.0:
+            return
+        gk = self.players[0][0]
+        ty = max(-GOAL_HALF - 1.5, min(GOAL_HALF + 1.5, cross_y))
+        d = ty - gk.y
+        if abs(d) < 0.05:
+            return
+        step = min(abs(d), self.player_speed(gk, sprint=True) * 0.95 * dt)
+        gk.y += math.copysign(step, d)
+
     def keeper_rush(self, power=0.5):
         """الحارس بيطلع من مرماه ناحية الكورة. كل ما تمسك أطول، بيطلع أبعد."""
         if self.phase != 'play':
@@ -798,6 +825,7 @@ class Match:
                 b['vy'] *= ROLL_FRICTION
             if abs(b['vx']) < 0.2 and abs(b['vy']) < 0.2 and b.get('z', 0.0) <= 0.0:
                 b['vx'] = b['vy'] = 0.0
+            self._keeper_react(dt)
             self._pickup()
         else:
             b['x'], b['y'] = b['owner'].x, b['owner'].y
@@ -906,7 +934,16 @@ class Match:
                 continue
             if p.role == 'GK' and speed > 10.0:
                 keep = (p.attr.get('keep', 60) - 60) / 140.0
-                chance = (0.45 - min(0.30, (speed - 10.0) / 60.0) + keep) * RULES.get('keeper', 1.0)
+                # رمية واحدة لكل كورة سريعة ناحية المرمى
+                if self.keeper_roll is not None:
+                    continue
+                sp_b = speed or 1.0
+                gx, gy = p.x - b['x'], p.y - b['y']
+                gap = abs(gx * b['vy'] - gy * b['vx']) / sp_b
+                chance = max(0.0, 1.0 - gap / 1.6) * (1.0 - min(0.40, (sp_b - 10.0) / 70.0))
+                self.keeper_roll = self.rng.random() < max(0.05, min(0.92, chance + keep * 0.3))
+                if not self.keeper_roll:
+                    continue
                 if self.clock < self.chip_t:
                     chance *= 0.30
                 if self.rng.random() < chance:
@@ -917,6 +954,9 @@ class Match:
                     p.stat['saves'] += 1
                     self.events.append(('save', p.side, round(self.clock, 1)))
                     break
+                continue
+            if p.role == 'GK' and speed > 6.0:
+                # الحارس مابيمسكش كورة سريعة غير من رمية التصدي فوق
                 continue
             if speed > 22.0 and self.rng.random() < PICK_SKIP:
                 continue
@@ -937,6 +977,7 @@ class Match:
             b['vx'] = b['vy'] = 0.0
             b['z'] = 0.0
             b['vz'] = 0.0
+            self.keeper_roll = None
             if self.pass_from is not None and p is not self.pass_from and p.side == self.pass_from.side:
                 self.pass_from.stat['passes_ok'] += 1
                 self.pass_ok_events += 1
