@@ -1,7 +1,7 @@
 # حالة الشغل — 2026-12-11 14:58 EET
 
 ## المنشور (آخر تحديث 15:45)
-- الفيد بيخدم 2.9.39 (زيب 79,777,004 بايت، sha256 98eefc4760c6c96b2d06ac5a2736551a4bd1b829c0bc89cc11cef646c8a94b39، باتش f2d3d7cf1168e45f8a183d643b54c2f3b9def4463bc89df7aa1d4b6aad4aaece).
+- الفيد بيخدم 2.9.40 (زيب 79,176,891 بايت، sha256 46a4a0173eaea08c4a2fe72807ab2e3e369b19fb89d91ddff4488ba28946b058، باتش 8eeb529c07ff8bfadfbead7eb23a36966664cfb5b18a428b31bc22d04c150bd1).
 - أصوات حقيقية: 22 من 74 (اتضاف في 2.9.33: whistle_1..3، horn_up..horn_up_3، كلها CC0 من Openverse).
 - الجرد والكريدتس محدثين: sounds/INVENTORY.txt و sounds/CREDITS.txt.
 
@@ -71,3 +71,8 @@
 - 2.9.39: أصوات الأحداث في مكانها، تنهيدة على الكورة اللي تعدي جنب القايم، استهجان خفيف على الخطأ، وإصلاح الركنية/ضربة المرمى اللي كانوا بيتحسبوا للفريق الغلط.
 - selftest بقى 200 فحص، feature_check 42/0.
 - فحص التحديث الجزئي لسه متأثر بكاش جيت هب (بيخدم 2.9.38). أعِد: python3 updater_test.py $(git rev-parse HEAD~1).
+
+## 2.9.40 (16:47)
+أربع تسجيلات CC0 حقيقية لجمهور الملعب (ملعب كورة، ماتش جامعي، ماتش نرويجي، بنفيكا) ٨ ثواني كل واحدة، مكان المشتقة.
+الجرد 42 حقيقي من 74، والباقي 32: crowd_boo/crowd_groan/crowd_roar/crowd_wide/crowd_2_wide، cue_my/opp (نغمات)، flourish_6/wide، horn_up_4..6، kick_5/6، music، whistle_4..6/wide.
+كويري «football stadium / stadium atmosphere / crowd noise» على Openverse بقى بيجيب نتايج كويسة — استخدمه للدفعة الجاية.
