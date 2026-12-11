@@ -1318,7 +1318,8 @@ class Game:
     def pause_items(self):
         subs = 'التبديلات: فاضل ' + ar_num(self.match.subs_left[0]) if self.match else 'التبديلات'
         return ['كمّل اللعب', subs, 'الخطة: ' + PLAN_LABEL[self.plan],
-                'الإحصائيات', 'طاقتي', 'احفظ الماتش', 'إنهاء الماتش', 'ارجع للقايمة الرئيسية']
+                'الإحصائيات', 'طاقتي', 'سجل الماتش بالكلام', 'احفظ الماتش', 'إنهاء الماتش',
+                'ارجع للقايمة الرئيسية']
 
     def sub_items(self):
         m = self.match
@@ -2784,8 +2785,10 @@ class Game:
         elif pick == 4:
             self.say_energy()
         elif pick == 5:
-            self.save_live()
+            self.say_match_log()
         elif pick == 6:
+            self.save_live()
+        elif pick == 7:
             self.end_match()
         else:
             self.match = None
@@ -2807,6 +2810,47 @@ class Game:
                 'أخطاء الماتش ' + ar_num(m.foul_count),
                 'إنذاراتك ' + ar_num(m.cards[0]['yellow']) + '، طرد ' + ar_num(m.cards[0]['red'])]
         return rows
+
+    def say_match_log(self):
+        """سجل الماتش حدث حدث، بالترتيب، من غير أي كلام زيادة."""
+        m = self.match
+        if not m or not m.events:
+            self.say('لسه مفيش أحداث في الماتش.')
+            return
+        self.say('سجل الماتش:')
+        shown = 0
+        for e in m.events:
+            if shown >= 14:
+                self.say('و فيه أحداث تانية كتير.')
+                break
+            kind = e[0]
+            minute = ar_num(int(e[2] // 60) + 1) if len(e) > 2 else ar_num(1)
+            line = ''
+            if kind in ('goal0', 'goal1'):
+                side = 0 if kind == 'goal0' else 1
+                line = 'جون ' + m.names[side] + '، الدقيقة ' + minute
+            elif kind == 'foul':
+                line = 'خطأ، الدقيقة ' + minute
+                if len(e) > 3 and e[3] == 'yellow':
+                    line += '، إنذار'
+                elif len(e) > 3 and e[3] == 'red':
+                    line += '، طرد'
+            elif kind == 'save':
+                line = 'تصدي، الدقيقة ' + minute
+            elif kind in self.REF_WORDS:
+                line = self.REF_WORDS[kind] + '، الدقيقة ' + minute
+            elif kind == 'offside':
+                line = 'تسلل، الدقيقة ' + minute
+            elif kind == 'injury' and len(e) > 3:
+                line = 'إصابة لـ ' + str(e[3]) + '، الدقيقة ' + minute
+            elif kind == 'sub' and len(e) > 3:
+                line = 'تبديل، دخل ' + str(e[3]) + '، الدقيقة ' + minute
+            elif kind == 'end':
+                line = 'نهاية الماتش'
+            if line:
+                self.say(line + '.')
+                shown += 1
+        self.say('النتيجة النهائية ' + ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
 
     def say_energy(self):
         m = self.match
@@ -2979,6 +3023,8 @@ class Game:
             m = self.match
             if k == 'escape':
                 self.open_pause()
+                self.say('وقفت اللعب. النتيجة ' + ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) +
+                         '، الدقيقة ' + ar_num(int(m.clock / 60.0) + 1) + '.')
                 return
             if k in ('up', 'down', 'left', 'right'):
                 dx = 1 if k == 'right' else (-1 if k == 'left' else 0)
@@ -3288,6 +3334,24 @@ def selftest():
     out['captain_label'] = g.captain_label()
     out['pad_present'] = bool(g.pad)
     out['menu_rows'] = len(g.menu_items())
+    g.screen = 'menu'; g.match = None
+    g.start_match(); g.screen = 'match'
+    for _ in range(600):
+        g.update(1 / 60.0)
+    out['pause_rows'] = g.pause_items()
+    g.match.events.append(('goal0', 0, 125.0))
+    g.match.events.append(('foul', 1, 300.0, 'yellow', 10.0, 4.0))
+    g.match.events.append(('corner', 0, 420.0))
+    g.match.events.append(('injury', 1, 500.0, 'لاعب الخصم'))
+    g.match.events.append(('goal1', 1, 900.0))
+    said = []
+    real_say = g.say
+    g.say = lambda t, interrupt=False: said.append(t)
+    g.say_match_log()
+    g.say = real_say
+    out['log_lines'] = len(said)
+    out['log_first'] = said[0] if said else ''
+    g.match = None; g.go('menu')
     g.open_search(); out['search_screen'] = g.screen
     g.query = 'محمد'
     g.refresh_search()
