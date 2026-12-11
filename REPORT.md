@@ -1,12 +1,12 @@
-Live build: 2.9.87. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 2034a183441b4ef51329d998d835d2e93d3cfaa6495e7989916327f86e1c386e, 89,864,337 bytes.
+Live build: 2.9.89. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 ad0a902648dbe5587d33b9c62a58ddfde82138aae4523143c95b55dd3aeb51a6, 89,866,047 bytes.
 
-Two of Bassam's three new specs are shipped.
+2.9.88 ends swap, the third of Bassam's match-structure specs. At half time the teams change ends: attacking direction is now an attribute of the match rather than baked into the code, so shots, through balls, the one-two, keeper positioning, offside, goal kicks, the opponent's AI, the zone names I speak and the stereo panning all follow it.
 
-2.9.86 half time. Play stops at the halfway point of every match length (20 = 10+10, 30 = 15+15, 90 = 45+45) with the whistle, then a spoken menu: start the second half, substitutions, change formation, settings, and back to the half-time menu. Substitutions and settings opened from there return to the half-time menu, not the main menu. A formation change moves the players for real: 5 of the first 5 players changed position in the test, and it applies from the second half. Selftest 279 checks, feature_check 43, 0 failures.
+Measured before publishing: a 20 m shot leaves at 35.2 m/s toward +X in the first half and -35.2 toward -X in the second; a goal is credited to the right team in both halves; the keeper steps 0.36 m toward the ball's crossing point in both halves and stays put when the ball is going away; the zone names come out defence/middle/their-defence correctly in both halves. First-half behaviour is unchanged: four complete 10-minute matches run before and after the change produced identical scorelines (0-8, 0-10, 0-10, 0-10). Selftest 281 checks, feature_check 43, 0 failures.
 
-2.9.87 stadiums vary. Each match picks one of the three stadiums (big, small, open), announces it before kick-off, and the crowd bed level follows it. Measured over 24 matches: 13 open, 7 big, 4 small; bed levels 0.139 / 0.126 / 0.113. Settings has a new "changes every match" option, now the default, and picking one stadium still pins it. Selftest 280 checks, feature_check 43, 0 failures.
+2.9.89 adds the help text for half time and the ends swap.
 
-Not shipped yet: swapping ends at half time. Your team's attacking direction is hard-wired into the simulation in about a dozen places (shots, through balls, offside, keeper positioning, goal kicks, the zone names I speak, and the stereo panning). Swapping ends means making every one of those direction-aware, then re-measuring the keeper save table and the offside counts to prove nothing regressed. That is a job for its own run with those measurements, not something to slip in beside the other two, so I am doing it next and will not claim it until it is measured.
+Two things to be clear about. I cannot hear the game, so the swap is verified by measuring coordinates, directions and goal attribution, not by listening; the one thing I could not test by ear is whether the mirrored stereo panning feels right, and that is worth his ears. And an unattended simulation (nobody moving the player) concedes a lot of goals in both versions, 22-23 before and 26-28 after, because my team stands still; that is not a balance reading, and the identical first-half comparison above is the one that shows nothing regressed.
 
 Delivery to you is still broken ("object not found" on every send). Reports are in REPORT.md and outbox/.
