@@ -2209,12 +2209,14 @@ class Game:
                     if vol_opp > 0.02:
                         self.sfx.play('cue_opp_%d' % (1 + (item.get('i', 0) % 5)), pan, 0.34 * vol_opp)
         self.crowd_cool = max(0.0, getattr(self, 'crowd_cool', 0.0) - dt)
+        self.crowd_boost = max(0.0, getattr(self, 'crowd_boost', 0.0) - dt)
         if self.settings['crowd'] > 0.02 and self.crowd_cool <= 0.0 and not weak:
             self.crowd_cool = 1.6
-            # الجمهور بيعلى كل ما الكورة تقرب من أي مرمى
+            # الجمهور بيعلى كل ما الكورة تقرب من أي مرمى، وبيفضل عالي شوية بعد الركنية
             prox = min(1.0, abs(m.ball['x']) / (sim.HALF_X or 52.5))
+            boost = 1.0 + 0.7 * min(1.0, self.crowd_boost / 5.0)
             self.sfx.play('crowd_2_wide', m.ball['y'] / 34.0 * 0.35,
-                          0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox))
+                          0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox) * boost)
         # المعلق: جملة كل شوية عن مكان اللعب، ونص الماتش
         if self.settings.get('commentary'):
             if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
@@ -2322,6 +2324,7 @@ class Game:
                     near = abs(abs(m.ball['x']) - sim.HALF_X)
                     if kind == 'corner':
                         self.sfx.play('crowd_groan', pan, (0.25 + 0.25 * max(0.0, 1.0 - near / 40.0)) * crowd)
+                        self.crowd_boost = 5.0
                     elif kind == 'goalkick':
                         self.sfx.play('crowd_2', pan, 0.18 * crowd)
                 if self.settings['commentary']:
@@ -4572,6 +4575,28 @@ def selftest():
     out['pass_error_good'] = good
     out['pass_error_bad'] = bad
     out['pass_error_grows'] = bool(bad > good)
+    # الركنية بترفع أرضية الجمهور شوية
+    m12 = g.match
+    plays5 = []
+    real5 = g.sfx.play
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays5.append((k, round(vol, 3)))
+    g.settings['crowd'] = 0.8
+    g.settings['weak_device'] = False
+    m12.ball['owner'] = None
+    m12.ball['x'], m12.ball['y'] = 0.0, 0.0
+    g.crowd_cool = 0.0
+    g.crowd_boost = 0.0
+    g.update(1 / 60.0)
+    plain_vol = [v for k, v in plays5 if k.startswith('crowd')]
+    plays5.clear()
+    g.crowd_cool = 0.0
+    g.crowd_boost = 5.0
+    g.update(1 / 60.0)
+    corner_vol = [v for k, v in plays5 if k.startswith('crowd')]
+    g.sfx.play = real5
+    out['crowd_plain'] = plain_vol[:1]
+    out['crowd_after_corner'] = corner_vol[:1]
+    out['corner_raises_crowd'] = bool(plain_vol and corner_vol and corner_vol[0] > plain_vol[0])
     # الجمهور بيعلى مع قرب الكورة من المرمى
     m10 = g.match
     plays3 = []
