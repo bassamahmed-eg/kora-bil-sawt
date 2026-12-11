@@ -1,12 +1,12 @@
 {
-  "version": "2.9.24",
+  "version": "2.9.25",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "4da3a75d27bd7b5bc9c58abeed7684384b28286ff862bf718c1e4d16f516bb5a",
-  "size": 64739677,
+  "sha256": "dea70e034316c5535b0ed7d785a3fa3925990275398e9db4d691291ad0a8dc6d",
+  "size": 69364247,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.24: تسجيلين حقيقيين جداد — ضربة كورة (kick_7) وصوت جمهور ملعب (crowd_4) من ويكيميديا كومنز برخص مكتوبة في sounds\\\\CREDITS.txt، وملف sounds\\\\INVENTORY.txt بيقول كل ملف: حقيقي ولا مشتق ولا من الباك القديم.",
-  "notes_ar": "2.9.24: تسجيلين حقيقيين جداد وجرد كامل لكل ملف صوت",
-  "notes_en": "2.9.24: two new verified real recordings and a full per-file sound inventory",
+  "notes": "2.9.25: أربع تسجيلات حقيقية جديدة CC0 من Openverse/Freesound (زئير جمهور مرتين، جمهور ملعب، صافرة تانية)، وجرد sounds\\\\INVENTORY.txt محدّث: ٧ ملفات حقيقية برخصة مسجلة والباقي مكتوب عليه.",
+  "notes_ar": "2.9.25: ٤ تسجيلات CC0 جديدة وجرد محدّث",
+  "notes_en": "2.9.25: four new CC0 recordings and an updated per-file inventory",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "bcbfcef7241fcf8a92a4cea2319279e7deb5d6a66d4e3bf0c35c39da6bb7e85f"
+  "patch_sha256": "abcda9b9240ed3e7aafbd385f5df7034292297bc6edc214aa8018879a7462922"
 }
