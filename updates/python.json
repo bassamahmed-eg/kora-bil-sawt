@@ -1,12 +1,12 @@
 {
- "version": "2.9.39",
+ "version": "2.9.40",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "98eefc4760c6c96b2d06ac5a2736551a4bd1b829c0bc89cc11cef646c8a94b39",
- "size": 79777004,
+ "sha256": "46a4a0173eaea08c4a2fe72807ab2e3e369b19fb89d91ddff4488ba28946b058",
+ "size": 79176891,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.39: كل صوت في مكانه، جمهور بيرد على الكورة اللي عدت جنب القايم وعلى الخطأ، وإصلاح الركنية وضربة المرمى.",
- "notes_ar": "2.9.39: مكان الأصوات ورد الجمهور",
- "notes_en": "2.9.39: spatial event sounds, near-miss crowd reaction, corner/goal-kick attribution fix",
+ "notes": "2.9.40: أربع تسجيلات CC0 حقيقية لجمهور الملعب من تسجيلات ميدانية. الجرد ٤٢ حقيقي من ٧٤.",
+ "notes_ar": "2.9.40: جمهور ملعب حقيقي",
+ "notes_en": "2.9.40: real stadium crowd recordings; inventory 42 of 74",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "f2d3d7cf1168e45f8a183d643b54c2f3b9def4463bc89df7aa1d4b6aad4aaece"
+ "patch_sha256": "8eeb529c07ff8bfadfbead7eb23a36966664cfb5b18a428b31bc22d04c150bd1"
 }

@@ -115,3 +115,17 @@ horn_low_3.wav — "120616 Boat horn, harbour tour, NYC.flac" — cc0 — TRP �
 horn_low_4.wav — "ship horn.wav" — cc0 — monotraum — https://freesound.org/people/monotraum/sounds/208714
     تنزيل: https://cdn.freesound.org/previews/208/208714_1756543-hq.mp3
     الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة سادسة (2.9.40): جمهور الملعب من تسجيلات ميدانية طويلة، مقصوصة ٨ ثواني.
+crowd_1.wav — "Football Stadium" — cc0 — ctribolet — https://freesound.org/people/ctribolet/sounds/704764
+    تنزيل: https://cdn.freesound.org/previews/704/704764_15237194-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_2.wav — "College Football Game.wav" — cc0 — timmyg62 — https://freesound.org/people/timmyg62/sounds/328623
+    تنزيل: https://cdn.freesound.org/previews/328/328623_5649321-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_3.wav — "Norwegian football match/soccer game ambience.WAV" — cc0 — habbis92 — https://freesound.org/people/habbis92/sounds/206003
+    تنزيل: https://cdn.freesound.org/previews/206/206003_878508-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_wide.wav — "Benfica - stadium.m4a" — cc0 — Rosachoque — https://freesound.org/people/Rosachoque/sounds/463918
+    تنزيل: https://cdn.freesound.org/previews/463/463918_9722681-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
