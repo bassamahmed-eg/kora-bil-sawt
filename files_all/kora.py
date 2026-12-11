@@ -3788,6 +3788,9 @@ class Game:
         if p is None:
             return
         self.tones.ping(max(-1.0, min(1.0, p.y / 34.0)), 0.7)
+        # الاسم بالكلام لو الكلام مش مقفول: انت دوست بنفسك، فده طلب
+        if self.settings.get('verbosity', 1) > 0:
+            self.say(p.name + '، رقم ' + ar_num(p.num) + '.')
 
     def key(self, k):
         if k == 'update':
@@ -4426,6 +4429,24 @@ def selftest():
     g.key_down('switch')
     g.key_up('switch')
     out['q_alone_switches'] = bool(m4.controlled != ctrl_before)
+    # تغيير اللاعب بيقول اسم اللي مسكته، وبيسكت لو الكلام مقفول
+    said_sw = []
+    real_say_sw = g.say
+    g.say = lambda t, interrupt=False: said_sw.append(t)
+    g.settings['verbosity'] = 1
+    m4.ball['owner'] = None
+    m4.ball['x'], m4.ball['y'] = m4.players[0][6].x, m4.players[0][6].y
+    m4.controlled = 4
+    g.do_switch()
+    g.settings['verbosity'] = 0
+    said_sw0 = []
+    g.say = lambda t, interrupt=False: said_sw0.append(t)
+    m4.controlled = 4
+    g.do_switch()
+    g.say = real_say_sw
+    g.settings['verbosity'] = 1
+    out['switch_says_name'] = said_sw[:1]
+    out['switch_silent_at_zero'] = (said_sw0 == [])
     # دبليو من غير كورة = الحارس بيطلع من مرماه
     m4.ball['owner'] = m4.players[1][7]
     m4.ball['x'], m4.ball['y'] = -40.0, 4.0
