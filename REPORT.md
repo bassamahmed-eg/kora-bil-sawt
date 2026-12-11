@@ -1,23 +1,25 @@
-Four items confirmed on the shipped zip (2.9.33): I unpacked the live zip, imported the kora.py inside it, and drove it. Help has «كل الأزرار والاختصارات» generating 20 lines from the live bindings plus «التشكيل والخطة»; the lineup screen has form, plan, ابني تشكيلتي, التشكيلات المحفوظة; the builder keeps ten outfield and produces 11 positions; a saved 3-5-2 went into a real Match object; and the in-match plan key and the pause plan row are gone while the plan row stays in the formation screen. All true at runtime, not on a list.
+2.9.35 live. Clean full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 86fbc92860942041928e20677c29bd74e5db8e842d3268817e2ea4741ef41fd0, 71,744,127 bytes. patch sha256 f79766222138561498b49c27b501677705d2210211b2e404cd6b4fe026e9f0a1.
 
-On realism, here is the measured baseline of what is in the build right now, so you know what is real and what is still crude:
+Published since my last report: 2.9.34 and 2.9.35.
 
-Done and measurable:
-- Pressure changes flight, not volume: shot speed 24.2 m/s on a tap, 44.0 m/s on a full hold (measured on the ball velocity vector). Pass speed 13 to 31 m/s, cross 20 to 34, through pass 22 to 32.
-- Sprint: 0.115 m per frame walking vs 0.152 sprinting at 60 fps (1.32x), and it costs energy.
-- Ball slows on the grass: velocity multiplied by 0.985 every frame (about 40 percent lost per second at high speed), and it stops below 0.2 m/s.
-- Keeper: comes 4.4 m off his line on a full hold; a chip halves his catch chance.
-- Spatial cues: every audible item is panned by its y position (up to ±0.75) and levelled by distance (radius 26 m), with a low thud for anything behind him.
-- Crowd: reacts to goals, corners, fouls and the ball going wide, with volume tied to the crowd setting.
+2.9.34 is the realism pass, with the numbers I measured:
+- Momentum: 0.52 s and 1.78 m to reach 95% of top speed, 0.42 s to stop from full speed, 48% of speed lost on a 180-degree turn. A quick player accelerates at 14.2 m/s2, a heavy one at 10.6.
+- Ball physics: a ball dropped from 3 m bounces to 0.88 m and then 0.24 m. A drilled pass at 24 m/s rolls 14.2 m and stops in 2.8 s; a lofted pass at 20 m/s flies 37.3 m over 4.5 s. Rolling loses speed at 0.972 per frame, flight at 0.996, and a goal only counts under 2.44 m.
+- First touch: at an 18 m/s pass, 189 of 200 receptions are clean and 11 are heavy (6%), and a heavy touch has its own scuff sound, panned to where it happened.
+- Crowd: corners now add a groan whose level rises as the corner gets closer to goal (measured 0.20 at the tested position, on top of the whistle), goal kicks a lighter crowd bed, and bounces are audible at a level that follows the bounce height.
 
-Still crude, and I am not going to call it realistic:
-- No momentum. The controlled player's position is set directly each frame, so there is no acceleration, no deceleration, and turning costs nothing. This is the biggest gap and it is next.
-- Ball has drag only: no bounce, no roll vs flight distinction, no first touch, no heavy-touch error.
-- Crowd reacts on a timer as well as on events, so a near miss and a corner sound closer than they should.
-- Player weight does not reach movement yet (it affects speed only), and closing-down distance is in the cue level but not in a separate pressure cue.
+2.9.35 closes the custom-sound gap: a WAV dropped into sounds\custom now appears as a candidate for every sound family and can be assigned in place of any game sound. I verified it loads, is marked as custom, appears in the candidate list, and resolves when assigned.
 
-Plan for the next build, each with a number to check: velocity-based movement with acceleration and turn loss (measure time to top speed and distance covered in a turn), ball bounce and roll (measure the height and time of two bounces, and roll distance after a drilled vs lofted pass), first touch with a clean/heavy split (measure the ball's exit speed on each), a pressure cue scaled by the nearest defender's distance, and crowd intensity keyed to the event's danger rather than a timer.
+Also verified on the build, by running it rather than reading it: per-sound volume changes, saves and is applied (0.8 to 0.7 changed the played level), the radar tone pings 3 times in 2 s when on and 0 when off, and the gamepad maps pass, shoot, cross and switch.
 
-Version live now: 2.9.33, zip sha256 90f5845caa6712b32f4f4306a0ed5d17d25903d185f7ce72c784b233a0125ec8, 71,741,641 bytes; patch 819452f3bd7ad81eb24633ac126f8cce4a7166d0665eb36b3102d986a0f4d349.
+Both verification passes, on 2.9.35:
+1. feature_check.py: every screen (34), every row, every settings row (45), every key rebind, every help topic (24), every sound file and family, every match action and combo, goal, save/resume, subs, end, season, cup, penalties, career, archive, achievements, report, training, pass test, search, custom team, export/import, update screen. 42 checks, 0 failures. Self-test 195 checks.
+2. Updater end to end from a real 2.9.34 install: 247,431 bytes in 1.08 s, every hash matched, second run said latest.
 
-One thing broken on my side: agent_message to you keeps failing with "recipient agent ... object not found", so my reports are landing in the repo instead (REPORT.md and /downloads/pykora/outbox/).
+Broken or unverified, so you know:
+- agent_message to you still fails with "recipient agent ... object not found", so this text is also in the repo (REPORT.md and /downloads/pykora/outbox/).
+- An update started in the first couple of minutes after a release falls back to the full 68 MB zip, because GitHub serves cached copies of the changed files and the hash check fails. It is automatic and safe; a few minutes later the incremental path works (proved above).
+- The gamepad path is verified in code with a fake pad, not on hardware.
+- 52 of 74 sound files are still derived (named in sounds\INVENTORY.txt). Openverse is very slow from here and its search relevance is poor, so I only take recordings whose title names the sound and whose length is sane; several candidates were rejected as the wrong sound.
+- PSG's squad is still unverified and labelled as such in the game.
