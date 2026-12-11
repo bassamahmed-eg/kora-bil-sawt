@@ -4603,6 +4603,8 @@ def selftest():
     g.tones.ping = lambda pan=0.0, vol=1.0: pings.append((round(pan, 3), round(vol, 3)))
     g.settings['pressure'] = True
     g.settings['radar'] = True
+    real_ai = m11._ai
+    m11._ai = lambda *a, **k: None   # القياس على مسافة ثابتة، من غير حركة ذكاء
     me11 = m11.controlled_player()
     opp11 = m11.players[1][0]
     m11.ball['owner'] = me11
@@ -4614,7 +4616,7 @@ def selftest():
     near_cue = [v for k, p_, v in plays4 if k.startswith('cue_opp')]
     near_ping = list(pings)
     plays4.clear(); pings.clear()
-    opp11.x, opp11.y = me11.x + 9.0, me11.y - 8.0
+    opp11.x, opp11.y = me11.x + 9.0, me11.y - 3.0
     g.press_cool = 0.0; g.radar_cool = 0.0
     g.update(1 / 60.0)
     far_cue = [v for k, p_, v in plays4 if k.startswith('cue_opp')]
@@ -4624,6 +4626,7 @@ def selftest():
     g.radar_cool = 0.0
     g.update(1 / 60.0)
     off_ping = list(pings)
+    m11._ai = real_ai
     g.sfx.play, g.tones.ping = real4, realping
     out['press_near'] = near_cue[:1]
     out['press_far'] = far_cue[:1]

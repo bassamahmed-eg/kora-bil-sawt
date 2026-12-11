@@ -122,6 +122,8 @@ class Match:
         self.stats = {'shots': [0, 0], 'passes': [0, 0], 'tackles': [0, 0], 'saves': [0, 0],
                       'possession': [0, 0], 'behind': False}
         self.phase = 'play'
+        self.ai_vel = {}
+        self.ai_chaser = {}
         self.kick_cool = 0.0
         self.bench = [[], []]
         self.subs_left = [3, 3]
@@ -199,6 +201,8 @@ class Match:
         return dx
 
     def _kickoff(self, side):
+        self.ai_vel = {}
+        self.ai_chaser = {}
         b = self.ball
         b['x'], b['y'] = 0.0, 0.0
         b['vx'], b['vy'] = 0.0, 0.0
@@ -995,14 +999,42 @@ class Match:
             return
         # من غير كورة: أقرب واحد يلحق (اللاعب اللي بتتحكم فيه مش بيتحرك لوحده)
         chaser, d = self.nearest_to_ball(side)
+        # اللي بدأ يلحق بيفضل يلحق: من غير كده أقرب واحد بيتغيّر كل فريم
+        keep = self.ai_chaser.get(side)
+        if keep is not None and keep < len(self.players[side]) and chaser is not None:
+            kp = self.players[side][keep]
+            if kp is not me:
+                kd = math.hypot(kp.x - b['x'], kp.y - b['y'])
+                if kd < d + 1.5:
+                    chaser, d = kp, kd
+        if chaser is not None and chaser is not me:
+            self.ai_chaser[side] = chaser.i
         if not chaser or chaser is me:
             return
         tx, ty = b['x'], b['y']
         dx, dy = tx - chaser.x, ty - chaser.y
         dist = math.hypot(dx, dy) or 1
         sp = (fx['sp'] * (0.85 + (chaser.attr.get('pace', 70) - 60) * 0.004)) if side == 1 else self.player_speed(chaser)
-        chaser.x += dx / dist * sp * dt
-        chaser.y += dy / dist * sp * dt
+        # الإغلاق بقى له تعجيل حقيقي ووزن: التقيل بياخد وقت أطول يطلع سرعته،
+        # ولما يقرب بيهدي عشان مايعديش الكورة.
+        vel = self.ai_vel.get((side, chaser.i))
+        if vel is None:
+            vel = [0.0, 0.0]
+            self.ai_vel[(side, chaser.i)] = vel
+        want = sp * min(1.0, 0.55 + 0.45 * (dist / 6.0))
+        if dist < 2.5:
+            want *= max(0.25, dist / 2.5)
+        dvx = dx / dist * want - vel[0]
+        dvy = dy / dist * want - vel[1]
+        dl = math.hypot(dvx, dvy)
+        step_max = self.accel(chaser) * dt
+        if dl > step_max and dl > 0:
+            dvx *= step_max / dl
+            dvy *= step_max / dl
+        vel[0] += dvx
+        vel[1] += dvy
+        chaser.x += vel[0] * dt
+        chaser.y += vel[1] * dt
         # محاولة قطع: من غيرها الكورة مش بتتغير من رجلك غير لما انت تدوس
         owner = b['owner']
         if owner is not None and owner.side != side and dist < 1.9:
@@ -1017,6 +1049,15 @@ class Match:
         for p in self.players[side]:
             if p is chaser or p is me:
                 continue
+            # اللي بطّل يلحق بيهدي بوزنه بدل ما يفضل ماشي بسرعة قديمة
+            vel = self.ai_vel.get((side, p.i))
+            if vel and (abs(vel[0]) > 0.01 or abs(vel[1]) > 0.01):
+                spd = math.hypot(vel[0], vel[1])
+                ns = max(0.0, spd - self.accel(p) * dt)
+                vel[0] *= ns / spd
+                vel[1] *= ns / spd
+                p.x += vel[0] * dt
+                p.y += vel[1] * dt
             p.x += (p.home_x - p.x) * 0.6 * dt
             p.y += (p.home_y - p.y) * 0.6 * dt
 
