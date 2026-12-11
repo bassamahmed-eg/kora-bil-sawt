@@ -2901,6 +2901,9 @@ class Game:
                 boost *= 1.12
             self.sfx.play('crowd_2_wide', m.ball['y'] * self.pan_sign() / 34.0 * 0.35,
                           0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox) * boost)
+        # سلسلة تمريرات: الجمهور بيعلى لما فريقه بيفضل ماسك الكورة
+        if not weak:
+            self._pass_chain(dt, m)
         # هجمة مرتدة: الكورة بتتقطع في نصهم وبتوصل نص الملعب في ثواني
         if not weak:
             self._counter_check(dt, m)
@@ -4021,6 +4024,36 @@ class Game:
                  keeper_line,
                  'فاضل %s دقيقة' % ar_num(max(0, left))]
         return '، و'.join(parts) + '.'
+
+    def _pass_chain(self, dt, m):
+        """أربع تمريرات متتالية لنفس الفريق: جمهوره بيعلى، والمعلق بيلاحظ السيطرة."""
+        st = getattr(self, 'chain_state', None)
+        if st is None or st.get('match') is not m:
+            st = self.chain_state = {'match': m, 'ok': getattr(m, 'pass_ok_events', 0),
+                                     'chain': {0: 0, 1: 0}, 'cool': 0.0, 'count': 0}
+        st['cool'] = max(0.0, st['cool'] - dt)
+        ok = getattr(m, 'pass_ok_events', 0)
+        if ok > st['ok']:
+            side = getattr(m.ball.get('owner'), 'side', None)
+            if side in (0, 1):
+                st['chain'][side] += ok - st['ok']
+                st['chain'][1 - side] = 0
+                if st['chain'][side] >= 3 and st['cool'] <= 0.0:
+                    st['cool'] = 12.0
+                    st['chain'][side] = 0
+                    st['count'] = st.get('count', 0) + 1
+                    crowd = self.settings.get('crowd', 0.6)
+                    if crowd > 0.02:
+                        self.sfx.play(self.fans_sound(m, side), self._fans_side_pan(side) * 0.7,
+                                      0.26 * crowd)
+                    if self.settings.get('commentary'):
+                        if side == 0:
+                            self.say_comm('فريقك ماسك الكورة، بيتبادلوها وبيوصلوا لقدام.')
+                        else:
+                            self.say_comm('الخصم ماسك الكورة وبيتبادلها.')
+            st['ok'] = ok
+        elif ok < st['ok']:
+            st['ok'] = ok
 
     def _counter_check(self, dt, m):
         """هجمة مرتدة حقيقية: قطع في نصهم، وبعدها الكورة عدّت نص الملعب بسرعة."""
