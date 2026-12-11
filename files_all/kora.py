@@ -2371,7 +2371,11 @@ class Game:
                 self.sfx.play('whistle', pan_f, 0.8)
                 crowd_f = self.settings.get('crowd', 0.6)
                 if crowd_f > 0.02:
-                    self.sfx.play('crowd_boo', pan_f, 0.35 * crowd_f)
+                    # الطرد بيولّع الجمهور أكتر من أي خطأ عادي
+                    vol_boo = (0.70 if card == 'red' else 0.35) * crowd_f
+                    self.sfx.play('crowd_boo', pan_f, vol_boo)
+                    if card == 'red':
+                        self.crowd_boost = max(getattr(self, 'crowd_boost', 0.0), 6.0)
                 if card == 'red':
                     self.say_ref('طرد! ' + ('لاعب منك' if e[1] == 0 else 'لاعب من الخصم') + ' خرج من الملعب.')
                 elif card == 'yellow':
@@ -4674,6 +4678,29 @@ def selftest():
     out['crowd_early'] = early_vol[:1]
     out['crowd_last_minutes'] = late_vol[:1]
     out['crowd_tightens_late'] = bool(early_vol and late_vol and late_vol[0] > early_vol[0])
+    # الطرد بيولّع الجمهور أكتر من الخطأ العادي
+    g.start_match(); g.screen = 'match'
+    m15 = g.match
+    plays8 = []
+    real8 = g.sfx.play
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays8.append((k, round(vol, 3)))
+    g.settings['crowd'] = 0.8
+    g.settings['weak_device'] = False
+    g.crowd_boost = 0.0
+    m15.events.append(('foul', 1, 10.0, 'yellow', 0.0, 0.0))
+    g.drain_events()
+    yellow_boo = [v for k, v in plays8 if k.startswith('crowd_boo')]
+    plays8.clear()
+    g.crowd_boost = 0.0
+    m15.events.append(('foul', 1, 11.0, 'red', 0.0, 0.0))
+    g.drain_events()
+    red_boo = [v for k, v in plays8 if k.startswith('crowd_boo')]
+    red_boost = round(getattr(g, 'crowd_boost', 0.0), 2)
+    g.sfx.play = real8
+    out['yellow_boo'] = yellow_boo[:1]
+    out['red_boo'] = red_boo[:1]
+    out['red_crowd_boost'] = red_boost
+    out['red_louder_than_yellow'] = bool(yellow_boo and red_boo and red_boo[0] > yellow_boo[0])
     # كل ماتش بعشوائية جديدة: ماتشين ورا بعض مش بنفس الأحداث
     g.start_match(); g.screen = 'match'
     r1 = g.match.rng.random()
