@@ -332,10 +332,16 @@ class Match:
             self.ball['owner'] = None
             self.ball['vx'] = self.ball['vy'] = 0.0
             return 'offside'
+        # دقة التمرير: مفيش تمريرة مثالية، والخطأ بيكبر مع المسافة والقوة
+        acc = (src.attr.get('pass', 70) - 60) / 100.0
+        err = max(0.0, (1.05 - acc)) * (0.35 + 0.5 * power) * min(2.5, d / 18.0)
+        aim_x = target.x + self.rng.uniform(-err, err)
+        aim_y = target.y + self.rng.uniform(-err, err)
+        self.last_pass_error = round(math.hypot(aim_x - target.x, aim_y - target.y), 2)
         speed = 13.0 + 18.0 * power
         b['owner'] = None
-        b['vx'] = (target.x - src.x) / max(d, 0.1) * speed
-        b['vy'] = (target.y - src.y) / max(d, 0.1) * speed
+        b['vx'] = (aim_x - src.x) / max(d, 0.1) * speed
+        b['vy'] = (aim_y - src.y) / max(d, 0.1) * speed
         b['x'], b['y'] = src.x, src.y
         self.stats['passes'][0] += 1
         src.stat['passes'] += 1

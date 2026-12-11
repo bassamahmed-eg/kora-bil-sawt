@@ -4548,6 +4548,27 @@ def selftest():
     out['ball_lead_x'] = lead_x
     out['ball_lead_y'] = lead_y
     out['ball_leads_run'] = bool(lead_x > 0.05 and lead_y > 0.05)
+    # دقة التمرير: لاعب ضعيف التمرير بيتمرر أبعد عن هدفه
+    def pass_error(pass_attr, power=0.5):
+        m9 = g.match
+        mate = m9.players[0][7]
+        mate.x, mate.y = 20.0, 0.0
+        src = m9.players[0][9]
+        src.x, src.y = 0.0, 0.0
+        src.attr['pass'] = pass_attr
+        m9.ball['owner'] = src
+        m9.ball['x'], m9.ball['y'] = 0.0, 0.0
+        m9.act_cool['pass'] = 0.0
+        m9.do_pass(power)
+        return getattr(m9, 'last_pass_error', None)
+    m9 = g.match
+    errs_good = [pass_error(90) for _ in range(8)]
+    errs_bad = [pass_error(45) for _ in range(8)]
+    good = round(sum(x for x in errs_good if x is not None) / max(1, len([x for x in errs_good if x is not None])), 2)
+    bad = round(sum(x for x in errs_bad if x is not None) / max(1, len([x for x in errs_bad if x is not None])), 2)
+    out['pass_error_good'] = good
+    out['pass_error_bad'] = bad
+    out['pass_error_grows'] = bool(bad > good)
     g.match = None; g.go('menu')
     g.open_search(); out['search_screen'] = g.screen
     g.query = 'محمد'

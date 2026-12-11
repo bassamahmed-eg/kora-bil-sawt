@@ -1,12 +1,12 @@
 {
- "version": "2.9.49",
+ "version": "2.9.50",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "d4e2e698d19d6b19eeba56ca32d246dbcb7aeab64e0a920861e4549c94e2588c",
- "size": 78998958,
+ "sha256": "f591167296b9389edc5f852cfa61ace37a3d7071ec0e20dd4f7acdddbb316a50",
+ "size": 78999509,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.49: الكورة قدام رجل اللاعب في اتجاه جريته، فمكانها بيتسمع في النغمة لما يلف.",
- "notes_ar": "2.9.49: مكان الكورة مع الجري",
- "notes_en": "2.9.49: ball leads the run so its position is audible",
+ "notes": "2.9.50: التمرير بقى فيه خطأ حقيقي بيكبر مع المسافة والقوة، واللاعب الضعيف بيبعد أكتر.",
+ "notes_ar": "2.9.50: دقة التمرير",
+ "notes_en": "2.9.50: passes have real error by skill, distance and power",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "459470ae3020022c779f4b78c0c7be18ca87c630b3edbcd5a19999fb453b8d92"
+ "patch_sha256": "6f25f935e73b61343edc98a93b162d88ebc8322962a5b982691adb0aa2f9cb70"
 }
