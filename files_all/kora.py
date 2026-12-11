@@ -1958,6 +1958,9 @@ class Game:
         self.reader_tick(dt)
 
     REF_WORDS = {'corner': 'ركنية', 'goalkick': 'ضربة مرمى', 'throwin': 'تماس'}
+    # صوت مختلف لكل حدث، مش صافرة واحدة لكل حاجة
+    EVENT_SFX = {'corner': ('crowd_2_wide', 0.45), 'throwin': ('kick', 0.55),
+                 'goalkick': ('whistle_wide', 0.6), 'offside': ('whistle_7', 0.85)}
 
     def drain_events(self):
         m = self.match
@@ -1969,11 +1972,13 @@ class Game:
             kind = e[0]
             self.recent = (getattr(self, 'recent', []) + [e])[-8:]
             if kind in self.REF_WORDS:
-                self.sfx.play('whistle_wide', 0.0, 0.75)
+                key, vol = self.EVENT_SFX.get(kind, ('whistle_wide', 0.75))
+                self.sfx.play(key, 0.0, vol)
                 if self.settings['commentary']:
                     self.say_comm(self.REF_WORDS[kind])
             elif kind == 'offside':
-                self.sfx.play('whistle_wide', 0.0, 0.7)
+                key, vol = self.EVENT_SFX['offside']
+                self.sfx.play(key, 0.0, vol)
                 self.say_ref('تسلل!')
             elif kind == 'foul':
                 card = e[3]
@@ -3579,6 +3584,9 @@ def selftest():
     out['captain_label'] = g.captain_label()
     out['pad_present'] = bool(g.pad)
     out['menu_rows'] = len(g.menu_items())
+    out['event_sfx'] = dict(g.EVENT_SFX)
+    out['has_whistle7'] = 'whistle_7' in g.sfx.sounds
+    out['whistle_family'] = g.sfx.families.get('whistle', [])
     g.open_custom(); out['custom_rows'] = len(g.custom_rows())
     g.idx = 3; g.custom_activate()
     g.naming = True; g.name_buf = ''
