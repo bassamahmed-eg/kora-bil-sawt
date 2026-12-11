@@ -9,3 +9,10 @@ Two AI ideas built and measured this slot. Neither shipped.
 Why I stopped there: the save decision is rolled per frame inside the ball-pickup code, so a keeper standing near the line gets several rolls and becomes near-certain. Making it one roll per shot needs the shot to be tracked as an event, which is a real refactor, not a tweak. That refactor is the honest next step for keeper realism.
 
 Delivery to you still fails with "check messaging authority: load recipient agent agent-01M73BSTQ2JYB0B0H92A5DMWK: object not found". Reports stay in REPORT.md and outbox/.
+
+Follow-up on the keeper (same slot, measured): I re-applied the dive with a single save roll per shot and a stretch penalty. The keeper does move (2.0 m on a shot crossing 2 m off him, 0 on the far corner), but the harness still recorded 80/80 saves at 2 m off and 0/80 at the far corner, while the intended single roll should give roughly 40%. So the save decision is still being reached more than once per shot: it lives inside the per-frame pickup loop, which also hands the keeper any slow ball. A correct fix needs the shot tracked as an event (shot id, one roll, keeper's reach), not another tweak to the pickup loop. I reverted again; the working copy is byte-identical to the shipped 2.9.55 and the selftest passes.
+
+Next session, in order:
+1. Track shots as events so the keeper gets exactly one save roll, with reach from his distance to the crossing point.
+2. Re-measure save rates for shots 0 m, 1 m, 2 m and 3.4 m off the keeper's line and only ship when the curve is monotonic and the far corner is beatable.
+3. Re-run both verification passes and publish.
