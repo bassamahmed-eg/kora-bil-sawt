@@ -2226,6 +2226,12 @@ class Game:
             left = m.minutes * 60 - m.clock
             if left <= 600 and abs(m.score[0] - m.score[1]) <= 1:
                 boost *= 1.25
+            # فارق كبير في النتيجة: جمهورك بيهدى لو خسران، وبيسخن لو كسبان
+            diff = m.score[0] - m.score[1]
+            if diff <= -2:
+                boost *= 0.78
+            elif diff >= 2:
+                boost *= 1.12
             self.sfx.play('crowd_2_wide', m.ball['y'] / 34.0 * 0.35,
                           0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox) * boost)
         # المعلق: جملة كل شوية عن مكان اللعب، ونص الماتش
@@ -4684,6 +4690,43 @@ def selftest():
     out['crowd_early'] = early_vol[:1]
     out['crowd_last_minutes'] = late_vol[:1]
     out['crowd_tightens_late'] = bool(early_vol and late_vol and late_vol[0] > early_vol[0])
+    # فارق كبير في النتيجة بيغيّر صوت الجمهور
+    m17 = g.match
+    plays10 = []
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays10.append((k, round(vol, 3)))
+    g.settings['crowd'] = 0.8
+    g.settings['weak_device'] = False
+    m17.clock = 30.0
+    m17.score = [0, 0]
+    m17.ball['owner'] = None
+    m17.ball['x'], m17.ball['y'] = 0.0, 0.0
+    m17.ball['vx'] = m17.ball['vy'] = 0.0
+    g.crowd_cool = 0.0
+    g.crowd_boost = 0.0
+    g.update(1 / 60.0)
+    level_vol = [v for k, v in plays10 if k.startswith('crowd')]
+    plays10.clear()
+    m17.score = [0, 3]
+    m17.ball['x'], m17.ball['y'] = 0.0, 0.0
+    m17.ball['vx'] = m17.ball['vy'] = 0.0
+    g.crowd_cool = 0.0
+    g.crowd_boost = 0.0
+    g.update(1 / 60.0)
+    losing_vol = [v for k, v in plays10 if k.startswith('crowd')]
+    plays10.clear()
+    m17.score = [3, 0]
+    m17.ball['x'], m17.ball['y'] = 0.0, 0.0
+    m17.ball['vx'] = m17.ball['vy'] = 0.0
+    g.crowd_cool = 0.0
+    g.crowd_boost = 0.0
+    g.update(1 / 60.0)
+    winning_vol = [v for k, v in plays10 if k.startswith('crowd')]
+    g.sfx.play = real5
+    out['crowd_level_score'] = level_vol[:1]
+    out['crowd_losing_big'] = losing_vol[:1]
+    out['crowd_winning_big'] = winning_vol[:1]
+    out['crowd_quiet_when_losing'] = bool(level_vol and losing_vol and losing_vol[0] < level_vol[0])
+    out['crowd_louder_when_winning'] = bool(level_vol and winning_vol and winning_vol[0] > level_vol[0])
     # الطرد بيولّع الجمهور أكتر من الخطأ العادي
     g.start_match(); g.screen = 'match'
     m15 = g.match
