@@ -507,6 +507,7 @@ class Game:
         self.progress = lg.Progress(os.path.join(BASE, 'progress.json'))
         self.season = None
         self.cup = None
+        self.champ = None
         self.match_mode = None
         self.list_items = []
         self.pen = None
@@ -530,6 +531,11 @@ class Game:
                 self.cup = lg.Cup.from_dict(d['cup'])
             except Exception as exc:
                 log('cup load fail: %s' % exc)
+        if d.get('champ'):
+            try:
+                self.champ = lg.ChampionsCup.from_dict(d['champ'])
+            except Exception as exc:
+                log('champ load fail: %s' % exc)
 
     def save_progress(self):
         d = {}
@@ -537,6 +543,8 @@ class Game:
             d['season'] = self.season.to_dict()
         if self.cup:
             d['cup'] = self.cup.to_dict()
+        if self.champ:
+            d['champ'] = self.champ.to_dict()
         self.progress.save(d)
 
     def name_of(self, tid):
@@ -562,6 +570,99 @@ class Game:
         self.screen = 'cup'
         self.idx = 0
         self.announce_row()
+
+    def champ_team_list(self, limit=16):
+        """فرق كأس الأبطال: فريقي + أقوى الفرق الأوروبية من البطولات المتاحة."""
+        me = self.team_obj()
+        pool = []
+        seen = {me['id']}
+        for lid in ('ucl', 'en', 'es', 'it', 'de'):
+            for t in self.league_teams(lid):
+                if t['id'] in seen:
+                    continue
+                seen.add(t['id'])
+                pool.append({'id': t['id'], 'name': t['name']})
+        out = [{'id': me['id'], 'name': me['name']}] + pool
+        return out[:limit]
+
+    def open_champ(self):
+        if not self.champ:
+            self.champ = lg.ChampionsCup(self.champ_team_list(), self.team_obj()['id'])
+            self.save_progress()
+            self.say('بدأنا كأس الأبطال: ١٦ فريق، أربع مجموعات، وبعدين ربع ونص نهائي ونهائي.')
+        self.screen = 'champ'
+        self.idx = 0
+        self.announce_row()
+
+    def champ_stage_label(self, rnd, stage):
+        if stage == 'group':
+            return 'الجولة ' + ar_num(rnd) + ' من المجموعات'
+        return {4: 'ربع النهائي', 5: 'نص النهائي', 6: 'النهائي'}.get(rnd, 'دور ' + ar_num(rnd))
+
+    def champ_items(self):
+        c = self.champ
+        if not c:
+            return ['ابدأ كأس الأبطال', 'رجوع']
+        rows = []
+        if c.finished():
+            if c.champion == c.my_id:
+                rows.append('كسبت كأس الأبطال!')
+            else:
+                rows.append('خرجت من كأس الأبطال')
+        else:
+            fx = c.next_fixture()
+            if fx:
+                rows.append('العب ' + self.champ_stage_label(fx['round'], fx['stage']) +
+                            ' ضد ' + c.name_of(fx['opp']))
+            else:
+                rows.append('استنى نتيجة الدور')
+        rows.append('ترتيب مجموعتي')
+        rows.append('نتايجي')
+        rows.append('كأس أبطال جديد')
+        rows.append('رجوع')
+        return rows
+
+    def champ_activate(self):
+        c = self.champ
+        if not c:
+            self.open_champ()
+            return
+        label = self.champ_items()[self.idx]
+        if label == 'رجوع':
+            self.go('menu')
+        elif label == 'ترتيب مجموعتي':
+            gid = c.group_of(c.my_id)
+            lines = ['مجموعة ' + gid]
+            for r in c.table_of(gid):
+                lines.append('%s. %s، %s نقطة، %s ماتش، %s-%s' % (
+                    ar_num(r['pos']), c.name_of(r['id']), ar_num(r['points']),
+                    ar_num(r['played']), ar_num(r['gf']), ar_num(r['ga'])))
+            self.list_items = lines
+            self.screen = 'table'
+            self.idx = 0
+            self.announce_row()
+        elif label == 'نتايجي':
+            lines = []
+            for key, sc in sorted(c.results.items()):
+                a, b = key.split('|')
+                if c.my_id in (a, b):
+                    lines.append('%s %s %s' % (c.name_of(a), '%s-%s' % (ar_num(sc[0]), ar_num(sc[1])),
+                                               c.name_of(b)))
+            self.list_items = lines or ['لسه مفيش']
+            self.screen = 'fixtures'
+            self.idx = 0
+            self.announce_row()
+        elif label == 'كأس أبطال جديد':
+            self.champ = lg.ChampionsCup(self.champ_team_list(), self.team_obj()['id'])
+            self.save_progress()
+            self.say('كأس أبطال جديد من الأول.')
+            self.announce_row()
+        elif label.startswith('العب'):
+            fx = c.next_fixture()
+            if not fx:
+                return
+            self.match_mode = 'champ'
+            self.start_match(opp_id=fx['opp'])
 
     def season_items(self):
         s = self.season
@@ -1026,7 +1127,7 @@ class Game:
                 'الإنجازات', 'بلّغ عن مشكلة', 'المساعدة',
                 'تدريب', 'اختبار التمرير', 'طاقتي وإحصائيات لاعيبتي',
                 'كمّل الماتش' if self.has_live() else 'كمّل الماتش، مفيش ماتش محفوظ',
-                'بحث بالاسم عن لاعب أو نادي', 'فريقي المخصص']
+                'بحث بالاسم عن لاعب أو نادي', 'فريقي المخصص', 'كأس الأبطال']
 
     # -- بلّغ عن مشكلة: بيكتب ملف فيه كل حاجة محتاجينها للتشخيص --
 
@@ -1702,6 +1803,8 @@ class Game:
             return self.season_items()
         if self.screen == 'cup':
             return self.cup_items()
+        if self.screen == 'champ':
+            return self.champ_items()
         if self.screen in ('table', 'fixtures'):
             return self.list_items or ['رجوع']
         if self.screen == 'career':
@@ -1946,6 +2049,8 @@ class Game:
                 self.open_search()
             elif pick == 16:
                 self.open_custom()
+            elif pick == 17:
+                self.open_champ()
             else:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
             return
@@ -2109,6 +2214,9 @@ class Game:
             return
         if scr == 'cup':
             self.cup_activate()
+            return
+        if scr == 'champ':
+            self.champ_activate()
             return
         if scr in ('table', 'fixtures'):
             self.go('season')
@@ -3407,6 +3515,23 @@ class Game:
             if out.get('ok'):
                 self.say('بقيت في المركز ' + ar_num(out['position']) + ' بـ' +
                          ar_num(out['points']) + ' نقطة بعد ' + ar_num(out['played']) + ' ماتشات.')
+        elif mode == 'champ' and self.champ:
+            out = self.champ.record(m.score[0], m.score[1])
+            self.save_progress()
+            if out.get('eliminated'):
+                self.say('خرجت من كأس الأبطال.')
+            elif out.get('champion'):
+                self.say('كسبت كأس الأبطال!')
+            elif out.get('advanced'):
+                if out.get('stage') == 'group' or 'position' in out:
+                    self.say('عدّيت من المجموعات في المركز ' + ar_num(out.get('position') or 0) + '.')
+                else:
+                    self.say('عدّيت للدور اللي بعده في كأس الأبطال.')
+            elif out.get('stage') == 'group':
+                row = self.champ.my_group_row()
+                if row:
+                    self.say('بقيت في المركز ' + ar_num(row['pos']) + ' في مجموعتك بـ' +
+                             ar_num(row['points']) + ' نقطة.')
         elif mode == 'cup' and self.cup:
             out = self.cup.record(m.score[0], m.score[1])
             self.save_progress()
@@ -4292,7 +4417,7 @@ def selftest():
     # السجل والإنجازات
     # فحص كل الشاشات: أي شاشة بتفشل في بناء قايمتها بتظهر هنا قبل النشر
     screens = ['menu', 'league', 'team', 'opp', 'settings', 'sfx', 'keys', 'first_run',
-               'lineup', 'build', 'saved_forms', 'pause', 'subs', 'season', 'cup', 'table', 'fixtures', 'career',
+               'lineup', 'build', 'saved_forms', 'pause', 'subs', 'season', 'cup', 'champ', 'table', 'fixtures', 'career',
                'archive', 'ach', 'report', 'help', 'help_topic', 'changelog', 'training',
                'energy', 'update', 'pens', 'end', 'prematch', 'match']
     broken = {}
@@ -5334,8 +5459,33 @@ def selftest():
     g.cup.record(3, 0)
     g.save_progress()
     out['cup_after'] = g.cup_items()[:2]
+    # كأس الأبطال: ١٦ فريق، ٤ مجموعات، وبعدين ربع ونص نهائي ونهائي
+    g.champ = None
+    g.open_champ()
+    ch = g.champ
+    ch_matches = 0
+    ch_rounds = []
+    while True:
+        fx = ch.next_fixture()
+        if not fx:
+            break
+        ch_rounds.append((fx['stage'], fx['round']))
+        ch.record(2, 0)
+        ch_matches += 1
+        if ch_matches > 10:
+            break
+    out['champ'] = {'teams': len(ch.teams), 'groups': len(ch.groups),
+                    'group_sizes': sorted({len(v) for v in ch.groups.values()}),
+                    'my_matches': ch_matches,
+                    'rounds': ch_rounds,
+                    'champion_is_me': ch.champion == ch.my_id,
+                    'ko_sizes': [len(r) for r in ch.ko],
+                    'my_group_rows': len(ch.table_of(ch.group_of(ch.my_id)))}
+    g.save_progress()
     g4 = Game()
     out['progress_reload'] = {'season': bool(g4.season), 'cup': bool(g4.cup),
+                              'champ': bool(g4.champ),
+                              'champ_champion': (g4.champ.champion == g4.champ.my_id) if g4.champ else None,
                               'my_pos': (g4.season.my_position() or {}).get('pos'),
                               'cup_round': g4.cup.round_idx if g4.cup else None}
     g4.spk.close()
