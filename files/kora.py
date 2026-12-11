@@ -91,6 +91,7 @@ try:
     import league as lg
     import lang as L
     import updater as up
+    import extra as EX
 except Exception as exc:
     filelog('import game modules failed: %r' % (exc,))
     fatal('كورة بالصوت: ملفات اللعبة مش موجودة',
@@ -167,6 +168,7 @@ class Sfx:
 
     def __init__(self):
         self.sounds = {}
+        self.map = {}          # kick -> اسم صوت تاني اللاعب عيّنه
         self.families = {}     # kick -> [kick_1, kick_2, ...]
         self.last_pick = {}
         self.vol = 0.8
@@ -183,18 +185,44 @@ class Sfx:
                 self.sounds[key] = pygame.mixer.Sound(os.path.join(SOUNDS, name))
             except Exception as exc:
                 log('sound fail %s: %s' % (key, exc))
-        self.families = {}
-        for key in sorted(self.sounds):
-            if key + '_1' in self.sounds:
-                fam = []
-                i = 1
-                while key + '_%d' % i in self.sounds:
-                    fam.append(key + '_%d' % i)
-                    i += 1
-                self.families[key] = fam
+        # عائلة كل صوت: كل النسخ اللي ليها نفس الاسم الأساسي. النسخ ممكن
+        # يكون اسمها crowd_1..crowd_3 من غير ملف أساسي اسمه crowd، فبنجمعها
+        # من الأسماء نفسها بدل ما نفترض وجود الأساس.
+        fams = {}
+        for name in sorted(self.sounds):
+            base = self.base_of(name)
+            if base != name:
+                fams.setdefault(base, []).append(name)
+        self.families = {k: v for k, v in fams.items() if len(v) > 1}
         if self.families:
             log('sfx families: %s' % ', '.join('%s(%d)' % (k, len(v))
                                                for k, v in sorted(self.families.items())))
+
+    def base_of(self, key):
+        """kick_3 -> kick. بيرجّع الاسم الأساسي لأي نسخة صوت."""
+        if key in self.families:
+            return key
+        parts = key.rsplit('_', 1)
+        if len(parts) == 2 and parts[1].isdigit():
+            base = parts[0]
+            if base in self.sounds or (base + '_1') in self.sounds:
+                return base
+        return key
+
+    def set_config(self, volumes, mapping):
+        """مستوى كل صوت وتعيينه، جايين من الإعدادات المحفوظة."""
+        self.group_vol = {}
+        for k, v in (volumes or {}).items():
+            try:
+                self.group_vol[k] = max(0.0, min(1.0, float(v)))
+            except Exception:
+                pass
+        self.map = dict(mapping or {})
+
+    def resolve(self, key):
+        """الصوت اللي المفروض يتشغل فعلاً بعد تعيين اللاعب."""
+        base = self.base_of(key)
+        return self.map.get(base, base)
 
     def pick(self, key):
         """بيختار نسخة من الصوت، ومايكررش نفس النسخة مرتين ورا بعض."""
@@ -237,6 +265,7 @@ class Sfx:
             return None
 
     def play(self, key, pan=0.0, vol=1.0):
+        key = self.resolve(key)
         snd = self.sounds.get(self.pick(key))
         if not snd:
             return None
@@ -382,6 +411,11 @@ TEMPOS = [('هادي', 0.55), ('عادي', 0.7), ('سريع', 0.85)]
 class Game:
     def __init__(self):
         self.settings = self.load_settings()
+        self.archive = EX.load(os.path.join(BASE, 'matches.json'), [])
+        self.ach = EX.load(os.path.join(BASE, 'achievements.json'), {'got': {}})
+        self.key_wait = False
+        self.build_keycodes()
+        self.apply_rules()
         self.career = self.load_career()
         self.spk = speechmod.Speech(mode=self.settings.get('voice', 'auto'))
         self.comm = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8),
@@ -390,6 +424,7 @@ class Game:
         self.spk.set_rate(self.settings.get('speech_rate', 1))
         self.spk.set_language(self.settings.get('lang', 'ar'))
         self.sfx = Sfx()
+        self.sfx.set_config(self.settings.get('sfx_vol'), self.settings.get('sfx_map'))
         self.tones = Tones()
         self.reader_gap = 0.0
         self.reader_last = ''
@@ -530,7 +565,10 @@ class Game:
         base = {'level': 1, 'length': 3, 'tempo': 1, 'crowd': 0.7,
                 'commentary': True, 'music': True, 'pan_width': 1.0, 'voice': 'auto',
                 'ball_tone': True, 'reader': True, 'speech_rate': 1, 'sentence': 1,
-                'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar'}
+                'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar',
+                'sfx_vol': {}, 'sfx_map': {}, 'keys': {}, 'verbosity': 1,
+                'comm_style': 0, 'adaptive': True, 'pen_count': 5, 'ref_strict': 1,
+                'offside': True, 'keeper_level': 1, 'first_run': False, 'radar': False}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
         try:
@@ -581,6 +619,9 @@ class Game:
 
     def say_comm(self, text):
         """كلام المعلق: بيروح لصوت المعلق لو شغال، وإلا لقارئ الشاشة عشان المعلومة متضيعش."""
+        style = int(self.settings.get('comm_style', 0) or 0)
+        if style:
+            text = text.replace('، ', '! ').replace('.', '!')
         if self.settings.get('commentary') and self.settings.get('vol_comm', 0.8) > 0.02:
             if self.comm.say(L.tr(text)):
                 return
@@ -777,8 +818,8 @@ class Game:
 
     def menu_items(self):
         return ['ماتش ودية', 'الدوري', 'الكأس', 'تدريب ركلات الترجيح',
-                'الإعدادات', 'البحث عن تحديثات', 'إحصائياتك', 'بلّغ عن مشكلة',
-                'المساعدة']
+                'الإعدادات', 'البحث عن تحديثات', 'إحصائياتك', 'سجل الماتشات',
+                'الإنجازات', 'بلّغ عن مشكلة', 'المساعدة']
 
     # -- بلّغ عن مشكلة: بيكتب ملف فيه كل حاجة محتاجينها للتشخيص --
 
@@ -927,8 +968,209 @@ class Game:
         self.idx = 0
         self.announce_row()
 
+    def open_archive(self):
+        self.screen = 'archive'
+        self.idx = 0
+        self.say('سجل الماتشات، الأحدث الأول.')
+        self.announce_row()
+
+    def open_ach(self):
+        self.screen = 'ach'
+        self.idx = 0
+        got = len(self.ach.get('got', {}))
+        self.say('الإنجازات: فتحت %s من %s.' % (ar_num(got), ar_num(len(EX.ACHIEVEMENTS))))
+        self.announce_row()
+
+    VERBOSITY = ['ساكت', 'عادي', 'مفصّل']
+    STRICT = ['هادي', 'عادي', 'متشدد']
+    PEN_CHOICES = [3, 5, 7]
+
+    def apply_rules(self):
+        """قواعد الماتش من الإعدادات: صرامة الحكم، التسلل، مستوى الحارس."""
+        try:
+            sim.RULES['strict'] = int(self.settings.get('ref_strict', 1))
+            sim.RULES['offside'] = bool(self.settings.get('offside', True))
+            sim.RULES['keeper'] = (0.75, 1.0, 1.3)[int(self.settings.get('keeper_level', 1))]
+        except Exception as exc:
+            log('apply_rules fail: %s' % exc)
+
+    def build_keycodes(self):
+        """أزرار اللاعب: اللي غيّره من الإعدادات، وإلا الافتراضي."""
+        codes = {}
+        for code_name, action in FIXED_KEYS:
+            code = getattr(pygame, code_name, None)
+            if code is not None:
+                codes[code] = action
+        saved = self.settings.get('keys') or {}
+        for action, default in DEFAULT_KEYS:
+            name = saved.get(action, default)
+            code = getattr(pygame, name, None)
+            if code is None:
+                code = getattr(pygame, default, None)
+            if code is not None:
+                codes[code] = action
+        self.keycodes = codes
+        return codes
+
+    def action_for(self, code):
+        return self.keycodes.get(code)
+
+    def key_rows(self):
+        rows = []
+        saved = self.settings.get('keys') or {}
+        for action, default in DEFAULT_KEYS:
+            code = getattr(pygame, saved.get(action, default), None)
+            rows.append((action, KEY_LABELS.get(action, action), key_name(code)))
+        rows.append(('back', 'رجوع', 'إنتر أو إسكيب'))
+        return rows
+
+    def key_items(self):
+        return [label + ': ' + value for _, label, value in self.key_rows()]
+
+    def open_keys(self):
+        self.screen = 'keys'
+        self.idx = 0
+        self.key_wait = False
+        self.announce_row()
+
+    def start_key_wait(self):
+        action = self.key_rows()[self.idx][0]
+        if action == 'back':
+            self.go('settings')
+            return
+        self.key_wait_action = action
+        self.key_wait = True
+        self.say('دوس الزرار الجديد لـ' + KEY_LABELS.get(action, action) + '. إسكيب للإلغاء.')
+
+    def bind_key(self, code):
+        """اللاعب دوس زرار في وضع التعيين."""
+        action = getattr(self, 'key_wait_action', None)
+        self.key_wait = False
+        if action is None:
+            return
+        if code == pygame.K_ESCAPE:
+            self.say('اتلغى. الزرار زي ما هو.')
+            self.announce_row()
+            return
+        raw = pygame.key.name(code)
+        name = None
+        for cand in ('K_' + raw, 'K_' + raw.upper()):
+            if getattr(pygame, cand, None) is not None:
+                name = cand
+                break
+        if name is None:
+            self.say('الزرار ده مش ينفع. جرب زرار تاني.')
+            self.announce_row()
+            return
+        saved = dict(self.settings.get('keys') or {})
+        # لو الزرار ده مربوط بحاجة تانية، التاني بيرجع للافتراضي
+        for other, default in DEFAULT_KEYS:
+            if other != action and saved.get(other, default) == name:
+                saved.pop(other, None)
+                self.say('الزرار ده كان لـ' + KEY_LABELS.get(other, other) + '، رجّعته للافتراضي.')
+        saved[action] = name
+        self.settings['keys'] = saved
+        self.build_keycodes()
+        self.save_settings()
+        self.say(KEY_LABELS.get(action, action) + ' بقى على زرار ' + key_name(code) + '.')
+        self.announce_row()
+
     SENTENCES = ['قصيرة', 'متوسطة', 'طويلة']
     RATES = ['بطيء', 'عادي', 'سريع']
+
+    # الأصوات اللي اللاعب بيسيبها بنفسه: الاسم الداخلي، والاسم اللي بيسمعه
+    SFX_NAMES = [('kick', 'ضربة الكورة'), ('whistle', 'صافرة الحكم'),
+                 ('horn_up', 'الهورن، هدف لينا'), ('horn_low', 'الهورن، هدف علينا'),
+                 ('flourish', 'نغمة نهاية الماتش'), ('crowd_roar', 'زئير الجمهور'),
+                 ('crowd_groan', 'تنهيدة الجمهور'), ('crowd_boo', 'استهجان الجمهور'),
+                 ('cue_my', 'تنبيه لاعيبتي'), ('cue_opp', 'تنبيه لاعيبة الخصم')]
+
+    def sfx_families(self):
+        """الأصوات الموجودة فعلاً في الفولدر، بترتيب ثابت."""
+        out = []
+        for key, label in self.SFX_NAMES:
+            if key in self.sfx.sounds or key in self.sfx.families:
+                out.append((key, label))
+        return out
+
+    def sfx_rows(self):
+        rows = []
+        for key, label in self.sfx_families():
+            vol = self.sfx.group_vol.get(key, 1.0)
+            now = self.sfx.map.get(key, key)
+            extra = ''
+            if now != key:
+                extra = '، معمول بصوت تاني'
+            rows.append((key, label, ar_num(int(round(vol * 100))) + ' في المية' + extra))
+        rows.append(('back', 'رجوع', 'إنتر أو إسكيب'))
+        return rows
+
+    def sfx_items(self):
+        return [label + ': ' + value for _, label, value in self.sfx_rows()]
+
+    def open_sfx(self):
+        self.screen = 'sfx'
+        self.idx = 0
+        self.announce_row()
+
+    def sfx_change(self, step):
+        key = self.sfx_rows()[self.idx][0]
+        if key == 'back':
+            return
+        cur = self.sfx.group_vol.get(key, 1.0)
+        new = max(0.0, min(1.0, round(cur + 0.1 * step, 2)))
+        self.sfx.group_vol[key] = new
+        self.settings.setdefault('sfx_vol', {})[key] = new
+        self.save_settings()
+        self.tick()
+        self.say(self.sfx_rows()[self.idx][1] + ': ' + ar_num(int(round(new * 100))) + ' في المية')
+        self.sfx.play(key, 0.0, 0.9)
+
+    def sfx_candidates(self, key):
+        """كل الأصوات اللي ينفع اللاعب يخلي الصوت ده يبقى واحد منها."""
+        base = self.sfx.base_of(key)
+        out = []
+        for name in sorted(self.sfx.sounds):
+            fam = self.sfx.base_of(name)
+            if fam != name:      # النسخ بتتغطى بالاسم الأساسي
+                continue
+            if fam == base:
+                continue
+            out.append(fam)
+        return out
+
+    def open_sfx_pick(self):
+        key = self.sfx_rows()[self.idx][0]
+        if key == 'back':
+            return
+        self.sfx_row_idx = self.idx
+        self.sfx_pick_key = key
+        self.screen = 'sfx_pick'
+        self.idx = 0
+        self.announce_row()
+
+    def sfx_pick_items(self):
+        key = self.sfx_pick_key
+        label = dict(self.SFX_NAMES).get(key, key)
+        out = ['الافتراضي: ' + label]
+        for name in self.sfx_candidates(key):
+            out.append(name)
+        return out
+
+    def sfx_pick_activate(self):
+        key = self.sfx_pick_key
+        if self.idx == 0:
+            self.settings.setdefault('sfx_map', {}).pop(key, None)
+            self.sfx.map.pop(key, None)
+        else:
+            name = self.sfx_candidates(key)[self.idx - 1]
+            self.settings.setdefault('sfx_map', {})[key] = name
+            self.sfx.map[key] = name
+        self.save_settings()
+        self.screen = 'sfx'
+        self.idx = min(getattr(self, 'sfx_row_idx', 0), len(self.sfx_rows()) - 1)
+        self.announce_row()
+        self.sfx.play(key, 0.0, 0.9)
 
     def settings_rows(self):
         return [
@@ -948,7 +1190,19 @@ class Game:
             ('reader', 'قارئ اللعب', 'شغال' if self.settings['reader'] else 'مقفول'),
             ('speech_rate', 'سرعة الكلام', self.RATES[self.settings['speech_rate']]),
             ('sentence', 'طول الجملة', self.SENTENCES[self.settings['sentence']]),
+            ('sfx', 'أصوات اللعب', 'إنتر: مستوى وتعيين كل صوت'),
+            ('keys', 'الأزرار', 'إنتر: تغيير أزرار اللعب'),
+            ('verbosity', 'مقدار الكلام', self.VERBOSITY[self.settings.get('verbosity', 1)]),
+            ('pen_count', 'عدد ركلات الترجيح', ar_num(self.settings.get('pen_count', 5))),
+            ('ref_strict', 'صرامة الحكم', self.STRICT[self.settings.get('ref_strict', 1)]),
+            ('offside', 'التسلل', 'شغال' if self.settings.get('offside', True) else 'مقفول'),
+            ('keeper_level', 'مستوى حارس الخصم', self.STRICT[self.settings.get('keeper_level', 1)]),
+            ('radar', 'نغمة الرادار', 'شغالة' if self.settings.get('radar') else 'مقفولة'),
+            ('comm_style', 'طريقة المعلق', 'متحمس' if self.settings.get('comm_style') else 'هادي'),
+            ('adaptive', 'الصعوبة بتتغير لوحدها', 'شغالة' if self.settings.get('adaptive', True) else 'مقفولة'),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
+            ('export', 'تصدير الإعدادات', 'إنتر: ملف تنقله لأي جهاز'),
+            ('import', 'استيراد الإعدادات', 'إنتر: من الملف اللي جانبك'),
             ('stop', 'إيقاف الكلام', 'دوس كيو في أي وقت'),
             ('back', 'رجوع', 'إنتر أو إسكيب'),
         ]
@@ -968,6 +1222,7 @@ class Game:
         return ['التشكيل: ' + FORM_LABEL[self.form],
                 'الخطة: ' + PLAN_LABEL[self.plan],
                 'شوف التشكيلة',
+                'معلومات الخصم',
                 'لعب',
                 'رجوع']
 
@@ -1002,6 +1257,14 @@ class Game:
             return [n for i, n in enumerate(names) if i != self.team]
         if self.screen == 'settings':
             return self.settings_items()
+        if self.screen == 'sfx':
+            return self.sfx_items()
+        if self.screen == 'keys':
+            return self.key_items()
+        if self.screen == 'first_run':
+            return self.first_run_items()
+        if self.screen == 'sfx_pick':
+            return self.sfx_pick_items()
         if self.screen == 'lineup':
             return self.lineup_items()
         if self.screen == 'pause':
@@ -1016,6 +1279,11 @@ class Game:
             return self.list_items or ['رجوع']
         if self.screen == 'career':
             return self.career_items()
+        if self.screen == 'archive':
+            rows = EX.archive_rows(self.archive, 20)
+            return rows + ['رجوع']
+        if self.screen == 'ach':
+            return EX.achievement_rows(self.ach) + ['رجوع']
         if self.screen == 'report':
             return ['رجوع']
         if self.screen == 'pens':
@@ -1048,6 +1316,22 @@ class Game:
 
     def change(self, step):
         """شمال ويمين: بيغيّروا القيمة وبيقولوها."""
+        if self.screen == 'first_run':
+            key = self.first_run_rows()[self.idx][0]
+            if key in ('test', 'done'):
+                return
+            rows = [r[0] for r in self.settings_rows()]
+            if key in rows:
+                self.screen = 'settings'
+                self.idx = rows.index(key)
+                self.change(step)
+                self.screen = 'first_run'
+                self.idx = [r[0] for r in self.first_run_rows()].index(key)
+                self.say(self.first_run_items()[self.idx])
+            return
+        if self.screen == 'sfx':
+            self.sfx_change(step)
+            return
         if self.screen == 'settings':
             key = self.settings_rows()[self.idx][0]
             if key in ('stop', 'back'):
@@ -1085,6 +1369,37 @@ class Game:
                 self.settings['voice'] = modes[(cur + step) % len(modes)]
                 self.spk.mode = self.settings['voice']
                 self.spk._check(force=True)
+            elif key == 'pen_count':
+                cur = self.PEN_CHOICES.index(self.settings.get('pen_count', 5)) if self.settings.get('pen_count', 5) in self.PEN_CHOICES else 1
+                self.settings['pen_count'] = self.PEN_CHOICES[(cur + step) % len(self.PEN_CHOICES)]
+                self.say(ar_num(self.settings['pen_count']) + ' ركلات')
+            elif key == 'ref_strict':
+                self.settings['ref_strict'] = (self.settings.get('ref_strict', 1) + step) % 3
+                self.apply_rules()
+                self.say(self.STRICT[self.settings['ref_strict']])
+            elif key == 'keeper_level':
+                self.settings['keeper_level'] = (self.settings.get('keeper_level', 1) + step) % 3
+                self.apply_rules()
+                self.say(self.STRICT[self.settings['keeper_level']])
+            elif key == 'offside':
+                self.settings['offside'] = not self.settings.get('offside', True)
+                self.apply_rules()
+                self.say('التسلل ' + ('شغال' if self.settings['offside'] else 'مقفول'))
+            elif key == 'radar':
+                self.settings['radar'] = not self.settings.get('radar', False)
+                self.say('الرادار ' + ('شغال' if self.settings['radar'] else 'مقفول'))
+            elif key == 'comm_style':
+                self.settings['comm_style'] = 1 - int(self.settings.get('comm_style', 0))
+                self.say('المعلق بقى ' + ('متحمس' if self.settings['comm_style'] else 'هادي'))
+                self.say_comm('الكورة في النص، واللعب حلو النهاردة.')
+            elif key == 'adaptive':
+                self.settings['adaptive'] = not self.settings.get('adaptive', True)
+                self.say('الصعوبة بتتغير لوحدها: ' + ('شغالة' if self.settings['adaptive'] else 'مقفولة'))
+            elif key == 'verbosity':
+                v = (self.settings.get('verbosity', 1) + step) % 3
+                self.settings['verbosity'] = v
+                self.reader_last = ''
+                self.say(self.VERBOSITY[v])
             elif key == 'speech_rate':
                 self.settings['speech_rate'] = (self.settings['speech_rate'] + step) % len(self.RATES)
                 self.spk.set_rate(self.settings['speech_rate'])
@@ -1130,6 +1445,10 @@ class Game:
             elif pick == 6:
                 self.open_career()
             elif pick == 7:
+                self.open_archive()
+            elif pick == 8:
+                self.open_ach()
+            elif pick == 9:
                 self.open_report()
             else:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
@@ -1147,14 +1466,46 @@ class Game:
             if k in ('escape', 'enter'):
                 self.go('menu')
             return
-        if scr == 'report':
+        if scr in ('report', 'archive', 'ach'):
             if k in ('escape', 'enter'):
                 self.go('menu')
+            return
+        if scr == 'first_run':
+            key = self.first_run_rows()[self.idx][0]
+            if key == 'test':
+                self.say('الصوت شغال. لو سمعت الجملة دي يبقى كله تمام.')
+            elif key == 'done':
+                self.settings['first_run'] = True
+                self.save_settings()
+                self.go('menu')
+            else:
+                self.change(1)
+            return
+        if scr == 'keys':
+            self.start_key_wait()
+            return
+        if scr == 'sfx':
+            key = self.sfx_rows()[self.idx][0]
+            if key == 'back':
+                self.go('settings')
+            else:
+                self.open_sfx_pick()
+            return
+        if scr == 'sfx_pick':
+            self.sfx_pick_activate()
             return
         if scr == 'settings':
             key = self.settings_rows()[self.idx][0]
             if key == 'back':
                 self.go('menu')
+            elif key == 'export':
+                self.export_settings()
+            elif key == 'import':
+                self.import_settings()
+            elif key == 'sfx':
+                self.open_sfx()
+            elif key == 'keys':
+                self.open_keys()
             elif key == 'stereo':
                 self.stereo_test()
             elif key == 'stop':
@@ -1167,8 +1518,10 @@ class Game:
             if self.idx == 2:
                 self.speak_lineup()
             elif self.idx == 3:
-                self.start_match()
+                self.say_opponent_info()
             elif self.idx == 4:
+                self.start_match()
+            elif self.idx == 5:
                 self.go('opp')
             else:
                 self.change(1)
@@ -1200,6 +1553,7 @@ class Game:
     # -- الماتش --
 
     def start_match(self, opp_id=None):
+        self.subbed_in = set()
         team = self.team_obj()
         opps = [t for i, t in enumerate(self.league_teams()) if i != self.team]
         opp = opps[min(self.opp, len(opps) - 1)] if opps else {'name': 'الخصم', 'players': []}
@@ -1270,7 +1624,14 @@ class Game:
         if self.settings.get('commentary'):
             if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
                 self.half_said = True
-                self.say_comm('نص الماتش. النتيجة ' + ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
+                try:
+                    rec = EX.match_record(m, L.club(m.names[0]), L.club(m.names[1]),
+                                          self.match_mode, self.settings.get('level', 1))
+                    for line in EX.half_time(rec):
+                        self.say_comm(line)
+                except Exception:
+                    self.say_comm('نص الماتش. النتيجة ' + ar_num(m.score[0]) + ' مقابل ' +
+                                  ar_num(m.score[1]) + '.')
             self.comm_gap = getattr(self, 'comm_gap', 12.0) - dt
             if self.comm_gap <= 0:
                 self.comm_gap = 14.0
@@ -1290,11 +1651,33 @@ class Game:
             self.tones.set_ball(m.ball_distance(), pan, 0.85)
         else:
             self.tones.stop_ball()
+        if self.settings.get('radar'):
+            self.radar_cool = getattr(self, 'radar_cool', 0.0) - dt
+            if self.radar_cool <= 0.0:
+                self.radar_cool = 0.9
+                best = None
+                bd = 1e9
+                for p in m.players[1]:
+                    d = math.hypot(p.x - m.controlled_player().x, p.y - m.controlled_player().y)
+                    if d < bd:
+                        bd, best = d, p
+                if best is not None:
+                    self.tones.ping(max(-1.0, min(1.0, best.y / 34.0)), 0.7)
         self.ping_cool = max(0.0, self.ping_cool - dt)
         eta = m.ball_eta()
         if eta is not None and 0.3 < eta < 0.75 and self.ping_cool <= 0:
             self.tones.ping(pan, 0.85)
             self.ping_cool = 0.9
+        self.far_cool = max(0.0, getattr(self, 'far_cool', 0.0) - dt)
+        if self.settings.get('verbosity', 1) > 0 and self.far_cool <= 0.0:
+            dist = m.ball_distance()
+            last = getattr(self, 'far_last', dist)
+            if dist > 30.0 and dist > last + 0.5:
+                self.far_cool = 7.0
+                pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                self.sfx.play('cue_opp', pan, 0.18)
+                self.say('الكورة بعدت عنك.')
+            self.far_last = dist
         self.reader_tick(dt)
 
     REF_WORDS = {'corner': 'ركنية', 'goalkick': 'ضربة مرمى', 'throwin': 'تماس'}
@@ -1311,6 +1694,9 @@ class Game:
                 self.sfx.play('whistle_wide', 0.0, 0.75)
                 if self.settings['commentary']:
                     self.say_comm(self.REF_WORDS[kind])
+            elif kind == 'offside':
+                self.sfx.play('whistle_wide', 0.0, 0.7)
+                self.say_ref('تسلل!')
             elif kind == 'foul':
                 card = e[3]
                 self.sfx.play('whistle', 0.0, 0.8)
@@ -1320,6 +1706,208 @@ class Game:
                     self.say_ref('إنذار، بطاقة صفراء.')
                 elif self.settings['commentary']:
                     self.say_comm('خطأ.')
+
+    def say_position(self):
+        """مكاني أنا: فين، وبعدي عن مرمى الخصم، والمفروض أروح فين."""
+        m = self.match
+        if not m:
+            self.say('مفيش ماتش شغال.')
+            return
+        me = m.controlled_player()
+        hx = getattr(sim, 'HALF_X', 52.5)
+        to_goal = max(0.0, hx - me.x)
+        self.say('انت ' + self.where_am_i(me) + '.')
+        self.say('بعدك عن مرمى الخصم ' + ar_num(int(to_goal)) + ' متر.')
+        if me.x < 0:
+            self.say('لسه في نصك، المفروض تطلع لقدام.')
+        elif to_goal < 20:
+            self.say('قريب من مرماهم، جرب تسدد أو تمرر لزميل.')
+
+    def read_keys(self):
+        """بيقول كل الاختصارات زي ما هي مضبوطة دلوقتي."""
+        parts = []
+        for action, default in DEFAULT_KEYS:
+            code = self.code_for(action)
+            if code is None:
+                continue
+            parts.append(KEY_LABELS.get(action, action) + ': ' + key_name(code))
+        self.say('الاختصارات: ' + '، '.join(parts) + '.')
+        self.say('الأسهم للحركة، إنتر للاختيار، إسكيب للرجوع.')
+
+    def export_settings(self):
+        path = os.path.join(BASE, 'settings-export.json')
+        if EX.save(path, self.settings):
+            self.say('صدّرت الإعدادات في ملف ' + os.path.basename(path) + ' جنب اللعبة.')
+            self.say('تقدر تنقله لأي جهاز وتستوردها هناك.')
+        else:
+            self.say('مش قادر أكتب الملف.')
+
+    def import_settings(self):
+        path = os.path.join(BASE, 'settings-export.json')
+        if not os.path.exists(path):
+            self.say('مفيش ملف إعدادات مستورد. صدّر الأول.')
+            return
+        data = EX.load(path, {})
+        if not isinstance(data, dict) or not data:
+            self.say('الملف مش مقروء.')
+            return
+        keep_ver = self.settings.get('settings_version')
+        self.settings.update({k: v for k, v in data.items() if k in self.settings})
+        self.settings['settings_version'] = keep_ver
+        self.save_settings()
+        self.apply_rules()
+        self.build_keycodes()
+        self.say('استوردت الإعدادات من الملف.')
+
+    def open_first_run(self):
+        self.screen = 'first_run'
+        self.idx = 0
+        self.say('أهلاً بيك في كورة بالصوت. خمس أسئلة صغيرة ونبدأ.')
+        self.announce_row()
+
+    def first_run_rows(self):
+        return [
+            ('level', 'المستوى', LEVELS[self.settings['level']]),
+            ('tempo', 'سرعة اللعب', TEMPOS[self.settings['tempo']][0]),
+            ('crowd', 'صوت الجمهور', ar_num(int(self.settings['crowd'] * 100)) + ' في المية'),
+            ('voice', 'الصوت اللي بيتكلم', self.voice_label()),
+            ('test', 'جرّب الصوت', 'إنتر: هسمعك جملة'),
+            ('done', 'خلصت', 'إنتر: نبدأ اللعب'),
+        ]
+
+    def first_run_items(self):
+        return [label + ': ' + value for _, label, value in self.first_run_rows()]
+
+    def say_opponent_info(self):
+        """آخر نتايج الخصم في الدوري، قبل ما تبدأ."""
+        if not self.season:
+            self.say('معلومات الخصم بتظهر في الدوري. في الودية مفيش جدول.')
+            return
+        try:
+            opps = [t for i, t in enumerate(self.league_teams()) if i != self.team]
+            opp = opps[min(self.opp, len(opps) - 1)]
+            for line in EX.opponent_preview(self.season, opp['id'], self.name_of):
+                self.say(line)
+        except Exception as exc:
+            log('opponent preview fail: %s' % exc)
+            self.say('مش لاقي بيانات عن الخصم.')
+
+    def say_ballpos(self):
+        """مكان الكورة بس، من غير أي كلام زيادة."""
+        m = self.match
+        if not m:
+            return
+        z = m.zone()
+        self.say('الكورة ' + z['third'] + ' ' + z['side'] + '، ' + z['who'] + '.')
+
+    def cycle_verbosity(self):
+        v = (self.settings.get('verbosity', 1) + 1) % 3
+        self.settings['verbosity'] = v
+        self.save_settings()
+        self.reader_last = ''
+        self.reader_gap = 0.0
+        self.say('الكلام بقى ' + self.VERBOSITY[v] + '.')
+        if v == 0:
+            self.say('مش هتكلم غير لما تطلب.')
+        else:
+            self.say_ballpos()
+
+    def cycle_plan_match(self):
+        """تغيير الخطة أثناء اللعب من غير ما تفتح قوايم."""
+        m = self.match
+        if not m:
+            return
+        self.plan = PLANS[(PLANS.index(self.plan) + 1) % len(PLANS)]
+        m.set_plan(0, self.plan)
+        self.tick()
+        self.say('الخطة بقت ' + PLAN_LABEL[self.plan] + '.')
+
+    def quick_sub(self):
+        """تبديل سريع: أضعف لاعب عندك يخرج، وأول بديل يخش."""
+        m = self.match
+        if not m:
+            return
+        avail = [(i, b) for i, b in m.available_bench(0) if b.get('pos') != 'GK']
+        if not avail:
+            self.say('مفيش بدلاء فاضلين في الملعب.')
+            return
+        subbed = getattr(self, 'subbed_in', set())
+        worst = None
+        worst_st = None
+        for i, p in enumerate(m.players[0]):
+            if i == 0 or i in subbed:
+                continue          # الحارس، واللي دخل بدل حد، مابيخرجوش تاني
+            st = getattr(p, 'stamina', None)
+            if st is None:
+                st = getattr(p, 'str', None)
+            if st is None:
+                continue
+            if worst_st is None or st < worst_st:
+                worst_st, worst = st, i
+        if worst is None:
+            self.say('مش لاقي حد يخرج.')
+            return
+        res = m.substitute(0, worst, avail[0][0])
+        if not res.get('ok'):
+            self.say(res.get('msg', 'مش عارف أبدّل.'))
+            return
+        self.subbed_in.add(worst)
+        left = res['left']
+        if left == 0:
+            tail = 'مفيش تبديلات فاضلة.'
+        elif left == 1:
+            tail = 'فاضل لك تبديل واحد.'
+        elif left == 2:
+            tail = 'فاضل لك تبديلين.'
+        else:
+            tail = 'فاضل لك %s تبديلات.' % ar_num(left)
+        self.say('تبديل سريع: دخل %s مكان %s. %s' % (res['in'], res['out'], tail))
+
+    def say_help(self):
+        """زرار «ساعدني»: يقول هو فين، وإيه اللي المفروض يعمله دلوقتي."""
+        m = self.match
+        if not m:
+            self.say('مفيش ماتش شغال. من القايمة اختار ماتش ودية.')
+            return
+        z = m.zone()
+        me = m.controlled_player()
+        parts = ['انت ' + self.where_am_i(me), 'الكورة ' + z['third'] + ' ' + z['side']]
+        who = z['who']
+        if who == 'عندك':
+            if z['opp_goal_dist'] < 30:
+                hint = 'قربت من مرماهم. جرب التسديد بزرار ' + key_name(self.code_for('shoot'))
+            else:
+                hint = 'الكورة عندك. زوّد لقدام بالتمرير، أو اجري ناحية مرماهم'
+        elif who == 'مع زميلك':
+            hint = 'زميلك معاه الكورة. اتحرك لعمل مساحة، أو استنى التمرير'
+        elif who == 'مع الخصم':
+            hint = 'الخصم معاه الكورة. اضغط ناحيته واعرقله بزرار ' + key_name(self.code_for('tackle'))
+        else:
+            hint = 'الكورة سايبة. اجري عليها'
+        self.say('، '.join(parts) + '.')
+        self.say(hint + '.')
+        self.say('لمكان الكورة بس: ' + key_name(self.code_for('ballpos')) + '.')
+
+    def code_for(self, action):
+        for code, act in self.keycodes.items():
+            if act == action:
+                return code
+        return None
+
+    def where_am_i(self, me):
+        if me is None:
+            return 'في الملعب'
+        hx = getattr(sim, 'HALF_X', 52.5)
+        hy = getattr(sim, 'HALF_Y', 34.0)
+        x = me.x
+        if x < -hx / 3:
+            third = 'في دفاعك'
+        elif x < hx / 3:
+            third = 'في وسط الملعب'
+        else:
+            third = 'في دفاع الخصم'
+        side = 'على الشمال' if me.y < -hy / 3 else ('على اليمين' if me.y > hy / 3 else 'في النص')
+        return third + ' ' + side
 
     def reader_line(self, z):
         who, third, side, eta = z['who'], z['third'], z['side'], z['eta']
@@ -1346,6 +1934,9 @@ class Game:
         return core + '، ' + near + '، ' + extra
 
     def reader_tick(self, dt):
+        verb = self.settings.get('verbosity', 1)
+        if verb == 0:
+            return
         if not self.settings['reader'] or self.screen != 'match' or not self.match:
             return
         self.reader_gap -= dt
@@ -1355,7 +1946,7 @@ class Game:
         if not line or line == self.reader_last:
             return
         self.reader_last = line
-        self.reader_gap = 4.5
+        self.reader_gap = 4.5 if verb == 1 else 2.6
         self.say(line)
 
     def ball_pan(self):
@@ -1382,6 +1973,24 @@ class Game:
             log('career record fail: %s' % exc)
         self.say_comm('نهاية الماتش. %s %s، %s %s.' % (m.names[0], ar_num(m.score[0]),
                                                        m.names[1], ar_num(m.score[1])))
+        # السجل والتحليل والإنجازات
+        try:
+            rec = EX.match_record(m, L.club(m.names[0]), L.club(m.names[1]),
+                                  self.match_mode, self.settings.get('level', 1))
+            self.archive.append(rec)
+            if len(self.archive) > 100:
+                self.archive = self.archive[-100:]
+            EX.save(os.path.join(BASE, 'matches.json'), self.archive)
+            streak = EX._streak(self.archive)
+            for line in EX.analyse(rec, streak):
+                self.say(line)
+            new = EX.check_achievements(self.ach, self.archive, rec)
+            if new:
+                EX.save(os.path.join(BASE, 'achievements.json'), self.ach)
+                self.sfx.play('flourish', 0.0, 0.8)
+                self.say('إنجاز جديد: ' + '، '.join(new) + '.')
+        except Exception as exc:
+            log('archive/analyse fail: %s' % exc)
         mode = self.match_mode
         self.match_mode = None
         if mode == 'season' and self.season:
@@ -1399,6 +2008,27 @@ class Game:
                 self.say('كسبت الكأس!')
             elif out.get('advanced'):
                 self.say('عدّيت للدور اللي بعده.')
+        # نتايج باقي الجولة في الدوري
+        if mode == 'season' and self.season:
+            try:
+                rnd = self.season.round_idx
+                lines = EX.other_results(self.season, rnd, self.name_of)
+                for line in lines[:2]:
+                    self.say_comm(line)
+            except Exception as exc:
+                log('other results fail: %s' % exc)
+        # الصعوبة المتغيرة
+        try:
+            if self.settings.get('adaptive', True):
+                step, ask = EX.adaptive_suggestion(self.archive, self.settings.get('level', 1),
+                                                   len(LEVELS))
+                if step:
+                    self.settings['level'] = max(0, min(len(LEVELS) - 1,
+                                                        self.settings.get('level', 1) + step))
+                    self.save_settings()
+                    self.say(ask + ' المستوى بقى ' + LEVELS[self.settings['level']] + '.')
+        except Exception as exc:
+            log('adaptive fail: %s' % exc)
         self.screen = 'end'
 
     def open_subs(self):
@@ -1557,7 +2187,8 @@ class Game:
                     'dir': 0, 'high': False, 'done': False, 'rng': random.Random()}
         self.screen = 'pens'
         self.idx = 0
-        self.say('تدريب ركلات الترجيح. خمس ركلات. شمال ويمين بيختاروا الاتجاه، فوق بتخليها عالية، وإكس بتصوّب.')
+        n = int(self.settings.get('pen_count', 5))
+        self.say('تدريب ركلات الترجيح. %s ركلات. شمال ويمين بيختاروا الاتجاه، فوق بتخليها عالية، وإكس بتصوّب.' % ar_num(n))
         self.pen_prep()
 
     def pen_prep(self):
@@ -1608,7 +2239,7 @@ class Game:
             self.sfx.play('crowd_boo', 0.0, 0.6 * max(0.15, self.settings['crowd']))
             self.say('برة! راحت جنب القايم.')
         p['kick'] += 1
-        if p['kick'] > 5:
+        if p['kick'] > int(self.settings.get('pen_count', 5)):
             p['done'] = True
             self.say('خلصت. جبت %s من ٥. إنتر ترجع للقايمة.' % ar_num(p['goals']))
         else:
@@ -1660,6 +2291,9 @@ class Game:
                     self.pen_shoot()
             return
         if self.screen == 'prematch':
+            if not self.match:
+                self.go('menu')
+                return
             if k in ('enter', 'escape', 'space'):
                 self.screen = 'match'
                 self.sfx.play('whistle', 0.0, 0.9)
@@ -1704,6 +2338,20 @@ class Game:
             elif k == 'tackle':
                 if m.do_tackle():
                     self.sfx.play('kick', 0.0, 0.6)
+            elif k == 'help':
+                self.say_help()
+            elif k == 'verbosity':
+                self.cycle_verbosity()
+            elif k == 'ballpos':
+                self.say_ballpos()
+            elif k == 'plan':
+                self.cycle_plan_match()
+            elif k == 'sub':
+                self.quick_sub()
+            elif k == 'pos':
+                self.say_position()
+            elif k == 'readkeys':
+                self.read_keys()
             return
         if k in ('up', 'down'):
             self.move(-1 if k == 'up' else 1)
@@ -1720,7 +2368,19 @@ class Game:
                 self.go('team')
             elif self.screen == 'lineup':
                 self.go('opp')
-            elif self.screen in ('settings', 'career', 'report', 'help', 'update'):
+            elif self.screen == 'sfx_pick':
+                self.screen = 'sfx'
+                self.idx = 0
+                self.announce_row()
+            elif self.screen == 'first_run':
+                self.settings['first_run'] = True
+                self.save_settings()
+                self.go('menu')
+            elif self.screen == 'keys':
+                self.go('settings')
+            elif self.screen == 'sfx':
+                self.go('settings')
+            elif self.screen in ('settings', 'career', 'report', 'help', 'update', 'archive', 'ach'):
                 self.go('menu')
             elif self.screen in ('season', 'cup', 'table', 'fixtures'):
                 self.go('menu')
@@ -1747,6 +2407,31 @@ KEYMAP = {
 }
 
 
+# الأزرار اللي اللاعب يقدر يغيّرها. الأسهم ثابتة للحركة دايماً.
+DEFAULT_KEYS = [
+    ('space', 'K_SPACE'), ('shoot', 'K_x'), ('tackle', 'K_c'),
+    ('stop', 'K_q'), ('info', 'K_i'), ('help', 'K_h'),
+    ('verbosity', 'K_v'), ('ballpos', 'K_b'), ('plan', 'K_p'),
+    ('sub', 'K_u'), ('update', 'K_F9'), ('pos', 'K_n'), ('readkeys', 'K_k'),
+]
+KEY_LABELS = {
+    'space': 'تمرير', 'shoot': 'تسديد', 'tackle': 'عرقلة',
+    'stop': 'إيقاف الكلام', 'info': 'الإحصائيات', 'help': 'ساعدني',
+    'verbosity': 'مقدار الكلام', 'ballpos': 'مكان الكورة',
+    'plan': 'تغيير الخطة', 'sub': 'تبديل سريع', 'update': 'البحث عن تحديثات',
+    'pos': 'مكاني أنا', 'readkeys': 'قول الاختصارات',
+}
+FIXED_KEYS = [('K_UP', 'up'), ('K_DOWN', 'down'), ('K_LEFT', 'left'), ('K_RIGHT', 'right'),
+              ('K_ESCAPE', 'escape'), ('K_RETURN', 'enter'), ('K_KP_ENTER', 'enter')]
+
+
+def key_name(code):
+    try:
+        return pygame.key.name(code)
+    except Exception:
+        return str(code)
+
+
 def selftest():
     """تشغيل من غير شاشة ولا صوت حقيقي: بنمشي على القوايم وبنقيس الاستريو."""
     os.environ['SDL_VIDEODRIVER'] = 'dummy'
@@ -1763,13 +2448,49 @@ def selftest():
     out['sounds'] = len(g.sfx.sounds)
     g.announce_row()
     out['menu'] = g.menu_items()
+    # السجل والإنجازات
+    # فحص كل الشاشات: أي شاشة بتفشل في بناء قايمتها بتظهر هنا قبل النشر
+    screens = ['menu', 'league', 'team', 'opp', 'settings', 'sfx', 'keys', 'first_run',
+               'lineup', 'pause', 'subs', 'season', 'cup', 'table', 'fixtures', 'career',
+               'archive', 'ach', 'report', 'help', 'update', 'pens', 'end', 'prematch', 'match']
+    broken = {}
+    keep_screen, keep_idx = g.screen, g.idx
+    for scr in screens:
+        g.screen = scr
+        g.idx = 0
+        try:
+            g.items()
+        except Exception as exc:
+            broken[scr] = repr(exc)
+    g.screen, g.idx = keep_screen, keep_idx
+    out['screens_broken'] = broken
+    out['screens_checked'] = len(screens)
+    out['archive_rows'] = g.__class__.open_archive and True
+    g.open_archive(); out['archive_screen'] = (g.screen, len(g.items()))
+    g.open_ach(); out['ach_screen'] = (g.screen, len(g.items()))
+    out['ach_count'] = len(EX.ACHIEVEMENTS)
+    g.go('menu')
+    # شاشات الإعدادات الجديدة: الأصوات والأزرار
+    saved_keys = dict(g.settings.get('keys') or {})
+    g.open_sfx(); out['sfx_rows'] = [r[0] for r in g.sfx_rows()]
+    g.idx = 0; g.change(-1)
+    out['sfx_vol_after_change'] = g.sfx.group_vol.get(g.sfx_rows()[0][0])
+    g.key('escape'); out['sfx_back'] = g.screen
+    g.open_keys(); out['key_rows'] = [r[0] for r in g.key_rows()]
+    g.idx = 1; g.start_key_wait(); g.bind_key(pygame.K_z)
+    out['rebound'] = g.settings['keys'].get('shoot')
+    g.settings['keys'] = saved_keys; g.build_keycodes()
+    g.settings.setdefault('sfx_vol', {}).clear()
+    g.go('menu')
     g.key('enter'); out['after_enter'] = g.screen
     g.key('enter'); out['team_screen'] = g.screen
     g.key('enter'); out['opp_screen'] = g.screen
     g.key('enter'); out['lineup'] = g.lineup_items()
     g.key('right'); out['form'] = g.form
     g.key('down'); g.key('right'); out['plan'] = g.plan
-    g.key('down'); g.key('down'); g.key('enter')
+    g.key('down'); g.key('down'); out['lineup_opp_row'] = g.items()[g.idx]
+    g.key('enter'); out['opp_info'] = g.spk.last
+    g.key('down'); g.key('enter')
     out['prematch_screen'] = g.screen
     out['prematch_line'] = g.spk.last
     g.key('enter'); out['match_screen'] = g.screen
@@ -2141,7 +2862,10 @@ def main():
     g.say('كورة بالصوت. النسخة ' + ar_num(int(open(os.path.join(BASE, 'version.txt')).read().split('.')[0])) + '.')
     g.startup_voice()
     g.say('الصوت شغال من ' + g.spk.describe() + '.')
-    g.announce_row()
+    if not g.settings.get('first_run', False):
+        g.open_first_run()
+    else:
+        g.announce_row()
     g.start_update_check()
     clock = pygame.time.Clock()
     while g.running:
@@ -2150,11 +2874,14 @@ def main():
             if ev.type == pygame.QUIT:
                 g.running = False
             elif ev.type == pygame.KEYDOWN:
-                k = KEYMAP.get(ev.key)
+                if getattr(g, 'key_wait', False):
+                    g.bind_key(ev.key)
+                    continue
+                k = g.action_for(ev.key)
                 if k:
                     g.key(k)
             elif ev.type == pygame.KEYUP:
-                k = KEYMAP.get(ev.key)
+                k = g.action_for(ev.key)
                 if k in ('up', 'down', 'left', 'right') and getattr(g, 'held', (0, 0)) != (0, 0):
                     g.held = (0, 0)
         g.update(dt)
