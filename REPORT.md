@@ -1,10 +1,8 @@
-Live build: 2.9.91. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 d3b5ec7077f708faa0b2f78e239f5d8798a125f9c1ece42c9530deec58440b7c, 89,870,855 bytes.
+Live build: 2.9.92. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 355f022f3ade32c195fb27cec0b08416ae0d8b3443fad0f2fd5dd08249a9701c, 89,871,258 bytes.
 
-2.9.91 adds to the commentary: build-up play is called by team name after three passes in a row, the pass lines carry the team in possession, the warning names the opponent on the ball, and help explains the new commentary and the density setting.
+2.9.92: more phrasings so the commentator stops repeating (7 for a pass, 5 for a shot, 5 for a save, 4 for a cross, 4 for a tackle), and the proximity call now also fires on the player Bassam controls, not only whoever holds the ball, so being near the box gets him "ارفع" or "شوت" even before he receives it.
 
-Measured on 2.9.91: 43 lines in three minutes, 32 distinct phrasings. Selftest 282 checks, feature_check 43, 0 failures.
-
-The commentary now covers what Bassam described: who has the ball and where, passes with names, long balls, crosses, shots, saves, tackles, corners, build-up, tension near either goal, warnings when the opponent comes at him, and the big celebration reserved for goals with the scorer's name. What I still cannot answer is whether it sounds like a real commentator; that is his ear, and I will rewrite any line he says sounds like a machine.
+Measured: 87 lines in five minutes of a real match, 52 distinct, zero consecutive repeats. Selftest 282 checks, feature_check 43, 0 failures.
 
 Delivery to you is still broken ("object not found" on every send). Reports are in REPORT.md and outbox/.
