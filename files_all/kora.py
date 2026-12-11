@@ -416,6 +416,7 @@ class Game:
         self.spk = speechmod.Speech(mode=self.settings.get('voice', 'auto'))
         self.comm = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8),
                                           language=self.settings.get('lang', 'ar'))
+        self.comm_probe = None
         self.bed = None
         self.spk.set_rate(self.settings.get('speech_rate', 1))
         self.spk.set_language(self.settings.get('lang', 'ar'))
@@ -614,24 +615,54 @@ class Game:
     def say(self, text):
         self.spk.say(L.tr(text))
 
+    def commentator_probe(self, force=False):
+        """قياس مرة واحدة: هل صوت المعلق بيطلّع كلام فعلاً على الجهاز ده؟"""
+        if self.comm_probe is not None and not force:
+            return self.comm_probe
+        try:
+            res = self.comm.render_check()
+        except Exception as exc:
+            res = {'ok': False, 'error': repr(exc), 'seconds': 0.0, 'peak': 0, 'rms': 0.0,
+                   'backend': '؟', 'voice': '', 'path': ''}
+        self.comm_probe = res
+        self.settings['comm_probe'] = res
+        try:
+            filelog('commentator probe: ' + json.dumps(res, ensure_ascii=False))
+        except Exception:
+            pass
+        return res
+
+    def comm_voice_usable(self):
+        """صوت المعلق بيتستخدم بس لو القياس قال إنه بيطلّع صوت."""
+        return bool(self.commentator_probe().get('ok'))
+
     def say_comm(self, text):
-        if self.settings.get('comm_via_reader', True):
-            # قارئ الشاشة هو المسار اللي اتأكد إنه شغال عنده. صوت المعلق
-            # لوحده ممكن يقول إنه نطق وهو مش مسموع، فبنستخدم القارئ الأول.
-            self.spk.say(L.tr(text))
-            return
-        """كلام المعلق: بيروح لصوت المعلق لو شغال، وإلا لقارئ الشاشة عشان المعلومة متضيعش."""
+        mode = self.settings.get('comm_voice', 'auto')
         style = int(self.settings.get('comm_style', 0) or 0)
         if style:
             text = text.replace('، ', '! ').replace('.', '!')
-        if self.settings.get('commentary') and self.settings.get('vol_comm', 0.8) > 0.02:
-            if self.comm.say(L.tr(text)):
-                return
+        if self.comm_speak(text, mode):
+            return
         self.spk.say(L.tr(text))
+
+    def comm_speak(self, text, mode=None):
+        """بيتكلم بصوت المعلق لو ده اللي مضبوط ومقاس إنه شغال."""
+        mode = mode or self.settings.get('comm_voice', 'auto')
+        if mode == 'reader':
+            return False
+        if not (self.settings.get('commentary') and self.settings.get('vol_comm', 0.8) > 0.02):
+            return False
+        if mode == 'auto' and not self.comm_voice_usable():
+            return False
+        try:
+            return bool(self.comm.say(L.tr(text)))
+        except Exception as exc:
+            filelog('commentator say failed: %r' % (exc,))
+            return False
 
     def say_ref(self, text):
         """الحكم: بيتقال دايماً، بصوت المعلق لو شغال، وإلا بقارئ الشاشة."""
-        if self.settings.get('vol_comm', 0.8) > 0.02 and self.comm.say(L.tr(text)):
+        if self.comm_speak(text):
             return
         self.spk.say(L.tr(text))
 
@@ -857,6 +888,11 @@ class Game:
             add('  voice report failed: %r' % (exc,))
         try:
             add('  commentator: ' + str(self.comm.describe()))
+            probe = self.commentator_probe()
+            add('  commentator measured: ok=%s seconds=%s peak=%s rms=%s voice=%s backend=%s error=%s' % (
+                probe.get('ok'), probe.get('seconds'), probe.get('peak'), probe.get('rms'),
+                probe.get('voice'), probe.get('backend'), probe.get('error')))
+            add('  commentator setting: ' + str(self.settings.get('comm_voice', 'auto')))
         except Exception as exc:
             add('  commentator failed: %r' % (exc,))
         add('')
@@ -1200,7 +1236,9 @@ class Game:
             ('keeper_level', 'مستوى حارس الخصم', self.STRICT[self.settings.get('keeper_level', 1)]),
             ('radar', 'نغمة الرادار', 'شغالة' if self.settings.get('radar') else 'مقفولة'),
             ('weak_device', 'جهاز ضعيف', 'شغال' if self.settings.get('weak_device') else 'مقفول'),
-            ('comm_via_reader', 'المعلق يتكلم بصوت مين', 'قارئ الشاشة' if self.settings.get('comm_via_reader', True) else 'صوت المعلق'),
+            ('comm_voice', 'المعلق يتكلم بصوت مين', self.comm_voice_label()),
+            ('comm_test', 'اختبار صوت المعلق', 'إنتر: تسمع جملة بصوت المعلق'),
+            ('changelog', 'آخر التحديثات', 'إنتر: اللي اتغير في كل نسخة'),
             ('comm_style', 'طريقة المعلق', 'متحمس' if self.settings.get('comm_style') else 'هادي'),
             ('adaptive', 'الصعوبة بتتغير لوحدها', 'شغالة' if self.settings.get('adaptive', True) else 'مقفولة'),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
@@ -1268,6 +1306,12 @@ class Game:
             return self.key_items()
         if self.screen == 'first_run':
             return self.first_run_items()
+        if self.screen == 'help':
+            return self.help_rows()
+        if self.screen == 'help_topic':
+            return self.help_topic_items()
+        if self.screen == 'changelog':
+            return self.changelog_rows() + ['رجوع']
         if self.screen == 'sfx_pick':
             return self.sfx_pick_items()
         if self.screen == 'lineup':
@@ -1396,10 +1440,8 @@ class Game:
             elif key == 'radar':
                 self.settings['radar'] = not self.settings.get('radar', False)
                 self.say('الرادار ' + ('شغال' if self.settings['radar'] else 'مقفول'))
-            elif key == 'comm_via_reader':
-                self.settings['comm_via_reader'] = not self.settings.get('comm_via_reader', True)
-                self.say('المعلق هيتكلم بصوت ' + ('قارئ الشاشة' if self.settings['comm_via_reader'] else 'المعلق'))
-                self.say_comm('الكورة في النص، واللعب مفتوح.')
+            elif key == 'comm_voice':
+                self.set_comm_voice(step)
             elif key == 'comm_style':
                 self.settings['comm_style'] = 1 - int(self.settings.get('comm_style', 0))
                 self.say('المعلق بقى ' + ('متحمس' if self.settings['comm_style'] else 'هادي'))
@@ -1462,6 +1504,8 @@ class Game:
                 self.open_ach()
             elif pick == 9:
                 self.open_report()
+            elif pick == 10:
+                self.open_help()
             else:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
             return
@@ -1481,6 +1525,21 @@ class Game:
         if scr in ('report', 'archive', 'ach'):
             if k in ('escape', 'enter'):
                 self.go('menu')
+            return
+        if scr == 'help':
+            self.open_help_topic()
+            return
+        if scr == 'help_topic':
+            if self.idx >= len(HELP_TOPICS[self.help_topic][1]):
+                self.go('help')
+                return
+            self.say(HELP_TOPICS[self.help_topic][1][self.idx])
+            return
+        if scr == 'changelog':
+            if self.idx >= len(self.changelog_data()):
+                self.go('settings')
+                return
+            self.speak_changelog_entry()
             return
         if scr == 'first_run':
             key = self.first_run_rows()[self.idx][0]
@@ -1510,6 +1569,10 @@ class Game:
             key = self.settings_rows()[self.idx][0]
             if key == 'back':
                 self.go('menu')
+            elif key == 'comm_test':
+                self.test_commentator_voice()
+            elif key == 'changelog':
+                self.open_changelog()
             elif key == 'export':
                 self.export_settings()
             elif key == 'import':
@@ -1724,6 +1787,103 @@ class Game:
                     self.say_ref('إنذار، بطاقة صفراء.')
                 elif self.settings['commentary']:
                     self.say_comm('خطأ.')
+
+    # ---------- المساعدة وآخر التحديثات ----------
+
+    def open_help(self):
+        self.screen = 'help'
+        self.idx = 0
+        self.say('المساعدة. اختار موضوع وإنتر يقراه، أو نزّل بالأسهم.')
+        self.announce_row()
+
+    def help_rows(self):
+        return [t for t, _ in HELP_TOPICS] + ['رجوع']
+
+    def open_help_topic(self):
+        if self.idx >= len(HELP_TOPICS):
+            self.go('menu')
+            return
+        self.help_topic = self.idx
+        self.screen = 'help_topic'
+        self.idx = 0
+        title, lines = HELP_TOPICS[self.help_topic]
+        self.say(title + '. ' + lines[0])
+        self.say('فيه ' + ar_num(len(lines)) + ' سطر. نزّل بالأسهم.')
+
+    def help_topic_items(self):
+        idx = min(getattr(self, 'help_topic', 0), len(HELP_TOPICS) - 1)
+        return list(HELP_TOPICS[idx][1]) + ['رجوع']
+
+    def open_changelog(self):
+        self.screen = 'changelog'
+        self.idx = 0
+        rows = self.changelog_rows()
+        if rows:
+            self.say('آخر التحديثات: ' + ar_num(len(rows)) + ' نسخة.')
+        self.announce_row()
+
+    def changelog_data(self):
+        """اللي اتغير في كل نسخة، من ملف changelog.json اللي بيتحدث مع كل نشر."""
+        path = os.path.join(BASE, 'changelog.json')
+        data = EX.load(path, {})
+        vers = (data or {}).get('versions') or []
+        if not isinstance(vers, list):
+            return []
+        return vers
+
+    def changelog_rows(self):
+        rows = []
+        for v in self.changelog_data():
+            rows.append('نسخة ' + str(v.get('version', '?')) + '، ' + str(v.get('date', '')))
+        return rows or ['مفيش قائمة تحديثات في النسخة دي.']
+
+    def speak_changelog_entry(self):
+        vers = self.changelog_data()
+        if not vers or self.idx >= len(vers):
+            return
+        v = vers[self.idx]
+        self.say('نسخة ' + str(v.get('version', '?')) + '.')
+        notes = v.get('notes') or []
+        if isinstance(notes, str):
+            notes = [notes]
+        for line in notes[:8]:
+            self.say(str(line))
+        self.say('انت على نسخة ' + self.version_text() + '.')
+
+    def version_text(self):
+        try:
+            return open(os.path.join(BASE, 'version.txt'), encoding='utf-8').read().strip()
+        except Exception:
+            return '؟'
+
+    def test_commentator_voice(self):
+        """بيسجّل صوت المعلق ويقيسه، وبعدين بيتكلم، ويقول الأرقام."""
+        res = self.commentator_probe(force=True)
+        ok = bool(res.get('ok'))
+        line = 'ده صوت المعلق جوه اللعبة، منفصل عن قارئ الشاشة.'
+        if ok:
+            self.say('صوت المعلق طلع كلام حقيقي، طوله ' + ar_num(res.get('seconds', 0)) + ' ثانية.')
+            self.say('دلوقتي هتسمع الجملة بصوت المعلق. لو سمعتها يبقى الصوتين منفصلين.')
+            self.comm.say(line)
+        else:
+            self.say('صوت المعلق مش بيطلّع صوت على الجهاز ده.')
+            self.say('التعليق هيشتغل بصوت قارئ الشاشة، والقياس مسجل في ملف التقرير.')
+        self.say('و ده صوت قارئ الشاشة، منفصل عن المعلق.')
+
+    def set_comm_voice(self, step):
+        modes = ['auto', 'game', 'reader']
+        cur = modes.index(self.settings.get('comm_voice', 'auto')) if self.settings.get('comm_voice', 'auto') in modes else 0
+        self.settings['comm_voice'] = modes[(cur + step) % len(modes)]
+        self.say(self.comm_voice_label())
+        self.say_comm('الكورة في النص، واللعب مفتوح.')
+
+    def comm_voice_label(self):
+        mode = self.settings.get('comm_voice', 'auto')
+        if mode == 'game':
+            return 'صوت المعلق لوحده'
+        if mode == 'reader':
+            return 'قارئ الشاشة'
+        return 'تلقائي، صوت المعلق ولو مش شغال قارئ الشاشة'
 
     def replay_last(self):
         """إعادة آخر هجمة بالكلام: آخر الأحداث اللي حصلت في الملعب."""
@@ -2439,6 +2599,10 @@ class Game:
                 self.screen = 'sfx'
                 self.idx = 0
                 self.announce_row()
+            elif self.screen == 'help_topic':
+                self.go('help')
+            elif self.screen in ('help', 'changelog'):
+                self.go('settings' if self.screen == 'changelog' else 'menu')
             elif self.screen == 'first_run':
                 self.settings['first_run'] = True
                 self.save_settings()
@@ -2473,6 +2637,88 @@ KEYMAP = {
     pygame.K_q: 'stop', pygame.K_i: 'info', pygame.K_F9: 'update',
 }
 
+
+
+# ---------- المساعدة: كل ميزة في اللعبة مشروحة هنا ----------
+HELP_TOPICS = [
+    ('البداية السريعة', [
+        'من القايمة الرئيسية اختار ماتش ودية، وبعدين اختار فريقك والخصم.',
+        'بعد الخصم بتوصل لشاشة التشكيل: التشكيل والخطة، وتقدر تحفظهم بزرار واحد.',
+        'إنتر في «لعب» يبدأ الماتش. إسكيب في أي شاشة بيرجعك خطوة لورا.',
+        'اللعبة ساكتة أثناء اللعب من غير ما تطلب، عشان تسمع الملعب.',
+    ]),
+    ('الحركة والكورة', [
+        'الأسهم بتحرك لاعبك في أربع اتجاهات، والكورة بتتلزق في رجلك.',
+        'سبيس تمرير، إكس تسديد، سي عرقلة. الأزرار دي كلها تتغير من الإعدادات.',
+        'نغمة الكورة بتعلى لما تقرب وبتتغير مع مكانها يمين وشمال.',
+        'زرار «مكان الكورة» بيقول مكانها ومين شايلها من غير أي كلام زيادة.',
+        'زرار «مكاني أنا» بيقول انت فين وبعدك عن مرمى الخصم.',
+        'زرار «ساعدني» بيقول مكانك ومكان الكورة وإيه اللي المفروض تعمله دلوقتي.',
+        'لما الكورة تبعد عنك بمسافة كبيرة اللعبة بتنبهك بنغمة قصيرة وجملة قصيرة.',
+    ]),
+    ('الكلام والتعليق', [
+        'القوايم والشاشات بتتكلم لوحدها بصوت قارئ الشاشة.',
+        'التعليق أثناء الماتش بيتكلم كل شوية عن مكان اللعب، وبيقول الجون ونص الماتش.',
+        '«المعلق يتكلم بصوت مين» في الإعدادات: صوت المعلق لوحده، أو قارئ الشاشة، أو تلقائي.',
+        '«اختبار صوت المعلق» بيتكلم بصوت المعلق ويقولك نجح ولا لأ.',
+        '«طريقة المعلق»: هادي أو متحمس.',
+        '«مقدار الكلام» بثلاث درجات: ساكت، عادي، مفصّل، وبيتغير بزرار أثناء الماتش.',
+        'زرار «إيقاف الكلام» بيسكت أي كلام شغال في أي لحظة.',
+        '«سرعة الكلام» و«طول الجملة» بيتحكموا في قارئ اللعب.',
+    ]),
+    ('الأصوات', [
+        '«أصوات اللعب» فيه نوع لكل صوت: ضربة الكورة، صافرة الحكم، الهورنين، نغمة النهاية،',
+        'زئير الجمهور وتنهيدته واستهجانه، تنبيه لاعيبتك وتنبيه الخصم، وصوت حركة الكورة.',
+        'لكل نوع مرشحين تختار منهم واحد، وإنتر بيسمعك المرشح قبل ما تختاره.',
+        'اللي تختاره هو اللي يتشغل على النوع كله من غير تبديل تلقائي.',
+        'لكل نوع مستوى صوت لوحده من نفس الشاشة بالشمال واليمين.',
+        '«عرض الاستريو» بيوسّع أو يضيّق الصوت حوالين راسك.',
+        '«اختبار الاستريو» بيشغّل صوت شمال وبعدين يمين عشان تتأكد إن الاتجاهين واصلين.',
+        '«جهاز ضعيف» بيشيل الأصوات الثانوية وأرضية الجمهور لو الجهاز بيهنج.',
+    ]),
+    ('الإعدادات', [
+        'المستوى، طول الماتش، سرعة اللعب، صوت الجمهور، صوت لاعيبتك وصوت الخصم.',
+        'عدد ركلات الترجيح: تلاتة أو خمسة أو سبعة.',
+        'صرامة الحكم، والتسلل شغال أو مقفول، ومستوى حارس الخصم لوحده.',
+        'نغمة الرادار: نغمة بتلف حواليك وتقول أقرب خصم فين.',
+        'الصعوبة بتتغير لوحدها: لو كسبت تلاتة ورا بعض بترفع المستوى، ولو خسرت بتنزّل.',
+        '«تصدير الإعدادات» بيكتب ملف تقدر تنقله لجهاز تاني، و«استيراد» بيرجّعه.',
+        '«آخر التحديثات» بيسرد اللي اتغير في كل نسخة جوه اللعبة.',
+        '«بلّغ عن مشكلة» بيكتب ملف فيه النسخة والإعدادات وحالة الصوت وآخر السجلات.',
+    ]),
+    ('الأزرار', [
+        '«الأزرار» في الإعدادات بتخليك تغيّر كل زرار: إنتر على البند وبعدين دوس الزرار الجديد.',
+        'لو الزرار الجديد كان مربوط بحاجة تانية، التانية بترجع للافتراضي وبيقولك.',
+        'الأسهم ثابتة للحركة، وإنتر للاختيار، وإسكيب للرجوع.',
+        'زرار «قول الاختصارات» بيقرا كل الأزرار زي ما هي مضبوطة دلوقتي.',
+        'زرار «إعادة آخر هجمة» بيقرا آخر الأحداث اللي حصلت في الملعب.',
+        'زرار «تغيير الخطة» و«تبديل سريع» بيشتغلوا في نص الماتش من غير قوايم.',
+    ]),
+    ('المسابقات', [
+        'الدوري: جدول كامل، كل جولة بتلعبها، وباقي نتايج الجولة بتتحسب.',
+        'الكأس: خروج المغلوب، ولو خرجت خلصت.',
+        'تدريب ركلات الترجيح: الحارس بيقول ناحيته، وانت بتختار الاتجاه والارتفاع.',
+        '«معلومات الخصم» قبل الماتش بتقول آخر نتايج الخصم في الدوري.',
+        'بعد كل جولة اللعبة بتعلن نتايج ماتشات تانية من نفس الجولة.',
+    ]),
+    ('الإحصائيات والسجل', [
+        '«إحصائياتك» فيه عدد الماتشات والفوز والتعادل والخسارة والأهداف والشبكة النظيفة.',
+        '«سجل الماتشات» فيه آخر الماتشات بالنتيجة والتاريخ.',
+        'بعد كل ماتش في تحليل بيقول اللي عملته واللي محتاج تتحسن فيه بالأرقام.',
+        '«الإنجازات» فيها أوسمة بتتفتح لما تعمل حاجة صعبة، وبتفضل محفوظة.',
+    ]),
+    ('التحديثات', [
+        '«البحث عن تحديثات» بينزّل بس الملفات اللي اتغيرت، وبيتأكد من كل ملف قبل ما يركّبه.',
+        'سبيس في شاشة التحديث بيقول النسبة، وإنتر بيركّب التحديث لما يخلص.',
+        'إعداداتك وتقدمك في الدوري والكأس مابيتلمسوش أثناء التحديث.',
+        'لو حصل خطأ في التنزيل اللعبة بتفضل زي ما هي وشغالة.',
+    ]),
+    ('لو حصلت مشكلة', [
+        '«بلّغ عن مشكلة» بيكتب ملف في فولدر اللعبة اسمه بيبدأ بـ«مشكلة-».',
+        'الملف فيه النسخة والإعدادات وحالة كل مسار صوت وآخر سطور السجلات.',
+        'لو اللعبة قفلت فجأة، ملف crash-log.txt في نفس الفولدر بيقول حصل إيه.',
+    ]),
+]
 
 # الأزرار اللي اللاعب يقدر يغيّرها. الأسهم ثابتة للحركة دايماً.
 DEFAULT_KEYS = [
@@ -2519,7 +2765,7 @@ def selftest():
     # فحص كل الشاشات: أي شاشة بتفشل في بناء قايمتها بتظهر هنا قبل النشر
     screens = ['menu', 'league', 'team', 'opp', 'settings', 'sfx', 'keys', 'first_run',
                'lineup', 'pause', 'subs', 'season', 'cup', 'table', 'fixtures', 'career',
-               'archive', 'ach', 'report', 'help', 'update', 'pens', 'end', 'prematch', 'match']
+               'archive', 'ach', 'report', 'help', 'help_topic', 'changelog', 'update', 'pens', 'end', 'prematch', 'match']
     broken = {}
     keep_screen, keep_idx = g.screen, g.idx
     for scr in screens:
@@ -2535,6 +2781,19 @@ def selftest():
     out['archive_rows'] = g.__class__.open_archive and True
     g.open_archive(); out['archive_screen'] = (g.screen, len(g.items()))
     g.open_ach(); out['ach_screen'] = (g.screen, len(g.items()))
+    g.open_help(); out['help_topics'] = len(HELP_TOPICS); out['help_rows'] = len(g.items())
+    g.idx = 0; g.open_help_topic(); out['help_topic_rows'] = len(g.items()); out['help_topic_said'] = g.spk.last
+    g.key('escape'); out['help_topic_back'] = g.screen
+    g.open_changelog(); out['changelog_rows'] = len(g.changelog_rows()); out['changelog_last'] = g.changelog_rows()[0]
+    g.idx = 0; g.speak_changelog_entry(); out['changelog_said'] = g.spk.last
+    g.key('escape'); out['changelog_back'] = g.screen
+    out['help_lines_total'] = sum(len(l) for _, l in HELP_TOPICS)
+    out['comm_voice_default'] = g.settings.get('comm_voice', 'auto')
+    probe = g.commentator_probe(force=True)
+    out['comm_probe'] = {k: probe.get(k) for k in ('ok', 'seconds', 'peak', 'backend', 'error')}
+    out['comm_voice_usable'] = g.comm_voice_usable()
+    g.settings['comm_voice'] = 'reader'; out['say_comm_reader'] = g.comm_speak('test', 'reader')
+    g.settings['comm_voice'] = 'auto'
     out['ach_count'] = len(EX.ACHIEVEMENTS)
     g.go('menu')
     # شاشات الإعدادات الجديدة: الأصوات والأزرار

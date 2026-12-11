@@ -655,6 +655,107 @@ class Commentator:
         return 'مقفول (باورشل مش راضي يشتغل)'
         return 'مقفول'
 
+
+    # ---------- قياس حقيقي لصوت المعلق ----------
+    def render_check(self, text='ده صوت المعلق جوه اللعبة.'):
+        """بيخلّي صوت ويندوز نفسه يسجّل الجملة في ملف WAV ويقيسه.
+
+        ليه: `say` بيرجع True بمجرد إن الصوت استلم الطلب، ومش دليل إن حد
+        سمع حاجة. التسجيل والقياس بيقولوا إن الصوت طلع فعلاً، والطول
+        والمستوى بيقولوا إنه كلام مش سكوت.
+        """
+        out = {'ok': False, 'backend': self.describe(), 'voice': '', 'seconds': 0.0,
+               'peak': 0, 'rms': 0.0, 'path': '', 'error': ''}
+        if not sys.platform.startswith('win'):
+            out['error'] = 'not windows'
+            return out
+        try:
+            import comtypes.client
+        except Exception as exc:
+            out['error'] = 'comtypes: %r' % (exc,)
+            return out
+        path = os.path.join(os.environ.get('TEMP', '.'), 'kora-comm-check.wav')
+        try:
+            if os.path.exists(path):
+                os.remove(path)
+        except Exception:
+            pass
+        voice = None
+        stream = None
+        try:
+            voice = comtypes.client.CreateObject('SAPI.SpVoice')
+            stream = comtypes.client.CreateObject('SAPI.SpFileStream')
+            try:
+                stream.Open(path, 3, False)
+            except Exception:
+                stream.Open(path, 3)
+            voice.AudioOutputStream = stream
+            try:
+                voice.Volume = 100
+                voice.Rate = 0
+            except Exception:
+                pass
+            try:
+                out['voice'] = voice.Voice.GetDescription()
+            except Exception:
+                out['voice'] = ''
+            voice.Speak(str(text), 0)
+            try:
+                stream.Close()
+            except Exception:
+                pass
+            stream = None
+        except Exception as exc:
+            out['error'] = repr(exc)
+            log('comm render_check failed %r' % (exc,))
+            return out
+        finally:
+            try:
+                if stream is not None:
+                    stream.Close()
+            except Exception:
+                pass
+        try:
+            out.update(_measure_wav(path))
+            out['path'] = path
+        except Exception as exc:
+            out['error'] = 'measure: %r' % (exc,)
+            return out
+        out['ok'] = bool(out['seconds'] >= 0.4 and out['peak'] > 400)
+        return out
+
+
+def _measure_wav(path):
+    """طول الملف ومستواه، من غير أي مكتبة صوتية خارجية."""
+    import wave
+    import struct
+    with wave.open(path, 'rb') as wf:
+        frames = wf.getnframes()
+        rate = wf.getframerate() or 1
+        width = wf.getsampwidth()
+        raw = wf.readframes(frames)
+    seconds = frames / float(rate)
+    peak = 0
+    total = 0.0
+    count = 0
+    if width == 2:
+        for (v,) in struct.iter_unpack('<h', raw[:len(raw) - (len(raw) % 2)]):
+            a = v if v >= 0 else -v
+            if a > peak:
+                peak = a
+            total += float(v) * v
+            count += 1
+    elif width == 1:
+        for (v,) in struct.iter_unpack('<B', raw):
+            v = v - 128
+            a = v if v >= 0 else -v
+            if a > peak:
+                peak = a
+            total += float(v) * v
+            count += 1
+    rms = (total / count) ** 0.5 if count else 0.0
+    return {'seconds': round(seconds, 2), 'peak': int(peak), 'rms': round(rms, 1)}
+
     def close(self):
         self.com.close()
         if self.ps is not None:

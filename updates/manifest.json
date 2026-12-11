@@ -1,5 +1,5 @@
 {
- "version": "2.9.3",
+ "version": "2.9.4",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -18,6 +18,12 @@
    "size": 3331,
    "sha256": "c1348d3ed6154095e7972d6df0882feac40355de03bfcafe387f2421921aebe2",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/README-AR.txt"
+  },
+  {
+   "path": "changelog.json",
+   "size": 3059,
+   "sha256": "de4d121338e87f53ad42a0bca457039dc02d07e026984fab65349b5a4062231b",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
    "path": "data/squads.json",
@@ -39,8 +45,8 @@
   },
   {
    "path": "kora.py",
-   "size": 127894,
-   "sha256": "fecfe2f2593b0d8715ab6f523e1fb7197cc8a9e48e9a3d57edda27fd84062e20",
+   "size": 143323,
+   "sha256": "8412aa819884e1ac95c4fe5d00e8767418ecfa6ec5b5ea8a8792783271482f0f",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora.py"
   },
   {
@@ -10602,8 +10608,8 @@
   },
   {
    "path": "speech.py",
-   "size": 22974,
-   "sha256": "8f94b47c15fcdb863d28c997e0a024ee87ad4e9b3dba67e22231a9d2452c574f",
+   "size": 26594,
+   "sha256": "5f1bb0a5c560f203bcf95e302d72393c220c773a69882193b11bce55a51b5f5d",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/speech.py"
   },
   {
@@ -10621,7 +10627,7 @@
   {
    "path": "version.txt",
    "size": 6,
-   "sha256": "9a01d9f6f8cc52966858dd108f387e869880f8280bf8a5a45d161deeb3f4782c",
+   "sha256": "01a5e9fea8b161cb6a13b869c4b927459b3639c401bdef3a69036206683bbe24",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   }
  ]
