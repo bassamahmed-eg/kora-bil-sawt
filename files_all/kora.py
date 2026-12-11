@@ -2901,6 +2901,9 @@ class Game:
                 boost *= 1.12
             self.sfx.play('crowd_2_wide', m.ball['y'] * self.pan_sign() / 34.0 * 0.35,
                           0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox) * boost)
+        # هجمة مرتدة: الكورة بتتقطع في نصهم وبتوصل نص الملعب في ثواني
+        if not weak:
+            self._counter_check(dt, m)
         # هوية صوت لكل فريق: جمهور فريقك ليه صوته هو، وجمهور الخصم ليه صوته
         if self.settings['crowd'] > 0.02 and not weak:
             self._team_fans(dt, m)
@@ -4018,6 +4021,39 @@ class Game:
                  keeper_line,
                  'فاضل %s دقيقة' % ar_num(max(0, left))]
         return '، و'.join(parts) + '.'
+
+    def _counter_check(self, dt, m):
+        """هجمة مرتدة حقيقية: قطع في نصهم، وبعدها الكورة عدّت نص الملعب بسرعة."""
+        st = getattr(self, 'counter_state', None)
+        if st is None or st.get('match') is not m:
+            st = self.counter_state = {'match': m, 'owner': None, 't': 0.0,
+                                       'armed': None, 'cool': 0.0}
+        st['cool'] = max(0.0, st['cool'] - dt)
+        b = m.ball
+        owner = b.get('owner')
+        side = getattr(owner, 'side', None)
+        gx = getattr(m, 'my_goal_x', -sim.HALF_X)
+        att = 1.0 if gx < 0 else -1.0
+        rel = b['x'] * att
+        if side is not None and side != st['owner']:
+            # كسب الكورة في نص ملعبه: بداية هجمة مرتدة
+            if side == 1 and rel > 0.0:
+                st['armed'] = m.clock
+            st['owner'] = side
+        if st['armed'] is not None and st['cool'] <= 0.0:
+            if rel < -10.0 and m.clock - st['armed'] < 5.0 and side == 1:
+                st['armed'] = None
+                st['cool'] = 12.0
+                pan = max(-1.0, min(1.0, b['y'] / 34.0 * self.settings['pan_width']))
+                crowd = self.settings.get('crowd', 0.6)
+                if crowd > 0.02:
+                    self.sfx.play(self.fans_sound(m, 1), pan * 0.8, 0.30 * crowd)
+                self.crowd_boost = max(getattr(self, 'crowd_boost', 0.0), 3.0)
+                if self.settings.get('commentary'):
+                    self.say_comm('هجمة مرتدة! الخصم طالع بسرعة ناحية مرماك.')
+                st['count'] = st.get('count', 0) + 1
+            elif m.clock - st['armed'] > 8.0:
+                st['armed'] = None
 
     def narrate_short(self):
         """جملة وصف قصيرة للمعلق: اللي واحد شايفه بيشوفه في لحظتها."""
