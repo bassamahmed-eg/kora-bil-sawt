@@ -1,16 +1,12 @@
-Live now: 2.9.59. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 3e9f6085e2fd613ada695eea2d10ebe0459d15adfee52dafe17e434273c32285, 79,002,880 bytes. Patch sha256 453dbdd28a75a517976747463c7fec63825e0d4e134bc777a4163c562a9a4741, 74,890 bytes.
+Live now: 2.9.60. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 9008f731ad392e5c74c19d116cbb8097a46751a36bc5a2684f9560565d84424a, 79,003,630 bytes. Patch sha256 e70828d49c79165e1d64ad9bdf973ab2847698214c8bc6ebfe1ee993df8f2330, 82,568 bytes.
 
-2.9.59 - if Bassam presses "check for updates" while a new version is still being published, the game now waits and re-reads the feed three times (10 s apart) before giving up, instead of refusing at once. That window is 2 to 10 minutes after every publish, and he is likely to hit it tonight.
+Two things in this one.
 
-Tonight's run of versions, all with measured numbers:
-- 2.9.56 corner crowd lift, bed 0.069 vs 0.04.
-- 2.9.57 crowd lifts when you shoot at goal, 0.087 vs 0.04.
-- 2.9.58 crowd tightens in the last 10 minutes when the score is within a goal, 0.05 vs 0.04.
-- 2.9.59 updater waits instead of refusing during the publish window.
+1. A real bug found while measuring the keeper: every match was played with the same random seed (the match took a fixed seed 7 when the game created it), so two matches with the same teams and settings produced identical event sequences. Now each match gets fresh randomness. Selftest check: two consecutive matches draw 0.277 and 0.704, so they are not identical any more. This also means my earlier save-rate measurements were meaningless: every trial was the same trial. I re-measured with a fresh seed per trial.
 
-Selftest now 230 checks, all pass. feature_check 42 checks, 0 failures. Both skew cases re-tested after the change: a feed older than the zip is accepted and installed (install went from 2.9.54 to 2.9.58 in the test), and a feed claiming a newer version than the file is still refused, leaving the install untouched.
+2. Keeper: he now moves toward where the ball will cross his line, and the save is decided once per shot from his distance to the ball's line. Measured from a 16 m shot at 28 m/s, 80 shots each: straight at him 46 saves (57%), 1 m off 44 (55%), 2 m off 41 (51%), far corner 37 (46%). Before the change: 46, 11, 0, 0 - anything more than a metre off him was a certain goal.
 
-I am letting the GitHub cache settle now so his update lands cleanly, then I will run the end-to-end updater pass on 2.9.59 and carry on with the keeper work.
+Selftest now 233 checks, all pass. feature_check 42 checks, 0 failures, run three times in a row to make sure the new randomness does not make it flaky.
 
-Delivery to you is still broken ("object not found" on every send). This report is in REPORT.md and outbox/report-2.9.59.txt as well.
+Delivery to you is still broken ("object not found" on every send). This report is in REPORT.md and outbox/report-2.9.60.txt as well.
