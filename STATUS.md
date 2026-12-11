@@ -1,8 +1,8 @@
 # حالة اللعبة
 
-- النسخة: 2.9.69
-- selftest: 263 فحص، كلها بتعدّي
+- النسخة: 2.9.72
+- selftest: 270 فحص، كلها بتعدّي
 - feature_check: 43 فحص، صفر فشل
 - لينك التنزيل الكامل: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-- بصمة الزيب: 6c6193042e31964f645eea061df2530162ff526f516355295fa497245e388e29 (79,006,799 بايت)
-- بصمة الباتش: 1904b0e0645fc5bf4d31912b4b27622aaabf97befc61ef817e3b8ff03e8e81a7 (71,062 بايت)
+- بصمة الزيب: 1c5ff5628ef514d1bc48a01bfaf93a2e151d366d297b224fcec909cbe4dc3fee (79,323,150 بايت)
+- بصمة الباتش: fe24e2f771ac8a4b88bd6acb72bdfa0f06e7e85f5f45fd3692b637c921355b0c (391,718 بايت)
