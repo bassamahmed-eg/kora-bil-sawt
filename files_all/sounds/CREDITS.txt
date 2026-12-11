@@ -228,3 +228,13 @@ crowd_boo_7.wav — "AF Crowd Boo Hiss LOOP 2.wav" — cc0 — freesound — htt
 crowd_groan_3.wav — "crowd oh - disappointed" — cc0 — freesound — https://freesound.org/people/781461/sounds/619007
     تنزيل: https://cdn.freesound.org/previews/619/619007_781461-hq.mp3
     5 ثواني كاملة بعد التحويل لـ48 كيلو ستيريو.
+
+crowd_groan_4.wav — "Crowd Ouch.wav" — cc0 — freesound — https://freesound.org/people/2104797/sounds/324897
+    تنزيل: https://cdn.freesound.org/previews/324/324897_2104797-hq.mp3
+    6 ثواني من المقطع (من 1 لـ7) بعد التحويل لـ48 كيلو ستيريو.
+crowd_groan_5.wav — "awwwww" — cc0 — freesound — https://freesound.org/people/4755077/sounds/547589
+    تنزيل: https://cdn.freesound.org/previews/547/547589_4755077-hq.mp3
+    ١.٢ ثانية كاملة بعد التحويل لـ48 كيلو ستيريو.
+crowd_groan_6.wav — "crowd ext large moaning" — cc0 — freesound — https://freesound.org/people/612689/sounds/451050
+    تنزيل: https://cdn.freesound.org/previews/451/451050_612689-hq.mp3
+    8 ثواني من المقطع (من 125.5) بعد التحويل لـ48 كيلو ستيريو.

@@ -75,3 +75,6 @@ crowd_boo_5.wav       Freesound CC0
 crowd_boo_6.wav       Freesound CC0
 crowd_boo_7.wav       Freesound CC0
 crowd_groan_3.wav     Freesound CC0
+crowd_groan_4.wav     Freesound CC0
+crowd_groan_5.wav     Freesound CC0
+crowd_groan_6.wav     Freesound CC0
