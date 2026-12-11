@@ -576,6 +576,39 @@ class Game:
                 return t['name']
         return tid
 
+    def open_captain(self):
+        """اختيار الكابتن في مكانه الطبيعي: بعد ما تختار فريقك، قبل الخصم."""
+        self.screen = 'captain'
+        self.idx = 0
+        team = self.team_obj()
+        cur = self.settings.get('captain', 9)
+        players = team.get('players') or []
+        name = players[cur]['name'] if 0 <= cur < len(players) else ''
+        self.say('الكابتن دلوقتي ' + (name or 'مش متحدد') + '. اختار كابتن فريقك، أو إنتر على «كمّل زي ما هو».')
+        self.announce_row()
+
+    def captain_items(self):
+        team = self.team_obj()
+        players = (team.get('players') or [])[:11]
+        rows = ['كابتن: %s، رقم %s' % (p.get('name', ''), ar_num(p.get('num', 0)))
+                for p in players]
+        rows.append('كمّل زي ما هو')
+        return rows
+
+    def captain_activate(self):
+        rows = self.captain_items()
+        label = rows[self.idx] if self.idx < len(rows) else ''
+        if label == 'كمّل زي ما هو':
+            self.go('opp')
+            return
+        players = (self.team_obj().get('players') or [])[:11]
+        if self.idx < len(players):
+            self.settings['captain'] = self.idx
+            self.save_settings()
+            p = players[self.idx]
+            self.say('الكابتن بقى ' + p.get('name', '') + '، رقم ' + ar_num(p.get('num', 0)) + '.')
+        self.go('opp')
+
     def pick_league(self, idx):
         """اختيار الدوري: بيغيّر فرق اللعبة كلها، وبيصفّر اختيار الفريق والخصم."""
         leagues = self.leagues()
@@ -1882,7 +1915,8 @@ class Game:
             ('night', 'وقت الماتش', 'ليل' if self.settings.get('night') else 'نهار'),
             ('score_alert', 'تنبيه النتيجة', 'شغال' if self.settings.get('score_alert', True) else 'مقفول'),
             ('pass_assist', 'مساعدة التمرير', 'شغالة' if self.settings.get('pass_assist', True) else 'مقفولة'),
-            ('captain', 'كابتن الفريق', self.captain_label()),
+            # الكابتن اتنقل لشاشة اختيار الفريق (بعد اختيار فريقك)
+
             ('gamepad', 'يد التحكم', 'شغالة' if self.settings.get('gamepad', True) else 'مقفولة'),
             ('frontback', 'أمام وخلف', 'شغال' if self.settings.get('frontback', True) else 'مقفول'),
             ('comm_rate', 'سرعة المعلق', self.comm_rate_label(self.settings.get('comm_rate', 0))),
@@ -2160,6 +2194,8 @@ class Game:
             return self.cup_items()
         if self.screen == 'champ':
             return self.champ_items()
+        if self.screen == 'captain':
+            return self.captain_items()
         if self.screen in ('table', 'fixtures'):
             return self.list_items or ['رجوع']
         if self.screen == 'career':
@@ -2420,7 +2456,7 @@ class Game:
             self.go('team')
             return
         if scr == 'team':
-            self.go('opp')
+            self.open_captain()
             return
         if scr == 'opp':
             self.go('lineup')
@@ -2582,6 +2618,9 @@ class Game:
             return
         if scr == 'champ':
             self.champ_activate()
+            return
+        if scr == 'captain':
+            self.captain_activate()
             return
         if scr in ('table', 'fixtures'):
             self.go(getattr(self, 'list_back', 'season') or 'season')
@@ -5991,6 +6030,22 @@ def selftest():
         g.update(1 / 60.0)
         tt += 1
     g.say_comm = real_comm
+    # الكابتن في مكانه: بعد اختيار فريقك وقبل الخصم
+    g.settings['captain'] = 9
+    g.screen = 'team'
+    g.idx = 0
+    g.activate()
+    cap_screen = g.screen
+    cap_rows = g.captain_items()
+    g.idx = 3
+    g.activate()
+    out['captain_flow'] = {'screen_after_team': cap_screen,
+                           'rows': len(cap_rows),
+                           'first_row': cap_rows[0],
+                           'picked_index': g.settings.get('captain'),
+                           'next_screen': g.screen,
+                           'label': g.captain_label(),
+                           'in_settings_rows': any(r[0] == 'captain' for r in g.settings_rows())}
     # اختيار الدوري: كل دوري بفرقه، والحفظ بعد إعادة التشغيل
     g2 = None
     g.screen = 'menu'
