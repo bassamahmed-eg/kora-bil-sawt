@@ -14,3 +14,11 @@ On the rest of what he asked tonight:
 Still open and needing him: the commentator on his Windows machine (fix shipped in 2.9.99, needs his test button), and stereo by ear. Still blocked here: fuller real leagues, because I have no machine-readable squad source I can read and cite; nothing invented.
 
 Broken or unverifiable: nothing broken in these three. Feed hash checks for 2.10.5/2.10.6/2.10.7 and the incremental updater test are queued for the next wake because the feed check hung on a slow download just now.
+
+Two more since, on the audio and the "sighted eyes" asks:
+
+2.10.8 — the post hit and the keeper's glove save are now real recordings, not the crowd standing in for them: a real metal clang for the ball hitting the post (two variants) and a real glove catch for the save (two variants), both 48 kHz stereo, panned to the ball, with the crowd after. Credits and source URLs are inside the game in sounds/CREDITS.txt. Every sound in the game is now a real recording; nothing synthesised or detuned. 92 sounds total. Zip sha256 36266e2782ca8a23fac3e15f8dd84ab0f94932cfbfdae75137802d498266d85e, patch 6562835b946aa2545bf690f3a0bb4818b940b5a1a637430dece79cc7f6661f53.
+
+2.10.9 — a new key on G, «وصف الملعب كله», describes the pitch the way a sighted player sees it, not just events: minute and score, which third and which flank the ball is on, who has it, how many metres to goal, how many opponents stand between the ball and goal, how many of your players are ahead of the ball, where their keeper is off his line, and how long is left. It is computed from the live pitch numbers, and the self-test checks the third, flank, goal distance and keeper line all come out right. Zip sha256 53b0054f21c274ecedcf35fd283c9d5fd0813feb57fe80ca00fa4bf3f2bf57ea, patch b704c8cb6298d2b00a013c67c97364f125cba9903b9bf273173002cda91310ca.
+
+Still open from tonight: per-club crowd chants (each club its own, not one of eight shared voices), and the narrator speaking by itself at big moments rather than only on the key.
