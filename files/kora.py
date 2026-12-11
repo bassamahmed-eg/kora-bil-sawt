@@ -91,6 +91,7 @@ try:
     import league as lg
     import lang as L
     import updater as up
+    import extra as EX
 except Exception as exc:
     filelog('import game modules failed: %r' % (exc,))
     fatal('كورة بالصوت: ملفات اللعبة مش موجودة',
@@ -410,6 +411,8 @@ TEMPOS = [('هادي', 0.55), ('عادي', 0.7), ('سريع', 0.85)]
 class Game:
     def __init__(self):
         self.settings = self.load_settings()
+        self.archive = EX.load(os.path.join(BASE, 'matches.json'), [])
+        self.ach = EX.load(os.path.join(BASE, 'achievements.json'), {'got': {}})
         self.key_wait = False
         self.build_keycodes()
         self.career = self.load_career()
@@ -562,7 +565,8 @@ class Game:
                 'commentary': True, 'music': True, 'pan_width': 1.0, 'voice': 'auto',
                 'ball_tone': True, 'reader': True, 'speech_rate': 1, 'sentence': 1,
                 'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar',
-                'sfx_vol': {}, 'sfx_map': {}, 'keys': {}, 'verbosity': 1}
+                'sfx_vol': {}, 'sfx_map': {}, 'keys': {}, 'verbosity': 1,
+                'comm_style': 0, 'adaptive': True}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
         try:
@@ -613,6 +617,9 @@ class Game:
 
     def say_comm(self, text):
         """كلام المعلق: بيروح لصوت المعلق لو شغال، وإلا لقارئ الشاشة عشان المعلومة متضيعش."""
+        style = int(self.settings.get('comm_style', 0) or 0)
+        if style:
+            text = text.replace('، ', '! ').replace('.', '!')
         if self.settings.get('commentary') and self.settings.get('vol_comm', 0.8) > 0.02:
             if self.comm.say(L.tr(text)):
                 return
@@ -809,8 +816,8 @@ class Game:
 
     def menu_items(self):
         return ['ماتش ودية', 'الدوري', 'الكأس', 'تدريب ركلات الترجيح',
-                'الإعدادات', 'البحث عن تحديثات', 'إحصائياتك', 'بلّغ عن مشكلة',
-                'المساعدة']
+                'الإعدادات', 'البحث عن تحديثات', 'إحصائياتك', 'سجل الماتشات',
+                'الإنجازات', 'بلّغ عن مشكلة', 'المساعدة']
 
     # -- بلّغ عن مشكلة: بيكتب ملف فيه كل حاجة محتاجينها للتشخيص --
 
@@ -957,6 +964,19 @@ class Game:
     def open_career(self):
         self.screen = 'career'
         self.idx = 0
+        self.announce_row()
+
+    def open_archive(self):
+        self.screen = 'archive'
+        self.idx = 0
+        self.say('سجل الماتشات، الأحدث الأول.')
+        self.announce_row()
+
+    def open_ach(self):
+        self.screen = 'ach'
+        self.idx = 0
+        got = len(self.ach.get('got', {}))
+        self.say('الإنجازات: فتحت %s من %s.' % (ar_num(got), ar_num(len(EX.ACHIEVEMENTS))))
         self.announce_row()
 
     VERBOSITY = ['ساكت', 'عادي', 'مفصّل']
@@ -1160,6 +1180,8 @@ class Game:
             ('sfx', 'أصوات اللعب', 'إنتر: مستوى وتعيين كل صوت'),
             ('keys', 'الأزرار', 'إنتر: تغيير أزرار اللعب'),
             ('verbosity', 'مقدار الكلام', self.VERBOSITY[self.settings.get('verbosity', 1)]),
+            ('comm_style', 'طريقة المعلق', 'متحمس' if self.settings.get('comm_style') else 'هادي'),
+            ('adaptive', 'الصعوبة بتتغير لوحدها', 'شغالة' if self.settings.get('adaptive', True) else 'مقفولة'),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
             ('stop', 'إيقاف الكلام', 'دوس كيو في أي وقت'),
             ('back', 'رجوع', 'إنتر أو إسكيب'),
@@ -1180,6 +1202,7 @@ class Game:
         return ['التشكيل: ' + FORM_LABEL[self.form],
                 'الخطة: ' + PLAN_LABEL[self.plan],
                 'شوف التشكيلة',
+                'معلومات الخصم',
                 'لعب',
                 'رجوع']
 
@@ -1234,6 +1257,11 @@ class Game:
             return self.list_items or ['رجوع']
         if self.screen == 'career':
             return self.career_items()
+        if self.screen == 'archive':
+            rows = EX.archive_rows(self.archive, 20)
+            return rows + ['رجوع']
+        if self.screen == 'ach':
+            return EX.achievement_rows(self.ach) + ['رجوع']
         if self.screen == 'report':
             return ['رجوع']
         if self.screen == 'update':
@@ -1322,6 +1350,13 @@ class Game:
                 self.settings['voice'] = modes[(cur + step) % len(modes)]
                 self.spk.mode = self.settings['voice']
                 self.spk._check(force=True)
+            elif key == 'comm_style':
+                self.settings['comm_style'] = 1 - int(self.settings.get('comm_style', 0))
+                self.say('المعلق بقى ' + ('متحمس' if self.settings['comm_style'] else 'هادي'))
+                self.say_comm('الكورة في النص، واللعب حلو النهاردة.')
+            elif key == 'adaptive':
+                self.settings['adaptive'] = not self.settings.get('adaptive', True)
+                self.say('الصعوبة بتتغير لوحدها: ' + ('شغالة' if self.settings['adaptive'] else 'مقفولة'))
             elif key == 'verbosity':
                 v = (self.settings.get('verbosity', 1) + step) % 3
                 self.settings['verbosity'] = v
@@ -1372,6 +1407,10 @@ class Game:
             elif pick == 6:
                 self.open_career()
             elif pick == 7:
+                self.open_archive()
+            elif pick == 8:
+                self.open_ach()
+            elif pick == 9:
                 self.open_report()
             else:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
@@ -1389,7 +1428,7 @@ class Game:
             if k in ('escape', 'enter'):
                 self.go('menu')
             return
-        if scr == 'report':
+        if scr in ('report', 'archive', 'ach'):
             if k in ('escape', 'enter'):
                 self.go('menu')
             return
@@ -1426,8 +1465,10 @@ class Game:
             if self.idx == 2:
                 self.speak_lineup()
             elif self.idx == 3:
-                self.start_match()
+                self.say_opponent_info()
             elif self.idx == 4:
+                self.start_match()
+            elif self.idx == 5:
                 self.go('opp')
             else:
                 self.change(1)
@@ -1530,7 +1571,14 @@ class Game:
         if self.settings.get('commentary'):
             if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
                 self.half_said = True
-                self.say_comm('نص الماتش. النتيجة ' + ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
+                try:
+                    rec = EX.match_record(m, L.club(m.names[0]), L.club(m.names[1]),
+                                          self.match_mode, self.settings.get('level', 1))
+                    for line in EX.half_time(rec):
+                        self.say_comm(line)
+                except Exception:
+                    self.say_comm('نص الماتش. النتيجة ' + ar_num(m.score[0]) + ' مقابل ' +
+                                  ar_num(m.score[1]) + '.')
             self.comm_gap = getattr(self, 'comm_gap', 12.0) - dt
             if self.comm_gap <= 0:
                 self.comm_gap = 14.0
@@ -1590,6 +1638,20 @@ class Game:
                     self.say_ref('إنذار، بطاقة صفراء.')
                 elif self.settings['commentary']:
                     self.say_comm('خطأ.')
+
+    def say_opponent_info(self):
+        """آخر نتايج الخصم في الدوري، قبل ما تبدأ."""
+        if not self.season:
+            self.say('معلومات الخصم بتظهر في الدوري. في الودية مفيش جدول.')
+            return
+        try:
+            opps = [t for i, t in enumerate(self.league_teams()) if i != self.team]
+            opp = opps[min(self.opp, len(opps) - 1)]
+            for line in EX.opponent_preview(self.season, opp['id'], self.name_of):
+                self.say(line)
+        except Exception as exc:
+            log('opponent preview fail: %s' % exc)
+            self.say('مش لاقي بيانات عن الخصم.')
 
     def say_ballpos(self):
         """مكان الكورة بس، من غير أي كلام زيادة."""
@@ -1772,6 +1834,24 @@ class Game:
             log('career record fail: %s' % exc)
         self.say_comm('نهاية الماتش. %s %s، %s %s.' % (m.names[0], ar_num(m.score[0]),
                                                        m.names[1], ar_num(m.score[1])))
+        # السجل والتحليل والإنجازات
+        try:
+            rec = EX.match_record(m, L.club(m.names[0]), L.club(m.names[1]),
+                                  self.match_mode, self.settings.get('level', 1))
+            self.archive.append(rec)
+            if len(self.archive) > 100:
+                self.archive = self.archive[-100:]
+            EX.save(os.path.join(BASE, 'matches.json'), self.archive)
+            streak = EX._streak(self.archive)
+            for line in EX.analyse(rec, streak):
+                self.say(line)
+            new = EX.check_achievements(self.ach, self.archive, rec)
+            if new:
+                EX.save(os.path.join(BASE, 'achievements.json'), self.ach)
+                self.sfx.play('flourish', 0.0, 0.8)
+                self.say('إنجاز جديد: ' + '، '.join(new) + '.')
+        except Exception as exc:
+            log('archive/analyse fail: %s' % exc)
         mode = self.match_mode
         self.match_mode = None
         if mode == 'season' and self.season:
@@ -1789,6 +1869,27 @@ class Game:
                 self.say('كسبت الكأس!')
             elif out.get('advanced'):
                 self.say('عدّيت للدور اللي بعده.')
+        # نتايج باقي الجولة في الدوري
+        if mode == 'season' and self.season:
+            try:
+                rnd = self.season.round_idx
+                lines = EX.other_results(self.season, rnd, self.name_of)
+                for line in lines[:2]:
+                    self.say_comm(line)
+            except Exception as exc:
+                log('other results fail: %s' % exc)
+        # الصعوبة المتغيرة
+        try:
+            if self.settings.get('adaptive', True):
+                step, ask = EX.adaptive_suggestion(self.archive, self.settings.get('level', 1),
+                                                   len(LEVELS))
+                if step:
+                    self.settings['level'] = max(0, min(len(LEVELS) - 1,
+                                                        self.settings.get('level', 1) + step))
+                    self.save_settings()
+                    self.say(ask + ' المستوى بقى ' + LEVELS[self.settings['level']] + '.')
+        except Exception as exc:
+            log('adaptive fail: %s' % exc)
         self.screen = 'end'
 
     def open_subs(self):
@@ -2117,7 +2218,7 @@ class Game:
                 self.go('settings')
             elif self.screen == 'sfx':
                 self.go('settings')
-            elif self.screen in ('settings', 'career', 'report', 'help', 'update'):
+            elif self.screen in ('settings', 'career', 'report', 'help', 'update', 'archive', 'ach'):
                 self.go('menu')
             elif self.screen in ('season', 'cup', 'table', 'fixtures'):
                 self.go('menu')
@@ -2184,6 +2285,12 @@ def selftest():
     out['sounds'] = len(g.sfx.sounds)
     g.announce_row()
     out['menu'] = g.menu_items()
+    # السجل والإنجازات
+    out['archive_rows'] = g.__class__.open_archive and True
+    g.open_archive(); out['archive_screen'] = (g.screen, len(g.items()))
+    g.open_ach(); out['ach_screen'] = (g.screen, len(g.items()))
+    out['ach_count'] = len(EX.ACHIEVEMENTS)
+    g.go('menu')
     # شاشات الإعدادات الجديدة: الأصوات والأزرار
     saved_keys = dict(g.settings.get('keys') or {})
     g.open_sfx(); out['sfx_rows'] = [r[0] for r in g.sfx_rows()]
@@ -2202,7 +2309,9 @@ def selftest():
     g.key('enter'); out['lineup'] = g.lineup_items()
     g.key('right'); out['form'] = g.form
     g.key('down'); g.key('right'); out['plan'] = g.plan
-    g.key('down'); g.key('down'); g.key('enter')
+    g.key('down'); g.key('down'); out['lineup_opp_row'] = g.items()[g.idx]
+    g.key('enter'); out['opp_info'] = g.spk.last
+    g.key('down'); g.key('enter')
     out['prematch_screen'] = g.screen
     out['prematch_line'] = g.spk.last
     g.key('enter'); out['match_screen'] = g.screen

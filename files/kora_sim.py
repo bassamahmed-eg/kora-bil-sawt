@@ -70,7 +70,8 @@ class Match:
         self.controlled = 9
         self.last_touch = None
         self.events = []
-        self.stats = {'shots': [0, 0], 'passes': [0, 0], 'tackles': [0, 0], 'saves': [0, 0]}
+        self.stats = {'shots': [0, 0], 'passes': [0, 0], 'tackles': [0, 0], 'saves': [0, 0],
+                      'possession': [0, 0], 'behind': False}
         self.phase = 'play'
         self.kick_cool = 0.0
         self.bench = [[], []]
@@ -290,6 +291,12 @@ class Match:
             if self.act_cool[k] > 0:
                 self.act_cool[k] = max(0.0, self.act_cool[k] - dt)
         b = self.ball
+        # الاستحواذ: بنعد كل لحظة مين معاه الكورة
+        own = b['owner']
+        if own is not None:
+            self.stats['possession'][own.side] += 1
+        if self.score[1] > self.score[0]:
+            self.stats['behind'] = True
         # الكورة ماشية لوحدها
         if b['owner'] is None:
             b['x'] += b['vx'] * dt
