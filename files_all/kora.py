@@ -510,6 +510,7 @@ class Game:
         self.champ = None
         self.match_mode = None
         self.list_items = []
+        self.list_back = 'season'      # القايمة اللي بترجع لها شاشة الجدول أو النتايج
         self.pen = None
         self.load_progress()
         self.last_tick = 0.0
@@ -638,6 +639,7 @@ class Game:
                     ar_num(r['pos']), c.name_of(r['id']), ar_num(r['points']),
                     ar_num(r['played']), ar_num(r['gf']), ar_num(r['ga'])))
             self.list_items = lines
+            self.list_back = 'champ'
             self.screen = 'table'
             self.idx = 0
             self.announce_row()
@@ -649,6 +651,7 @@ class Game:
                     lines.append('%s %s %s' % (c.name_of(a), '%s-%s' % (ar_num(sc[0]), ar_num(sc[1])),
                                                c.name_of(b)))
             self.list_items = lines or ['لسه مفيش']
+            self.list_back = 'champ'
             self.screen = 'fixtures'
             self.idx = 0
             self.announce_row()
@@ -2219,7 +2222,7 @@ class Game:
             self.champ_activate()
             return
         if scr in ('table', 'fixtures'):
-            self.go('season')
+            self.go(getattr(self, 'list_back', 'season') or 'season')
             return
 
     def speak_lineup(self):
@@ -3630,11 +3633,13 @@ class Game:
             self.go('menu')
         elif label == 'الترتيب':
             self.list_items = self.table_lines() or ['الجدول فاضي']
+            self.list_back = 'season'
             self.screen = 'table'
             self.idx = 0
             self.announce_row()
         elif label == 'مبارياتي':
             self.list_items = self.my_fixtures_lines() or ['مفيش مباريات']
+            self.list_back = 'season'
             self.screen = 'fixtures'
             self.idx = 0
             self.announce_row()
@@ -3672,6 +3677,7 @@ class Game:
                         parts.append('%s ضد %s' % (self.name_of(r[0]), self.name_of(r[1])))
                 lines.append('الدور ' + ar_num(ri + 1) + ': ' + '، '.join(parts))
             self.list_items = lines or ['لسه مفيش']
+            self.list_back = 'cup'
             self.screen = 'fixtures'
             self.idx = 0
             self.announce_row()
@@ -5535,7 +5541,15 @@ def selftest():
         'first': first, 'second': second,
         'shown': [r for r in rows_ach if 'كأس الأبطال' in r],
         'both_listed': sum(1 for r in rows_ach if 'كسبت الكأس' in r or 'كسبت كأس الأبطال' in r)}
+    # الرجوع من الجدول: لازم يرجع لكأس الأبطال مش للموسم
     g.champ = ch
+    g.open_champ()
+    g.screen = 'champ'
+    g.idx = 1
+    g.activate()
+    tbl_screen = g.screen
+    g.activate()
+    out['champ_back_nav'] = {'table_opened': tbl_screen, 'back_to': g.screen}
     g.save_progress()
     g4 = Game()
     out['progress_reload'] = {'season': bool(g4.season), 'cup': bool(g4.cup),
