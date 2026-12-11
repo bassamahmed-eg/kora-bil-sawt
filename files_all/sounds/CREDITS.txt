@@ -245,3 +245,8 @@ step_5.wav / step_6.wav / step_7.wav — "6 footsteps grass" — cc0 — freesou
 step_8.wav — "FOOTSTEPS GRASS WALK1 (F).wav" — cc0 — freesound — https://freesound.org/people/5756735/sounds/635056
     تنزيل: https://cdn.freesound.org/previews/635/635056_5756735-hq.mp3
     خطوة واحدة من التسجيل، 48 كيلو ستيريو.
+
+post_1.wav - "Metal Clang sound" by 3165091, freesound.org, CC0 - https://cdn.freesound.org/previews/362/362625_3165091-hq.mp3
+post_2.wav - "Wood knock" by 6436863, freesound.org, CC0 - https://cdn.freesound.org/previews/405/405549_6436863-hq.mp3
+save_1.wav - "Glove Catch 1 FF014" by 2320755, freesound.org, CC0 - https://cdn.freesound.org/previews/164/164499_2320755-hq.mp3
+save_2.wav - "Glove Catch 8 FF007" by 2320755, freesound.org, CC0 - https://cdn.freesound.org/previews/164/164532_2320755-hq.mp3

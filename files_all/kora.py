@@ -4441,13 +4441,18 @@ class Game:
             return
         crowd = max(0.15, self.settings.get('crowd', 0.6))
         out = p.get('last')
+        pan = max(-1.0, min(1.0, p.get('aim_x', 0.0) / 4.4)) * 0.7
         if out == 'goal':
             self.sfx.play('crowd_roar', 0.0, 0.85 * crowd)
             self.say('جووول! الكورة في الشبكة.')
         elif out == 'save':
+            # قفاز الحارس بيلمس الكورة: تسجيل حقيقي، وبعده تنهيدة الجمهور
+            self.sfx.play('save_1' if p['rng'].random() < 0.5 else 'save_2', pan, 0.9)
             self.sfx.play('crowd_groan', 0.0, 0.7 * crowd)
             self.say('الحارس صدّها!')
         elif out == 'woodwork':
+            # الكورة في القايم: صوت معدن حقيقي، وبعده تنهيدة الجمهور
+            self.sfx.play('post_1' if p['rng'].random() < 0.5 else 'post_2', pan, 0.95)
             self.sfx.play('crowd_groan_2', 0.0, 0.8 * crowd)
             self.say('في القايم! الكورة رجعت في الملعب.')
         elif out == 'over':
@@ -6077,6 +6082,16 @@ def selftest():
                              ('over', 0.9, 0.0, 2.9)):
         res, said = _one(r, ax, ah)
         out['pen_outcomes'][label] = [res, (said or '')[:24]]
+    # أصوات القايم والصد: تسجيلات حقيقية جديدة
+    plays = []
+    orig_play = g.sfx.play
+    g.sfx.play = lambda n, *a, **k: (plays.append(n), orig_play(n, *a, **k))[1]
+    _one(0.9, 3.8, 0.6)
+    out['pen_wood_sounds'] = [x for x in plays if x.startswith('post')]
+    plays[:] = []
+    _one(0.0, 0.0, 0.6)
+    out['pen_save_sounds'] = [x for x in plays if x.startswith('save')]
+    g.sfx.play = orig_play
     # خمس ركلات كاملة وخلصت
     g.open_pens()
     pen_outs = []
