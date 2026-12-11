@@ -381,6 +381,7 @@ TEMPOS = [('هادي', 0.55), ('عادي', 0.7), ('سريع', 0.85)]
 class Game:
     def __init__(self):
         self.settings = self.load_settings()
+        self.career = self.load_career()
         self.spk = speechmod.Speech(mode=self.settings.get('voice', 'auto'))
         self.comm = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8),
                                           language=self.settings.get('lang', 'ar'))
@@ -530,21 +531,43 @@ class Game:
                 'ball_tone': True, 'reader': True, 'speech_rate': 1, 'sentence': 1,
                 'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar'}
         path = os.path.join(BASE, 'settings.json')
+        saved = {}
         try:
             with open(path, encoding='utf-8') as fh:
                 saved = json.load(fh)
             if isinstance(saved, dict):
                 base.update({k: v for k, v in saved.items() if k in base})
         except Exception:
-            pass
+            saved = {}
+        # 2.8.0 نشرت ملف إعدادات فيه voice=game، وكان ملف تجربتي أنا مش
+        # إعداد بسام. النتيجة إن كل الكلام راح على مسار واحد ميت (باورشل)
+        # وNVDA عمره ما اتطلب منه ينطق، فاللعبة سكتت من أول لحظة. بنصلّح
+        # المفتاح ده مرة واحدة، وأي إعدادات تانية بتاعته بتفضل زي ما هي.
+        try:
+            old_ver = int(saved.get('settings_version', 0) or 0)
+        except Exception:
+            old_ver = 0
+        if base.get('voice') not in (None, 'auto') and old_ver < 287:
+            filelog('settings repair: saved voice mode was %r (my test file shipped by mistake '
+                    'in 2.8.0), resetting it to auto' % (base.get('voice'),))
+            base['voice'] = 'auto'
+        base['settings_version'] = 287
         L.set_lang(base.get('lang', 'ar'))
         if FORCE_VOICE in ('auto', 'sr', 'game'):
             base['voice'] = FORCE_VOICE
             filelog('voice forced from command line: %s' % FORCE_VOICE)
+        # وضع الصوت المحفوظ هو أول حاجة لازم تبان في اللوج: لو الإعداد ده
+        # اتغير قبل كده، كل الكلام بيروح لمسار واحد وممكن اللعبة تسكت.
+        filelog('settings: voice=%s lang=%s commentary=%s vol_comm=%.2f' % (
+            base.get('voice'), base.get('lang'), base.get('commentary'), base.get('vol_comm', 0)))
+        if base.get('voice') not in ('auto', None):
+            filelog('WARNING: saved voice mode is %r, not auto - all speech goes to that path first'
+                    % (base.get('voice'),))
         return base
 
     def save_settings(self):
         try:
+            self.settings['settings_version'] = 287
             with open(os.path.join(BASE, 'settings.json'), 'w', encoding='utf-8') as fh:
                 json.dump(self.settings, fh, ensure_ascii=False, indent=1)
         except Exception as exc:
@@ -753,7 +776,78 @@ class Game:
 
     def menu_items(self):
         return ['ماتش ودية', 'الدوري', 'الكأس', 'تدريب ركلات الترجيح',
-                'الإعدادات', 'البحث عن تحديثات', 'المساعدة']
+                'الإعدادات', 'البحث عن تحديثات', 'إحصائياتك', 'المساعدة']
+
+    # -- إحصائيات طويلة المدى: بتتحفظ بين الجلسات --
+
+    CAREER_FILE = 'career.json'
+
+    def load_career(self):
+        path = os.path.join(BASE, self.CAREER_FILE)
+        base = {'matches': 0, 'wins': 0, 'draws': 0, 'losses': 0,
+                'goals_for': 0, 'goals_against': 0, 'clean_sheets': 0,
+                'last': []}
+        try:
+            with open(path, encoding='utf-8') as fh:
+                saved = json.load(fh)
+            if isinstance(saved, dict):
+                for k in base:
+                    if k in saved and isinstance(saved[k], type(base[k])):
+                        base[k] = saved[k]
+        except Exception:
+            pass
+        return base
+
+    def save_career(self):
+        try:
+            with open(os.path.join(BASE, self.CAREER_FILE), 'w', encoding='utf-8') as fh:
+                json.dump(self.career, fh, ensure_ascii=False, indent=1)
+        except Exception as exc:
+            log('career save fail: %s' % exc)
+
+    def record_career(self, my, opp, opponent_name='', comp=''):
+        """بيتسجل بعد كل ماتش، وبيتكلم في آخر الماتش."""
+        c = self.career
+        c['matches'] += 1
+        c['goals_for'] += my
+        c['goals_against'] += opp
+        if my > opp:
+            c['wins'] += 1
+            res = 'فوز'
+        elif my == opp:
+            c['draws'] += 1
+            res = 'تعادل'
+        else:
+            c['losses'] += 1
+            res = 'خسارة'
+        if opp == 0:
+            c['clean_sheets'] += 1
+        c['last'] = (c['last'] + ['%s %s-%s %s' % (res, ar_num(my), ar_num(opp),
+                                                  opponent_name or 'الخصم')])[-10:]
+        self.save_career()
+        return res
+
+    def career_items(self):
+        c = self.career
+        rows = ['ماتشات: ' + ar_num(c['matches']),
+                'فوز: ' + ar_num(c['wins']) + '، تعادل: ' + ar_num(c['draws']) +
+                '، خسارة: ' + ar_num(c['losses']),
+                'أهدافك: ' + ar_num(c['goals_for']) + '، أهداف عليك: ' + ar_num(c['goals_against']),
+                'ماتشات بشبكة نظيفة: ' + ar_num(c['clean_sheets'])]
+        if c['matches']:
+            rows.append('متوسط أهدافك في الماتش: ' +
+                        L.num(round(c['goals_for'] / float(c['matches']), 1)))
+        for line in reversed(c['last'][-5:]):
+            rows.append('آخر ماتش: ' + line)
+        if not c['last']:
+            rows.append('لسه مفيش ماتشات مسجلة. العب ماتش وبعدها هتلاقي حكايتك هنا.')
+        rows.append('رجوع')
+        return rows
+
+    def open_career(self):
+        self.screen = 'career'
+        self.idx = 0
+        self.announce_row()
 
     SENTENCES = ['قصيرة', 'متوسطة', 'طويلة']
     RATES = ['بطيء', 'عادي', 'سريع']
@@ -842,6 +936,8 @@ class Game:
             return self.cup_items()
         if self.screen in ('table', 'fixtures'):
             return self.list_items or ['رجوع']
+        if self.screen == 'career':
+            return self.career_items()
         if self.screen == 'update':
             if k == 'escape':
                 self.screen = 'menu'
@@ -967,6 +1063,8 @@ class Game:
                 self.go('settings')
             elif pick == 5:
                 self.open_update()
+            elif pick == 6:
+                self.open_career()
             else:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
             return
@@ -978,6 +1076,10 @@ class Game:
             return
         if scr == 'opp':
             self.go('lineup')
+            return
+        if scr == 'career':
+            if k in ('escape', 'enter'):
+                self.go('menu')
             return
         if scr == 'settings':
             key = self.settings_rows()[self.idx][0]
@@ -1200,6 +1302,14 @@ class Game:
             return
         self.say('الماتش خلص. %s %s، %s %s.' % (m.names[0], ar_num(m.score[0]),
                                                 m.names[1], ar_num(m.score[1])))
+        try:
+            res = self.record_career(m.score[0], m.score[1], L.club(m.names[1]))
+            c = self.career
+            self.say('إحصائياتك: %s، عندك %s فوز و%s تعادل و%s خسارة في %s ماتش.' % (
+                res, ar_num(c['wins']), ar_num(c['draws']), ar_num(c['losses']),
+                ar_num(c['matches'])))
+        except Exception as exc:
+            log('career record fail: %s' % exc)
         self.say_comm('نهاية الماتش. %s %s، %s %s.' % (m.names[0], ar_num(m.score[0]),
                                                        m.names[1], ar_num(m.score[1])))
         mode = self.match_mode
