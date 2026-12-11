@@ -1,11 +1,11 @@
 {
-  "version": "2.8.8",
+  "version": "2.8.9",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "ad989d14dee0e0c5e89bdb62c8c56af3d0da5e9fee373a93029837b3f8eed5c3",
-  "size": 62776214,
-  "notes": "2.8.8: بند «بلّغ عن مشكلة» بيكتب ملف تشخيص (النسخة، الإعدادات، حالة الصوت، آخر السجلات) تقدر تبعته؛ إصلاح Escape كان بيعمل مشكلة في شاشات المساعدة والتحديث والإحصائيات",
-  "notes_ar": "2.8.8: بند جديد في القايمة «بلّغ عن مشكلة» بيكتب ملف فيه كل حاجة عن اللعبة وجهازك تقدر تبعته؛ وإصلاح زر Escape",
-  "notes_en": "2.8.8: new «Report a problem» menu item that writes a diagnostic file; Escape fix",
+  "sha256": "6b136d846cce5e0d4c5555c109fbda03cd026bdd1b7f91b09b897b0205764e9f",
+  "size": 62763443,
+  "notes": "2.8.9: إصلاح كراش قايمة «البحث عن تحديثات» (كان فيه كود زرار غلط جوه دالة بناء القايمة)، وزرار إسكيب وسبيس وإنتر شغالين في شاشة التحديث",
+  "notes_ar": "2.8.9: إصلاح الكراش اللي كان بيحصل لما تفتح «البحث عن تحديثات»، وشاشة التحديث بقى فيها إسكيب وسبيس",
+  "notes_en": "2.8.9: fixes the crash in the update screen and makes its keys work",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "506626ccceccf657dc3e6ff701a261805e22008c1fb56cc89b78e6cdfd4bd13c"
+  "patch_sha256": "72e65062a316ef5e3e80855e2d62ff8f2174a3eeb2a4f4b85ba241da9d762a7d"
 }
