@@ -408,14 +408,18 @@ class UpdateJob(threading.Thread):
             self.state = 'checking'
             info = fetch_feed(self.feed_url)
             self.version = str(info.get('version', '')).strip()
+            man = fetch_manifest(info)
+            man_ver = str((man or {}).get('version', '')).strip()
+            # الفهرسة ممكن تكون أحدث من الفيد (كاش جيت هب مختلف)، فبناخد الأحدث
+            if man_ver and parse_version(man_ver) > parse_version(self.version):
+                self.version = man_ver
             if parse_version(self.version) <= parse_version(self.current):
                 self.state = 'latest'
                 self.finished = time.time()
                 return
             self.total = int(info.get('size') or 0)
             # الأول: تحديث جزئي للملفات اللي اتغيرت بس
-            man = fetch_manifest(info)
-            if man and str(man.get('version', '')).strip() == self.version:
+            if man and man_ver == self.version:
                 plan = incremental_plan(self.base, man)
                 if plan is not None:
                     todo, total = plan
@@ -431,6 +435,12 @@ class UpdateJob(threading.Thread):
                             # الجزئي فشل (ملف مش مطابق للفهرسة): بنكمّل بالزيب الكامل
                             log('incremental failed, falling back to full zip: %r' % (exc,))
                             self.incremental = False
+            if str(info.get('version', '')).strip() != self.version:
+                # النسخة الجديدة اتشافت في الفهرسة بس الفيد لسه قديم:
+                # الزيب الكامل اللي في الفيد بيخص نسخة أقدم، فمش بننزّله.
+                self.error = 'update-still-publishing'
+                self.state = 'error'
+                return
             upd = update_dir(self.base)
             os.makedirs(upd, exist_ok=True)
             zip_path = os.path.join(upd, 'new.zip')

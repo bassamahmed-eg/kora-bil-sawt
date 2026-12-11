@@ -4019,6 +4019,11 @@ def selftest():
     pygame.mixer.pre_init(SR, -16, CHANNELS, 512)
     pygame.init()
     pygame.mixer.init(SR, -16, CHANNELS, 512)
+    # الفحص بيكتب JSON على المخرج، فلوجّات التحديث بتتسكّت هنا بس
+    try:
+        up.log = lambda msg: None
+    except Exception:
+        pass
     filelog('unblocked: %s' % (', '.join(unblock_files()) or 'nothing'))
     g = Game()
     up.write_lock(BASE)

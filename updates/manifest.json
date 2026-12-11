@@ -1,5 +1,5 @@
 {
- "version": "2.9.31",
+ "version": "2.9.32",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 18800,
-   "sha256": "0e4b341a8dc64ed70f5ef1c36a24d97b60c720db8222ae93a18312b5a6a482d1",
+   "size": 19288,
+   "sha256": "ba0e1e4cd0d42ef0efed36e04c1550cdbff17f95cac64df6de355c5b82a98262",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -51,8 +51,8 @@
   },
   {
    "path": "kora.py",
-   "size": 223572,
-   "sha256": "8e79aef477b81f3e1c624babdb4f1b5253eeaf1034b1c168341de8909d4b8355",
+   "size": 223762,
+   "sha256": "3f3210c5779eef0a4e68665092d1abe6719168baceba7c0c9a065af4b56ad5d6",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora.py"
   },
   {
@@ -10265,6 +10265,12 @@
    "sha256": "5bca86870468ecac2da9234c7157007e59bf5697b1ab86c5d0f4d85ffc2f0ab8"
   },
   {
+   "path": "sapi-voice.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sapi-voice.log"
+  },
+  {
    "path": "sounds/CREDITS.txt",
    "size": 3584,
    "sha256": "f9d073e55c399ee566122fd64ea2373a283b0c597b55e28ac7a59ca5ac360173",
@@ -10721,6 +10727,12 @@
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/whistle_wide.wav"
   },
   {
+   "path": "speech-log.txt",
+   "size": 268507,
+   "sha256": "efabe23b8de64ec66aa7396abc64dcaa59022412ee0525c8cc2b704408d6c68c",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/speech-log.txt"
+  },
+  {
    "path": "speech.py",
    "size": 30080,
    "sha256": "630eab0279cb696eb8da0a01e13894f0adbf6599d6c7f43b5701772699ccf14f",
@@ -10734,14 +10746,14 @@
   },
   {
    "path": "updater.py",
-   "size": 21096,
-   "sha256": "887cea35617d5a843b551323c33cce03187b8c9ad8845d8382159ebf198fb1fd",
+   "size": 21801,
+   "sha256": "fda3d45eb4448cd9e300963d9ea2292cd9cf85d397adfdb17442b3d82ad7eaf1",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/updater.py"
   },
   {
    "path": "version.txt",
    "size": 7,
-   "sha256": "85380098e288ab8a13778920cdba4a966fc548bb866a42bbd4699e02294ed4bd",
+   "sha256": "2c6edf443dedad6f5137420852bf3d5e9734766c100c28f36ff488e8da3739f0",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   }
  ]

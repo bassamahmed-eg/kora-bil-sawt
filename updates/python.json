@@ -1,12 +1,12 @@
 {
- "version": "2.9.31",
+ "version": "2.9.32",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "25911b9a13d48de669d8ec52348fbceca01c7b23813b9e4c06f2a56d82dd6d23",
- "size": 71309868,
+ "sha256": "b61a0f70f6ba9091517b2b12ba68ea46512d2f5e8e7de16558df881b96d72ad2",
+ "size": 71310173,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.31: لو التحديث الجزئي فشل، اللعبة بتنزّل الزيب الكامل لوحدها بدل ما توقف.",
- "notes_ar": "2.9.31: رجوع تلقائي للزيب الكامل لو الجزئي فشل",
- "notes_en": "2.9.31: automatic fallback to the full zip if the incremental update fails",
+ "notes": "2.9.32: التحديث بياخد أحدث نسخة من الفيد أو الفهرسة أيهما أحدث، ولو النسخة لسه بتتنشر بيقول جرب بعد شوية.",
+ "notes_ar": "2.9.32: التحديث مايتلخبطش مع كاش جيت هب",
+ "notes_en": "2.9.32: updater takes the newest of feed and manifest, and refuses to install a stale full zip",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "1c6a28c926fb665dd0f7eaf2d9dc89c0729e77a241dfe7e225896f5d43072b06"
+ "patch_sha256": "11fc3c899dd3f3109e4e004b1e275415256e7ffa8963faf640c43b197a89ab11"
 }
