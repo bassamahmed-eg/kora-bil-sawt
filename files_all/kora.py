@@ -609,9 +609,17 @@ class Game:
         if self.cast_tense_at > 0:
             return
         b = m.ball
-        if b.get('owner') is None:
+        owner = b.get('owner')
+        # قربك انت من المرمى، حتى لو الكورة مع حد تاني
+        me = m.controlled_player() if hasattr(m, 'controlled_player') else None
+        if me is not None:
+            my_near = (m.opp_goal_x - me.x) * m.dir
+            if my_near < 22.0 and (owner is None or owner.side == 0):
+                self.cast.feed({'kind': 'tension', 'who': me.name}, m.clock)
+                self.cast_tense_at = 6.0
+                return
+        if owner is None:
             return
-        owner = b['owner']
         if owner.side == 0:
             near = (m.opp_goal_x - b['x']) * m.dir
             if near < 28.0:
