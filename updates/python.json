@@ -1,12 +1,12 @@
 {
- "version": "2.9.42",
+ "version": "2.9.43",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "d0ba1785011e84c98e9577a4397d7a4715e0c15e738d1752a637c3e826075a78",
- "size": 75404898,
+ "sha256": "832fd03c9c39064b20d55835a5ca3726e486d68a6f97b1ea1102d2763363abc2",
+ "size": 76090201,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.42: أربع تسجيلات CC0 حقيقية كمان (هورن، تشجيع MLB، تشجيع ملعب، فانفير نهاية). الجرد ٥٠ من ٧٤.",
- "notes_ar": "2.9.42: خمسين تسجيل حقيقي",
- "notes_en": "2.9.42: four more real recordings; inventory 50 of 74",
+ "notes": "2.9.43: صافرة حكم وضربتي كورة حقيقيتين. الجرد ٥٣ من ٧٤.",
+ "notes_ar": "2.9.43: صافرة وضربات حقيقية",
+ "notes_en": "2.9.43: real referee whistle and kicks; inventory 53 of 74",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "81b1dfa3b9711d6efc3e058cf34b083f4f3310b4f36816fdf49ac5865f47b601"
+ "patch_sha256": "1edc816a48c725e85e74d86c0c42dacd26c919d068c75688ce9759b7e8a02e68"
 }

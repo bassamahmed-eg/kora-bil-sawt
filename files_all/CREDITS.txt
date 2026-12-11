@@ -157,3 +157,14 @@ flourish_wide.wav — "crowd large cheer arena stadium hockey game Montreal Cana
 music.wav — "Tada Fanfare A" — cc0 — plasterbrain — https://freesound.org/people/plasterbrain/sounds/397355
     تنزيل: https://cdn.freesound.org/previews/397/397355_4284968-hq.mp3
     الطول 1.716771 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة تاسعة (2.9.43): صافرة حكم وضربات كورة حقيقية.
+whistle_4.wav — "Trillerpfeife/ Whistle" — cc0 — Musik-Fan — https://freesound.org/people/Musik-Fan/sounds/631849
+    تنزيل: https://cdn.freesound.org/previews/631/631849_13817463-hq.mp3
+    الطول 1.114000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+kick_5.wav — "Playing with soccer ball.wav" — cc0 — Kiano.ow — https://freesound.org/people/Kiano.ow/sounds/594142
+    تنزيل: https://cdn.freesound.org/previews/594/594142_12624077-hq.mp3
+    الطول 3.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+kick_6.wav — "Ball kicking.wav" — cc0 — Ambientsoundapp — https://freesound.org/people/Ambientsoundapp/sounds/536341
+    تنزيل: https://cdn.freesound.org/previews/536/536341_11926345-hq.mp3
+    الطول 3.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
