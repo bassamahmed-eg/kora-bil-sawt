@@ -1,12 +1,12 @@
 {
-  "version": "2.9.6",
+  "version": "2.9.7",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "f3bb4beecc86da64663507dbcfc44c256368e9671a2375ec3b33fc6dd025bcc8",
-  "size": 62803985,
+  "sha256": "059aff756e455c6d3d6ff08d5ffaa1f7241712488fcd1f1121e2238cbf5f04e2",
+  "size": 62810880,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.6: الفرق اللي تشكيلتها لسه مش متأكدة اللعبة بتقول عليها صريح في اختيار الفريق وفي بداية الماتش، بدل ما تعرض أسماء تقديرية كأنها حقيقية.",
-  "notes_ar": "2.9.6: تحذير صريح للفرق اللي تشكيلتها مش متأكدة",
-  "notes_en": "2.9.6: unverified squads are labelled out loud instead of showing placeholder names as real",
+  "notes": "2.9.7: تشكيلات 33 فريق من 35 بأسماء وأرقام لاعيبة حقيقية من جداول التشكيلات المنشورة، ومصدر كل فريق مكتوب في data/squads-sources.json. مانشستر يونايتد وباريس سان جيرمان لسه مش متأكدين واللعبة بتقول كده صريح.",
+  "notes_ar": "2.9.7: تشكيلات حقيقية لـ33 فريق مع مصدر كل فريق",
+  "notes_en": "2.9.7: real squads for 33 of 35 teams with per-club sources; Manchester United and PSG still labelled unverified",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "09999938e70347da41d157dc2d4ccc57fc1bf17931eb458207c69c790ec37639"
+  "patch_sha256": "b5133b39763de783804877debf9e57d95861ec4f112f190e4daf4ab5338575c2"
 }
