@@ -1,12 +1,12 @@
 {
-  "version": "2.9.13",
+  "version": "2.9.14",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "118b1dc090d8dcf0cf26167c5ed0aa3eed1bd3cd2b7bf7dcec9a0e12a5ea6411",
-  "size": 62815611,
+  "sha256": "2d55a43ad8d5d16885a3897f95ec4f95b8cc3cf8a35e51c5a17b9e7e698fc67e",
+  "size": 62817743,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.13: إعدادات لكل مسابقة: كل مسابقة بتفتكر تشكيلتها وخطتها وطول ماتشها لوحدها، و«إعدادات المسابقة الحالية» في الإعدادات بيقولك المحفوظ.",
-  "notes_ar": "2.9.13: إعدادات لكل مسابقة",
-  "notes_en": "2.9.13: per-competition settings",
+  "notes": "2.9.14: دوري «منتخبات» جديد بثمانية منتخبات بتشكيلات حقيقية: مصر، المغرب، السنغال، البرازيل، الأرجنتين، فرنسا، إسبانيا، إنجلترا. تقييم المنتخبات موحّد 82 لأنه مفيش تصنيف رسمي محفوظ عندنا.",
+  "notes_ar": "2.9.14: منتخبات جديدة بتشكيلات حقيقية",
+  "notes_en": "2.9.14: new national-team competition with eight real squads; team rating uniform 82 and stated as such",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "11cc49009bc13d5be2434fb4c3132d67090b7ae88c7746c2d1570610a7d18a35"
+  "patch_sha256": "7ac697a9ae86c3d20a2330a799ce4ed1e2213a6fb2b568de7b91e54954637a5b"
 }
