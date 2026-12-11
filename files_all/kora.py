@@ -3667,6 +3667,8 @@ class Game:
                 return
             if m.do_shoot(power=power):
                 self.sfx.play('kick', 0.0, 0.45 + 0.5 * power)
+                # الجمهور بيتنفس لما الكورة تتشاط ناحية المرمى
+                self.crowd_boost = max(getattr(self, 'crowd_boost', 0.0), 3.0)
             return
         if k == 'pass':
             if not own:
@@ -4575,6 +4577,30 @@ def selftest():
     out['pass_error_good'] = good
     out['pass_error_bad'] = bad
     out['pass_error_grows'] = bool(bad > good)
+    # الجمهور بيعلى مع قرب الكورة من المرمى
+    m10 = g.match
+    plays3 = []
+    real3 = g.sfx.play
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays3.append((k, round(vol, 3)))
+    g.settings['crowd'] = 0.8
+    g.settings['weak_device'] = False
+    m10.ball['owner'] = None
+    m10.ball['x'], m10.ball['y'] = 0.0, 0.0
+    m10.ball['vx'] = m10.ball['vy'] = 0.0
+    g.crowd_cool = 0.0
+    g.crowd_boost = 0.0
+    g.update(1 / 60.0)
+    mid_vol = [v for k, v in plays3 if k.startswith('crowd')]
+    plays3.clear()
+    m10.ball['x'] = 48.0
+    m10.ball['vx'] = m10.ball['vy'] = 0.0
+    g.crowd_cool = 0.0
+    g.update(1 / 60.0)
+    near_vol = [v for k, v in plays3 if k.startswith('crowd')]
+    g.sfx.play = real3
+    out['crowd_mid'] = mid_vol[:1]
+    out['crowd_near_goal'] = near_vol[:1]
+    out['crowd_rises'] = bool(mid_vol and near_vol and near_vol[0] > mid_vol[0])
     # الركنية بترفع أرضية الجمهور شوية
     m12 = g.match
     plays5 = []
@@ -4597,27 +4623,27 @@ def selftest():
     out['crowd_plain'] = plain_vol[:1]
     out['crowd_after_corner'] = corner_vol[:1]
     out['corner_raises_crowd'] = bool(plain_vol and corner_vol and corner_vol[0] > plain_vol[0])
-    # الجمهور بيعلى مع قرب الكورة من المرمى
-    m10 = g.match
-    plays3 = []
-    real3 = g.sfx.play
-    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays3.append((k, round(vol, 3)))
-    g.settings['crowd'] = 0.8
-    g.settings['weak_device'] = False
-    m10.ball['owner'] = None
-    m10.ball['x'], m10.ball['y'] = 0.0, 0.0
+    # تسديدة ناحية المرمى كمان بترفع الجمهور
+    m13 = g.match
+    plays6 = []
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays6.append((k, round(vol, 3)))
+    src13 = m13.players[0][5]
+    src13.x, src13.y = 20.0, 0.0
+    m13.ball['owner'] = src13
+    m13.ball['x'], m13.ball['y'] = 20.0, 0.0
+    m13.act_cool['shoot'] = 0.0
+    g.crowd_boost = 0.0
+    g.crowd_cool = 0.0
+    g.fire_action('shoot', {'power': 0.6})
+    shot_boost = round(getattr(g, 'crowd_boost', 0.0), 2)
     g.crowd_cool = 0.0
     g.update(1 / 60.0)
-    mid_vol = [v for k, v in plays3 if k.startswith('crowd')]
-    plays3.clear()
-    m10.ball['x'] = 48.0
-    g.crowd_cool = 0.0
-    g.update(1 / 60.0)
-    near_vol = [v for k, v in plays3 if k.startswith('crowd')]
-    g.sfx.play = real3
-    out['crowd_mid'] = mid_vol[:1]
-    out['crowd_near_goal'] = near_vol[:1]
-    out['crowd_rises'] = bool(mid_vol and near_vol and near_vol[0] > mid_vol[0])
+    shot_vol = [v for k, v in plays6 if k.startswith('crowd')]
+    g.sfx.play = real5
+    out['shot_crowd_boost'] = shot_boost
+    out['crowd_after_shot'] = shot_vol[:1]
+    out['shot_raises_crowd'] = bool(shot_vol and plain_vol and shot_vol[0] > plain_vol[0])
+    g.crowd_boost = 0.0
     # النداء على أقرب خصم: بيتسمع أعلى لما يقرب، والرادار بيميل ناحيته
     g.start_match(); g.screen = 'match'
     m11 = g.match
