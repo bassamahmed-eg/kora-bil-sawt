@@ -7,5 +7,5 @@
   "notes_ar": "إصلاح الصوت: لو NVDA مش بيرد اللعبة بتتكلم بصوتها، والتعليق شغال، وسجل تشخيص جديد في speech-log.txt",
   "notes_en": "Voice fix: automatic fallback when NVDA does not answer, commentator works, new speech-log.txt diagnostics",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "fc3308b574000c81e1c4f4acc5d2178bae96cfc7bf5a453f78398aa506a0229a"
+  "patch_sha256": "22fa50f841872195ca8738f3841c01d67e8ac5b99e19162327065a8ba79337a2"
 }
