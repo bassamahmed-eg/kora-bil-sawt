@@ -1190,13 +1190,17 @@ class Game:
                  ('flourish', 'نغمة نهاية الماتش'), ('crowd_roar', 'زئير الجمهور'),
                  ('crowd_groan', 'تنهيدة الجمهور'), ('crowd_boo', 'استهجان الجمهور'),
                  ('cue_my', 'تنبيه لاعيبتي'), ('cue_opp', 'تنبيه لاعيبة الخصم'),
+                 ('offside', 'صوت التسلل'), ('corner', 'صوت الكورنر'),
+                 ('throwin', 'صوت الرمية الجانبية'), ('goalkick', 'صوت ضربة المرمى'),
                  ('ball', 'صوت حركة الكورة')]
 
     def sfx_families(self):
         """الأصوات الموجودة فعلاً في الفولدر، بترتيب ثابت."""
         out = []
         for key, label in self.SFX_NAMES:
-            if key == 'ball' or key in self.sfx.sounds or key in self.sfx.families:
+            if key in ('ball', 'offside', 'corner', 'throwin', 'goalkick'):
+                out.append((key, label))
+            elif key in self.sfx.sounds or key in self.sfx.families:
                 out.append((key, label))
         return out
 
@@ -1238,6 +1242,16 @@ class Game:
         base = self.sfx.base_of(key)
         if base == 'ball':
             base = 'kick'          # الكورة بتاخد نفس مرشحين ضربة الكورة
+        if base in ('offside', 'corner', 'throwin', 'goalkick'):
+            # أحداث الملعب: أي تسجيل حقيقي في المكتبة ينفع يتعيّن لها،
+            # والافتراضي أول مرشحين الصافرة عشان يبقى فيه حاجة تتسمع فوراً.
+            pool = []
+            for k in ('offside', 'corner', 'throwin', 'goalkick'):
+                if k in self.sfx.sounds:
+                    pool.append(k)
+            pool += list(self.sfx.families.get('whistle') or [])
+            if pool:
+                return pool
         fam = list(self.sfx.families.get(base) or [])
         if not fam:
             fam = [base] if base in self.sfx.sounds else []
@@ -1973,12 +1987,12 @@ class Game:
             self.recent = (getattr(self, 'recent', []) + [e])[-8:]
             if kind in self.REF_WORDS:
                 key, vol = self.EVENT_SFX.get(kind, ('whistle_wide', 0.75))
-                self.sfx.play(key, 0.0, vol)
+                self.sfx.play(kind if (kind in self.sfx.map or kind in self.sfx.sounds) else key, 0.0, vol)
                 if self.settings['commentary']:
                     self.say_comm(self.REF_WORDS[kind])
             elif kind == 'offside':
                 key, vol = self.EVENT_SFX['offside']
-                self.sfx.play(key, 0.0, vol)
+                self.sfx.play('offside' if ('offside' in self.sfx.map or 'offside' in self.sfx.sounds) else key, 0.0, vol)
                 self.say_ref('تسلل!')
             elif kind == 'foul':
                 card = e[3]
@@ -3608,6 +3622,9 @@ def selftest():
     out['settings_untouched'] = [k for k, v in audit.items() if v == 'screen/action: settings']
     g.go('menu')
     out['event_sfx'] = dict(g.EVENT_SFX)
+    out['sfx_family_keys'] = [k for k, _ in g.sfx_families()]
+    out['offside_candidates'] = g.sfx_candidates('offside')[:4]
+    out['corner_candidates'] = g.sfx_candidates('corner')[:4]
     out['has_whistle7'] = 'whistle_7' in g.sfx.sounds
     out['whistle_family'] = g.sfx.families.get('whistle', [])
     g.open_custom(); out['custom_rows'] = len(g.custom_rows())

@@ -1,12 +1,12 @@
 {
-  "version": "2.9.17",
+  "version": "2.9.18",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "3239be53fe81e178b20b6f20e643ded22e3821c367876d8c6822489cd68a39a3",
-  "size": 63033860,
+  "sha256": "3ec1dcd7800af8cdcac48b2ba95fb89408a50da5130cf78b749fb1bf8b83c110",
+  "size": 63034265,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.17: إصلاح مهم — بنود الإعدادات الجديدة (الملعب، ليل/نهار، تنبيه النتيجة، مساعدة التمرير، الكابتن، يد التحكم، أمام وخلف، سرعة المعلق، جهاز الصوت) كانت متوصلة في مكان غلط وماكانتش بتتغير بالأسهم؛ اتصلحت واتأكدت بمراجعة آلية لكل بند.",
-  "notes_ar": "2.9.17: إصلاح بنود إعدادات ماكانتش بتتغير، ومراجعة آلية لكل بند",
-  "notes_en": "2.9.17: fixes settings rows that could not be changed, plus an automated audit of every row",
+  "notes": "2.9.18: أصوات التسلل والكورنر والرمية الجانبية وضربة المرمى بقت بنود في «أصوات اللعب»: تختار لكل واحد التسجيل اللي يعجبك وله مستوى لوحده، وأي WAV في sounds\\\\custom بيظهر في المرشحين فوراً.",
+  "notes_ar": "2.9.18: اختيار ومستوى لكل صوت حدث، وأصواتك الخاصة تظهر فوراً",
+  "notes_en": "2.9.18: each event sound is choosable with its own level, and his own WAVs show up immediately",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "28dc48ff51bc1d3a2314c7fa2aff2929916d487187f8af06cbc8c6050a4cb6a4"
+  "patch_sha256": "28e6f04a24be194d3756f7ad30d43f175384d512f4a908b2af10518e5144b5ac"
 }
