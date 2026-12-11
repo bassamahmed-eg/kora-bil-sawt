@@ -769,6 +769,49 @@ class Match:
         self.controlled = best.i
         return best
 
+    def _team_defend(self, dt):
+        """دفاع كوحدة: ضغط على صاحب الكورة + قفل خط التمرير ناحية مرماك."""
+        b = self.ball
+        carrier = b['owner']
+        me = self.controlled_player()
+        mine = [p for p in self.players[0] if p is not me and p.role != 'GK']
+        if not mine:
+            return
+        gx, gy = self.my_goal_x, 0.0
+        # ترتيب اللاعيبة بقربهم من صاحب الكورة
+        mine.sort(key=lambda q: math.hypot(q.x - carrier.x, q.y - carrier.y))
+        pressers = mine[:2]
+        rest = mine[2:]
+        for i, q in enumerate(pressers):
+            tx, ty = carrier.x, carrier.y
+            if i == 1:
+                # التاني بيقفل ناحية المرمى، مش ورا الأول بالظبط
+                tx = carrier.x * 0.7 + gx * 0.3
+                ty = carrier.y * 0.7
+        # نقاط التغطية: على الخط بين الكورة والمرمى، قريبة من أقرب خصم
+        for q in rest:
+            fx = carrier.x + (gx - carrier.x) * 0.45
+            fy = carrier.y + (gy - carrier.y) * 0.45
+            # أقرب خصم ليه: نقف بينه وبين المرمى
+            opps = [o for o in self.players[1] if o.role != 'GK']
+            if opps:
+                near = min(opps, key=lambda o: math.hypot(o.x - q.x, o.y - q.y))
+                fx = (fx + near.x) / 2.0
+                fy = (fy + near.y) / 2.0
+            d = math.hypot(fx - q.x, fy - q.y) or 1.0
+            step = min(d, self.player_speed(q) * 0.9 * dt)
+            q.x += (fx - q.x) / d * step
+            q.y += (fy - q.y) / d * step
+        for i, q in enumerate(pressers):
+            tx = carrier.x
+            ty = carrier.y
+            if i == 1:
+                tx = carrier.x * 0.7 + gx * 0.3
+            d = math.hypot(tx - q.x, ty - q.y) or 1.0
+            step = min(d, self.player_speed(q, sprint=True) * dt)
+            q.x += (tx - q.x) / d * step
+            q.y += (ty - q.y) / d * step
+
     def _keeper_react(self, dt):
         """الحارس بيغطي المكان اللي الكورة هتعدي منه المرمى، بسرعة غطسة."""
         if not KEEPER_DIVE:
@@ -1155,6 +1198,11 @@ class Match:
                     self.pass_from = p
                     self.last_touch = p
                     self.kick_cool = 0.35
+            return
+        # دفاع الفريق كوحدة: لما الخصم شايل الكورة، اللاعيبة بتقفل المساحة
+        # بين الكورة ومرماك، وأقرب اتنين بيضغطوا صاحب الكورة.
+        if side == 0 and b['owner'] is not None and b['owner'].side == 1:
+            self._team_defend(dt)
             return
         # من غير كورة: أقرب واحد يلحق (اللاعب اللي بتتحكم فيه مش بيتحرك لوحده)
         chaser, d = self.nearest_to_ball(side)
