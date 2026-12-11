@@ -1,12 +1,12 @@
 {
-  "version": "2.9.26",
-  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "cfadd1100848ffad04d5b5224ba71a3e80634b3633e8a515d3de02426ba0d638",
-  "size": 71300736,
-  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.26: الخطوات بقت من تسجيل خطوات حقيقي على نجيلة (CC0)، وأصوات حقيقية جديدة: جمهور بيسهجن، جمهور بيشجع، هورن ملعب، وضربة كورة تانية — ١٥ ملف حقيقي برخصة مسجلة، والباقي مكتوب بالاسم في sounds\\\\INVENTORY.txt.",
-  "notes_ar": "2.9.26: خطوات حقيقية و٤ أصوات CC0 جداد",
-  "notes_en": "2.9.26: real footstep slices and four new CC0 recordings; inventory at 15 verified files",
-  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "29bfdcaa0a3699dc331329a25591f15b02b3a55768d744df086dbab5a7c3b222"
+ "version": "2.9.27",
+ "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
+ "sha256": "97fabbff8828faf217e1732aadda8dbbf895842d1ea95f3e86476acaff18a9be",
+ "size": 71306153,
+ "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
+ "notes": "2.9.27: التحكم زي بي إي إس — كل زرار بيتشحن بالضغط. شايل الكورة: إكس تمرير، دي عرضية، إيه تسديدة، إي جري، وكيو مع إيه/دبليو/دي/إكس للرفعة والبينية والعرضية الأدق والواحد-اتنين. من غير كورة: إكس ضغط بلاعب، إيه ضغط بلاعبين، دي عرقلة، دبليو خروج الحارس، كيو لوحدها تغيير اللاعب. وإيقاف الكلام اتنقل على إم.",
+ "notes_ar": "2.9.27: تحكم بي إي إس بالضغط المستمر",
+ "notes_en": "2.9.27: PES-style pressure-sensitive control scheme as defaults",
+ "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
+ "patch_sha256": "694d2732554367256b055fb617c96752c488a473f9d0b6083aaa6fbb0bafc05a"
 }

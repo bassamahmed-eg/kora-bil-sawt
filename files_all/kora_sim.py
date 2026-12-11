@@ -124,7 +124,11 @@ class Match:
         self.captain = 9
         self.foul_cool = 0.0
         self.foul_count = 0
-        self.act_cool = {'pass': 0.0, 'shoot': 0.0, 'tackle': 0.0, 'dribble': 0.0, 'loft': 0.0}
+        self.act_cool = {'pass': 0.0, 'shoot': 0.0, 'tackle': 0.0, 'dribble': 0.0,
+                         'loft': 0.0, 'cross': 0.0, 'press': 0.0}
+        self.sprint = False          # زرار الجري مضغوط
+        self.one_two = None          # واحد-اتنين شغال
+        self.chip_t = -1.0           # آخر رفعة فوق الحارس
         self.names = [me_team.get('name', 'فريقي'), opp_team.get('name', 'الخصم')]
         self.training = int(training or 0)   # عدد المدافعين في وضع التدريب، صفر = ماتش عادي
         self.skill = bool(skill)             # اختبار التمرير: عشر تمريرات وبنعد الصح
@@ -210,21 +214,25 @@ class Match:
 
     # ---------- الإدخال ----------
 
-    def move(self, dx, dy, dt):
-        """حركة اللاعب اللي بيتحكم فيه."""
+    def move(self, dx, dy, dt, sprint=False):
+        """حركة اللاعب اللي بيتحكم فيه. الجري بيزوّد السرعة وبيستهلك طاقة أكتر."""
         if self.phase != 'play':
             return
         p = self.controlled_player()
-        speed = self.player_speed(p)
+        speed = self.player_speed(p, sprint=sprint)
+        if sprint:
+            p.energy = max(0.0, p.energy - 0.0006 * dt * 60.0)
         p.x = max(-HALF_X + 1, min(HALF_X - 1, p.x + dx * speed * dt))
         p.y = max(-HALF_Y + 1, min(HALF_Y - 1, p.y + dy * speed * dt))
         if self.ball['owner'] is p:
             self.ball['x'], self.ball['y'] = p.x, p.y
 
-    def player_speed(self, p):
-        """السرعة من مهارة الجري، والطاقة، والإصابة."""
+    def player_speed(self, p, sprint=False):
+        """السرعة من مهارة الجري، والطاقة، والإصابة، وزرار الجري."""
         base = 5.6 + (p.attr.get('pace', 70) - 60) * 0.055
         base *= 0.82 + 0.18 * max(0.0, p.energy)
+        if sprint:
+            base *= 1.32
         if p.injury > 0:
             base *= max(0.55, 1.0 - p.injury)
         return max(3.0, min(9.2, base))
@@ -235,7 +243,8 @@ class Match:
         self.act_cool[what] = gap
         return True
 
-    def do_pass(self):
+    def do_pass(self, power=0.5):
+        """تمرير بقوة من ضغط الزرار: الخفيف لأقرب زميل، واللي بتشحنه لقدام."""
         if self.phase != 'play' or not self._ready('pass', 0.28):
             return None
         b = self.ball
@@ -249,18 +258,21 @@ class Match:
                        - abs(p.home_y - p.y) * 0.4, reverse=True)
         else:
             mates.sort(key=lambda p: (p.x - src.x) - abs(p.y - src.y) * 0.3, reverse=True)
-        target = mates[0] if mates else None
-        if not target:
+        if not mates:
             return None
+        power = max(0.0, min(1.0, power))
+        idx = int(round((1.0 - power) * (len(mates) - 1)))
+        target = mates[idx]
         d = math.hypot(target.x - src.x, target.y - src.y)
         if RULES.get('offside', True) and self._is_offside(src, target):
             self.events.append(('offside', 0, round(self.clock, 1)))
             self.ball['owner'] = None
             self.ball['vx'] = self.ball['vy'] = 0.0
             return 'offside'
+        speed = 13.0 + 18.0 * power
         b['owner'] = None
-        b['vx'] = (target.x - src.x) / max(d, 0.1) * 22.0
-        b['vy'] = (target.y - src.y) / max(d, 0.1) * 22.0
+        b['vx'] = (target.x - src.x) / max(d, 0.1) * speed
+        b['vy'] = (target.y - src.y) / max(d, 0.1) * speed
         b['x'], b['y'] = src.x, src.y
         self.stats['passes'][0] += 1
         src.stat['passes'] += 1
@@ -281,23 +293,26 @@ class Match:
         last = max(defenders)
         return target.x > last + 0.6
 
-    def do_shoot(self, high=False):
+    def do_shoot(self, high=False, power=0.5):
+        """تسديدة بقوة من مدة الضغط: كل ما تشحن أكتر، الكورة أسرع وبتحتاج دقة أكتر."""
         if self.phase != 'play' or not self._ready('shoot', 0.45):
             return None
         b = self.ball
         if b['owner'] is None or b['owner'].side != 0:
             return None
         src = b['owner']
+        power = max(0.0, min(1.0, power))
         acc = (src.attr.get('shoot', 70) - 60) / 100.0 - (1.0 - max(0.0, src.energy)) * 0.25
+        acc -= max(0.0, power - 0.6) * 0.35
         spread = GOAL_HALF * max(0.35, 1.25 - acc)
         goal_y = self.rng.uniform(-spread, spread)
         dx = HALF_X - src.x
         dy = goal_y - src.y
         d = math.hypot(dx, dy)
         b['owner'] = None
-        power = 46.0 if high else 34.0
-        b['vx'] = dx / d * power
-        b['vy'] = dy / d * power
+        speed = (34.0 if high else 22.0) + 22.0 * power
+        b['vx'] = dx / d * speed
+        b['vy'] = dy / d * speed
         b['x'], b['y'] = src.x, src.y
         self.stats['shots'][0] += 1
         src.stat['shots'] += 1
@@ -344,41 +359,18 @@ class Match:
         self.kick_cool = 0.4
         return target
 
-    def do_throw(self):
-        """رمية: كورة قصيرة سريعة لقدام، من غير ما ترفع."""
-        if self.phase != 'play' or not self._ready('pass', 0.3):
-            return None
-        b = self.ball
-        if b['owner'] is None or b['owner'].side != 0:
-            return None
-        src = b['owner']
-        mates = [p for p in self.players[0] if p is not src and p.x > src.x - 6.0]
-        mates.sort(key=lambda p: (p.x - src.x) - abs(p.y - src.y) * 0.4, reverse=True)
-        target = mates[0] if mates else None
-        if not target:
-            return None
-        d = math.hypot(target.x - src.x, target.y - src.y) or 1
-        b['owner'] = None
-        b['vx'] = (target.x - src.x) / d * 17.0
-        b['vy'] = (target.y - src.y) / d * 17.0
-        b['x'], b['y'] = src.x, src.y
-        self.stats['passes'][0] += 1
-        src.stat['passes'] += 1
-        self.pass_from = src
-        self.last_touch = src
-        self.kick_cool = 0.3
-        return target
-
-    def do_tackle(self):
+    def do_tackle(self, power=0.5):
+        """عرقلة بقوة من الضغط: كل ما تمسك أطول، الدخلة أقوى وأنجح."""
         if self.phase != 'play' or not self._ready('tackle', 0.5):
             return False
+        power = max(0.0, min(1.0, power))
         p = self.controlled_player()
         b = self.ball
         if b['owner'] is not None and b['owner'].side == 1:
             d = math.hypot(b['owner'].x - p.x, b['owner'].y - p.y)
             if d < 3.0:
                 chance = 0.42 + (p.attr.get('tackle', 70) - b['owner'].attr.get('tackle', 70)) / 160.0 \
-                         + (p.energy - b['owner'].energy) * 0.2
+                         + (p.energy - b['owner'].energy) * 0.2 + 0.18 * power
                 if self.rng.random() < chance:
                     b['owner'] = p
                     self.stats['tackles'][0] += 1
@@ -387,6 +379,240 @@ class Match:
                 # قطع فاشل في نص ملعبك = خطأ محتمل، وبطاقة محتملة
                 if p.x < 0 and self.rng.random() < 0.18:
                     self._foul(0, b['owner'].x, b['owner'].y, p)
+        return False
+
+    # ---------- تحكم بي إي إس: عرضية، رفعة فوق الحارس، بينية، واحد-اتنين، ضغط، تغيير لاعب ----------
+
+    def _own(self):
+        """الكورة مع فريقك؟ بيرجع اللاعب اللي شايلها، أو مفيش."""
+        b = self.ball
+        if b['owner'] is None or b['owner'].side != 0:
+            return None
+        return b['owner']
+
+    def do_cross(self, power=0.5, accurate=False):
+        """عرضية على منطقة الجزاء. الأدق بتحطها على زميل بعينه، والعادية فيها أخطاء."""
+        if self.phase != 'play' or not self._ready('cross', 0.5):
+            return None
+        src = self._own()
+        if src is None:
+            return None
+        power = max(0.0, min(1.0, power))
+        mates = [p for p in self.players[0] if p is not src and p.role != 'GK' and p.x > 2.0]
+        if not mates:
+            return self.do_pass(power)
+        mates.sort(key=lambda p: p.x * 0.6 - abs(p.y) * 0.4, reverse=True)
+        target = mates[0]
+        if accurate:
+            aim_x, aim_y = target.x + 1.0, target.y
+            speed = 24.0 + 12.0 * power
+        else:
+            aim_x = target.x + self.rng.uniform(-1.0, 3.0)
+            aim_y = target.y + self.rng.uniform(-1.0, 1.0) * (6.0 - 3.0 * power)
+            speed = (20.0 + 14.0 * power)
+        d = math.hypot(aim_x - src.x, aim_y - src.y) or 1.0
+        b = self.ball
+        b['owner'] = None
+        b['vx'] = (aim_x - src.x) / d * speed
+        b['vy'] = (aim_y - src.y) / d * speed
+        b['x'], b['y'] = src.x, src.y
+        self.stats['passes'][0] += 1
+        src.stat['passes'] += 1
+        self.pass_from = src
+        self.last_touch = src
+        self.kick_cool = 0.4
+        return target
+
+    def do_chip(self, power=0.5):
+        """رفعة فوق الحارس: تسديدة عالية من فوقه، والحارس مش بيلحقها بسهولة."""
+        if self.phase != 'play' or not self._ready('shoot', 0.5):
+            return None
+        src = self._own()
+        if src is None:
+            return None
+        power = max(0.0, min(1.0, power))
+        acc = (src.attr.get('shoot', 70) - 60) / 100.0 - (1.0 - max(0.0, src.energy)) * 0.25
+        spread = GOAL_HALF * max(0.30, 1.10 - acc)
+        goal_y = self.rng.uniform(-spread, spread)
+        dx, dy = HALF_X - src.x, goal_y - src.y
+        d = math.hypot(dx, dy) or 1.0
+        speed = 26.0 + 12.0 * power
+        b = self.ball
+        b['owner'] = None
+        b['vx'] = dx / d * speed
+        b['vy'] = dy / d * speed
+        b['x'], b['y'] = src.x, src.y
+        self.chip_t = self.clock + 1.4
+        self.stats['shots'][0] += 1
+        src.stat['shots'] += 1
+        self.last_touch = src
+        self.kick_cool = 0.35
+        return True
+
+    def do_through(self, power=0.5):
+        """بينية عالية: الكورة في المساحة قدام أسرع زميل طالع."""
+        if self.phase != 'play' or not self._ready('loft', 0.7):
+            return None
+        src = self._own()
+        if src is None:
+            return None
+        power = max(0.0, min(1.0, power))
+        mates = [p for p in self.players[0] if p is not src and p.role != 'GK']
+        if not mates:
+            return None
+        mates.sort(key=lambda p: p.x, reverse=True)
+        target = mates[0]
+        aim_x = min(HALF_X - 2.0, target.x + 8.0 + 8.0 * power)
+        aim_y = target.y
+        d = math.hypot(aim_x - src.x, aim_y - src.y) or 1.0
+        speed = 22.0 + 10.0 * power
+        b = self.ball
+        b['owner'] = None
+        b['vx'] = (aim_x - src.x) / d * speed
+        b['vy'] = (aim_y - src.y) / d * speed
+        b['x'], b['y'] = src.x, src.y
+        self.stats['passes'][0] += 1
+        src.stat['passes'] += 1
+        self.pass_from = src
+        self.last_touch = src
+        self.kick_cool = 0.4
+        return target
+
+    def do_one_two(self, power=0.5):
+        """واحد-اتنين: تمريرة قصيرة والكورة بترجع لك في المساحة اللي جريت فيها."""
+        if self.phase != 'play' or not self._ready('pass', 0.3):
+            return None
+        src = self._own()
+        if src is None:
+            return None
+        power = max(0.0, min(1.0, power))
+        mates = [p for p in self.players[0] if p is not src and p.role != 'GK']
+        if not mates:
+            return None
+        mates.sort(key=lambda p: math.hypot(p.x - src.x, p.y - src.y))
+        mate = mates[0]
+        d = math.hypot(mate.x - src.x, mate.y - src.y) or 1.0
+        speed = 14.0 + 8.0 * power
+        b = self.ball
+        b['owner'] = None
+        b['vx'] = (mate.x - src.x) / d * speed
+        b['vy'] = (mate.y - src.y) / d * speed
+        b['x'], b['y'] = src.x, src.y
+        self.stats['passes'][0] += 1
+        src.stat['passes'] += 1
+        self.pass_from = src
+        self.last_touch = src
+        self.kick_cool = 0.3
+        self.one_two = {'mate': mate, 'runner': src, 't': 0.35, 'give_up': self.clock + 2.5}
+        return mate
+
+    def _one_two_step(self, dt):
+        """الزميل بيرجّع الكورة للاعب اللي جري قدام."""
+        o = self.one_two
+        if not o:
+            return
+        o['t'] -= dt
+        if o['t'] > 0:
+            return
+        b = self.ball
+        if b['owner'] is not o['mate']:
+            if self.clock > o['give_up']:
+                self.one_two = None
+            return
+        mate, runner = o['mate'], o['runner']
+        aim_x = min(HALF_X - 2.0, runner.x + 7.0)
+        aim_y = runner.y
+        d = math.hypot(aim_x - mate.x, aim_y - mate.y) or 1.0
+        b['owner'] = None
+        b['vx'] = (aim_x - mate.x) / d * 19.0
+        b['vy'] = (aim_y - mate.y) / d * 19.0
+        b['x'], b['y'] = mate.x, mate.y
+        self.pass_from = mate
+        self.last_touch = mate
+        self.kick_cool = 0.2
+        self.one_two = None
+
+    def press(self, players_n=1, power=0.5):
+        """الضغط على حامل الكورة: انت لوحدك، أو انت ومعاك زميل. القوة من الضغط."""
+        if self.phase != 'play' or not self._ready('press', 0.35):
+            return False
+        power = max(0.0, min(1.0, power))
+        p = self.controlled_player()
+        b = self.ball
+        owner = b['owner']
+        if owner is None or owner.side != 1:
+            return False
+        helpers = [p]
+        if players_n >= 2:
+            others = [q for q in self.players[0] if q is not p and q.role != 'GK']
+            others.sort(key=lambda q: math.hypot(q.x - owner.x, q.y - owner.y))
+            if others:
+                helpers.append(others[0])
+        for h in helpers:
+            d = math.hypot(owner.x - h.x, owner.y - h.y) or 1.0
+            if d > 1.4:
+                step = min(d - 1.2, self.player_speed(h, sprint=True) * (0.18 + 0.26 * power))
+                h.x += (owner.x - h.x) / d * step
+                h.y += (owner.y - h.y) / d * step
+        d = math.hypot(owner.x - p.x, owner.y - p.y)
+        if d < 3.2:
+            chance = (0.40 + (p.attr.get('tackle', 70) - owner.attr.get('tackle', 70)) / 160.0
+                      + (p.energy - owner.energy) * 0.2)
+            chance += 0.16 * power
+            if players_n >= 2:
+                chance *= 1.45
+            if self.rng.random() < max(0.05, min(0.92, chance)):
+                b['owner'] = p
+                self.stats['tackles'][0] += 1
+                p.stat['tackles'] += 1
+                self.last_touch = p
+                self.kick_cool = 0.2
+                return True
+        return False
+
+    def switch_player(self):
+        """تغيير اللاعب اللي بتتحكم فيه: أقرب واحد للكورة، زي بي إي إس."""
+        if self.phase != 'play':
+            return None
+        b = self.ball
+        if b['owner'] is not None and b['owner'].side == 0:
+            return None
+        best, bd = None, 1e9
+        for p in self.players[0]:
+            if p.role == 'GK' or p.i == self.controlled:
+                continue
+            d = math.hypot(p.x - b['x'], p.y - b['y'])
+            if d < bd:
+                bd, best = d, p
+        if best is None:
+            return None
+        self.controlled = best.i
+        return best
+
+    def keeper_rush(self, power=0.5):
+        """الحارس بيطلع من مرماه ناحية الكورة. كل ما تمسك أطول، بيطلع أبعد."""
+        if self.phase != 'play':
+            return False
+        power = max(0.0, min(1.0, power))
+        gk = self.players[0][0]
+        b = self.ball
+        limit = -HALF_X + 6.0 + 16.0 * power
+        tx = max(-HALF_X + 3.0, min(limit, b['x']))
+        ty = max(-16.0, min(16.0, b['y']))
+        d = math.hypot(tx - gk.x, ty - gk.y)
+        if d > 0.6:
+            step = min(d, self.player_speed(gk, sprint=True) * 0.55)
+            gk.x += (tx - gk.x) / d * step
+            gk.y += (ty - gk.y) / d * step
+        if b['owner'] is None:
+            dd = math.hypot(b['x'] - gk.x, b['y'] - gk.y)
+            if dd < 2.6:
+                b['owner'] = gk
+                b['vx'] = b['vy'] = 0.0
+                self.last_touch = gk
+                self.stats['saves'][0] += 1
+                gk.stat['saves'] += 1
+                return True
         return False
 
     def _foul(self, side, x, y, offender):
@@ -479,6 +705,7 @@ class Match:
         # الذكاء البسيط: الفريقين بيتحركوا، والخصم بيلحق ويمرر ويشوط
         self._ai(0, dt)
         self._ai(1, dt)
+        self._one_two_step(dt)
         self._drain(dt)
         # الجول
         if abs(b['x']) > HALF_X - 0.2 and abs(b['y']) < GOAL_HALF:
@@ -570,6 +797,8 @@ class Match:
             if p.role == 'GK' and speed > 10.0:
                 keep = (p.attr.get('keep', 60) - 60) / 140.0
                 chance = (0.45 - min(0.30, (speed - 10.0) / 60.0) + keep) * RULES.get('keeper', 1.0)
+                if self.clock < self.chip_t:
+                    chance *= 0.30
                 if self.rng.random() < chance:
                     b['owner'] = p
                     b['vx'] = b['vy'] = 0.0

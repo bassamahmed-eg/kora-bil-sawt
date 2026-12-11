@@ -373,6 +373,18 @@ class Tones:
         if ch is not None:
             ch.set_volume(gl * vol, gr * vol)
 
+    def tick(self, power, pan=0.0, vol=0.5):
+        """تكة بتعلى مع قوة الضغط: انت بتشحن التسديدة قد إيه."""
+        if not self.ok:
+            return
+        power = max(0.0, min(1.0, power))
+        hz = min(880, max(300, int(300 + power * 580)))
+        best = min(self.BANDS, key=lambda b: abs(b[1] - hz))[1]
+        gl, gr = equal_power(pan)
+        ch = self.sounds[best].play()
+        if ch is not None:
+            ch.set_volume(gl * vol, gr * vol)
+
 
 # ---------- البيانات ----------
 
@@ -437,6 +449,10 @@ class Game:
         self.archive = EX.load(os.path.join(BASE, 'matches.json'), [])
         self.ach = EX.load(os.path.join(BASE, 'achievements.json'), {'got': {}})
         self.key_wait = False
+        self.charge = {}            # الأزرار اللي بتتشحن: الزرار -> وقت ما اتدوس
+        self.held_mods = set()      # أزرار التعديل المضغوطة: كيو وإف
+        self.combo_used = False     # كيو استخدمت في تركيبة، مش تغيير لاعب
+        self.charge_cool = 0.0
         self.build_keycodes()
         self.apply_rules()
         self.career = self.load_career()
@@ -1258,6 +1274,15 @@ class Game:
 
     SENTENCES = ['قصيرة', 'متوسطة', 'طويلة']
     RATES = ['بطيء', 'عادي', 'سريع']
+    COMM_RATES = ['بطيء جداً', 'بطيء', 'عادي', 'سريع', 'سريع جداً']
+
+    def comm_rate_label(self, v):
+        """اسم سرعة المعلق: القيمة من -٢ لـ ٢، ومفيش خروج عن الجدول."""
+        try:
+            i = 2 + int(v)
+        except Exception:
+            i = 2
+        return self.COMM_RATES[max(0, min(len(self.COMM_RATES) - 1, i))]
 
     # الأصوات اللي اللاعب بيسيبها بنفسه: الاسم الداخلي، والاسم اللي بيسمعه
     SFX_NAMES = [('kick', 'ضربة الكورة'), ('whistle', 'صافرة الحكم'),
@@ -1405,13 +1430,13 @@ class Game:
             ('captain', 'كابتن الفريق', self.captain_label()),
             ('gamepad', 'يد التحكم', 'شغالة' if self.settings.get('gamepad', True) else 'مقفولة'),
             ('frontback', 'أمام وخلف', 'شغال' if self.settings.get('frontback', True) else 'مقفول'),
-            ('comm_rate', 'سرعة المعلق', self.RATES[max(0, min(4, 1 + int(self.settings.get('comm_rate', 0))))]),
+            ('comm_rate', 'سرعة المعلق', self.comm_rate_label(self.settings.get('comm_rate', 0))),
             ('per_comp', 'إعدادات المسابقة الحالية', self.comp_settings_line()),
             ('audio_device', 'جهاز الصوت', self.audio_device_label()),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
             ('export', 'تصدير الإعدادات', 'إنتر: ملف تنقله لأي جهاز'),
             ('import', 'استيراد الإعدادات', 'إنتر: من الملف اللي جانبك'),
-            ('stop', 'إيقاف الكلام', 'دوس كيو في أي وقت'),
+            ('stop', 'إيقاف الكلام', 'دوس إم في أي وقت'),
             ('back', 'رجوع', 'إنتر أو إسكيب'),
         ]
 
@@ -1644,7 +1669,7 @@ class Game:
                     self.comm.set_rate(self.settings['comm_rate'])
                 except Exception as exc:
                     filelog('comm rate failed: %r' % (exc,))
-                self.say('سرعة المعلق: ' + self.RATES[max(0, min(4, 1 + self.settings['comm_rate']))])
+                self.say('سرعة المعلق: ' + self.comm_rate_label(self.settings['comm_rate']))
                 self.say_comm('الكورة في النص.')
             elif key == 'audio_device':
                 self.cycle_audio_device(step)
@@ -1839,7 +1864,7 @@ class Game:
                 self.stereo_test()
             elif key == 'stop':
                 self.spk.stop()
-                self.say('الوقوف ده مش محتاج تأكيد. أي كلام بيتكلم بيتقفل بكيو.')
+                self.say('الوقوف ده مش محتاج تأكيد. أي كلام بيتكلم بيتقفل بإم.')
             else:
                 self.change(1)
             return
@@ -1932,8 +1957,16 @@ class Game:
         if self.screen != 'match' or not self.match:
             return
         m = self.match
+        if self.charge:
+            self.charge_cool = getattr(self, 'charge_cool', 0.0) - dt
+            if self.charge_cool <= 0.0:
+                self.charge_cool = 0.10
+                now = time.time()
+                power = max(0.0, min(1.0, (now - min(c.get('t', now) for c in self.charge.values()))
+                                 / self.CHARGE_FULL))
+                self.tones.tick(power, 0.0, 0.5)
         if self.held != (0, 0):
-            m.move(self.held[0], self.held[1], dt)
+            m.move(self.held[0], self.held[1], dt, sprint=bool(getattr(m, 'sprint', False)))
             self.step_cool = getattr(self, 'step_cool', 0.0) - dt
             if self.step_cool <= 0.0 and ('step' in self.sfx.sounds or 'step' in self.sfx.families):
                 # خطوة كل قد إيه: أسرع لما يجري، وأهدى لما يبقى تعبان
@@ -2244,7 +2277,7 @@ class Game:
             dy = 1 if ay > 0.4 else (-1 if ay < -0.4 else 0)
             if dx or dy:
                 self.match.move(dx, dy, dt)
-            for btn, action in ((0, 'pass'), (1, 'shoot'), (2, 'tackle')):
+            for btn, action in ((0, 'pass'), (1, 'shoot'), (2, 'cross'), (3, 'switch')):
                 if self.pad.get_numbuttons() > btn and self.pad.get_button(btn):
                     if not getattr(self, 'pad_was', {}).get(btn):
                         self.key(action)
@@ -2852,7 +2885,7 @@ class Game:
         elif who == 'مع زميلك':
             hint = 'زميلك معاه الكورة. اتحرك لعمل مساحة، أو استنى التمرير'
         elif who == 'مع الخصم':
-            hint = 'الخصم معاه الكورة. اضغط ناحيته واعرقله بزرار ' + key_name(self.code_for('tackle'))
+            hint = 'الخصم معاه الكورة. اضغط ناحيته بزرار ' + key_name(self.code_for('cross')) + ' للعرقلة'
         else:
             hint = 'الكورة سايبة. اجري عليها'
         self.say('، '.join(parts) + '.')
@@ -3283,12 +3316,143 @@ class Game:
         return outcome
 
     def open_pause(self):
+        self.charge.clear()
+        self.held_mods.clear()
+        if self.match:
+            self.match.sprint = False
         self.tones.stop_ball()
         self.screen = 'pause'
         self.idx = 0
         self.announce_row()
 
     # -- الكيبورد --
+
+    CHARGE_ACTIONS = ('shoot', 'pass', 'cross', 'keeper')
+    CHARGE_FULL = 1.1          # ثانية واحدة = القوة الكاملة
+
+    def mod_combo(self, k):
+        """تركيبة مع كيو أو مع إف: بترجع اسم الحركة أو مفيش."""
+        mods = getattr(self, 'held_mods', set())
+        if 'switch' in mods:
+            return {'shoot': 'chip', 'keeper': 'through', 'cross': 'acc_cross',
+                    'pass': 'one_two'}.get(k)
+        return None
+
+    def key_down(self, k):
+        """زرار اتدوس. الأزرار اللي بتتشحن بتستنى لحد ما تسيبه."""
+        if self.screen == 'match' and self.match:
+            if k == 'sprint':
+                self.held_mods.add(k)
+                self.match.sprint = True
+                return
+            if k == 'switch':
+                self.held_mods.add(k)
+                return
+            if k in self.CHARGE_ACTIONS:
+                combo = self.mod_combo(k)
+                self.charge[k] = {'t': time.time(), 'combo': combo}
+                if combo:
+                    self.combo_used = True
+                return
+            if k in ('up', 'down', 'left', 'right'):
+                dx = 1 if k == 'right' else (-1 if k == 'left' else 0)
+                dy = 1 if k == 'down' else (-1 if k == 'up' else 0)
+                self.held = (dx, dy)
+                return
+        self.key(k)
+
+    def key_up(self, k):
+        """زرار اتساب: هنا بتنفّذ الحركة بقوتها."""
+        if self.screen == 'match' and self.match:
+            if k in ('up', 'down', 'left', 'right'):
+                if self.held != (0, 0):
+                    self.held = (0, 0)
+                return
+            if k == 'sprint':
+                self.held_mods.discard(k)
+                self.match.sprint = False
+                return
+            if k == 'switch':
+                self.held_mods.discard(k)
+                if not self.combo_used:
+                    self.do_switch()
+                self.combo_used = False
+                return
+            if k in self.charge:
+                c = self.charge.pop(k)
+                self.fire_action(k, c)
+                return
+        return
+
+    def charge_power(self, c):
+        held = max(0.0, time.time() - c.get('t', time.time()))
+        return max(0.12, min(1.0, held / self.CHARGE_FULL))
+
+    def fire_action(self, k, c):
+        """تنفيذ الحركة بقوة الضغط."""
+        m = self.match
+        if not m or self.screen != 'match':
+            return
+        power = self.charge_power(c)
+        combo = c.get('combo')
+        b = m.ball
+        own = b['owner'] is not None and b['owner'].side == 0
+        if k == 'shoot':
+            if not own:
+                if m.press(2, power):
+                    self.sfx.play('kick', 0.0, 0.5)
+                return
+            if combo == 'chip':
+                if m.do_chip(power):
+                    self.sfx.play('kick', 0.0, 0.9)
+                return
+            if m.do_shoot(power=power):
+                self.sfx.play('kick', 0.0, 0.45 + 0.5 * power)
+            return
+        if k == 'pass':
+            if not own:
+                if m.press(1, power):
+                    self.sfx.play('kick', 0.0, 0.5)
+                return
+            if combo == 'one_two':
+                if m.do_one_two(power):
+                    self.sfx.play('kick', 0.0, 0.6)
+                return
+            t = m.do_pass(power)
+            if t == 'offside':
+                self.say('تسلل.')
+                self.sfx.play('offside', 0.0, 0.8)
+            elif t:
+                self.sfx.play('kick', 0.0, 0.35 + 0.45 * power)
+            return
+        if k == 'cross':
+            if not own:
+                if m.do_tackle(power):
+                    self.sfx.play('kick', 0.0, 0.55)
+                return
+            if combo == 'acc_cross':
+                if m.do_cross(power, accurate=True):
+                    self.sfx.play('kick', 0.0, 0.8)
+                return
+            if m.do_cross(power):
+                self.sfx.play('kick', 0.0, 0.6 + 0.3 * power)
+            return
+        if k == 'keeper':
+            if own:
+                return
+            if m.keeper_rush(power):
+                self.sfx.play('kick', 0.0, 0.45)
+            return
+
+    def do_switch(self):
+        """كيو لوحدها: بتغيّر اللاعب اللي بتتحكم فيه."""
+        m = self.match
+        if not m:
+            return
+        p = m.switch_player()
+        if p is None:
+            return
+        self.tones.ping(max(-1.0, min(1.0, p.y / 34.0)), 0.7)
 
     def key(self, k):
         if k == 'update':
@@ -3374,9 +3538,9 @@ class Game:
             elif k in ('space', 'pass'):
                 m.do_pass()
                 self.sfx.play('kick', 0.0, 0.7)
-            elif k == 'throw':
-                if m.do_throw():
-                    self.sfx.play('kick', 0.0, 0.6)
+            elif k == 'keeper':
+                if m.keeper_rush(0.5):
+                    self.sfx.play('kick', 0.0, 0.45)
             elif k == 'shoot':
                 if m.do_shoot():
                     self.sfx.play('kick', 0.0, 0.85)
@@ -3384,14 +3548,16 @@ class Game:
                 if m.do_dribble():
                     self.sfx.play('kick', 0.0, 0.5)
                     self.say('مراوغة.')
-            elif k == 'loft':
-                if m.do_loft():
-                    self.sfx.play('kick', 0.0, 0.9)
+            elif k == 'cross':
+                if m.do_cross(0.5):
+                    self.sfx.play('kick', 0.0, 0.75)
+            elif k == 'switch':
+                self.do_switch()
             elif k == 'shoot_high':
                 if m.do_shoot(high=True):
                     self.sfx.play('kick', 0.0, 1.0)
             elif k == 'tackle':
-                if m.do_tackle():
+                if m.do_tackle(0.5):
                     self.sfx.play('kick', 0.0, 0.6)
             elif k == 'help':
                 self.say_help()
@@ -3480,12 +3646,25 @@ HELP_TOPICS = [
     ]),
     ('الحركة والكورة', [
         'الأسهم بتحرك لاعبك في أربع اتجاهات، والكورة بتتلزق في رجلك.',
-        'الأزرار الافتراضية: إكس تمرير، إيه تسديدة خفيفة، إس مراوغة، إي رفعة، دبليو رمية، سي عرقلة. كلها تتغير من الإعدادات.',
+        'الأزرار الافتراضية: إكس تمرير، دي عرضية، إيه تسديدة، إي جري أسرع، وكيو بتغيّر اللاعب. وكلها بتتشحن بالضغط. التفاصيل في «التحكم زي بي إي إس».',
         'نغمة الكورة بتعلى لما تقرب وبتتغير مع مكانها يمين وشمال.',
         'زرار «مكان الكورة» بيقول مكانها ومين شايلها من غير أي كلام زيادة.',
         'زرار «مكاني أنا» بيقول انت فين وبعدك عن مرمى الخصم.',
         'زرار «ساعدني» بيقول مكانك ومكان الكورة وإيه اللي المفروض تعمله دلوقتي.',
         'لما الكورة تبعد عنك بمسافة كبيرة اللعبة بتنبهك بنغمة قصيرة وجملة قصيرة.',
+    ]),
+    ('التحكم زي بي إي إس', [
+        'كل زرار في اللعب فيه قوة: كل ما تمسكه أطول، الحركة تطلع أقوى. الضغطة السريعة خفيفة، والضغطة الطويلة قوية.',
+        'وانت شايل الكورة: إكس تمرير، دي عرضية، إيه تسديدة والقوة من طول الضغط، إي جري أسرع.',
+        'كيو + إيه: رفعة من فوق الحارس.',
+        'كيو + دبليو: بينية عالية في المساحة قدام الزميل.',
+        'كيو + دي: عرضية أدق على زميل بعينه.',
+        'كيو + إكس: واحد-اتنين، الكورة بترجع لك في المساحة اللي جريت فيها.',
+        'من غير كورة: إكس ضغط بلاعب واحد، إيه ضغط بلاعبين، دي عرقلة، إي جري أسرع، ودبليو الحارس بيطلع من مرماه.',
+        'يعني إكس وإيه ودي بيعملوا حاجة وانت شايل الكورة، وحاجة تانية وانت مش شايلها.',
+        'كيو لوحدها: تغيّر اللاعب اللي بتتحكم فيه لأقرب واحد للكورة.',
+        'وانت بتشحن التسديدة بتسمع تكة بتعلى مع القوة، فلما تبقى عالية يبقى الضربة قوية.',
+        'إس مراوغة زي ما هي، وكل الأزرار دي تتغير من «الأزرار» في الإعدادات.',
     ]),
     ('الكلام والتعليق', [
         'القوايم والشاشات بتتكلم لوحدها بصوت قارئ الشاشة.',
@@ -3618,15 +3797,18 @@ HELP_TOPICS = [
 
 # الأزرار اللي اللاعب يقدر يغيّرها. الأسهم ثابتة للحركة دايماً.
 DEFAULT_KEYS = [
-    ('pass', 'K_x'), ('shoot', 'K_a'), ('dribble', 'K_s'), ('loft', 'K_e'), ('throw', 'K_w'),
-    ('tackle', 'K_c'),
-    ('stop', 'K_q'), ('info', 'K_i'), ('help', 'K_h'),
+    ('pass', 'K_x'), ('cross', 'K_d'), ('shoot', 'K_a'), ('sprint', 'K_e'),
+    ('dribble', 'K_s'), ('keeper', 'K_w'),
+    ('switch', 'K_q'),
+    ('stop', 'K_m'), ('info', 'K_i'), ('help', 'K_h'),
     ('verbosity', 'K_v'), ('ballpos', 'K_b'), ('plan', 'K_p'),
     ('sub', 'K_u'), ('update', 'K_F9'), ('pos', 'K_n'), ('readkeys', 'K_k'), ('replay', 'K_r'),
 ]
 KEY_LABELS = {
-    'pass': 'تمرير', 'shoot': 'تسديدة خفيفة', 'dribble': 'مراوغة', 'loft': 'رفعة',
-    'throw': 'رمية', 'shoot_high': 'تسديدة عالية', 'tackle': 'عرقلة',
+    'pass': 'تمرير', 'cross': 'عرضية', 'shoot': 'تسديدة', 'sprint': 'جري أسرع',
+    'dribble': 'مراوغة', 'loft': 'رفعة',
+    'keeper': 'خروج الحارس', 'shoot_high': 'تسديدة عالية', 'tackle': 'عرقلة',
+    'switch': 'تغيير اللاعب', 'press': 'ضغط',
     'stop': 'إيقاف الكلام', 'info': 'الإحصائيات', 'help': 'ساعدني',
     'verbosity': 'مقدار الكلام', 'ballpos': 'مكان الكورة',
     'plan': 'تغيير الخطة', 'sub': 'تبديل سريع', 'update': 'البحث عن تحديثات',
@@ -3730,8 +3912,157 @@ def selftest():
     out['default_keys'] = {a: key_name(g.code_for(a)) for a, _ in DEFAULT_KEYS[:6]}
     g.start_match(); g.screen = 'match'
     out['dribble_ok'] = bool(g.match.do_dribble())
-    g.match.act_cool['loft'] = 0.0
-    out['loft_ok'] = bool(g.match.do_loft())
+    # الضغط المستمر: نفس التسديدة بقوة مختلفة = سرعة كورة مختلفة
+    import math as _m
+    def _shot_speed(pw):
+        m2 = g.match
+        for _ in range(200):
+            m2.step(1 / 60.0)
+        m2.phase = 'play'
+        m2.ball['owner'] = m2.players[0][9]
+        m2.players[0][9].x, m2.players[0][9].y = 20.0, 0.0
+        m2.ball['x'], m2.ball['y'] = 20.0, 0.0
+        m2.act_cool['shoot'] = 0.0
+        m2.do_shoot(power=pw)
+        return round(_m.hypot(m2.ball['vx'], m2.ball['vy']), 2)
+    soft = _shot_speed(0.1)
+    hard = _shot_speed(1.0)
+    out['shoot_soft_speed'] = soft
+    out['shoot_hard_speed'] = hard
+    out['pressure_changes_shot'] = bool(soft and hard and hard > soft + 5.0)
+    # كل حركة جديدة لازم تغيّر حاجة في المحاكاة
+    m3 = g.match
+    for _ in range(200):
+        m3.step(1 / 60.0)
+    m3.phase = 'play'
+    m3.ball['owner'] = m3.players[0][7]
+    m3.ball['x'], m3.ball['y'] = m3.players[0][7].x, m3.players[0][7].y
+    m3.act_cool['cross'] = 0.0
+    out['cross_ok'] = bool(m3.do_cross(0.6))
+    m3.act_cool['shoot'] = 0.0
+    m3.ball['owner'] = m3.players[0][7]
+    out['chip_ok'] = bool(m3.do_chip(0.5))
+    out['chip_sets_flag'] = bool(m3.chip_t > m3.clock)
+    m3.act_cool['loft'] = 0.0
+    m3.ball['owner'] = m3.players[0][7]
+    out['through_ok'] = bool(m3.do_through(0.7))
+    m3.act_cool['pass'] = 0.0
+    m3.ball['owner'] = m3.players[0][7]
+    out['one_two_ok'] = bool(m3.do_one_two(0.4))
+    out['one_two_armed'] = bool(m3.one_two)
+    before_ctrl = m3.controlled
+    m3.ball['owner'] = m3.players[1][8]
+    m3.ball['x'], m3.ball['y'] = m3.players[1][8].x, m3.players[1][8].y
+    sw = m3.switch_player()
+    out['switch_ok'] = bool(sw is not None and m3.controlled != before_ctrl)
+    pressed = 0
+    for _try in range(12):
+        m3.act_cool['press'] = 0.0
+        m3.controlled = 9
+        m3.players[0][9].x = m3.players[1][8].x + 1.0
+        m3.players[0][9].y = m3.players[1][8].y
+        m3.ball['owner'] = m3.players[1][8]
+        if m3.press(2):
+            pressed += 1
+    out['press_two_ok'] = bool(pressed > 0)
+    out['press_successes_of_12'] = pressed
+    # السرعة: الجري بيسرّع اللاعب فعلاً
+    pl = m3.players[0][9]
+    pl.energy = 1.0
+    walk = m3.player_speed(pl)
+    run = m3.player_speed(pl, sprint=True)
+    out['sprint_speed'] = round(run - walk, 2)
+    out['sprint_faster'] = bool(run > walk + 1.0)
+    # من غير الزرار: الضغط والتسييب هو اللي بينفّذ، والقوة من طول الضغط
+    g.match = None
+    g.start_match()
+    g.screen = 'match'
+    m4 = g.match
+    m4.phase = 'play'
+    m4.ball['owner'] = m4.players[0][9]
+    m4.players[0][9].x, m4.players[0][9].y = 18.0, 0.0
+    m4.ball['x'], m4.ball['y'] = 18.0, 0.0
+    m4.act_cool['shoot'] = 0.0
+    g.key_down('shoot')
+    tap = dict(g.charge.get('shoot') or {})
+    tap['t'] = tap.get('t', 0.0) - 0.02
+    g.charge['shoot'] = tap
+    g.key_up('shoot')
+    out['charge_tap_fires'] = bool(m4.ball['owner'] is None)
+    out['charge_cleared'] = bool(not g.charge)
+    # كيو + إيه = رفعة فوق الحارس، وكيو مش بتغيّر اللاعب
+    m4.ball['owner'] = m4.players[0][9]
+    m4.players[0][9].x, m4.players[0][9].y = 18.0, 0.0
+    m4.ball['x'], m4.ball['y'] = 18.0, 0.0
+    m4.act_cool['shoot'] = 0.0
+    ctrl_before = m4.controlled
+    g.key_down('switch')
+    g.key_down('shoot')
+    g.charge['shoot']['t'] -= 0.8
+    g.key_up('shoot')
+    out['combo_chip'] = bool(m4.chip_t > m4.clock)
+    g.key_up('switch')
+    out['combo_keeps_player'] = bool(m4.controlled == ctrl_before)
+    # كيو لوحدها بتغيّر اللاعب
+    m4.ball['owner'] = m4.players[1][7]
+    m4.ball['x'], m4.ball['y'] = m4.players[1][7].x, m4.players[1][7].y
+    ctrl_before = m4.controlled
+    g.key_down('switch')
+    g.key_up('switch')
+    out['q_alone_switches'] = bool(m4.controlled != ctrl_before)
+    # دبليو من غير كورة = الحارس بيطلع من مرماه
+    m4.ball['owner'] = m4.players[1][7]
+    m4.ball['x'], m4.ball['y'] = -40.0, 4.0
+    gk = m4.players[0][0]
+    gk.x, gk.y = -sim.HALF_X + 1.0, 0.0
+    gk_x0 = gk.x
+    g.key_down('keeper')
+    g.charge['keeper']['t'] -= 0.9
+    g.key_up('keeper')
+    out['keeper_out_by'] = round(gk.x - gk_x0, 2)
+    out['keeper_rush_works'] = bool(gk.x > gk_x0 + 2.0)
+    # إكس من غير كورة = ضغط بلاعب واحد، ودي من غير كورة = عرقلة
+    m4.ball['owner'] = m4.players[1][7]
+    m4.ball['x'], m4.ball['y'] = m4.players[1][7].x, m4.players[1][7].y
+    m4.controlled = 9
+    m4.players[0][9].x = m4.players[1][7].x + 1.0
+    m4.players[0][9].y = m4.players[1][7].y
+    m4.act_cool['press'] = 0.0
+    g.key_down('pass')
+    g.charge['pass']['t'] -= 0.9
+    g.key_up('pass')
+    out['x_without_ball_presses'] = bool(m4.ball['owner'].side == 0 or m4.act_cool['press'] > 0)
+    m4.ball['owner'] = m4.players[1][7]
+    m4.players[0][9].x = m4.players[1][7].x + 1.0
+    m4.players[0][9].y = m4.players[1][7].y
+    m4.act_cool['tackle'] = 0.0
+    g.key_down('cross')
+    g.charge['cross']['t'] -= 0.9
+    g.key_up('cross')
+    out['d_without_ball_tackles'] = bool(m4.act_cool['tackle'] > 0 or m4.ball['owner'].side == 0)
+    # الجري: الزرار بيسرّع الحركة فعلاً في التحديث
+    m4.controlled = 9
+    m4.ball['owner'] = m4.players[0][9]
+    m4.players[0][9].x, m4.players[0][9].y = 0.0, 0.0
+    m4.players[0][9].energy = 1.0
+    m4.sprint = False
+    x0 = m4.players[0][9].x
+    g.held = (1, 0)
+    g.update(1 / 60.0)
+    walk_d = m4.players[0][9].x - x0
+    m4.players[0][9].x = 0.0
+    m4.players[0][9].energy = 1.0
+    m4.sprint = True
+    g.held = (1, 0)
+    g.update(1 / 60.0)
+    run_d = m4.players[0][9].x - 0.0
+    g.held = (0, 0)
+    out['walk_step'] = round(walk_d, 3)
+    out['run_step'] = round(run_d, 3)
+    out['sprint_in_match'] = bool(run_d > walk_d * 1.2)
+    m4.sprint = False
+    g.match = None
+    g.go('menu')
     g.match = None; g.go('menu')
     out['step_in_sounds'] = ('step' in g.sfx.sounds) or ('step' in g.sfx.families)
     plays = []
@@ -4288,11 +4619,11 @@ def main():
                     continue
                 k = g.action_for(ev.key)
                 if k:
-                    g.key(k)
+                    g.key_down(k)
             elif ev.type == pygame.KEYUP:
                 k = g.action_for(ev.key)
-                if k in ('up', 'down', 'left', 'right') and getattr(g, 'held', (0, 0)) != (0, 0):
-                    g.held = (0, 0)
+                if k:
+                    g.key_up(k)
         g.update(dt)
         g.tick_update()
         g.tick_update_check()
