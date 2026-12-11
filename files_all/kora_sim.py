@@ -396,7 +396,7 @@ class Match:
                 near_opp = dd
         if near_opp < 6.0:
             err *= 1.0 + 0.9 * (6.0 - near_opp) / 6.0
-        self._comm('pass', who=src.name, to=target.name,
+        self._comm('pass', who=src.name, to=target.name, side=src.side,
                    long=(d > 25.0), bad=(err > 0.9), zone=self._zone_key(src.x))
         aim_x = target.x + self.rng.uniform(-err, err)
         aim_y = target.y + self.rng.uniform(-err, err)
@@ -438,7 +438,7 @@ class Match:
         acc = (src.attr.get('shoot', 70) - 60) / 100.0 - (1.0 - max(0.0, src.energy)) * 0.25
         acc -= max(0.0, power - 0.6) * 0.35
         spread = GOAL_HALF * max(0.35, 1.25 - acc)
-        self._comm('shot', who=src.name, zone=self._zone_key(src.x))
+        self._comm('shot', who=src.name, side=src.side, zone=self._zone_key(src.x))
         goal_y = self.rng.uniform(-spread, spread)
         dx = self.opp_goal_x - src.x
         dy = goal_y - src.y
@@ -1112,7 +1112,7 @@ class Match:
                 p.y += dyg / dg * fx['dribble'] * dt
                 goal_dist = abs(self.my_goal_x - p.x)
                 if goal_dist < AI_SHOOT_RANGE and self.rng.random() < fx['shoot'] * dt:
-                    self._comm('shot', who=p.name, zone='att')
+                    self._comm('shot', who=p.name, side=1, zone='att')
                     gy = self.rng.uniform(-GOAL_HALF, GOAL_HALF)
                     dx = self.my_goal_x - p.x
                     dy = gy - p.y
@@ -1127,7 +1127,7 @@ class Match:
                     mates = [q for q in self.players[1] if q is not p]
                     t = mates[self.rng.randrange(len(mates))]
                     d = math.hypot(t.x - p.x, t.y - p.y) or 1
-                    self._comm('pass', who=p.name, to=t.name,
+                    self._comm('pass', who=p.name, to=t.name, side=p.side,
                                long=(d > 25.0), zone=self._zone_key(p.x))
                     b['owner'] = None
                     b['vx'] = (t.x - p.x) / d * 20.0

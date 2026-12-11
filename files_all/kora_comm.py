@@ -20,7 +20,7 @@ PRIORITY = {
     'tackle': 40,
     'long': 35,
     'pass': 20,
-    'build': 15,
+    'build': 30,
 }
 
 # كثافة التعليق: أقصى حد بين الجُمل، وأقل نوع بيتقال
@@ -43,6 +43,8 @@ class Commentator:
         self.last_at = -99.0
         self.said = 0
         self.last_text = ''
+        self.streak_side = None
+        self.streak = 0
 
     def gap(self):
         return DENSITY.get(self.density, DENSITY[1])[1]
@@ -58,6 +60,19 @@ class Commentator:
         pri = PRIORITY.get(kind, 0)
         if pri < self.floor():
             return
+        # بناء هجمة: ٣ تمريرات ورا بعض لنفس الفريق
+        if kind == 'pass' and ev.get('side') is not None and not ev.get('bad'):
+            if ev.get('side') == self.streak_side:
+                self.streak += 1
+            else:
+                self.streak_side = ev.get('side')
+                self.streak = 1
+            if self.streak == 3:
+                team = ev.get('team') or ('فريقك' if ev.get('side') == 0 else 'الخصم')
+                self.queue.append((PRIORITY['build'], now,
+                                   self.rng.choice([
+                                       'بناء هجمة منظمة من %s.' % team,
+                                       '%s بيفضل يمرر ويلعب في المساحات.' % team])))
         text = self.phrase(ev)
         if not text:
             return
@@ -124,6 +139,8 @@ class Commentator:
             return self.rng.choice([
                 '%s بيقطع الكورة.' % who,
                 'تدخل من %s والكورة بتتغير.' % who])
+        if k == 'build':
+            return None
         if k == 'tension':
             return self.rng.choice([
                 'ارفع! انت قريب من المرمى.',
