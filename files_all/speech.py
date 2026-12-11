@@ -700,6 +700,63 @@ class Commentator:
 
     # ---------- التعليق عن طريق مكسر اللعبة ----------
 
+    def _co_init(self):
+        """COM لازم يتهيّأ في كل خيط بيستخدم comtypes، وإلا SAPI بيفشل في الخلفية."""
+        try:
+            import comtypes
+            comtypes.CoInitialize()
+            return True
+        except Exception as exc:
+            log('coinitialize failed %r' % (exc,))
+            return False
+
+    def render_to_wav_ps(self, text, path):
+        """تسجيل الجملة بصوت ويندوز عن طريق PowerShell (System.Speech).
+
+        بديل لـcomtypes: لو COM مش راضي يشتغل على جهاز، ده المسار التاني
+        اللي بيطلّع نفس صوت ويندوز في ملف WAV.
+        """
+        if not sys.platform.startswith('win'):
+            return None
+        txt = path + '.txt'
+        try:
+            with open(txt, 'w', encoding='utf-8') as fh:
+                fh.write(str(text))
+        except Exception as exc:
+            log('ps render: cannot write text %r' % (exc,))
+            return None
+        ps = ("Add-Type -AssemblyName System.Speech; "
+              "$t = Get-Content -Raw -Encoding UTF8 '%s'; "
+              "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+              "try { $s.Rate = %d } catch {}; "
+              "$s.SetOutputToWaveFile('%s'); $s.Speak($t); $s.Dispose()"
+              % (txt.replace("'", "''"), int(max(-10, min(10, getattr(self, 'rate', 0) * 2))),
+                 path.replace("'", "''")))
+        try:
+            r = subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command', ps],
+                               capture_output=True, timeout=25)
+        except Exception as exc:
+            log('ps render failed %r' % (exc,))
+            return None
+        finally:
+            try:
+                os.remove(txt)
+            except Exception:
+                pass
+        if r.returncode != 0 or not os.path.exists(path):
+            log('ps render rc=%s err=%s' % (r.returncode, (r.stderr or b'')[:200]))
+            return None
+        try:
+            info = _measure_wav(path)
+        except Exception:
+            info = {}
+        if not info or info.get('peak', 0) < 300 or info.get('seconds', 0) < 0.15:
+            log('ps render: file looks silent %r' % (info,))
+            return None
+        self.last_render = info
+        self.last_backend = 'powershell'
+        return path
+
     def render_to_wav(self, text, path=None):
         """بيسجّل الجملة بصوت ويندوز في ملف WAV ويرجّع مساره.
 
@@ -721,6 +778,7 @@ class Commentator:
         except Exception:
             pass
         stream = None
+        self._co_init()
         try:
             voice = comtypes.client.CreateObject('SAPI.SpVoice')
             stream = comtypes.client.CreateObject('SAPI.SpFileStream')
@@ -745,8 +803,9 @@ class Commentator:
                 pass
             stream = None
         except Exception as exc:
-            log('comm render failed %r' % (exc,))
-            return None
+            log('comm render failed %r (trying powershell)' % (exc,))
+            self.last_error = repr(exc)
+            return self.render_to_wav_ps(text, path)
         finally:
             try:
                 if stream is not None:
@@ -758,9 +817,11 @@ class Commentator:
         except Exception:
             info = {}
         if info and (info.get('peak', 0) < 300 or info.get('seconds', 0) < 0.15):
-            log('comm render: file looks silent %r' % (info,))
-            return None
+            log('comm render: file looks silent %r (trying powershell)' % (info,))
+            self.last_error = 'silent file %r' % (info,)
+            return self.render_to_wav_ps(text, path)
         self.last_render = info
+        self.last_backend = 'comtypes'
         return path
 
     def _pick_voice_on(self, voice):
@@ -790,7 +851,7 @@ class Commentator:
         والمستوى بيقولوا إنه كلام مش سكوت.
         """
         out = {'ok': False, 'backend': self.describe(), 'voice': '', 'seconds': 0.0,
-               'peak': 0, 'rms': 0.0, 'path': '', 'error': ''}
+               'peak': 0, 'rms': 0.0, 'path': '', 'error': '', 'render_backend': ''}
         if not sys.platform.startswith('win'):
             out['error'] = 'not windows'
             return out
@@ -798,6 +859,15 @@ class Commentator:
             import comtypes.client
         except Exception as exc:
             out['error'] = 'comtypes: %r' % (exc,)
+            # من غير comtypes: باورشل ممكن يطلّع الصوت برضه
+            p2 = os.path.join(os.environ.get('TEMP', '.'), 'kora-comm-check.wav')
+            got = self.render_to_wav_ps(text, p2)
+            if got:
+                out.update(_measure_wav(got))
+                out['path'] = got
+                out['render_backend'] = 'powershell'
+                out['ok'] = bool(out['seconds'] >= 0.4 and out['peak'] > 400)
+                out['error'] = ''
             return out
         path = os.path.join(os.environ.get('TEMP', '.'), 'kora-comm-check.wav')
         try:
@@ -847,6 +917,17 @@ class Commentator:
             out['error'] = 'measure: %r' % (exc,)
             return out
         out['ok'] = bool(out['seconds'] >= 0.4 and out['peak'] > 400)
+        out['render_backend'] = 'comtypes'
+        if not out['ok']:
+            # الملف طلع ساكت: بنجرب باورشل قبل ما نقول إن الصوت مش شغال
+            p2 = os.path.join(os.environ.get('TEMP', '.'), 'kora-comm-check-ps.wav')
+            got = self.render_to_wav_ps(text, p2)
+            if got:
+                out.update(_measure_wav(got))
+                out['path'] = got
+                out['render_backend'] = 'powershell'
+                out['ok'] = bool(out['seconds'] >= 0.4 and out['peak'] > 400)
+                out['error'] = ''
         return out
 
 

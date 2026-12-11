@@ -3418,8 +3418,12 @@ class Game:
                 self.comm.say(line)
                 self.say('التسجيل فشل، فبجرب الكلام المباشر.')
         else:
+            err = str(res.get('error') or '')[:80]
             self.say('صوت المعلق مش بيطلّع صوت على الجهاز ده.')
-            self.say('التعليق هيشتغل بصوت قارئ الشاشة، والقياس مسجل في ملف التقرير.')
+            if err:
+                self.say('السبب: ' + err + '.')
+            self.say('بنجرب تسجيل صوت ويندوز عن طريق PowerShell كبديل.')
+            self.say('لو ده كمان فشل، التعليق هيشتغل بصوت قارئ الشاشة، والتفاصيل في start-log.txt.')
         self.say('و ده صوت قارئ الشاشة، منفصل عن المعلق.')
 
     def set_comm_voice(self, step):
