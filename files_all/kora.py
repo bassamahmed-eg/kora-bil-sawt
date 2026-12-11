@@ -11,6 +11,7 @@ import math
 import time
 import random
 import zlib
+import io
 import threading
 import platform
 import traceback
@@ -2072,16 +2073,50 @@ class Game:
 
     # أصوات جمهور حقيقية مسجّلة، وكل فريق بياخد واحدة ثابتة من اسمه
     FAN_CHANTS = ('crowd_cheer_1', 'crowd_roar_2', 'crowd_roar_3', 'crowd_3',
-                  'crowd_roar_5', 'crowd_cheer', 'crowd_5', 'crowd_roar_6')
+                  'crowd_roar_5', 'crowd_cheer', 'crowd_5', 'crowd_roar_6',
+                  'fan_1', 'fan_2', 'fan_3', 'fan_4', 'fan_5', 'fan_6', 'fan_7', 'fan_8')
     FAN_OOOH = ('crowd_groan_2', 'crowd_groan_4', 'crowd_groan_6', 'crowd_4')
+    # صوت الفرحة بتاع كل فريق (لحظة الجون) من تسجيلات حقيقية تانية
+    FAN_GOALS = ('crowd_roar', 'crowd_roar_2', 'crowd_roar_3', 'crowd_roar_4',
+                 'crowd_roar_5', 'crowd_roar_6', 'crowd_cheer_1', 'crowd_2',
+                 'crowd_3', 'crowd_5', 'fan_1', 'fan_2', 'fan_3', 'fan_4',
+                 'fan_5', 'fan_6', 'fan_7', 'fan_8')
+
+    def fans_pair(self, m, side):
+        """لكل نادي زوج تسجيلات ثابت: صوت تشجيع + صوت فرحة، وكل نادي ليه زوج مختلف."""
+        name = (m.names[side] if side < len(getattr(m, 'names', [])) else '') or ''
+        have = getattr(self.sfx, 'sounds', {})
+        ch = [x for x in self.FAN_CHANTS if x in have] or ['crowd_2']
+        go = [x for x in self.FAN_GOALS if x in have] or ['crowd_2']
+        # ترتيب ثابت لكل الأندية المعروفة: كل نادي بياخد زوج مختلف عن التاني
+        idx = getattr(self, '_fan_index', None)
+        if idx is None:
+            names = set()
+            try:
+                with io.open(os.path.join(DATA, 'squads.json'), encoding='utf-8') as f:
+                    sq = json.load(f)
+                for lg in sq.get('leagues', {}).values():
+                    for t in lg.get('teams', []):
+                        names.add(t.get('name', ''))
+            except Exception:
+                pass
+            idx = self._fan_index = {nm: i for i, nm in enumerate(sorted(n for n in names if n))}
+        if name in idx:
+            n = idx[name] % (len(ch) * len(go))
+        else:
+            n = zlib.crc32(name.encode('utf-8')) % (len(ch) * len(go))
+        return ch[n % len(ch)], go[(n // len(ch)) % len(go)]
 
     def fans_sound(self, m, side, kind='chant'):
         name = (m.names[side] if side < len(getattr(m, 'names', [])) else '') or ''
-        fam = self.FAN_CHANTS if kind == 'chant' else self.FAN_OOOH
+        if kind in ('chant', 'goal'):
+            chant, goal = self.fans_pair(m, side)
+            return chant if kind == 'chant' else goal
+        fam = self.FAN_OOOH
         have = [x for x in fam if x in getattr(self.sfx, 'sounds', {})]
         if not have:
             have = ['crowd_2'] if 'crowd_2' in getattr(self.sfx, 'sounds', {}) else ['crowd_1']
-        return have[zlib.crc32(name.encode('utf-8')) % len(have)]
+        return have[zlib.crc32((name + '#oooh').encode('utf-8')) % len(have)]
 
     def _fans_side_pan(self, side):
         # جمهور فريقك ناحية المرمى اللي بتهجم عليه
@@ -2106,7 +2141,7 @@ class Game:
         if list(m.score) != st['scores']:
             for side in (0, 1):
                 if m.score[side] > st['scores'][side]:
-                    snd = self.fans_sound(m, side)
+                    snd = self.fans_sound(m, side, 'goal')
                     self.sfx.play(snd, self._fans_side_pan(side), 0.55 * crowd)
                     st['events'].append(('goal', side, snd))
             st['scores'] = list(m.score)
@@ -6701,7 +6736,9 @@ def selftest():
         out['fans_kickoff'] = [e for e in ev if e[0] == 'kickoff']
         out['fans_kickoff_both'] = len([e for e in ev if e[0] == 'kickoff']) >= 2
         out['fans_two_teams'] = [g.fans_sound(m, 0), g.fans_sound(m, 1)]
-        out['fans_distinct'] = out['fans_two_teams'][0] != out['fans_two_teams'][1]
+        out['fans_pairs'] = [list(g.fans_pair(m, 0)), list(g.fans_pair(m, 1))]
+        out['fans_distinct'] = out['fans_pairs'][0] != out['fans_pairs'][1]
+        out['fans_goal_voice'] = g.fans_sound(m, 0, 'goal') == g.fans_pair(m, 0)[1]
         out['fans_stable'] = g.fans_sound(m, 0) == g.fans_sound(m, 0)
         att = 1.0 if m.my_goal_x < 0 else -1.0
         me = m.controlled_player()

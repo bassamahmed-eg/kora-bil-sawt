@@ -250,3 +250,11 @@ post_1.wav - "Metal Clang sound" by 3165091, freesound.org, CC0 - https://cdn.fr
 post_2.wav - "Wood knock" by 6436863, freesound.org, CC0 - https://cdn.freesound.org/previews/405/405549_6436863-hq.mp3
 save_1.wav - "Glove Catch 1 FF014" by 2320755, freesound.org, CC0 - https://cdn.freesound.org/previews/164/164499_2320755-hq.mp3
 save_2.wav - "Glove Catch 8 FF007" by 2320755, freesound.org, CC0 - https://cdn.freesound.org/previews/164/164532_2320755-hq.mp3
+fan_1.wav - "Medium crowd cheering 02" by 3372256, freesound.org, CC0 - https://cdn.freesound.org/previews/400/400586_3372256-hq.mp3
+fan_2.wav - "Short Crowd Cheer 2" by 71257, freesound.org, CC0 - https://cdn.freesound.org/previews/182/182572_71257-hq.mp3
+fan_3.wav - "Crowd Cheering and Applause" by 1772601, freesound.org, CC0 - https://cdn.freesound.org/previews/360/360620_1772601-hq.mp3
+fan_4.wav - "BerlinGameScene Crowd Cheer 2" by 5052946, freesound.org, CC0 - https://cdn.freesound.org/previews/267/267248_5052946-hq.mp3
+fan_5.wav - "BerlinGameScene Crowd Cheer 4" by 5052946, freesound.org, CC0 - https://cdn.freesound.org/previews/267/267246_5052946-hq.mp3
+fan_6.wav - "Crowd Cheering Yahoo" by 2247456, freesound.org, CC0 - https://cdn.freesound.org/previews/511/511788_2247456-hq.mp3
+fan_7.wav - "Crowd Cheer 5" by 5315864, freesound.org, CC0 - https://cdn.freesound.org/previews/651/651646_5315864-hq.mp3
+fan_8.wav - "Cheer 2" by 5884138, freesound.org, CC0 - https://cdn.freesound.org/previews/333/333404_5884138-hq.mp3
