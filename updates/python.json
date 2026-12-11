@@ -1,11 +1,11 @@
 {
-  "version": "2.8.9",
+  "version": "2.9.0",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "6b136d846cce5e0d4c5555c109fbda03cd026bdd1b7f91b09b897b0205764e9f",
-  "size": 62763443,
-  "notes": "2.8.9: إصلاح كراش قايمة «البحث عن تحديثات» (كان فيه كود زرار غلط جوه دالة بناء القايمة)، وزرار إسكيب وسبيس وإنتر شغالين في شاشة التحديث",
-  "notes_ar": "2.8.9: إصلاح الكراش اللي كان بيحصل لما تفتح «البحث عن تحديثات»، وشاشة التحديث بقى فيها إسكيب وسبيس",
-  "notes_en": "2.8.9: fixes the crash in the update screen and makes its keys work",
+  "sha256": "285cfc9fce90f3e96f0451c69601f7de21513c5ed8589d81d63ffeae36939ab9",
+  "size": 62788339,
+  "notes": "2.9.0: سجل ماتشات وإنجازات وتحليل بعد الماتش وملخص نص الماتش ومعلومات الخصم ونتايج باقي الجولة وصعوبة بتتغير لوحدها وطريقة معلق هادي أو متحمس؛ عدد ركلات الترجيح وصرامة الحكم والتسلل ومستوى الحارس ونغمة الرادار؛ زراير مكاني وقول الاختصارات وإعادة آخر هجمة؛ تصدير واستيراد الإعدادات؛ إعداد أول تشغيل؛ حفظ التشكيلة المفضلة؛ وضع الجهاز الضعيف؛ أصوات اللعب بمستوى لكل صوت وتعيين أي صوت لأي حدث؛ تغيير كل الأزرار؛ ساعدني ومكان الكورة؛ مقدار الكلام بثلاث درجات؛ تنبيه بعد الكورة؛ تغيير الخطة وتبديل سريع من غير قوايم",
+  "notes_ar": "2.9.0: حاجات كتير جديدة - سجل الماتشات والإنجازات وتحليل بعد كل ماتش، إعدادات للحكم والتسلل والحارس وركلات الترجيح، زراير جديدة (ساعدني، مكاني، مكان الكورة، إعادة آخر هجمة، قول الاختصارات)، تغيير كل الأزرار، مستوى لكل صوت وتعيين الأصوات، تصدير واستيراد الإعدادات، وإعداد أول تشغيل",
+  "notes_en": "2.9.0: match archive and achievements, post-match analysis, referee and offside and keeper settings, penalty count, new access keys, full key rebinding, per-sound volume and reassignment, settings export/import, first-run setup",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "72e65062a316ef5e3e80855e2d62ff8f2174a3eeb2a4f4b85ba241da9d762a7d"
+  "patch_sha256": "be59ec3ce1c366397c3d53931e27dc0747a005b4ae47dfdbe7e9067ddb2757da"
 }
