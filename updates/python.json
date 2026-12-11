@@ -1,13 +1,13 @@
 {
- "version": "2.9.61",
+ "version": "2.9.62",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "a364e649282a69be1fc885e2fcb2e765d5e435c3f6065f9ec53bbc5ab840b2ca",
- "size": 79003924,
+ "sha256": "c3a47550004aed2330d3a0766997716682c50b891747c5a85f70d0f8b77244b3",
+ "size": 79004300,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "\u0627\u0644\u0637\u0631\u062f \u0628\u064a\u0648\u0644\u0651\u0639 \u0627\u0644\u062c\u0645\u0647\u0648\u0631: \u0635\u0648\u062a \u0627\u0644\u0627\u0633\u062a\u0647\u062c\u0627\u0646 0.56 \u0628\u062f\u0644 0.28 \u0639\u0644\u0649 \u0627\u0644\u0625\u0646\u0630\u0627\u0631 \u0627\u0644\u0639\u0627\u062f\u064a\u060c \u0648\u0627\u0644\u062c\u0645\u0647\u0648\u0631 \u0628\u064a\u0641\u0636\u0644 \u0639\u0627\u0644\u064a 6 \u062b\u0648\u0627\u0646\u064a \u0628\u0639\u062f\u0647.",
- "notes_ar": "\u0627\u0644\u0637\u0631\u062f \u0628\u064a\u0648\u0644\u0651\u0639 \u0627\u0644\u062c\u0645\u0647\u0648\u0631",
- "notes_en": "red card lifts the crowd (0.56 vs 0.28 boo, 6 s boost)",
+ "notes": "\u062c\u0648\u0646 \u0639\u0644\u064a\u0643 \u0628\u0642\u0649 \u0635\u0648\u062a\u0647 \u0645\u062e\u062a\u0644\u0641 \u0639\u0646 \u062c\u0648\u0646 \u0644\u0643: \u0627\u0644\u0645\u0644\u0639\u0628 \u0628\u064a\u062a\u0647\u062f (\u062a\u0646\u0647\u064a\u062f\u0629 0.68 \u0645\u0639 \u0631\u0639\u0634\u0629 \u062c\u0645\u0647\u0648\u0631 0.28) \u0628\u062f\u0644 \u0645\u0627 \u0643\u0627\u0646 \u0628\u064a\u0632\u0639\u0642 \u0628\u0646\u0641\u0633 \u0632\u0639\u0642\u0629 \u062c\u0648\u0646\u0643. \u0627\u0644\u062a\u0645\u0627\u0633 \u0628\u0642\u0649 \u0644\u0647 \u0635\u0648\u062a \u062c\u0645\u0647\u0648\u0631 \u062e\u0641\u064a\u0641 0.22 \u0628\u062f\u0644 \u0635\u0648\u062a \u0636\u0631\u0628\u0629 \u0643\u0648\u0631\u0629.",
+ "notes_ar": "\u062c\u0648\u0646 \u0639\u0644\u064a\u0643 \u0644\u064a\u0647 \u0635\u0648\u062a \u0645\u062e\u062a\u0644\u0641",
+ "notes_en": "goal against sounds different from a goal for you; throw-in gets a murmur",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "50b9b232234bad68c90cf944f324526252bf8b094d3105048648655b9dfe1b5e",
- "patch_size": 68123
+ "patch_sha256": "677e16904aeb28c1c09dd90cc23bb6fe17d475d100dd516ae7a8a15e4c3c25d2",
+ "patch_size": 68505
 }

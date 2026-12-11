@@ -2178,7 +2178,13 @@ class Game:
             mine = (ev == 'goal0')
             self.sfx.play('horn_up' if mine else 'horn_low', 0.0, 0.9)
             self.sfx.play('flourish', 0.0, 0.7)
-            self.sfx.play('crowd_roar', 0.0, 0.9 * max(0.15, self.settings['crowd']))
+            crowd_g = max(0.15, self.settings['crowd'])
+            if mine:
+                self.sfx.play('crowd_roar', 0.0, 0.9 * crowd_g)
+            else:
+                # جون عليك: الملعب بيتهد، وجمهور الخصم اللي بيعلى شوية
+                self.sfx.play('crowd_groan', 0.0, 0.85 * crowd_g)
+                self.sfx.play('crowd_roar', 0.0, 0.35 * crowd_g)
             if self.settings['commentary']:
                 self.say_comm('جوووول! ' + (m.names[0] if mine else m.names[1]) + '. النتيجة ' +
                               ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
@@ -2304,7 +2310,7 @@ class Game:
 
     REF_WORDS = {'corner': 'ركنية', 'goalkick': 'ضربة مرمى', 'throwin': 'تماس'}
     # صوت مختلف لكل حدث، مش صافرة واحدة لكل حاجة
-    EVENT_SFX = {'corner': ('crowd_2_wide', 0.45), 'throwin': ('kick', 0.55),
+    EVENT_SFX = {'corner': ('crowd_2_wide', 0.45), 'throwin': ('crowd_2', 0.22),
                  'goalkick': ('whistle_1', 0.6), 'offside': ('whistle_7', 0.85)}
 
     def drain_events(self):
@@ -4701,6 +4707,31 @@ def selftest():
     out['red_boo'] = red_boo[:1]
     out['red_crowd_boost'] = red_boost
     out['red_louder_than_yellow'] = bool(yellow_boo and red_boo and red_boo[0] > yellow_boo[0])
+    # جون لك وجون عليك مش نفس الصوت
+    g.start_match(); g.screen = 'match'
+    m16 = g.match
+    plays9 = []
+    real9 = g.sfx.play
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays9.append((k, round(vol, 3)))
+    g.settings['crowd'] = 0.8
+    g.settings['weak_command'] = False
+    g.settings['weak_device'] = False
+    m16.ball['owner'] = None
+    m16.ball['x'], m16.ball['y'] = sim.HALF_X - 0.1, 0.0
+    m16.ball['vx'], m16.ball['vy'] = 10.0, 0.0
+    g.update(1 / 60.0)
+    mine_plays = [(k, v) for k, v in plays9 if k.startswith('crowd')]
+    plays9.clear()
+    m16.ball['owner'] = None
+    m16.ball['x'], m16.ball['y'] = -sim.HALF_X + 0.1, 0.0
+    m16.ball['vx'], m16.ball['vy'] = -10.0, 0.0
+    g.update(1 / 60.0)
+    against_plays = [(k, v) for k, v in plays9 if k.startswith('crowd')]
+    g.sfx.play = real9
+    out['goal_mine_sounds'] = mine_plays[:2]
+    out['goal_against_sounds'] = against_plays[:2]
+    out['goal_against_has_groan'] = any(k.startswith('crowd_groan') for k, v in against_plays)
+    out['goal_mine_has_roar'] = any(k.startswith('crowd_roar') for k, v in mine_plays)
     # كل ماتش بعشوائية جديدة: ماتشين ورا بعض مش بنفس الأحداث
     g.start_match(); g.screen = 'match'
     r1 = g.match.rng.random()
