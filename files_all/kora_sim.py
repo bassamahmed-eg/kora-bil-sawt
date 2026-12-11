@@ -940,6 +940,12 @@ class Match:
                 sp_b = speed or 1.0
                 gx, gy = p.x - b['x'], p.y - b['y']
                 gap = abs(gx * b['vy'] - gy * b['vx']) / sp_b
+                # كورة جاية من جنب: المهم المسافة لمكان عبورها المرمى، مش ميل خطها
+                if b['vx'] < -0.1:
+                    tt = (-HALF_X - b['x']) / b['vx']
+                    if 0.0 < tt < 2.0:
+                        cross_y = b['y'] + b['vy'] * tt
+                        gap = min(gap, abs(cross_y - p.y) + 0.3)
                 chance = max(0.0, 1.0 - gap / 1.6) * (1.0 - min(0.40, (sp_b - 10.0) / 70.0))
                 self.keeper_roll = self.rng.random() < max(0.05, min(0.92, chance + keep * 0.3))
                 if not self.keeper_roll:
