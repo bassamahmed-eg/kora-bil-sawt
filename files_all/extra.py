@@ -216,7 +216,18 @@ ACHIEVEMENTS = [
     ('ten_matches', 'عشر ماتشات', lambda recs, rec: len(recs) >= 10),
     ('twenty_goals', 'عشرين هدف', lambda recs, rec: sum(r['goals'][0] for r in recs) >= 20),
     ('win_by_three', 'فوز بفارق تلاتة', lambda recs, rec: rec['goals'][0] - rec['goals'][1] >= 3),
+    ('cup_win', 'كسبت الكأس', lambda recs, rec: False),
+    ('champ_win', 'كسبت كأس الأبطال', lambda recs, rec: False),
 ]
+
+
+def grant(state, key, label):
+    """بيفتح إنجاز من برّه الماتش (زي الفوز ببطولة). بيرجّع الاسم لو اتفتح دلوقتي."""
+    got = state.setdefault('got', {})
+    if key in got:
+        return None
+    got[key] = time.strftime('%Y-%m-%d')
+    return label
 
 
 def check_achievements(state, records, rec):

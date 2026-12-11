@@ -3524,6 +3524,11 @@ class Game:
                 self.say('خرجت من كأس الأبطال.')
             elif out.get('champion'):
                 self.say('كسبت كأس الأبطال!')
+                lab = EX.grant(self.ach, 'champ_win', 'كسبت كأس الأبطال')
+                if lab:
+                    EX.save(os.path.join(BASE, 'achievements.json'), self.ach)
+                    self.sfx.play('flourish', 0.0, 0.9)
+                    self.say('إنجاز جديد: ' + lab + '.')
             elif out.get('advanced'):
                 if out.get('stage') == 'group' or 'position' in out:
                     self.say('عدّيت من المجموعات في المركز ' + ar_num(out.get('position') or 0) + '.')
@@ -3543,6 +3548,11 @@ class Game:
                 self.say('خرجت من الكأس.')
             elif out.get('champion'):
                 self.say('كسبت الكأس!')
+                lab = EX.grant(self.ach, 'cup_win', 'كسبت الكأس')
+                if lab:
+                    EX.save(os.path.join(BASE, 'achievements.json'), self.ach)
+                    self.sfx.play('flourish', 0.0, 0.9)
+                    self.say('إنجاز جديد: ' + lab + '.')
             elif out.get('advanced'):
                 self.say('عدّيت للدور اللي بعده.')
         # نتايج باقي الجولة في الدوري
@@ -5516,6 +5526,15 @@ def selftest():
     out['champ_pens'] = {'pens': drew.get('pens') if drew else None,
                          'decided': bool(drew and (drew.get('advanced') or drew.get('eliminated')
                                                    or drew.get('champion') is not None))}
+    # إنجاز البطولة: بيتفتح مرة واحدة، وبيبان في شاشة الإنجازات
+    ach_test = {'got': {}}
+    first = EX.grant(ach_test, 'champ_win', 'كسبت كأس الأبطال')
+    second = EX.grant(ach_test, 'champ_win', 'كسبت كأس الأبطال')
+    rows_ach = EX.achievement_rows(ach_test)
+    out['cup_achievements'] = {
+        'first': first, 'second': second,
+        'shown': [r for r in rows_ach if 'كأس الأبطال' in r],
+        'both_listed': sum(1 for r in rows_ach if 'كسبت الكأس' in r or 'كسبت كأس الأبطال' in r)}
     g.champ = ch
     g.save_progress()
     g4 = Game()
