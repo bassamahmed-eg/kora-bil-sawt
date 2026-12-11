@@ -597,6 +597,11 @@ class Game:
         self.idx = 0
         self.announce_row()
 
+    def pan_sign(self):
+        """اتجاه الاستريو: بيتعكس لما الفرقتين يبدلوا المرامي في نص الماتش."""
+        m = getattr(self, 'match', None)
+        return getattr(m, 'pan_sign', 1.0) if m is not None else 1.0
+
     def say_next_fixture(self, which):
         """بعد ما تعدّي: يقول الدور الجاي والخصم، عشان تعرف تستعد."""
         try:
@@ -1817,6 +1822,11 @@ class Game:
         if not self.match:
             self.go('menu')
             return
+        try:
+            self.match.swap_ends()
+            self.say('الفرقتين بدّلوا المرامي. المرمى اللي كان على يمينك بقى على شمالك.')
+        except Exception as exc:
+            log('swap_ends fail: %s' % exc)
         self.screen = 'match'
         self.sfx.play('whistle_8' if 'whistle_8' in self.sfx.sounds else 'whistle', 0.0, 0.7)
         self.say('الشوط التاني بدأ.')
@@ -2473,7 +2483,7 @@ class Game:
                 boost *= 0.78
             elif diff >= 2:
                 boost *= 1.12
-            self.sfx.play('crowd_2_wide', m.ball['y'] / 34.0 * 0.35,
+            self.sfx.play('crowd_2_wide', m.ball['y'] * self.pan_sign() / 34.0 * 0.35,
                           0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox) * boost)
         # نص الماتش: صافرة وجمهور لكل حد، والكلام على قد إعداداته
         if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
@@ -2510,7 +2520,7 @@ class Game:
                 else:
                     line = 'الكورة سايبة ' + z['third'] + '.'
                 self.say_comm(line)
-        pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+        pan = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
         if self.settings['ball_tone']:
             # كورة في الهوا بتبقى أهدى وأبعد، والارتفاع داخل في المسافة
             height = m.ball_height()
@@ -2546,7 +2556,7 @@ class Game:
                     if d < bd:
                         bd, best = d, p
                 if best is not None:
-                    self.tones.ping(max(-1.0, min(1.0, best.y / 34.0)), 0.7)
+                    self.tones.ping(max(-1.0, min(1.0, best.y * self.pan_sign() / 34.0)), 0.7)
         self.ping_cool = max(0.0, self.ping_cool - dt)
         eta = m.ball_eta()
         if eta is not None and 0.3 < eta < 0.75 and self.ping_cool <= 0:
@@ -2558,7 +2568,7 @@ class Game:
             last = getattr(self, 'far_last', dist)
             if dist > 30.0 and dist > last + 0.5:
                 self.far_cool = 7.0
-                pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                pan = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
                 self.sfx.play('cue_opp', pan, 0.18)
                 self.say('الكورة بعدت عنك.')
             self.far_last = dist
@@ -2592,13 +2602,13 @@ class Game:
             if kind in self.REF_WORDS:
                 key, vol = self.EVENT_SFX.get(kind, ('whistle_1', 0.75))
                 # كل صوت في مكانه: الصافرة بتتسمع من ناحية ما الحدث حصل
-                pan_e = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                pan_e = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
                 self.sfx.play(kind if (kind in self.sfx.map or kind in self.sfx.sounds) else key,
                               pan_e, vol)
                 # الجمهور بيرد على الحدث بقوة على قد خطورته
                 crowd = self.settings.get('crowd', 0.6)
                 if crowd > 0.02:
-                    pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                    pan = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
                     near = abs(abs(m.ball['x']) - sim.HALF_X)
                     if kind == 'corner':
                         self.sfx.play('crowd_groan', pan, (0.25 + 0.25 * max(0.0, 1.0 - near / 40.0)) * crowd)
@@ -2613,18 +2623,18 @@ class Game:
                 self.say_ref('تسلل!')
             elif kind == 'touch_heavy':
                 # لمسة تقيلة: صوت دوسة مش نظيفة على الكورة
-                pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                pan = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
                 self.sfx.play('step', pan, 0.55)
                 self.tones.thud(pan, 0.35)
             elif kind == 'bounce':
                 # ارتداد الكورة: بيتسمع في مكانه وبقوة الارتداد
-                pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                pan = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
                 vol = max(0.08, min(0.45, 0.10 + abs(e[3] if len(e) > 3 else 1.0) * 0.035))
                 self.sfx.play('kick', pan, vol)
             elif kind == 'save':
                 # تصدي الحارس: جمهور بيتنفس الصعداء
                 crowd = self.settings.get('crowd', 0.6)
-                pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                pan = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
                 if crowd > 0.02:
                     self.sfx.play('crowd_groan' if e[1] == 1 else 'crowd_cheer', pan, 0.30 * crowd)
                 if self.settings['commentary']:
@@ -2632,7 +2642,7 @@ class Game:
             elif kind == 'near_miss':
                 # عدت جنب المرمى: تنهيدة جمهور قوية في مكان الكورة
                 crowd = self.settings.get('crowd', 0.6)
-                pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                pan = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
                 if crowd > 0.02:
                     self.sfx.play('crowd_groan', pan, 0.55 * crowd)
                 if self.settings['commentary']:
@@ -3529,7 +3539,7 @@ class Game:
     def ball_pan(self):
         if not self.match:
             return 0.0
-        return max(-1.0, min(1.0, self.match.ball['y'] / 34.0 * self.settings['pan_width']))
+        return max(-1.0, min(1.0, self.match.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
 
     def say_match_report(self, m):
         """تقرير الماتش بالصوت: التسديدات والاستحواذ وأحسن لاعب."""
@@ -4100,7 +4110,7 @@ class Game:
         p = m.switch_player()
         if p is None:
             return
-        self.tones.ping(max(-1.0, min(1.0, p.y / 34.0)), 0.7)
+        self.tones.ping(max(-1.0, min(1.0, p.y * self.pan_sign() / 34.0)), 0.7)
         # الاسم بالكلام لو الكلام مش مقفول: انت دوست بنفسك، فده طلب
         if self.settings.get('verbosity', 1) > 0:
             self.say(p.name + '، رقم ' + ar_num(p.num) + '.')
@@ -5618,6 +5628,64 @@ def selftest():
     g.screen = 'match'
     if g.match:
         g.match.clock = 30.0
+    # تبديل المرامي في نص الماتش
+    def _probe(swap):
+        mm = sim.Match({'name': 'A', 'players': [{'name': 'a%d' % i, 'num': i + 1,
+                        'rating': 75, 'pos': 'MF'} for i in range(11)]},
+                       {'name': 'B', 'players': [{'name': 'b%d' % i, 'num': i + 1,
+                        'rating': 75, 'pos': 'MF'} for i in range(11)]},
+                       minutes=30, level='normal', rng=random.Random(11))
+        if swap:
+            mm.swap_ends()
+        return mm
+    sw = {}
+    for tag, swap in (('first_half', False), ('second_half', True)):
+        mm = _probe(swap)
+        sw[tag] = {'my_goal': round(mm.my_goal_x, 1), 'opp_goal': round(mm.opp_goal_x, 1),
+                   'dir': mm.dir, 'pan_sign': mm.pan_sign}
+        # تسديدة ناحية مرمى الخصم
+        mm.phase = 'play'
+        p9 = mm.players[0][9]
+        p9.x, p9.y = (20.0 if not swap else -20.0), 0.0
+        mm.ball['owner'] = p9
+        mm.ball['x'], mm.ball['y'] = p9.x, p9.y
+        mm.act_cool['shoot'] = 0.0
+        mm.do_shoot(False, 0.6)
+        sw[tag]['shot_vx'] = round(mm.ball['vx'], 1)
+        # جون في مرمى الخصم = ليك
+        mm = _probe(swap)
+        mm.phase = 'play'
+        gx = mm.opp_goal_x - (0.5 if mm.opp_goal_x > 0 else -0.5)
+        mm.ball['owner'] = None
+        mm.ball['x'], mm.ball['y'] = gx, 0.0
+        mm.ball['vx'], mm.ball['vy'], mm.ball['z'] = mm.dir * 20.0, 0.0, 0.0
+        mm.last_touch = mm.players[0][9]
+        mm.step(0.05)
+        sw[tag]['goal_for_me'] = list(mm.score)
+        # كورة في مرماك = جون عليك
+        mm = _probe(swap)
+        mm.phase = 'play'
+        mx = mm.my_goal_x - (0.5 if mm.my_goal_x > 0 else -0.5)
+        mm.ball['owner'] = None
+        mm.ball['x'], mm.ball['y'] = mx, 0.0
+        mm.ball['vx'], mm.ball['vy'], mm.ball['z'] = -mm.dir * 20.0, 0.0, 0.0
+        mm.last_touch = mm.players[1][9]
+        mm.step(0.05)
+        sw[tag]['goal_against'] = list(mm.score)
+        # الحارس بيتحرك ناحية مكان عبور الكورة
+        mm = _probe(swap)
+        mm.phase = 'play'
+        gk = mm.players[0][0]
+        gk.y = 0.0
+        mm.ball['owner'] = None
+        mm.ball['x'] = mm.my_goal_x + mm.dir * 7.5
+        mm.ball['y'] = 8.0
+        mm.ball['vx'], mm.ball['vy'], mm.ball['z'] = -mm.dir * 14.0, 0.0, 0.0
+        mm.last_touch = mm.players[1][9]
+        y0 = gk.y
+        mm._keeper_react(0.05)
+        sw[tag]['keeper_moved'] = round(gk.y - y0, 2)
+    out['swap_ends'] = sw
     # الملاعب: لازم تتغير من ماتش لماتش، وكل ملعب ليه مستوى أرضية مختلف
     stad = {}
     st_vol = {}

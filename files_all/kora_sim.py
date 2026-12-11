@@ -116,6 +116,10 @@ class Match:
         self.score = [0, 0]
         self.players = [[], []]
         self.form = [form, opp_form]
+        # اتجاه المرميين: مرماك ومرمى الخصم. الشوط التاني بيبدلهم.
+        self.my_goal_x = -HALF_X
+        self.opp_goal_x = HALF_X
+        self.pan_sign = 1.0
         self.plan = [plan, opp_plan]
         self.ball = {'x': 0.0, 'y': 0.0, 'vx': 0.0, 'vy': 0.0, 'z': 0.0, 'vz': 0.0, 'owner': None}
         self.controlled = 9
@@ -157,6 +161,27 @@ class Match:
             cap = self.players[0][self.captain]
             cap.attr['stam'] = min(99, cap.attr.get('stam', 70) + 3)
         self._kickoff(0)
+
+    @property
+    def dir(self):
+        """اتجاه هجومك: ‎+1 لو بتهجم ناحية +X، و‎-1 بعد تبديل المرامي."""
+        return 1.0 if self.opp_goal_x > 0 else -1.0
+
+    def swap_ends(self):
+        """تبديل المرامي في نص الماتش: كل حاجة بتتعكس في اتجاه الملعب."""
+        for side in (0, 1):
+            for p in self.players[side]:
+                p.x = -p.x
+                p.vx = -p.vx
+                p.home_x = -p.home_x
+        b = self.ball
+        b['x'] = -b['x']
+        b['vx'] = -b['vx']
+        self.my_goal_x, self.opp_goal_x = -self.my_goal_x, -self.opp_goal_x
+        self.pan_sign = -self.pan_sign
+        self.keeper_roll = None
+        self.ai_vel = {}
+        self.ai_chaser = {}
 
     def apply_form(self, side, form):
         """تغيير التشكيل أثناء الماتش: نفس اللاعيبة، مراكز جديدة."""
@@ -344,10 +369,10 @@ class Match:
         mates = [p for p in self.players[0] if p is not src]
         if self.assist:
             # مساعدة التمرير: بتختار الزميل اللي قدامه مساحة أحسن، مش الأقرب لمرمى الخصم بس
-            mates.sort(key=lambda p: (p.x - src.x) * 0.6 - abs(p.y - src.y) * 0.6
+            mates.sort(key=lambda p: (p.x - src.x) * self.dir * 0.6 - abs(p.y - src.y) * 0.6
                        - abs(p.home_y - p.y) * 0.4, reverse=True)
         else:
-            mates.sort(key=lambda p: (p.x - src.x) - abs(p.y - src.y) * 0.3, reverse=True)
+            mates.sort(key=lambda p: (p.x - src.x) * self.dir - abs(p.y - src.y) * 0.3, reverse=True)
         if not mates:
             return None
         power = max(0.0, min(1.0, power))
@@ -387,15 +412,16 @@ class Match:
 
     def _is_offside(self, src, target):
         """تسلل مبسّط: تمريرة لقدام لزميل ورا آخر مدافع، وهو في نص ملعب الخصم."""
-        if target.x <= src.x:
+        ahead = (target.x - src.x) * self.dir
+        if ahead <= 0:
             return False
-        if target.x < 0:
+        if (target.x - self.my_goal_x) * self.dir < PITCH_X / 2:
             return False
-        defenders = [p.x for p in self.players[1] if p.role != 'GK']
+        defenders = [(p.x - self.my_goal_x) * self.dir for p in self.players[1] if p.role != 'GK']
         if not defenders:
             return False
         last = max(defenders)
-        return target.x > last + 0.6
+        return (target.x - self.my_goal_x) * self.dir > last + 0.6
 
     def do_shoot(self, high=False, power=0.5):
         """تسديدة بقوة من مدة الضغط: كل ما تشحن أكتر، الكورة أسرع وبتحتاج دقة أكتر."""
@@ -410,7 +436,7 @@ class Match:
         acc -= max(0.0, power - 0.6) * 0.35
         spread = GOAL_HALF * max(0.35, 1.25 - acc)
         goal_y = self.rng.uniform(-spread, spread)
-        dx = HALF_X - src.x
+        dx = self.opp_goal_x - src.x
         dy = goal_y - src.y
         d = math.hypot(dx, dy)
         b['owner'] = None
@@ -447,7 +473,7 @@ class Match:
             return None
         src = b['owner']
         mates = [p for p in self.players[0] if p is not src and p.x > src.x + 4.0]
-        mates.sort(key=lambda p: (p.x - src.x), reverse=True)
+        mates.sort(key=lambda p: (p.x - src.x) * self.dir, reverse=True)
         target = mates[0] if mates else None
         if not target:
             return None
@@ -481,7 +507,7 @@ class Match:
                     p.stat['tackles'] += 1
                     return True
                 # قطع فاشل في نص ملعبك = خطأ محتمل، وبطاقة محتملة
-                if p.x < 0 and self.rng.random() < 0.18:
+                if p.x * self.dir < 0 and self.rng.random() < 0.18:
                     self._foul(0, b['owner'].x, b['owner'].y, p)
         return False
 
@@ -502,10 +528,10 @@ class Match:
         if src is None:
             return None
         power = max(0.0, min(1.0, power))
-        mates = [p for p in self.players[0] if p is not src and p.role != 'GK' and p.x > 2.0]
+        mates = [p for p in self.players[0] if p is not src and p.role != 'GK' and p.x * self.dir > 2.0]
         if not mates:
             return self.do_pass(power)
-        mates.sort(key=lambda p: p.x * 0.6 - abs(p.y) * 0.4, reverse=True)
+        mates.sort(key=lambda p: p.x * self.dir * 0.6 - abs(p.y) * 0.4, reverse=True)
         target = mates[0]
         if accurate:
             aim_x, aim_y = target.x + 1.0, target.y
@@ -540,7 +566,7 @@ class Match:
         acc = (src.attr.get('shoot', 70) - 60) / 100.0 - (1.0 - max(0.0, src.energy)) * 0.25
         spread = GOAL_HALF * max(0.30, 1.10 - acc)
         goal_y = self.rng.uniform(-spread, spread)
-        dx, dy = HALF_X - src.x, goal_y - src.y
+        dx, dy = self.opp_goal_x - src.x, goal_y - src.y
         d = math.hypot(dx, dy) or 1.0
         speed = 26.0 + 12.0 * power
         b = self.ball
@@ -557,6 +583,11 @@ class Match:
         self.kick_cool = 0.35
         return True
 
+    def _toward_goal(self, x, margin=2.0):
+        """بيمنع الكورة إنها تعدي خط مرمى الخصم: بيقف قبل الخط بـmargin."""
+        lim = self.opp_goal_x - self.dir * margin
+        return min(x, lim) if self.dir > 0 else max(x, lim)
+
     def do_through(self, power=0.5):
         """بينية عالية: الكورة في المساحة قدام أسرع زميل طالع."""
         if self.phase != 'play' or not self._ready('loft', 0.7):
@@ -568,9 +599,9 @@ class Match:
         mates = [p for p in self.players[0] if p is not src and p.role != 'GK']
         if not mates:
             return None
-        mates.sort(key=lambda p: p.x, reverse=True)
+        mates.sort(key=lambda p: p.x * self.dir, reverse=True)
         target = mates[0]
-        aim_x = min(HALF_X - 2.0, target.x + 8.0 + 8.0 * power)
+        aim_x = self._toward_goal(target.x + self.dir * (8.0 + 8.0 * power), 2.0)
         aim_y = target.y
         d = math.hypot(aim_x - src.x, aim_y - src.y) or 1.0
         speed = 22.0 + 10.0 * power
@@ -630,7 +661,7 @@ class Match:
                 self.one_two = None
             return
         mate, runner = o['mate'], o['runner']
-        aim_x = min(HALF_X - 2.0, runner.x + 7.0)
+        aim_x = self._toward_goal(runner.x + self.dir * 7.0, 2.0)
         aim_y = runner.y
         d = math.hypot(aim_x - mate.x, aim_y - mate.y) or 1.0
         b['owner'] = None
@@ -707,9 +738,9 @@ class Match:
         if b['owner'] is not None:
             return
         sp = math.hypot(b['vx'], b['vy'])
-        if sp < 8.0 or b['vx'] >= 0:
+        if sp < 8.0 or b['vx'] * self.dir >= 0:
             return
-        t = (-HALF_X - b['x']) / b['vx']
+        t = (self.my_goal_x - b['x']) / b['vx']
         if not (0.0 < t < 1.3):
             return
         cross_y = b['y'] + b['vy'] * t
@@ -730,8 +761,9 @@ class Match:
         power = max(0.0, min(1.0, power))
         gk = self.players[0][0]
         b = self.ball
-        limit = -HALF_X + 6.0 + 16.0 * power
-        tx = max(-HALF_X + 3.0, min(limit, b['x']))
+        limit = self.my_goal_x + self.dir * (6.0 + 16.0 * power)
+        near = self.my_goal_x + self.dir * 3.0
+        tx = min(max(near, b['x']), limit) if self.dir > 0 else max(min(near, b['x']), limit)
         ty = max(-16.0, min(16.0, b['y']))
         d = math.hypot(tx - gk.x, ty - gk.y)
         if d > 0.6:
@@ -757,7 +789,7 @@ class Match:
         self.foul_count += 1
         card = 'none'
         roll = self.rng.random()
-        near_goal = abs(x + HALF_X) < 30 if side == 0 else abs(HALF_X - x) < 30
+        near_goal = abs(x - (self.my_goal_x if side == 0 else self.opp_goal_x)) < 30
         scale = (0.45, 1.0, 1.7)[strict]
         if roll < (0.04 if near_goal else 0.015) * scale:
             card = 'red'
@@ -863,7 +895,8 @@ class Match:
         self._drain(dt)
         # الجول
         if abs(b['x']) > HALF_X - 0.2 and abs(b['y']) < GOAL_HALF and b.get('z', 0.0) <= 2.44:
-            side = 0 if b['x'] > 0 else 1
+            # الكورة عدّت خط مرمى الخصم = جون لك، وخط مرماك = جون عليك
+            side = 0 if b['x'] * self.dir > 0 else 1
             self.score[side] += 1
             if self.last_touch is not None and self.last_touch.side == side:
                 self.last_touch.stat['goals'] += 1
@@ -874,7 +907,7 @@ class Match:
         # خرجت من الملعب؟ ركنية أو ضربة مرمى أو تماس
         if abs(b['x']) > HALF_X or abs(b['y']) > HALF_Y:
             # الفريق اللي بيحمي الخط ده: x موجب = مرمى الخصم
-            defending = 1 if b['x'] > 0 else 0
+            defending = 1 if b['x'] * self.dir > 0 else 0
             last = self.last_touch.side if self.last_touch is not None else 0
             if abs(b['x']) > HALF_X:
                 # لمسة المدافع = ركنية، لمسة المهاجم = ضربة مرمى
@@ -968,8 +1001,8 @@ class Match:
                 gx, gy = p.x - b['x'], p.y - b['y']
                 gap = abs(gx * b['vy'] - gy * b['vx']) / sp_b
                 # كورة جاية من جنب: المهم المسافة لمكان عبورها المرمى، مش ميل خطها
-                if b['vx'] < -0.1:
-                    tt = (-HALF_X - b['x']) / b['vx']
+                if b['vx'] * self.dir < -0.1:
+                    tt = (self.my_goal_x - b['x']) / b['vx']
                     if 0.0 < tt < 2.0:
                         cross_y = b['y'] + b['vy'] * tt
                         gap = min(gap, abs(cross_y - p.y) + 0.3)
@@ -1042,15 +1075,15 @@ class Match:
                 return
             if side == 1:
                 # جري بالكورة ناحية المرمى، من غيرها الخصم بيفضل يمرر في نصه
-                dxg = -HALF_X - p.x
+                dxg = self.my_goal_x - p.x
                 dyg = -p.y * 0.35
                 dg = math.hypot(dxg, dyg) or 1
                 p.x += dxg / dg * fx['dribble'] * dt
                 p.y += dyg / dg * fx['dribble'] * dt
-                goal_dist = abs(-HALF_X - p.x)
+                goal_dist = abs(self.my_goal_x - p.x)
                 if goal_dist < AI_SHOOT_RANGE and self.rng.random() < fx['shoot'] * dt:
                     gy = self.rng.uniform(-GOAL_HALF, GOAL_HALF)
-                    dx = -HALF_X - p.x
+                    dx = self.my_goal_x - p.x
                     dy = gy - p.y
                     d = math.hypot(dx, dy) or 1
                     b['owner'] = None
@@ -1252,7 +1285,9 @@ class Match:
         """وصف مكان الكورة لكلام اللعب: ناحية، وثلث الملعب، ومين معاه."""
         b = self.ball
         me = self.controlled_player()
-        third = 'دفاعك' if b['x'] < -HALF_X / 3 else ('وسط الملعب' if b['x'] < HALF_X / 3 else 'دفاع الخصم')
+        prog = (b['x'] - self.my_goal_x) * self.dir
+        third = ('دفاعك' if prog < PITCH_X / 3 else
+                 ('وسط الملعب' if prog < PITCH_X * 2 / 3 else 'دفاع الخصم'))
         if b['y'] < -HALF_Y / 3:
             side = 'على الشمال'
         elif b['y'] > HALF_Y / 3:
@@ -1270,7 +1305,7 @@ class Match:
             who = 'سايبة'
         return {'third': third, 'side': side, 'who': who,
                 'dist': self.ball_distance(), 'eta': self.ball_eta(),
-                'opp_goal_dist': abs(HALF_X - b['x'])}
+                'opp_goal_dist': abs(self.opp_goal_x - b['x'])}
 
     # ---------- الصوت ----------
 
