@@ -799,10 +799,16 @@ class Match:
             return 'goal%d' % side
         # خرجت من الملعب؟ ركنية أو ضربة مرمى أو تماس
         if abs(b['x']) > HALF_X or abs(b['y']) > HALF_Y:
-            side_x = 0 if b['x'] > 0 else 1
+            # الفريق اللي بيحمي الخط ده: x موجب = مرمى الخصم
+            defending = 1 if b['x'] > 0 else 0
             last = self.last_touch.side if self.last_touch is not None else 0
             if abs(b['x']) > HALF_X:
-                kind = 'corner' if last == side_x else 'goalkick'
+                # لمسة المدافع = ركنية، لمسة المهاجم = ضربة مرمى
+                kind = 'corner' if last == defending else 'goalkick'
+                # كورة طلعت جنب المرمى: الجمهور بيتنهد
+                if abs(b['y']) < 12.0 and last != defending:
+                    self.events.append(('near_miss', last, round(self.clock, 1),
+                                        round(abs(b['y']), 1)))
             else:
                 kind = 'throwin'
             self.events.append((kind, last, round(self.clock, 1)))
@@ -810,7 +816,12 @@ class Match:
             self.ball['vx'] = self.ball['vy'] = 0.0
             b['x'] = max(-HALF_X + 2, min(HALF_X - 2, b['x']))
             b['y'] = max(-HALF_Y + 2, min(HALF_Y - 2, b['y']))
-            taker_side = side_x if kind == 'corner' else (1 - side_x if kind == 'goalkick' else last)
+            if kind == 'corner':
+                taker_side = 1 - defending
+            elif kind == 'goalkick':
+                taker_side = defending
+            else:
+                taker_side = last
             taker = self.nearest_to_ball(taker_side)[0]
             if taker:
                 taker.x, taker.y = b['x'], b['y']

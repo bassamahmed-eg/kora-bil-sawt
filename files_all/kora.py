@@ -2306,7 +2306,10 @@ class Game:
             self.recent = (getattr(self, 'recent', []) + [e])[-8:]
             if kind in self.REF_WORDS:
                 key, vol = self.EVENT_SFX.get(kind, ('whistle_wide', 0.75))
-                self.sfx.play(kind if (kind in self.sfx.map or kind in self.sfx.sounds) else key, 0.0, vol)
+                # كل صوت في مكانه: الصافرة بتتسمع من ناحية ما الحدث حصل
+                pan_e = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                self.sfx.play(kind if (kind in self.sfx.map or kind in self.sfx.sounds) else key,
+                              pan_e, vol)
                 # الجمهور بيرد على الحدث بقوة على قد خطورته
                 crowd = self.settings.get('crowd', 0.6)
                 if crowd > 0.02:
@@ -2332,9 +2335,22 @@ class Game:
                 pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
                 vol = max(0.08, min(0.45, 0.10 + abs(e[3] if len(e) > 3 else 1.0) * 0.035))
                 self.sfx.play('kick', pan, vol)
+            elif kind == 'near_miss':
+                # عدت جنب المرمى: تنهيدة جمهور قوية في مكان الكورة
+                crowd = self.settings.get('crowd', 0.6)
+                pan = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                if crowd > 0.02:
+                    self.sfx.play('crowd_groan', pan, 0.55 * crowd)
+                if self.settings['commentary']:
+                    self.say_comm('قريبة! عدت جنب القايم.')
             elif kind == 'foul':
                 card = e[3]
-                self.sfx.play('whistle', 0.0, 0.8)
+                pan_f = max(-1.0, min(1.0, (e[5] if len(e) > 5 else m.ball['y']) / 34.0 *
+                                      self.settings['pan_width']))
+                self.sfx.play('whistle', pan_f, 0.8)
+                crowd_f = self.settings.get('crowd', 0.6)
+                if crowd_f > 0.02:
+                    self.sfx.play('crowd_boo', pan_f, 0.35 * crowd_f)
                 if card == 'red':
                     self.say_ref('طرد! ' + ('لاعب منك' if e[1] == 0 else 'لاعب من الخصم') + ' خرج من الملعب.')
                 elif card == 'yellow':
@@ -4467,6 +4483,23 @@ def selftest():
     g.say = real_say
     out['log_lines'] = len(said)
     out['log_first'] = said[0] if said else ''
+    # كورنر وضربة مرمى وصوت في مكانه: الحدث بيتسمع ناحية ما حصل
+    m6 = g.match
+    m6.players[1] = []
+    m6.ball['owner'] = None
+    m6.ball['x'], m6.ball['y'] = 53.0, 8.0
+    m6.ball['vx'] = 5.0
+    m6.last_touch = m6.players[1][9] if len(m6.players[1]) > 9 else m6.players[0][9]
+    if len(m6.players[1]) > 9:
+        m6.players[1][9].x, m6.players[1][9].y = -30.0, 0.0
+    evs = []
+    for _ in range(30):
+        m6.step(1 / 60.0)
+        evs.extend(m6.events)
+        if any(e[0] in ('corner', 'goalkick', 'near_miss') for e in m6.events):
+            break
+    out['out_events'] = [e[0] for e in m6.events if e[0] in ('corner', 'goalkick', 'near_miss')]
+    out['near_miss_flagged'] = any(e[0] == 'near_miss' for e in m6.events)
     g.match = None; g.go('menu')
     g.open_search(); out['search_screen'] = g.screen
     g.query = 'محمد'

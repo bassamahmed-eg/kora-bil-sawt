@@ -1,12 +1,12 @@
 {
- "version": "2.9.38",
+ "version": "2.9.39",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "2b323f90330622512075e96a690a800494bf72603b4fde6ad5609086d68c30f6",
- "size": 79776255,
+ "sha256": "98eefc4760c6c96b2d06ac5a2736551a4bd1b829c0bc89cc11cef646c8a94b39",
+ "size": 79777004,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.38: ١١ تسجيل CC0 حقيقي جديد (تشجيع جمهور وهورنات واطية). الجرد ٣٨ حقيقي من ٧٤.",
- "notes_ar": "2.9.38: تشجيع جمهور وهورنات حقيقية",
- "notes_en": "2.9.38: real crowd cheer and low horn recordings; inventory 38 of 74",
+ "notes": "2.9.39: كل صوت في مكانه، جمهور بيرد على الكورة اللي عدت جنب القايم وعلى الخطأ، وإصلاح الركنية وضربة المرمى.",
+ "notes_ar": "2.9.39: مكان الأصوات ورد الجمهور",
+ "notes_en": "2.9.39: spatial event sounds, near-miss crowd reaction, corner/goal-kick attribution fix",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "19d4de5d63d17a72029dc26a37ef962ef882e67376dead87866a4efe7eec68ae"
+ "patch_sha256": "f2d3d7cf1168e45f8a183d643b54c2f3b9def4463bc89df7aa1d4b6aad4aaece"
 }
