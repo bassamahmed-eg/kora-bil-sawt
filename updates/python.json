@@ -1,12 +1,12 @@
 {
-  "version": "2.9.1",
+  "version": "2.9.2",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "30a3c366c083a8461880aca79a59981e37849e14d41ccd1ab94cf9a9944bc31a",
-  "size": 62789426,
+  "sha256": "98474a4a80a76b85caf63ee74483c6765394aaeee8b2e98cd8ef05135e1c1133",
+  "size": 62789501,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.1: التحديث بقى جزئي - بينزّل بس الملفات اللي اتغيرت ويتأكد من بصمة كل ملف، والزيب الكامل بقي احتياطي للتنصيب الجديد. نفس حاجات 2.9.0.",
-  "notes_ar": "2.9.1: التحديث بقى ينزّل الملفات اللي اتغيرت بس (مئات الكيلوبايت بدل ٦٠ ميجا)، مع التأكد من كل ملف قبل ما يتركّب",
-  "notes_en": "2.9.1: incremental updates - only changed files are downloaded and verified",
+  "notes": "2.9.2: في «أصوات اللعب» كل نوع بقى ليه مرشحين تختار منهم واحد وتسمعه قبل ما تختار، واللي تختاره هو اللي يتشغل على النوع كله من غير تبديل تلقائي. ضربة الكورة والصافرة والهورنين ونغمة النهاية فيهم ست مرشحين؛ الزئير والتنهيدة والاستهجان والتنبيهات فيهم أقل لحد ما التسجيلات الجديدة تتنزل.",
+  "notes_ar": "2.9.2: اختار صوتك لكل نوع من ست مرشحين واسمعهم قبل الاختيار، والصوت المختار يتشغل لوحده من غير تبديل",
+  "notes_en": "2.9.2: pick one sound per category from its candidates, with preview; the chosen sound is used every time",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "c736aa01c91a727ee7cab136971f14579c53fc2031d80f06e30cf1933c8dd2d3"
+  "patch_sha256": "e69b7c48b9e7183fd550a9e86f19dbd1d87ebcff7c2402b418b769e51ca35f76"
 }

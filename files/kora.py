@@ -229,16 +229,12 @@ class Sfx:
         fam = self.families.get(key)
         if not fam:
             return key
-        if len(fam) == 1:
-            return fam[0]
-        last = self.last_pick.get(key)
-        choice = random.choice(fam)
-        for _ in range(6):
-            if choice != last:
-                break
-            choice = random.choice(fam)
-        self.last_pick[key] = choice
-        return choice
+        # بسام عايز صوت واحد مختار لكل نوع، مش تبديل تلقائي: الاختيار
+        # بتاعه هو اللي يتشغل كل مرة، والنسخ بتظهرله كمرشحين يختار منهم.
+        chosen = self.map.get(key)
+        if chosen and (chosen in self.sounds or chosen in self.families):
+            return chosen if chosen in self.sounds else fam[0]
+        return fam[0]
 
     def volume_of(self, key):
         """مستوى الصوت: إعداد خاص بالصوت ده، أو المستوى العام."""
@@ -1128,17 +1124,12 @@ class Game:
         self.sfx.play(key, 0.0, 0.9)
 
     def sfx_candidates(self, key):
-        """كل الأصوات اللي ينفع اللاعب يخلي الصوت ده يبقى واحد منها."""
+        """المرشحين لنفس النوع بس: النسخ اللي موجودة ليه."""
         base = self.sfx.base_of(key)
-        out = []
-        for name in sorted(self.sfx.sounds):
-            fam = self.sfx.base_of(name)
-            if fam != name:      # النسخ بتتغطى بالاسم الأساسي
-                continue
-            if fam == base:
-                continue
-            out.append(fam)
-        return out
+        fam = list(self.sfx.families.get(base) or [])
+        if not fam:
+            fam = [base] if base in self.sfx.sounds else []
+        return fam
 
     def open_sfx_pick(self):
         key = self.sfx_rows()[self.idx][0]
@@ -1153,9 +1144,9 @@ class Game:
     def sfx_pick_items(self):
         key = self.sfx_pick_key
         label = dict(self.SFX_NAMES).get(key, key)
-        out = ['الافتراضي: ' + label]
-        for name in self.sfx_candidates(key):
-            out.append(name)
+        out = ['الأصلي: ' + label]
+        for i, name in enumerate(self.sfx_candidates(key), 1):
+            out.append('مرشح ' + ar_num(i) + '، إنتر تسمعه وتختاره')
         return out
 
     def sfx_pick_activate(self):
@@ -1163,15 +1154,16 @@ class Game:
         if self.idx == 0:
             self.settings.setdefault('sfx_map', {}).pop(key, None)
             self.sfx.map.pop(key, None)
+            self.sfx.play(key, 0.0, 0.9)
         else:
             name = self.sfx_candidates(key)[self.idx - 1]
             self.settings.setdefault('sfx_map', {})[key] = name
             self.sfx.map[key] = name
+            self.sfx.play(key, 0.0, 0.95)
         self.save_settings()
         self.screen = 'sfx'
         self.idx = min(getattr(self, 'sfx_row_idx', 0), len(self.sfx_rows()) - 1)
         self.announce_row()
-        self.sfx.play(key, 0.0, 0.9)
 
     def settings_rows(self):
         return [
