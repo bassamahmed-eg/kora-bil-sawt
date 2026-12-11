@@ -266,16 +266,18 @@ class Sfx:
                     break
         return max(0.0, min(1.0, float(self.group_vol.get(base, 1.0))))
 
-    def loop(self, key, vol=0.5):
-        """صوت في الخلفية بيلف على نفسه (أرضية الملعب والجمهور)."""
+    def loop(self, key, vol=0.5, pan=0.0):
+        """صوت في الخلفية بيلف على نفسه (أرضية الملعب والجمهور)، بمكان في الستيريو."""
         snd = self.sounds.get(key)
         if not snd:
             return None
         v = max(0.0, min(1.0, vol * self.vol))
+        left = v * max(0.0, min(1.0, 1.0 - pan))
+        right = v * max(0.0, min(1.0, 1.0 + pan))
         try:
             ch = snd.play(loops=-1)
             if ch is not None:
-                ch.set_volume(v, v)
+                ch.set_volume(left, right)
             return ch
         except Exception:
             return None
@@ -487,6 +489,12 @@ class Game:
         self.spk.set_rate(self.settings.get('speech_rate', 1))
         self.spk.set_language(self.settings.get('lang', 'ar'))
         self.sfx = Sfx()
+        try:
+            self.mixer_info = self.ensure_stereo()
+            filelog('mixer: %r' % (self.mixer_info,))
+        except Exception as exc:
+            self.mixer_info = {'ok': False, 'error': repr(exc)}
+            filelog('mixer check failed: %r' % (exc,))
         self.sfx.set_config(self.settings.get('sfx_vol'), self.settings.get('sfx_map'))
         self.tones = Tones()
         self.reader_gap = 0.0
@@ -497,6 +505,7 @@ class Game:
         self.idx = 0
         self.running = True
         self.league = 0
+        self._league_saved = None
         self.team = 0
         self.opp = 0
         self.form = '442'
@@ -506,6 +515,16 @@ class Game:
         self.sub_stage = 0
         self.sub_bench_idx = 0
         self.progress = lg.Progress(os.path.join(BASE, 'progress.json'))
+        # الدوري المختار محفوظ: اللعبة تفتح على نفس الدوري اللي اختاره
+        try:
+            lid = self.settings.get('league')
+            for i, (key, _name) in enumerate(self.leagues()):
+                if key == lid:
+                    self.league = i
+                    break
+            filelog('league restored: %s idx %s' % (lid, self.league))
+        except Exception as exc:
+            filelog('league restore failed: %r' % (exc,))
         self.season = None
         self.cup = None
         self.champ = None
@@ -556,6 +575,26 @@ class Game:
             if t['id'] == tid:
                 return t['name']
         return tid
+
+    def pick_league(self, idx):
+        """اختيار الدوري: بيغيّر فرق اللعبة كلها، وبيصفّر اختيار الفريق والخصم."""
+        leagues = self.leagues()
+        if not leagues:
+            return
+        idx = max(0, min(int(idx), len(leagues) - 1))
+        self.league = idx
+        self.team = 0
+        self.opp = 0
+        self.season = None
+        self.cup = None
+        self.champ = None
+        lid, name = leagues[idx]
+        self.settings['league'] = lid
+        self.save_settings()
+        self.save_progress()
+        if self.apply_comp_settings():
+            self.say('إعدادات المسابقة: ' + self.comp_settings_line() + '.')
+        self.say('الدوري بقى ' + name + '، فيه ' + ar_num(len(self.league_teams())) + ' فريق.')
 
     def open_season(self):
         if not self.season:
@@ -819,7 +858,8 @@ class Game:
                 'weak_device': False, 'fav_lineup': {}, 'comm_via_reader': True,
                 'stadium': len(STADIUMS), 'night': False, 'score_alert': True, 'pass_assist': True,
                 'gamepad': True, 'captain': 9, 'training_def': 2,
-                'frontback': True, 'comm_rate': 0, 'audio_device': '', 'per_comp': {}}
+                'frontback': True, 'comm_rate': 0, 'audio_device': '', 'per_comp': {},
+                'league': 'eg'}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
         try:
@@ -1077,6 +1117,32 @@ class Game:
             return
         self.spk.say(L.tr(text))
 
+    def mixer_report(self):
+        """المكسر فتح ستيريو ولا مونو؟ الرقم ده هو اللي بيحدد لو الصوت ستيريو أصلاً."""
+        try:
+            init = pygame.mixer.get_init()
+        except Exception as exc:
+            return {'ok': False, 'error': repr(exc)}
+        if not init:
+            return {'ok': False, 'error': 'mixer not init'}
+        freq, size, channels = init
+        return {'ok': channels >= 2, 'freq': freq, 'size': size, 'channels': channels}
+
+    def ensure_stereo(self):
+        """لو المكسر فتح مونو، بنحاول نعيد فتحه ستيريو، وبنقول النتيجة."""
+        rep = self.mixer_report()
+        if rep.get('ok'):
+            return rep
+        filelog('mixer opened mono %r, trying to reopen stereo' % (rep,))
+        try:
+            pygame.mixer.quit()
+            pygame.mixer.init(SR, -16, 2, 512)
+        except Exception as exc:
+            filelog('stereo reopen failed %r' % (exc,))
+        after = self.mixer_report()
+        after['was'] = rep
+        return after
+
     def stadium_label(self):
         i = self.settings.get('stadium', len(STADIUMS))
         if i >= len(STADIUMS):
@@ -1104,9 +1170,25 @@ class Game:
         vol = 0.42 * self.settings['crowd'] * st[2]
         if self.settings.get('night'):
             vol *= 0.8
-        self.bed = self.sfx.loop('crowd_wide', vol)
+        # تسجيلين مختلفين على الجنبين: كل ودن بتسمع جمهور مختلف شوية،
+        # وده اللي بيدي إحساس الملعب الواسع بدل صوت واحد في النص.
+        second = next((k for k in ('crowd_3', 'crowd_4', 'crowd_2', 'crowd_5', 'crowd_1')
+                       if k in self.sfx.sounds and k != 'crowd_wide'), None)
+        pairs = (('crowd_wide', -0.55), (second, 0.55)) if second else (('crowd_wide', 0.0),)
+        self.bed_layers = []
+        for key, pan in pairs:
+            ch = self.sfx.loop(key, vol * (0.75 if len(pairs) > 1 else 1.0), pan)
+            if ch is not None:
+                self.bed_layers.append(ch)
+        self.bed = self.bed_layers[0] if self.bed_layers else None
 
     def stop_bed(self):
+        for ch in list(getattr(self, 'bed_layers', []) or []):
+            try:
+                ch.stop()
+            except Exception:
+                pass
+        self.bed_layers = []
         if self.bed is not None:
             try:
                 self.bed.stop()
@@ -1363,6 +1445,7 @@ class Game:
         try:
             add('  mixer: %r' % (pygame.mixer.get_init(),))
             add('  devices: %r' % (pygame.mixer.get_num_channels(),))
+            add('  stereo: %r' % (getattr(self, 'mixer_info', None),))
         except Exception as exc:
             add('  mixer error: %r' % (exc,))
         try:
@@ -2333,8 +2416,7 @@ class Game:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
             return
         if scr == 'league':
-            if self.apply_comp_settings():
-                self.say('إعدادات المسابقة: ' + self.comp_settings_line() + '.')
+            self.pick_league(self.idx)
             self.go('team')
             return
         if scr == 'team':
@@ -5909,6 +5991,30 @@ def selftest():
         g.update(1 / 60.0)
         tt += 1
     g.say_comm = real_comm
+    # اختيار الدوري: كل دوري بفرقه، والحفظ بعد إعادة التشغيل
+    g2 = None
+    g.screen = 'menu'
+    g.idx = 0
+    g.activate()
+    league_screens = {}
+    for li, (lid, lname) in enumerate(g.leagues()):
+        g.screen = 'league'
+        g.idx = li
+        g.activate()
+        names = [t['name'] for t in g.league_teams()]
+        league_screens[lid] = {'count': len(names), 'first': names[:2], 'team_idx': g.team}
+    g.settings['league'] = 'en'
+    g.save_settings()
+    g3 = Game()
+    out['league_pick'] = {'per_league': league_screens,
+                          'restored_after_restart': g3.leagues()[g3.league][0],
+                          'restored_first_team': [t['name'] for t in g3.league_teams()][:2],
+                          'english_has_ahly': any('الأهلي' in t['name'] for t in
+                                                  [x for k, v in league_screens.items() if k == 'en'
+                                                   for x in [{'name': n} for n in v['first']]])}
+    g3.spk.close()
+    g.settings['league'] = 'eg'
+    g.save_settings()
     # صوت الجون: زئير حقيقي لجونك، واستهجان وصوافر لجون الخصم، ومن غير أبواق
     def _goal_sounds(mine):
         g.start_match()
