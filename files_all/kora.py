@@ -3234,6 +3234,36 @@ class Game:
         side = 'على الشمال' if me.y < -hy / 3 else ('على اليمين' if me.y > hy / 3 else 'في النص')
         return third + ' ' + side
 
+    def say_where_all(self):
+        """زرار واحد بيقول أقرب اللاعيبة حواليك بسرعة، من غير ما يوقف اللعب."""
+        m = self.match
+        if not m:
+            self.say('مفيش ماتش شغال.')
+            return
+        me = m.controlled_player()
+        if me is None:
+            self.say('مفيش لاعب تحت إيدك.')
+            return
+
+        def describe(p):
+            dx, dy = p.x - me.x, p.y - me.y
+            dist = int(round((dx * dx + dy * dy) ** 0.5))
+            if abs(dx) > abs(dy):
+                way = 'قدامك' if dx > 0 else 'وراك'
+            else:
+                way = 'على يمينك' if dy > 0 else 'على شمالك'
+            return p.name + ' ' + ar_num(dist) + ' متر ' + way
+
+        mates = sorted((q for q in m.players[0] if q is not me),
+                       key=lambda q: (q.x - me.x) ** 2 + (q.y - me.y) ** 2)[:2]
+        opps = sorted(m.players[1],
+                      key=lambda q: (q.x - me.x) ** 2 + (q.y - me.y) ** 2)[:2]
+        parts = []
+        if mates:
+            parts.append('معاك ' + '، و'.join(describe(q) for q in mates))
+        if opps:
+            parts.append('أقرب خصم ' + '، و'.join(describe(q) for q in opps))
+        self.say('، '.join(parts) + '.')
     def reader_line(self, z):
         who, third, side, eta = z['who'], z['third'], z['side'], z['eta']
         if who == 'عندك':
@@ -3907,6 +3937,8 @@ class Game:
                 self.quick_sub()
             elif k == 'pos':
                 self.say_position()
+            elif k == 'where_all':
+                self.say_where_all()
             elif k == 'readkeys':
                 self.read_keys()
             elif k == 'replay':
@@ -3990,6 +4022,7 @@ HELP_TOPICS = [
         'يد التحكم: زر ١ تمرير، ٢ تسديدة، ٣ عرضية، ٤ جري، ٥ الحارس يطلع، والزر اللي بعده تغيير اللاعب.',
         'زرار «مكان الكورة» بيقول مكانها ومين شايلها من غير أي كلام زيادة.',
         'زرار «مكاني أنا» بيقول انت فين وبعدك عن مرمى الخصم.',
+        'زرار «كل اللاعيبة فين» بيقول أقرب اتنين من فريقك وأقرب اتنين من الخصم بمسافاتهم واتجاههم، من غير ما يوقف اللعب.',
         'زرار «ساعدني» بيقول مكانك ومكان الكورة وإيه اللي المفروض تعمله دلوقتي.',
         'اللاعب بقى له وزن وزخم: بياخد وقت لحد ما يجري بأقصى سرعة (نص ثانية تقريباً)، واللفة الحادة بتكلفه نص سرعته.',
         'اللاعب التقيل بيتسارع أبطأ من السريع، ولمن تسيب الأسهم بيقف في أقل من نص ثانية.',
@@ -4163,6 +4196,7 @@ DEFAULT_KEYS = [
     ('stop', 'K_m'), ('info', 'K_i'), ('help', 'K_h'),
     ('verbosity', 'K_v'), ('ballpos', 'K_b'),
     ('sub', 'K_u'), ('update', 'K_F9'), ('pos', 'K_n'), ('readkeys', 'K_k'), ('replay', 'K_r'),
+    ('where_all', 'K_t'),
 ]
 KEY_LABELS = {
     'up': 'حركة لقدام', 'down': 'حركة لورا', 'left': 'حركة شمال', 'right': 'حركة يمين',
@@ -4174,6 +4208,7 @@ KEY_LABELS = {
     'verbosity': 'مقدار الكلام', 'ballpos': 'مكان الكورة',
     'plan': 'تغيير الخطة', 'sub': 'تبديل سريع', 'update': 'البحث عن تحديثات',
     'pos': 'مكاني أنا', 'readkeys': 'قول الاختصارات', 'replay': 'إعادة آخر هجمة',
+    'where_all': 'كل اللاعيبة فين',
 }
 # إسكيب وإنتر بيفضلوا شغالين في القوايم مهما اللاعب غيّر، عشان مايقفلش على نفسه
 FIXED_KEYS = [('K_ESCAPE', 'escape'), ('K_RETURN', 'enter'), ('K_KP_ENTER', 'enter')]
@@ -4447,6 +4482,14 @@ def selftest():
     g.settings['verbosity'] = 1
     out['switch_says_name'] = said_sw[:1]
     out['switch_silent_at_zero'] = (said_sw0 == [])
+    # زرار «كل اللاعيبة فين» بيقول أقرب لاعيبة بمسافاتهم
+    said_wa = []
+    real_say_wa = g.say
+    g.say = lambda t, interrupt=False: said_wa.append(t)
+    g.key('where_all')
+    g.say = real_say_wa
+    out['where_all_line'] = said_wa[:1]
+    out['where_all_ok'] = bool(said_wa and 'متر' in said_wa[0] and 'خصم' in said_wa[0])
     # دبليو من غير كورة = الحارس بيطلع من مرماه
     m4.ball['owner'] = m4.players[1][7]
     m4.ball['x'], m4.ball['y'] = -40.0, 4.0
