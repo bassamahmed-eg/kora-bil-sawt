@@ -1,5 +1,5 @@
 {
- "version": "2.10.16",
+ "version": "2.10.17",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 72547,
-   "sha256": "702fdbaa66101661f467b153123cfbb4513f215ff04f330a3659d26df20d9e7c",
+   "size": 73268,
+   "sha256": "2627f21863ad86879c4fb20f64c6900fe40b0fbae18969b7455e59443af9a08d",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -51,8 +51,8 @@
   },
   {
    "path": "kora.py",
-   "size": 329675,
-   "sha256": "413503e4a5100e765a5bf3e08881a45a0806998251bd169acc1cf7cc8719e51b",
+   "size": 330952,
+   "sha256": "93005334bc8c70e79b040c1212e7f6a463fb4fe09cec89468bbfd55800fb63ed",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora.py"
   },
   {
@@ -63,8 +63,8 @@
   },
   {
    "path": "kora_sim.py",
-   "size": 68678,
-   "sha256": "c60fe19c43ed8ff72489c026360aa1f05c655faa6a1545f4925055902ac65644",
+   "size": 68821,
+   "sha256": "e5ae389a8cf3f8e00f1a44a79876a76ae404d35ec094ba0086ba2bc9ecddce1a",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora_sim.py"
   },
   {
@@ -10277,8 +10277,8 @@
   },
   {
    "path": "sounds/CREDITS.txt",
-   "size": 23964,
-   "sha256": "32d77db98d049d076de91dcf28e633432f478f4be11607727abb36e370701456",
+   "size": 24210,
+   "sha256": "2647716714edf29eef16a2da0c8142e3c015abbeea9b1cc9741815e6393be0c9",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/CREDITS.txt"
   },
   {
@@ -10852,6 +10852,18 @@
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/step_8.wav"
   },
   {
+   "path": "sounds/tackle_1.wav",
+   "size": 161586,
+   "sha256": "1287211b74742c1e827bc9c1de24eeb5e8e8fbde25e332c015be84fb911c9b25",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/tackle_1.wav"
+  },
+  {
+   "path": "sounds/tackle_2.wav",
+   "size": 230478,
+   "sha256": "2c0cea41164f28a3b1411c27f6053307f65e75b9b9c0d8813d4fa2c7ef05c6d5",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/tackle_2.wav"
+  },
+  {
    "path": "sounds/whistle_1.wav",
    "size": 102970,
    "sha256": "797efa098c202ec7f50df3f47ae634b82ee9205e7396205753b2959b0e8c2c7c",
@@ -10908,7 +10920,7 @@
   {
    "path": "version.txt",
    "size": 8,
-   "sha256": "7350633ff9dd0c1a8a9b952c9fd909265fc52abbd330d7f80cc9dcea7516f1e2",
+   "sha256": "ab2d3ecb84c6f42df1f2eb1c79ac9da3843344fdbec8b5715c36d0453e5da015",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   }
  ]

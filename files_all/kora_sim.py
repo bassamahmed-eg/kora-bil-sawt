@@ -1163,6 +1163,8 @@ class Match:
             prev = b['owner']
             if prev is not None and prev.side != p.side and speed < 18.0:
                 self._comm('tackle', who=p.name, zone=self._zone_key())
+                self.events.append(('tackle', p.side, round(self.clock, 1),
+                                    round(p.x, 1), round(p.y, 1)))
             b['owner'] = p
             b['vx'] = b['vy'] = 0.0
             b['z'] = 0.0

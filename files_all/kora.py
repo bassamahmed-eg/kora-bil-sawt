@@ -3094,6 +3094,18 @@ class Game:
                     self.sfx.play('crowd_groan', pan, 0.55 * crowd)
                 if self.settings['commentary']:
                     self.say_comm('قريبة! عدت جنب القايم.')
+            elif kind == 'tackle':
+                # عرقلة حقيقية: صوت جسم حقيقي في مكانها، وجمهور بيفاعل معاها
+                x = e[3] if len(e) > 3 else m.ball['x']
+                y = e[4] if len(e) > 4 else m.ball['y']
+                pan_t = max(-1.0, min(1.0, y / 34.0 * self.settings['pan_width']))
+                self.sfx.play('tackle_1' if (int(x) % 2 == 0) else 'tackle_2', pan_t, 0.7)
+                crowd_t = self.settings.get('crowd', 0.6)
+                if crowd_t > 0.02:
+                    if e[1] == 0:
+                        self.sfx.play('crowd_cheer_1', pan_t, 0.22 * crowd_t)
+                    else:
+                        self.sfx.play('crowd_groan_2', pan_t, 0.20 * crowd_t)
             elif kind == 'foul':
                 card = e[3]
                 pan_f = max(-1.0, min(1.0, (e[5] if len(e) > 5 else m.ball['y']) / 34.0 *
@@ -6789,6 +6801,17 @@ def selftest():
     g.settings['commentary'] = _was
     out['narr_marks'] = sorted(g.narr_marks_done)
     out['narr_auto_lines'] = len([x for x in _lines if 'اللي شايف الملعب' in x])
+    # صوت العرقلة: تسجيل جسم حقيقي، وبيتشغل في مكانها
+    _plays = []
+    _op = g.sfx.play
+    g.sfx.play = lambda n, *a, **k: (_plays.append(n), _op(n, *a, **k))[1]
+    g.screen = 'match'
+    g.match.events.append(('tackle', 0, round(g.match.clock, 1), 10.0, 6.0))
+    for _ in range(3):
+        g.update(1 / 60.0)
+    g.sfx.play = _op
+    out['tackle_sounds'] = [x for x in _plays if x.startswith('tackle')]
+    out['tackle_has_crowd'] = any(x.startswith('crowd') for x in _plays)
     # هوية صوت لكل فريق: كل فريق ليه جمهور بصوته، وبيسمع جوه المرمى وفي التلث الأخير
     try:
         g.start_match()

@@ -258,3 +258,5 @@ fan_5.wav - "BerlinGameScene Crowd Cheer 4" by 5052946, freesound.org, CC0 - htt
 fan_6.wav - "Crowd Cheering Yahoo" by 2247456, freesound.org, CC0 - https://cdn.freesound.org/previews/511/511788_2247456-hq.mp3
 fan_7.wav - "Crowd Cheer 5" by 5315864, freesound.org, CC0 - https://cdn.freesound.org/previews/651/651646_5315864-hq.mp3
 fan_8.wav - "Cheer 2" by 5884138, freesound.org, CC0 - https://cdn.freesound.org/previews/333/333404_5884138-hq.mp3
+tackle_1.wav - "body_hit.wav" by 464940, freesound.org, CC0 - https://cdn.freesound.org/previews/276/276600_464940-hq.mp3
+tackle_2.wav - "Body fall_04" by 2104797, freesound.org, CC0 - https://cdn.freesound.org/previews/346/346692_2104797-hq.mp3
