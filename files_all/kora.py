@@ -4564,6 +4564,9 @@ class Game:
         p['keeper_timer'] = p['rng'].uniform(0.15, 0.6)
         p['step_cool'] = 0.0
         p['last'] = None
+        # صافرة الحكم قبل الركلة، وجمهور الملعب واطي ورا الحارس
+        self.sfx.play('whistle_1' if 'whistle_1' in self.sfx.sounds else 'whistle', 0.0, 0.6)
+        p['crowd_cool'] = 0.0
         self.say('ركلة %s من %s. الحارس على الخط. حرّك نفسك بالأسهم، وإكس للتصويب.' %
                  (ar_num(p['kick']), ar_num(int(self.settings.get('pen_count', 5)))))
 
@@ -4607,6 +4610,12 @@ class Game:
                 self.pen_resolve()
             return
         self.pen_snd_cool = max(0.0, getattr(self, 'pen_snd_cool', 0.0) - dt)
+        # جمهور الملعب بيتنفس ورا الركلة، عشان تحس إنك في ستاد مش في غرفة
+        crowd = self.settings.get('crowd', 0.6)
+        p['crowd_cool'] = max(0.0, p.get('crowd_cool', 0.0) - dt)
+        if crowd > 0.02 and p['crowd_cool'] <= 0.0:
+            p['crowd_cool'] = 2.4
+            self.sfx.play('crowd_2_wide', 0.0, 0.16 * crowd)
         # لو فضل ضاغط على السهم: حركة متصلة. تكة واحدة = خطوة واحدة
         hold = getattr(self, 'pen_hold', (0, 0))
         if hold != (0, 0):
