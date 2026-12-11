@@ -206,3 +206,25 @@ crowd_boo_3.wav — "Crowd Booing 3" — cc0 — freesound — https://freesound
 crowd_groan_2.wav — "aww" — cc0 — freesound — https://freesound.org/people/687791/sounds/124996
     تنزيل: https://cdn.freesound.org/previews/124/124996_687791-hq.mp3
     2 ثانية كاملة بعد التحويل لـ48 كيلو ستيريو.
+
+crowd_roar_5.wav — "Goal.wav" — cc0 — freesound — https://freesound.org/people/1402315/sounds/494352
+    تنزيل: https://cdn.freesound.org/previews/494/494352_1402315-hq.mp3
+    8 ثانية من المقطع (من 4 لـ12) بعد التحويل لـ48 كيلو ستيريو.
+crowd_roar_6.wav — "Soccer Stadium 10.wav" — cc0 — freesound — https://freesound.org/people/1402315/sounds/494360
+    تنزيل: https://cdn.freesound.org/previews/494/494360_1402315-hq.mp3
+    8 ثانية من المقطع (من 111 لـ119) بعد التحويل لـ48 كيلو ستيريو.
+crowd_boo_4.wav — "Booing Crowd" — cc0 — freesound — https://freesound.org/people/7704891/sounds/504621
+    تنزيل: https://cdn.freesound.org/previews/504/504621_7704891-hq.mp3
+    8 ثانية من المقطع (من 1 لـ9) بعد التحويل لـ48 كيلو ستيريو.
+crowd_boo_5.wav — "AF Crowd Boo Hiss Nat end 2.wav" — cc0 — freesound — https://freesound.org/people/14787385/sounds/678540
+    تنزيل: https://cdn.freesound.org/previews/678/678540_14787385-hq.mp3
+    6 ثواني من المقطع (من 4 لـ10) بعد التحويل لـ48 كيلو ستيريو.
+crowd_boo_6.wav — "Soundgoats - Crowd Booing And Hissing" — cc0 — freesound — https://freesound.org/people/15992254/sounds/735557
+    تنزيل: https://cdn.freesound.org/previews/735/735557_15992254-hq.mp3
+    8 ثانية من أول المقطع بعد التحويل لـ48 كيلو ستيريو.
+crowd_boo_7.wav — "AF Crowd Boo Hiss LOOP 2.wav" — cc0 — freesound — https://freesound.org/people/14787385/sounds/678537
+    تنزيل: https://cdn.freesound.org/previews/678/678537_14787385-hq.mp3
+    6 ثواني من المقطع (من 5 لـ11) بعد التحويل لـ48 كيلو ستيريو.
+crowd_groan_3.wav — "crowd oh - disappointed" — cc0 — freesound — https://freesound.org/people/781461/sounds/619007
+    تنزيل: https://cdn.freesound.org/previews/619/619007_781461-hq.mp3
+    5 ثواني كاملة بعد التحويل لـ48 كيلو ستيريو.

@@ -68,3 +68,10 @@
 crowd_roar_4.wav      Freesound CC0
 crowd_boo_3.wav       Freesound CC0
 crowd_groan_2.wav     Freesound CC0
+crowd_roar_5.wav      Freesound CC0
+crowd_roar_6.wav      Freesound CC0
+crowd_boo_4.wav       Freesound CC0
+crowd_boo_5.wav       Freesound CC0
+crowd_boo_6.wav       Freesound CC0
+crowd_boo_7.wav       Freesound CC0
+crowd_groan_3.wav     Freesound CC0
