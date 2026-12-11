@@ -1077,8 +1077,10 @@ class Match:
                     continue
                 gk = self.players[side][0]
                 goal_x = self.my_goal_x if side == 0 else self.opp_goal_x
-                # كورة بقت جوه المنطقة الصغيرة جنب الخط: مفيش وقت للغطسة
-                if abs(goal_x - b['x']) < 3.0:
+                # كورة بقت أقرب للخط من الحارس نفسه: عدّته خلاص، مفيش غطسة
+                ball_to_line = abs(goal_x - b['x'])
+                gk_to_line = abs(goal_x - gk.x)
+                if ball_to_line < 3.0 and ball_to_line < gk_to_line:
                     continue
                 if (goal_x - b['x']) * b['vx'] <= 0:
                     continue
