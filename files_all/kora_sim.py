@@ -272,7 +272,15 @@ class Match:
         p.x = max(-HALF_X + 1, min(HALF_X - 1, p.x + p.vx * dt))
         p.y = max(-HALF_Y + 1, min(HALF_Y - 1, p.y + p.vy * dt))
         if self.ball['owner'] is p:
-            self.ball['x'], self.ball['y'] = p.x, p.y
+            # الكورة بتفضل قدام رجل اللاعب شوية في اتجاه جريته،
+            # عشان مكانها يتسمع في نغمة الكورة لما يلف
+            sp = math.hypot(p.vx, p.vy)
+            lead = 0.0 if sp < 0.4 else min(0.9, 0.18 * sp)
+            if sp > 0.01:
+                self.ball['x'] = p.x + p.vx / sp * lead
+                self.ball['y'] = p.y + p.vy / sp * lead
+            else:
+                self.ball['x'], self.ball['y'] = p.x, p.y
 
     def accel(self, p):
         """التسارع من سرعة اللاعب ووزنه: التقيل بيتسارع أبطأ."""

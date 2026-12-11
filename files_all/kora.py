@@ -4532,6 +4532,22 @@ def selftest():
     out['save_sounds'] = list(plays2)
     out['save_crowd'] = bool(any('crowd' in str(x) for x in plays2))
     g.sfx.play = real2
+    # الكورة قدام اللاعب في اتجاه جريته: مكانها بيتسمع في نغمة الكورة
+    m8 = g.match
+    m8.ball['owner'] = m8.controlled_player()
+    pl8 = m8.controlled_player()
+    pl8.x, pl8.y = 0.0, 0.0
+    pl8.vx, pl8.vy = 6.0, 0.0
+    m8.ball['x'], m8.ball['y'] = 0.0, 0.0
+    m8.move(1, 0, 1 / 60.0)
+    lead_x = round(m8.ball['x'] - pl8.x, 2)
+    pl8.x, pl8.y = 0.0, 0.0
+    pl8.vx, pl8.vy = 0.0, 6.0
+    m8.move(0, 1, 1 / 60.0)
+    lead_y = round(m8.ball['y'] - pl8.y, 2)
+    out['ball_lead_x'] = lead_x
+    out['ball_lead_y'] = lead_y
+    out['ball_leads_run'] = bool(lead_x > 0.05 and lead_y > 0.05)
     g.match = None; g.go('menu')
     g.open_search(); out['search_screen'] = g.screen
     g.query = 'محمد'
