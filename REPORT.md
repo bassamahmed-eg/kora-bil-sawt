@@ -1,3 +1,8 @@
+ANSWER TO THE STATUS + ETA REQUEST (main asked twice, my sends to it keep failing with "object not found"):
+- Arabic status list for Bassam, to read to him: REPORT-STATUS-AR.txt
+- Completion date: December 13, 2026 for everything except online play, honest slip range to December 15. Online play stays undated until he decides to start it.
+- Remaining in order: (1) real lineups, names and numbers verified from a source I can read and cite, (2) defender block shape, needs a better metric, (3) online play, needs a server and an account in his name.
+
 Live build: 2.9.89. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
 zip sha256 ad0a902648dbe5587d33b9c62a58ddfde82138aae4523143c95b55dd3aeb51a6, 89,866,047 bytes.
 
