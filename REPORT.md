@@ -1,19 +1,13 @@
-Live now: 2.9.55. Full clean download:
+Live build is still 2.9.55 (unchanged since the last report):
 https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 700240c544706cf6f94deaaf810277f208a53f201739cf737be52f01392510fc, 79,001,910 bytes. Selftest 221 checks pass, feature_check 42 checks 0 failures.
 
-Checked that exact link: version inside the zip 2.9.55, sha256 700240c544706cf6f94deaaf810277f208a53f201739cf737be52f01392510fc, 79,001,910 bytes. Patch sha256 8857d14b1f3fdb3a894536d5ce65488e7f4141880a1e6f0d5721313fae91ebd5, 80,868 bytes.
+What I did in this slot: built a covering defender (one AI defender leaves his home spot and sits in the passing lane to the ball carrier's nearest teammate), then measured whether it changes play.
 
-2.9.54 - defenders close down with weight. Measured from 12 m to tackling range: quick (pace 90, strength 60) 1.92 s at 6.4 m/s, heavy (pace 60, strength 90) 2.22 s at 5.61 m/s, average player 2.10 s at 5.87 m/s. Before this a chasing defender moved at a fixed speed and a heavy one closed exactly as fast as a quick one. Also: a defender who stops being the chaser now coasts to a stop instead of drifting, and the chaser no longer switches every frame (it keeps the chase unless someone is 1.5 m closer).
+Measured, 40 trials per arm, real kickoff spacing, defender holding 2 s and 3 s before the pass: passes completed to the nearest teammate 40/40 with the cover, 40/40 without it. Passes broken by the defence: 0 in both. In a synthetic set-piece where a defender starts 9 m off the lane and gets 2.5 s to move onto it, the pass was broken 40/40 with the change and 0/40 without, but that scenario does not happen in normal play at this engine's spacing.
 
-2.9.55 - the defender now chases where a moving ball will be, not where it is. Closest approach to a 10 m/s ball went from 2.67 m to 1.87 m (inside tackling range), 14 m/s from 3.24 m to 2.76 m, 20 m/s from 3.61 m to 3.44 m.
+So the change made no measurable difference, and I did not ship it. I reverted it; the working copy is byte-identical to the shipped 2.9.55 and the selftest still passes.
 
-Verification on 2.9.55: selftest 221 checks all pass, feature_check 42 checks 0 failures. End-to-end updater from a real 2.9.54 install: 2.9.54 to 2.9.55 incremental, 85,475 bytes in 1.07 s, no missing files, second run "on the latest version", updater code identical to the shipped copy, ok true. I also ran it mid-publish (feed still said 2.9.54 while the zip was already 2.9.55) and it ended correctly at 2.9.55, which is the skew case fixed in 2.9.53.
+What that tells me about the AI work: the metric I need for defenders is pass completion under real match play, not synthetic scenarios. Next item is keeper positioning on shots (currently a save chance, not a dive to the side of the ball), where the effect is directly audible in the pan of the save sound.
 
-Still open, in priority order:
-1. AI defenders never actually close the passing lane, they only chase the ball. Shaping a block so a pass gets intercepted by a player standing in the lane is the next realism item.
-2. Keeper positioning against a shot is still a random save chance, not a dive to the ball's side.
-3. Nothing else on your list is outstanding: per-sound volume screen, custom sound library, radar tone, gamepad support and the realism pass are all in and measured.
-
-I cannot hear the audio. Every sound number is a measured level or pan from the selftest, not a listening check.
-
-Note on delivery: every send to you has failed since about 16:50 with "check messaging authority: load recipient agent ... object not found", so this report is also saved in the repo as REPORT.md and in outbox/report-2.9.55.txt. Nothing else is blocked by it.
+Delivery: every send to you still fails with "check messaging authority: load recipient agent agent-01M73BSTQ2JYB0B0H92A5DMWK: object not found". Reports are in the repo as REPORT.md and in outbox/report-2.9.55.txt. Nothing else is blocked by it.
