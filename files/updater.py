@@ -170,11 +170,94 @@ def write_apply_bat(upd):
 
 
 
+
+# ---------- التحديث الجزئي: بس الملفات اللي اتغيرت ----------
+
+def file_hash(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def fetch_manifest(info=None, timeout=20):
+    """ملف الفهرسة: كل ملف في اللعبة ببصمته وحجمه ولينك تنزيله."""
+    info = info or fetch_feed()
+    url = (info or {}).get('manifest_url') or ''
+    if not url:
+        return None
+    try:
+        import urllib.request
+        with urllib.request.urlopen(url, timeout=timeout) as resp:
+            return json.loads(resp.read().decode('utf-8'))
+    except Exception as exc:
+        log('manifest fetch failed: %r' % (exc,))
+        return None
+
+
+def incremental_plan(base, manifest, max_file=8000000, max_total=40000000):
+    """الملفات اللي محتاجة تنزل: اللي بصمتها مختلفة عند اللاعب.
+
+    بيرجّع (قائمة, مجموع البايتات) أو None لو التحديث الجزئي مش مناسب
+    (ملف كبير اتغير، أو الفهرسة ناقصة) وساعتها بنرجع للزيب الكامل.
+    """
+    files = (manifest or {}).get('files') or []
+    if not files:
+        return None
+    todo = []
+    total = 0
+    for f in files:
+        rel = str(f.get('path') or '').replace('\\', '/')
+        if not rel or rel in KEEP_USER_FILES:
+            continue
+        if not f.get('sha256'):
+            return None
+        size = int(f.get('size') or 0)
+        dst = os.path.join(base, rel)
+        try:
+            if os.path.getsize(dst) == size and file_hash(dst) == f['sha256']:
+                continue
+        except Exception:
+            pass
+        # الملف اتغير ومفيش لينك ليه (زي ملفات الرانتايم الكبيرة): نرجع للزيب الكامل
+        if not f.get('url') or size > max_file:
+            return None
+        todo.append(f)
+        total += size
+        if total > max_total:
+            return None
+    return todo, total
+
+
+def apply_incremental(base, todo, on_progress=None):
+    """بينزّل كل ملف على حدة، بيتأكد من بصمته، وبعدين بيحل مكانه."""
+    done_bytes = 0
+    for f in todo:
+        rel = str(f['path']).replace('\\', '/')
+        dst = os.path.join(base, rel)
+        parent = os.path.dirname(dst)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        tmp = dst + '.new'
+
+        def step(got, total, _base=done_bytes):
+            if on_progress:
+                on_progress(_base + got, None)
+
+        download(f['url'], tmp, f.get('sha256'), f.get('size'), progress=step)
+        os.replace(tmp, dst)
+        done_bytes += int(f.get('size') or 0)
+    return True
+
+
 class UpdateJob(threading.Thread):
     """التحديث في الخلفية، عشان اللعبة تفضل مستجيبة وتقول النسبة في أي وقت.
 
     Space في أي لحظة بيقرا الحالة: النسبة، اللي اتنزّل، والباقي قد إيه.
     """
+
+    incremental = False
 
     def __init__(self, base, feed_url=FEED_URL):
         threading.Thread.__init__(self)
@@ -230,6 +313,8 @@ class UpdateJob(threading.Thread):
         if self.state == 'staging':
             return t('بنفك الضغط ونجهّز النسخة الجديدة...')
         if self.state == 'ready':
+            if getattr(self, 'incremental', False):
+                return (t('التحديث اتنزّل واتركّب. اقفل اللعبة وافتحها تاني عشان يشتغل.'))
             return (t('نزلت النسخة الجديدة. اللعبة هتقفل وتفتح لوحدها.'))
         if self.state == 'latest':
             return t('انت على آخر نسخة.')
@@ -253,6 +338,19 @@ class UpdateJob(threading.Thread):
                 self.finished = time.time()
                 return
             self.total = int(info.get('size') or 0)
+            # الأول: تحديث جزئي للملفات اللي اتغيرت بس
+            man = fetch_manifest(info)
+            if man and str(man.get('version', '')).strip() == self.version:
+                plan = incremental_plan(self.base, man)
+                if plan is not None:
+                    todo, total = plan
+                    if todo:
+                        self.state = 'downloading'
+                        self.total = total
+                        apply_incremental(self.base, todo, self._progress)
+                        self.incremental = True
+                        self.state = 'ready'
+                        return
             upd = update_dir(self.base)
             os.makedirs(upd, exist_ok=True)
             zip_path = os.path.join(upd, 'new.zip')

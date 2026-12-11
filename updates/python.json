@@ -1,11 +1,12 @@
 {
-  "version": "2.9.0",
+  "version": "2.9.1",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "285cfc9fce90f3e96f0451c69601f7de21513c5ed8589d81d63ffeae36939ab9",
-  "size": 62788339,
-  "notes": "2.9.0: سجل ماتشات وإنجازات وتحليل بعد الماتش وملخص نص الماتش ومعلومات الخصم ونتايج باقي الجولة وصعوبة بتتغير لوحدها وطريقة معلق هادي أو متحمس؛ عدد ركلات الترجيح وصرامة الحكم والتسلل ومستوى الحارس ونغمة الرادار؛ زراير مكاني وقول الاختصارات وإعادة آخر هجمة؛ تصدير واستيراد الإعدادات؛ إعداد أول تشغيل؛ حفظ التشكيلة المفضلة؛ وضع الجهاز الضعيف؛ أصوات اللعب بمستوى لكل صوت وتعيين أي صوت لأي حدث؛ تغيير كل الأزرار؛ ساعدني ومكان الكورة؛ مقدار الكلام بثلاث درجات؛ تنبيه بعد الكورة؛ تغيير الخطة وتبديل سريع من غير قوايم",
-  "notes_ar": "2.9.0: حاجات كتير جديدة - سجل الماتشات والإنجازات وتحليل بعد كل ماتش، إعدادات للحكم والتسلل والحارس وركلات الترجيح، زراير جديدة (ساعدني، مكاني، مكان الكورة، إعادة آخر هجمة، قول الاختصارات)، تغيير كل الأزرار، مستوى لكل صوت وتعيين الأصوات، تصدير واستيراد الإعدادات، وإعداد أول تشغيل",
-  "notes_en": "2.9.0: match archive and achievements, post-match analysis, referee and offside and keeper settings, penalty count, new access keys, full key rebinding, per-sound volume and reassignment, settings export/import, first-run setup",
+  "sha256": "30a3c366c083a8461880aca79a59981e37849e14d41ccd1ab94cf9a9944bc31a",
+  "size": 62789426,
+  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
+  "notes": "2.9.1: التحديث بقى جزئي - بينزّل بس الملفات اللي اتغيرت ويتأكد من بصمة كل ملف، والزيب الكامل بقي احتياطي للتنصيب الجديد. نفس حاجات 2.9.0.",
+  "notes_ar": "2.9.1: التحديث بقى ينزّل الملفات اللي اتغيرت بس (مئات الكيلوبايت بدل ٦٠ ميجا)، مع التأكد من كل ملف قبل ما يتركّب",
+  "notes_en": "2.9.1: incremental updates - only changed files are downloaded and verified",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "be59ec3ce1c366397c3d53931e27dc0747a005b4ae47dfdbe7e9067ddb2757da"
+  "patch_sha256": "c736aa01c91a727ee7cab136971f14579c53fc2031d80f06e30cf1933c8dd2d3"
 }

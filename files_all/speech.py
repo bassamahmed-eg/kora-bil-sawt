@@ -1,0 +1,661 @@
+# -*- coding: utf-8 -*-
+"""الكلام: NVDA لو شغال، وإلا صوت ويندوز نفسه.
+
+- NVDA: عن طريق nvdaControllerClient64.dll المضمومة في الفولدر (ctypes، مفيش أي مكتبة).
+- صوت اللعبة: SAPI عن طريق باورشل مخفي شغال في الخلفية (System.Speech).
+- الإعدادات: تلقائي (NVDA لو شغال) / NVDA / صوت اللعبة.
+"""
+import os
+import sys
+import ctypes
+import subprocess
+import time
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+LOG = []
+LOG_FILE = os.path.join(BASE, 'speech-log.txt')
+LOG_HOOK = None          # kora.py بيحطها عشان كل سطر يروح للوج الرئيسي كمان
+
+
+def log(msg):
+    LOG.append(msg)
+    if len(LOG) > 200:
+        del LOG[0]
+    line = '[speech] ' + str(msg)
+    try:
+        with open(LOG_FILE, 'a', encoding='utf-8') as fh:
+            fh.write(line + '\n')
+    except Exception:
+        pass
+    if LOG_HOOK:
+        try:
+            LOG_HOOK(line)
+        except Exception:
+            pass
+
+
+class NvdaBackend:
+    """NVDA عن طريق الـ DLL الرسمية."""
+
+    def __init__(self):
+        self.ok = False
+        self.dll = None
+        self.dll_name = ''
+        self.last_code = None
+        self.hung = False
+        self.spoken = 0
+        self.failed = 0
+        if not sys.platform.startswith('win'):
+            log('nvda: not windows, skipped')
+            return
+        for name in ('nvdaControllerClient64.dll', 'nvdaControllerClient32.dll'):
+            path = os.path.join(BASE, name)
+            if not os.path.exists(path):
+                log('nvda: %s not in folder' % name)
+                continue
+            try:
+                dll = ctypes.WinDLL(path)
+                dll.nvdaController_testIfRunning.restype = ctypes.c_long
+                dll.nvdaController_speakText.argtypes = [ctypes.c_wchar_p]
+                dll.nvdaController_speakText.restype = ctypes.c_long
+                dll.nvdaController_cancelSpeech.restype = ctypes.c_long
+                self.dll = dll
+                self.dll_name = name
+                self.ok = True
+                log('nvda: loaded %s (%d bytes, 64-bit=%s)' % (
+                    name, os.path.getsize(path), sys.maxsize > 2**32))
+                return
+            except Exception as exc:
+                log('nvda: %s failed to load: %r' % (name, exc))
+        log('nvda: no controller dll could be loaded')
+
+    def running(self):
+        if not self.ok:
+            return False
+        try:
+            code = self.dll.nvdaController_testIfRunning()
+            if code != 0:
+                log('nvda: testIfRunning -> %d (not running)' % code)
+            return code == 0
+        except Exception as exc:
+            log('nvda: testIfRunning raised %r' % (exc,))
+            return False
+
+    TIMEOUT = 1.5
+
+    def _call(self, fn, *args):
+        """بينادي دالة NVDA في ثريد لوحده، عشان لو NVDA علّق اللعبة ماتعلّقش معاه."""
+        import threading
+        box = {}
+
+        def run():
+            try:
+                box['v'] = fn(*args)
+            except BaseException as exc:
+                box['e'] = exc
+
+        th = threading.Thread(target=run, daemon=True)
+        th.start()
+        th.join(self.TIMEOUT)
+        if th.is_alive():
+            return 'hung'
+        if 'e' in box:
+            raise box['e']
+        return box['v']
+
+    def say(self, text, interrupt=False):
+        if not self.ok or self.hung:
+            return False
+        try:
+            if interrupt:
+                self._call(self.dll.nvdaController_cancelSpeech)
+            code = self._call(self.dll.nvdaController_speakText, text)
+            if code == 'hung':
+                self.hung = True
+                self.failed += 1
+                log('nvda: speakText did not answer in %.1fs, NVDA is stuck - leaving NVDA' % self.TIMEOUT)
+                return False
+            self.last_code = code
+            if code == 0:
+                self.spoken += 1
+                if self.spoken <= 5 or self.spoken % 50 == 0:
+                    log('nvda: speakText ok (%d spoken)' % self.spoken)
+                return True
+            self.failed += 1
+            log('nvda: speakText returned %d (failed %d)' % (code, self.failed))
+            return False
+        except Exception as exc:
+            log('nvda: speakText raised %r' % (exc,))
+            return False
+
+    def stop(self):
+        if self.ok and not self.hung:
+            try:
+                self._call(self.dll.nvdaController_cancelSpeech)
+            except Exception:
+                pass
+
+
+class ScreenReaderBackend:
+    """قارئ الشاشة: NVDA أو JAWS أو غيره عن طريق accessible_output2."""
+
+    def __init__(self):
+        self.ok = False
+        self.out = None
+        self.name = ''
+        self.active = False
+        try:
+            from accessible_output2.outputs.auto import Auto
+            self.out = Auto()
+            try:
+                self.name = type(self.out.output).__name__
+            except Exception:
+                self.name = 'screen reader'
+            # ok بس لو فيه قارئ شاشة فعلاً شغال، مش بس المكتبة اتحمّلت
+            try:
+                inner = self.out.output
+                self.active = bool(inner.is_active()) if hasattr(inner, 'is_active') else True
+            except Exception as exc:
+                log('screen reader is_active failed: %r' % (exc,))
+                self.active = False
+            self.ok = self.active
+            log('screen reader: %s active=%s' % (self.name, self.active))
+        except Exception as exc:
+            log('screen reader off: %s' % exc)
+
+    def say(self, text, interrupt=False):
+        if not self.ok:
+            return False
+        try:
+            self.out.speak(text, interrupt=bool(interrupt))
+            return True
+        except Exception as exc:
+            log('sr speak fail: %s' % exc)
+            self.ok = False
+            return False
+
+    def stop(self):
+        if not self.ok:
+            return
+        try:
+            self.out.silence()
+        except Exception:
+            try:
+                self.out.stop()
+            except Exception:
+                pass
+
+
+class SapiBackend:
+    """صوت ويندوز: باورشل مخفي، سطر لكل جملة، بيختار صوت عربي لو موجود."""
+
+    PS = (
+        "Add-Type -AssemblyName System.Speech;"
+        "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer;"
+        "$s.Rate = %d; $s.Volume = %d;"
+        "$want = '%s';"
+        "$v = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like ($want + '*') };"
+        "if (-not $v) { $v = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like 'ar*' } };"
+        "if ($v) { $s.SelectVoice($v[0].VoiceInfo.Name) };"
+        "[Console]::Error.WriteLine('VOICE:' + $s.Voice.VoiceName + ' CULTURE:' + $s.Voice.Culture.Name);"
+        "while ($true) { $line = [Console]::In.ReadLine();"
+        " if ($line -eq $null) { break }"
+        " if ($line -eq '') { continue }"
+        " if ($line -eq '__STOP__') { $s.SpeakAsyncCancelAll(); continue }"
+        " $s.Speak($line) }"
+    )
+
+    def __init__(self, rate=0, volume=100, culture='ar'):
+        self.ok = False
+        self.proc = None
+        self.rate = rate
+        self.volume = volume
+        self.culture = culture
+        if not sys.platform.startswith('win'):
+            return
+        self.start()
+
+    def start(self):
+        try:
+            creation = 0x08000000
+            self.errfile = open(os.path.join(BASE, 'sapi-voice.log'), 'a', encoding='utf-8')
+            self.proc = subprocess.Popen(
+                ['powershell', '-NoProfile', '-NonInteractive', '-Command',
+                 self.PS % (self.rate, self.volume, self.culture)],
+                stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=self.errfile,
+                creationflags=creation, encoding='utf-8', errors='replace')
+            self.ok = True
+            log('sapi: started pid %s rate %s volume %s lang %s' % (self.proc.pid, self.rate, self.volume, self.culture))
+        except Exception as exc:
+            self.ok = False
+            log('sapi off: %s' % exc)
+
+    def set_rate(self, rate):
+        """سرعة الكلام: بنعيد تشغيل العملية بالإعداد الجديد."""
+        if rate == self.rate:
+            return
+        self.rate = rate
+        self.close()
+        self.ok = False
+        if sys.platform.startswith('win'):
+            self.start()
+
+    def set_culture(self, culture):
+        """لغة الصوت: بنعيد تشغيل العملية بصوت اللغة الجديدة."""
+        culture = (culture or 'ar')[:2]
+        if culture == self.culture:
+            return
+        self.culture = culture
+        self.close()
+        self.ok = False
+        if sys.platform.startswith('win'):
+            self.start()
+
+    def set_volume(self, volume):
+        """مستوى صوت المعلق: من ٠ لـ ١٠٠."""
+        volume = int(max(0, min(100, volume)))
+        if volume == self.volume:
+            return
+        self.volume = volume
+        self.close()
+        self.ok = False
+        if sys.platform.startswith('win'):
+            self.start()
+
+    def alive(self):
+        return bool(self.ok and self.proc and self.proc.poll() is None)
+
+    def say(self, text, interrupt=False):
+        if not self.alive():
+            if self.ok and self.proc and self.proc.poll() is not None:
+                log('sapi: process exited with %s, restarting once' % self.proc.poll())
+                self.ok = False
+                self.start()
+            if not self.alive():
+                return False
+        try:
+            if interrupt:
+                self.proc.stdin.write('__STOP__\n')
+            self.proc.stdin.write(text.replace('\n', ' ') + '\n')
+            self.proc.stdin.flush()
+            return True
+        except Exception as exc:
+            log('sapi write fail: %s' % exc)
+            self.ok = False
+            return False
+
+    def stop(self):
+        if self.ok:
+            try:
+                self.proc.stdin.write('__STOP__\n')
+                self.proc.stdin.flush()
+            except Exception:
+                pass
+
+    def close(self):
+        if self.proc:
+            try:
+                self.proc.stdin.close()
+                self.proc.terminate()
+            except Exception:
+                pass
+
+
+class Speech:
+    """واجهة واحدة للكلام، ومستحيل تسكت من غير ما تقول ليه.
+
+    الترتيب: NVDA لو شغال (بنشوف كود الإرجاع)، وبعده قارئ الشاشة عن طريق
+    accessible_output2، وبعده صوت اللعبة. أي مسار بيرجّع فشل بيتخطّى فوراً
+    لللي بعده، وكل حاجة بتتكتب في start-log.txt.
+    """
+
+    MODES = ['auto', 'sr', 'game']
+
+    def __init__(self, mode='auto'):
+        if mode == 'nvda':
+            mode = 'sr'
+        self.mode = mode if mode in self.MODES else 'auto'
+        self.sr = ScreenReaderBackend()
+        self.nvda = NvdaBackend()
+        self.sapi_com = SapiCom()
+        self.sapi = SapiBackend()
+        self.last = ''
+        self.last_check = 0.0
+        self.nvda_running = False
+        self.rate_index = 1
+        self.language = 'ar'
+        self.path = None
+        self.failures = {'nvda': 0, 'sr': 0, 'sapi': 0}
+        self._check(force=True)
+        log('speech: mode=%s nvda=%s sr=%s sapi=%s' % (
+            self.mode, self.nvda_running, self.sr.name if self.sr.ok else 'off',
+            'on' if self.sapi.ok else 'off'))
+
+    def _check(self, force=False):
+        now = time.time()
+        if not force and now - self.last_check < 2.0:
+            return
+        self.last_check = now
+        self.nvda_running = self.nvda.running()
+
+    DEMOTE_AFTER = 3
+
+    def order(self):
+        """المسارات اللي هنجربها بالترتيب، من الأفضل للأسوأ.
+
+        أي مسار فشل ٣ مرات بيتشال من الترتيب، عشان مانفضلش نحاول نكلم NVDA
+        وهو مش بيرد في كل جملة.
+        """
+        if self.mode == 'game':
+            paths = ['sapi', 'sr', 'nvda']
+        elif self.mode == 'sr':
+            paths = ['nvda', 'sr', 'sapi']
+        else:
+            self._check()
+            if self.nvda_running:
+                paths = ['nvda', 'sr', 'sapi']
+            elif self.sr.ok:
+                paths = ['sr', 'nvda', 'sapi']
+            else:
+                paths = ['sapi', 'nvda', 'sr']
+        alive = [p for p in paths if self.failures.get(p, 0) < self.DEMOTE_AFTER]
+        return alive or paths[-1:]
+
+    def backend_name(self):
+        if self.path:
+            return self.path
+        return self.order()[0]
+
+    def describe(self):
+        b = self.backend_name()
+        if b == 'nvda':
+            return 'NVDA'
+        if b == 'sr':
+            return 'قارئ الشاشة'
+        return 'صوت اللعبة'
+
+    def _speak(self, path, text, interrupt):
+        if path == 'nvda':
+            return self.nvda.say(text, interrupt)
+        if path == 'sr':
+            return self.sr.say(text, interrupt)
+        # صوت اللعبة: الأول من جوه اللعبة، وبعده باورشل
+        if self.sapi_com.say(text, interrupt):
+            return True
+        return self.sapi.say(text, interrupt)
+
+    def say(self, text, interrupt=False):
+        if not text:
+            return False
+        self.last = text
+        for path in self.order():
+            if self._speak(path, text, interrupt):
+                if path != self.path:
+                    log('speech: now speaking through %s' % path)
+                    self.path = path
+                return True
+            self.failures[path] = self.failures.get(path, 0) + 1
+            log('speech: %s failed (%d times), trying next' % (path, self.failures[path]))
+        log('speech: EVERY PATH FAILED, could not say: %s' % text[:120])
+        return False
+
+    def report(self):
+        """تشخيص كامل لصوت اللعبة، بيتكتب في اللوج وبيتعرض في --diag."""
+        self._check(force=True)
+        return {
+            'mode': self.mode,
+            'using': self.describe(),
+            'nvda_dll': self.nvda.dll_name or 'none',
+            'nvda_loaded': self.nvda.ok,
+            'nvda_running': self.nvda_running,
+            'nvda_last_code': self.nvda.last_code,
+            'nvda_spoken': self.nvda.spoken,
+            'nvda_failed': self.nvda.failed,
+            'screen_reader': self.sr.name if self.sr.ok else 'off',
+            'screen_reader_active': self.sr.ok,
+            'sapi_com': self.sapi_com.alive(),
+            'sapi_com_voice': getattr(self.sapi_com, 'name', ''),
+            'sapi_running': self.sapi.alive(),
+            'sapi_language': getattr(self.sapi, 'culture', ''),
+            'failures': dict(self.failures),
+        }
+
+    RATE_MAP = [-2, 0, 3]     # بطيء، عادي، سريع
+
+    def set_language(self, code):
+        """لغة كلام اللعبة: بيختار صوت ويندوز اللي بنفس اللغة."""
+        code = (code or 'ar')[:2]
+        self.language = code
+        self.sapi_com.set_culture(code)
+        self.sapi.set_culture(code)
+
+    def set_rate(self, index):
+        self.rate_index = max(0, min(2, int(index)))
+        self.sapi_com.set_rate(self.RATE_MAP[self.rate_index])
+        self.sapi.set_rate(self.RATE_MAP[self.rate_index])
+
+    def stop(self):
+        """بس المسار اللي بيتكلم فعلاً هو اللي بيتقفل، عشان مانسكتش NVDA وهو مش بيتكلم."""
+        if self.path == 'sr':
+            self.sr.stop()
+        elif self.path == 'nvda':
+            self.nvda.stop()
+        self.sapi_com.stop()
+        self.sapi.stop()
+
+    def close(self):
+        try:
+            self.sapi_com.close()
+        except Exception:
+            pass
+        self.sapi.close()
+
+
+class SapiCom:
+    """صوت ويندوز من جوه اللعبة نفسها، من غير باورشل.
+
+    باورشل كان بيفشل على جهازه، فالمعلق وكل الصوت الاحتياطي كانوا بيسكتوا.
+    ده بيستخدم comtypes (مضموم في الفولدر) وبيكلم SAPI مباشرة.
+    """
+
+    SVSF_ASYNC = 1
+    SVSFPURGE = 2
+
+    def __init__(self, rate=0, volume=100, culture='ar'):
+        self.ok = False
+        self.voice = None
+        self.rate = rate
+        self.volume = volume
+        self.culture = culture
+        self.name = ''
+        if not sys.platform.startswith('win'):
+            log('sapi-com: not windows, skipped')
+            return
+        self.start()
+
+    def start(self):
+        try:
+            import comtypes.client
+            self.voice = comtypes.client.CreateObject('SAPI.SpVoice')
+            self.apply()
+            self.ok = True
+            log('sapi-com: ready voice=%s culture=%s' % (self.name, self.culture))
+        except Exception as exc:
+            self.ok = False
+            log('sapi-com: failed %r' % (exc,))
+
+    def _pick_voice(self):
+        try:
+            voices = self.voice.GetVoices()
+            want = (self.culture or 'ar')[:2].lower()
+            chosen = None
+            for i in range(voices.Count):
+                tok = voices.Item(i)
+                try:
+                    desc = tok.GetDescription()
+                except Exception:
+                    desc = ''
+                low = desc.lower()
+                if want in low or (want == 'ar' and ('arab' in low or 'ar-' in low)):
+                    chosen = (tok, desc)
+                    break
+            if chosen is None and voices.Count:
+                tok = voices.Item(0)
+                try:
+                    chosen = (tok, tok.GetDescription())
+                except Exception:
+                    chosen = (tok, '')
+            if chosen:
+                self.voice.Voice = chosen[0]
+                self.name = chosen[1]
+        except Exception as exc:
+            log('sapi-com: voice pick failed %r' % (exc,))
+
+    def apply(self):
+        try:
+            self.voice.Rate = int(max(-10, min(10, self.rate)))
+        except Exception:
+            pass
+        try:
+            self.voice.Volume = int(max(0, min(100, self.volume)))
+        except Exception:
+            pass
+        self._pick_voice()
+
+    def alive(self):
+        return bool(self.ok and self.voice is not None)
+
+    def say(self, text, interrupt=False):
+        if not self.alive():
+            if not self.ok:
+                self.start()
+            if not self.alive():
+                return False
+        try:
+            flags = self.SVSF_ASYNC | (self.SVSFPURGE if interrupt else 0)
+            self.voice.Speak(text.replace('\n', ' '), flags)
+            return True
+        except Exception as exc:
+            log('sapi-com: speak failed %r' % (exc,))
+            self.ok = False
+            return False
+
+    def say_sync(self, text):
+        """بيتكلم ويستنى لحد ما يخلص.
+
+        بنستخدمه في أول اللعبة قبل ما نفتح جهاز الصوت، عشان نعرف إذا كان
+        الصوت نفسه شغال ولا لأ، من غير ما المكسر يكون لامس الجهاز.
+        """
+        if not self.alive():
+            if not self.ok:
+                self.start()
+            if not self.alive():
+                return False
+        try:
+            self.voice.Speak(str(text).replace('\n', ' '), 0)
+            return True
+        except Exception as exc:
+            log('sapi-com: sync speak failed %r' % (exc,))
+            self.ok = False
+            return False
+
+    def stop(self):
+        try:
+            self.voice.Speak('', self.SVSFPURGE | self.SVSF_ASYNC)
+        except Exception:
+            pass
+
+    def set_rate(self, rate):
+        self.rate = rate
+        if self.alive():
+            self.apply()
+
+    def set_volume(self, volume):
+        self.volume = int(max(0, min(100, volume)))
+        if self.alive():
+            self.apply()
+
+    def set_culture(self, culture):
+        culture = (culture or 'ar')[:2]
+        if culture == self.culture:
+            return
+        self.culture = culture
+        if self.alive():
+            self.apply()
+
+    def close(self):
+        self.voice = None
+        self.ok = False
+
+
+class Commentator:
+    """المعلق: طبقة صوت لوحدها، مش قارئ الشاشة، وبمستوى صوت مستقل.
+
+    بيروح لـ SAPI من جوه اللعبة (comtypes)، ولو فشل بيروح لباورشل، ولو الاتنين
+    فشلوا بيسكت ويقول إنه مقفول في التشخيص بدل ما يفضل سر.
+    """
+
+    def __init__(self, volume=0.8, language='ar'):
+        self.volume = float(max(0.0, min(1.0, volume)))
+        self.language = (language or 'ar')[:2]
+        self.com = SapiCom(rate=0, volume=int(self.volume * 100), culture=self.language)
+        self.ps = None
+        if not self.com.ok:
+            self.ps = SapiBackend(rate=0, volume=int(self.volume * 100), culture=self.language)
+
+    def _backend(self):
+        if self.com.ok:
+            return self.com
+        if self.ps is not None:
+            if not self.ps.ok:
+                self.ps.start()
+            return self.ps
+        return None
+
+    def say(self, text, interrupt=False):
+        if not text or self.volume <= 0.01:
+            return False
+        b = self._backend()
+        if b is None:
+            return False
+        return b.say(text, interrupt)
+
+    def set_language(self, code):
+        code = (code or 'ar')[:2]
+        if code == self.language:
+            return
+        self.language = code
+        self.com.set_culture(code)
+        if self.ps is not None:
+            self.ps.set_culture(code)
+
+    def set_volume(self, v):
+        v = float(max(0.0, min(1.0, v)))
+        if abs(v - self.volume) < 0.005:
+            return
+        self.volume = v
+        self.com.set_volume(int(v * 100))
+        if self.ps is not None:
+            self.ps.set_volume(int(v * 100))
+
+    def stop(self):
+        self.com.stop()
+        if self.ps is not None:
+            self.ps.stop()
+
+    def describe(self):
+        if self.volume <= 0.01:
+            return 'مقفول (الصوت على صفر)'
+        if self.com.ok:
+            return 'SAPI من جوه اللعبة'
+        if self.ps is not None and self.ps.ok:
+            return 'SAPI باورشل'
+        if self.ps is None:
+            return 'مقفول (مفيش صوت ويندوز)'
+        return 'مقفول (باورشل مش راضي يشتغل)'
+        return 'مقفول'
+
+    def close(self):
+        self.com.close()
+        if self.ps is not None:
+            self.ps.close()

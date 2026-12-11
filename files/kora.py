@@ -2364,7 +2364,11 @@ class Game:
                 self.say_update_progress()
             elif k in ('enter', 'up', 'down'):
                 job = getattr(self, 'job', None)
-                if job and job.state == 'ready':
+                if job and job.state == 'ready' and getattr(job, 'incremental', False):
+                    # التحديث الجزئي اتركّب على طول: مفيش سكربت، بس اقفل وافتح
+                    self.say('التحديث اتركّب. اقفل اللعبة وافتحها تاني.')
+                    self.running = False
+                elif job and job.state == 'ready':
                     self.apply_update()
                 elif job and job.state in ('latest', 'error'):
                     self.open_update()

@@ -1,0 +1,549 @@
+# -*- coding: utf-8 -*-
+"""محرك الماتش: حداشر ضد حداشر على ملعب ١٠٥ في ٦٨، بالكورة والتمرير والتسديد والجول.
+
+كله أرقام صافية من غير أي مكتبة، عشان يتجرّب من غير شاشة ولا صوت.
+الإحداثيات: x من -٥٢.٥ (مرماك) لـ +٥٢.٥ (مرمى الخصم)، y من -٣٤ لـ +٣٤.
+"""
+import math
+import random
+
+PITCH_X = 105.0
+PITCH_Y = 68.0
+# قواعد الماتش اللي بتتغير من الإعدادات: صرامة الحكم، التسلل، مستوى الحارس.
+RULES = {'strict': 1, 'offside': True, 'keeper': 1.0}
+
+HALF_X = PITCH_X / 2.0
+HALF_Y = PITCH_Y / 2.0
+GOAL_HALF = 3.66
+
+# مراكز التشكيلات كنسبة من نص الملعب (x موجب = ناحية مرمى الخصم)
+FORMATIONS = {
+    '442': [(-0.92, 0.0), (-0.72, -0.55), (-0.72, -0.18), (-0.72, 0.18), (-0.72, 0.55),
+            (-0.34, -0.60), (-0.34, -0.20), (-0.34, 0.20), (-0.34, 0.60),
+            (0.28, -0.22), (0.28, 0.22)],
+    '433': [(-0.92, 0.0), (-0.72, -0.55), (-0.72, -0.18), (-0.72, 0.18), (-0.72, 0.55),
+            (-0.36, -0.35), (-0.36, 0.0), (-0.36, 0.35),
+            (0.26, -0.62), (0.30, 0.0), (0.26, 0.62)],
+    '352': [(-0.92, 0.0), (-0.70, -0.34), (-0.72, 0.0), (-0.70, 0.34),
+            (-0.34, -0.66), (-0.34, -0.24), (-0.34, 0.0), (-0.34, 0.24), (-0.34, 0.66),
+            (0.28, -0.20), (0.28, 0.20)],
+    '532': [(-0.92, 0.0), (-0.70, -0.62), (-0.72, -0.30), (-0.74, 0.0), (-0.72, 0.30), (-0.70, 0.62),
+            (-0.30, -0.36), (-0.30, 0.0), (-0.30, 0.36),
+            (0.26, -0.20), (0.26, 0.20)],
+}
+
+PLAN_SHIFT = {'def': -0.12, 'bal': 0.0, 'att': 0.12}
+# المستوى: سرعة الخصم، شراسته في القطع، وقد إيه بيشوط ويمرر
+PICK_R_FAST = 1.35
+PICK_SKIP = 0.35
+AI_SHOOT_RANGE = 24.0
+LEVEL_FX = {'easy': {'sp': 5.2, 'tackle': 0.5, 'shoot': 0.35, 'pass': 0.30, 'dribble': 3.4},
+            'normal': {'sp': 6.6, 'tackle': 1.0, 'shoot': 0.55, 'pass': 0.45, 'dribble': 4.4},
+            'hard': {'sp': 7.8, 'tackle': 1.7, 'shoot': 0.75, 'pass': 0.55, 'dribble': 5.4}}
+
+
+class Player:
+    __slots__ = ('i', 'side', 'name', 'num', 'str', 'x', 'y', 'home_x', 'home_y', 'role')
+
+    def __init__(self, i, side, name, num, strength, x, y):
+        self.i = i
+        self.side = side
+        self.name = name
+        self.num = num
+        self.str = strength
+        self.x = x
+        self.y = y
+        self.home_x = x
+        self.home_y = y
+        self.role = 'GK' if i == 0 else ('DEF' if i <= 4 else ('MID' if i <= 8 else 'ATT'))
+
+
+class Match:
+    def __init__(self, me_team, opp_team, minutes=90, form='442', opp_form='442',
+                 plan='bal', opp_plan='bal', level='normal', rng=None):
+        self.rng = rng or random.Random(7)
+        self.minutes = minutes
+        self.level = level
+        self.clock = 0.0            # ثواني ماتش حقيقية
+        self.score = [0, 0]
+        self.players = [[], []]
+        self.form = [form, opp_form]
+        self.plan = [plan, opp_plan]
+        self.ball = {'x': 0.0, 'y': 0.0, 'vx': 0.0, 'vy': 0.0, 'owner': None}
+        self.controlled = 9
+        self.last_touch = None
+        self.events = []
+        self.stats = {'shots': [0, 0], 'passes': [0, 0], 'tackles': [0, 0], 'saves': [0, 0],
+                      'possession': [0, 0], 'behind': False}
+        self.phase = 'play'
+        self.kick_cool = 0.0
+        self.bench = [[], []]
+        self.subs_left = [3, 3]
+        self.cards = [{'yellow': 0, 'red': 0}, {'yellow': 0, 'red': 0}]
+        self.foul_cool = 0.0
+        self.foul_count = 0
+        self.act_cool = {'pass': 0.0, 'shoot': 0.0, 'tackle': 0.0}
+        self.names = [me_team.get('name', 'فريقي'), opp_team.get('name', 'الخصم')]
+        self._build(me_team, opp_team)
+        self._kickoff(0)
+
+    # ---------- التجهيز ----------
+
+    def _build(self, me, opp):
+        for side, team in ((0, me), (1, opp)):
+            form = FORMATIONS.get(self.form[side], FORMATIONS['442'])
+            shift = PLAN_SHIFT.get(self.plan[side], 0.0) * (1.0 if side == 0 else -1.0)
+            squad = team.get('players') or []
+            for i in range(11):
+                base = squad[i] if i < len(squad) else {'name': 'لاعب %d' % (i + 1), 'num': i + 1, 'str': 70}
+                fx, fy = form[i]
+                if side == 1:
+                    fx, fy = -fx, -fy
+                x = (fx + shift) * HALF_X
+                y = fy * HALF_Y
+                self.players[side].append(
+                    Player(i, side, base.get('name', ''), base.get('num', i + 1),
+                           base.get('str', 70), x, y))
+            for b in (team.get('bench') or []):
+                self.bench[side].append({'name': b.get('name', ''), 'num': b.get('num', 0),
+                                         'str': b.get('str', 70), 'pos': b.get('pos', ''), 'used': False})
+
+    def set_plan(self, side, plan):
+        """تغيير الخطة أثناء الماتش: الفريق بيتحرك قدام أو ورا على طول."""
+        old = PLAN_SHIFT.get(self.plan[side], 0.0) * (1.0 if side == 0 else -1.0)
+        new = PLAN_SHIFT.get(plan, 0.0) * (1.0 if side == 0 else -1.0)
+        self.plan[side] = plan
+        dx = (new - old) * HALF_X
+        for p in self.players[side]:
+            p.home_x += dx
+            p.x += dx
+        return dx
+
+    def _kickoff(self, side):
+        b = self.ball
+        b['x'], b['y'] = 0.0, 0.0
+        b['vx'], b['vy'] = 0.0, 0.0
+        b['owner'] = None
+        for s in (0, 1):
+            for p in self.players[s]:
+                p.x, p.y = p.home_x, p.home_y
+        # فريق البداية بيبدأ بالكورة عند لاعب في النص
+        starter = self.players[side][9]
+        starter.x, starter.y = 0.0, 0.0
+        b['owner'] = starter
+        self.controlled = 9 if side == 0 else self.controlled
+
+    # ---------- أدوات ----------
+
+    def owner_player(self):
+        return self.ball['owner']
+
+    def controlled_player(self):
+        return self.players[0][self.controlled]
+
+    def nearest_to_ball(self, side):
+        b = self.ball
+        best, bd = None, 1e9
+        for p in self.players[side]:
+            d = (p.x - b['x']) ** 2 + (p.y - b['y']) ** 2
+            if d < bd:
+                best, bd = p, d
+        return best, math.sqrt(bd)
+
+    # ---------- الإدخال ----------
+
+    def move(self, dx, dy, dt):
+        """حركة اللاعب اللي بيتحكم فيه."""
+        if self.phase != 'play':
+            return
+        p = self.controlled_player()
+        speed = 7.0
+        p.x = max(-HALF_X + 1, min(HALF_X - 1, p.x + dx * speed * dt))
+        p.y = max(-HALF_Y + 1, min(HALF_Y - 1, p.y + dy * speed * dt))
+        if self.ball['owner'] is p:
+            self.ball['x'], self.ball['y'] = p.x, p.y
+
+    def _ready(self, what, gap):
+        if self.act_cool.get(what, 0.0) > 0:
+            return False
+        self.act_cool[what] = gap
+        return True
+
+    def do_pass(self):
+        if self.phase != 'play' or not self._ready('pass', 0.28):
+            return None
+        b = self.ball
+        if b['owner'] is None or b['owner'].side != 0:
+            return None
+        src = b['owner']
+        mates = [p for p in self.players[0] if p is not src]
+        mates.sort(key=lambda p: (p.x - src.x) - abs(p.y - src.y) * 0.3, reverse=True)
+        target = mates[0] if mates else None
+        if not target:
+            return None
+        d = math.hypot(target.x - src.x, target.y - src.y)
+        if RULES.get('offside', True) and self._is_offside(src, target):
+            self.events.append(('offside', 0, round(self.clock, 1)))
+            self.ball['owner'] = None
+            self.ball['vx'] = self.ball['vy'] = 0.0
+            return 'offside'
+        b['owner'] = None
+        b['vx'] = (target.x - src.x) / max(d, 0.1) * 22.0
+        b['vy'] = (target.y - src.y) / max(d, 0.1) * 22.0
+        b['x'], b['y'] = src.x, src.y
+        self.stats['passes'][0] += 1
+        self.last_touch = src
+        self.kick_cool = 0.35
+        return target
+
+    def _is_offside(self, src, target):
+        """تسلل مبسّط: تمريرة لقدام لزميل ورا آخر مدافع، وهو في نص ملعب الخصم."""
+        if target.x <= src.x:
+            return False
+        if target.x < 0:
+            return False
+        defenders = [p.x for p in self.players[1] if p.role != 'GK']
+        if not defenders:
+            return False
+        last = max(defenders)
+        return target.x > last + 0.6
+
+    def do_shoot(self):
+        if self.phase != 'play' or not self._ready('shoot', 0.45):
+            return None
+        b = self.ball
+        if b['owner'] is None or b['owner'].side != 0:
+            return None
+        src = b['owner']
+        goal_y = self.rng.uniform(-GOAL_HALF * 0.8, GOAL_HALF * 0.8)
+        dx = HALF_X - src.x
+        dy = goal_y - src.y
+        d = math.hypot(dx, dy)
+        b['owner'] = None
+        b['vx'] = dx / d * 36.0
+        b['vy'] = dy / d * 36.0
+        b['x'], b['y'] = src.x, src.y
+        self.stats['shots'][0] += 1
+        self.last_touch = src
+        self.kick_cool = 0.35
+        return True
+
+    def do_tackle(self):
+        if self.phase != 'play' or not self._ready('tackle', 0.5):
+            return False
+        p = self.controlled_player()
+        b = self.ball
+        if b['owner'] is not None and b['owner'].side == 1:
+            d = math.hypot(b['owner'].x - p.x, b['owner'].y - p.y)
+            if d < 3.0:
+                chance = 0.55 + (p.str - b['owner'].str) / 200.0
+                if self.rng.random() < chance:
+                    b['owner'] = p
+                    self.stats['tackles'][0] += 1
+                    return True
+                # قطع فاشل في نص ملعبك = خطأ محتمل، وبطاقة محتملة
+                if p.x < 0 and self.rng.random() < 0.18:
+                    self._foul(0, b['owner'].x, b['owner'].y, p)
+        return False
+
+    def _foul(self, side, x, y, offender):
+        if self.foul_cool > 0 or self.foul_count >= 24:
+            return 'none'
+        strict = RULES.get('strict', 1)
+        self.foul_cool = (26.0, 18.0, 11.0)[strict]
+        self.foul_count += 1
+        card = 'none'
+        roll = self.rng.random()
+        near_goal = abs(x + HALF_X) < 30 if side == 0 else abs(HALF_X - x) < 30
+        scale = (0.45, 1.0, 1.7)[strict]
+        if roll < (0.04 if near_goal else 0.015) * scale:
+            card = 'red'
+            self.cards[side]['red'] += 1
+        elif roll < 0.13 * scale:
+            card = 'yellow'
+            self.cards[side]['yellow'] += 1
+        self.events.append(('foul', side, round(self.clock, 1), card, round(x, 1), round(y, 1)))
+        # الكورة بترجع للفريق اللي اتظلم
+        victim_side = 1 - side
+        self.ball['owner'] = None
+        self.ball['vx'] = self.ball['vy'] = 0.0
+        self.ball['x'], self.ball['y'] = x, y
+        taker = self.nearest_to_ball(victim_side)[0]
+        if taker:
+            taker.x, taker.y = x, y
+            self.ball['owner'] = taker
+        return card
+
+    def substitute(self, side, slot, bench_idx):
+        if self.subs_left[side] <= 0:
+            return {'ok': False, 'msg': 'مفيش تبديلات فاضلة.'}
+        if slot < 0 or slot > 10:
+            return {'ok': False, 'msg': 'اختار لاعب من الحداشر.'}
+        bench = self.bench[side]
+        if bench_idx < 0 or bench_idx >= len(bench) or bench[bench_idx]['used']:
+            return {'ok': False, 'msg': 'اللاعب ده مش متاح.'}
+        out_p = self.players[side][slot]
+        if out_p.role == 'GK' and bench[bench_idx]['pos'] != 'GK':
+            return {'ok': False, 'msg': 'الحارس ميتغيرش بغير حارس.'}
+        if out_p.role != 'GK' and bench[bench_idx]['pos'] == 'GK':
+            return {'ok': False, 'msg': 'الحارس مينزلش مكان لاعب في الملعب.'}
+        incoming = bench[bench_idx]
+        out_name = out_p.name
+        out_p.name, out_p.num, out_p.str = incoming['name'], incoming['num'], incoming['str']
+        incoming['used'] = True
+        self.subs_left[side] -= 1
+        self.events.append(('sub', side, round(self.clock, 1), incoming['name']))
+        return {'ok': True, 'in': incoming['name'], 'in_num': incoming['num'], 'out': out_name,
+                'left': self.subs_left[side]}
+
+    def available_bench(self, side):
+        return [(i, b) for i, b in enumerate(self.bench[side]) if not b['used']]
+
+    # ---------- خطوة ----------
+
+    def step(self, dt):
+        if self.phase != 'play':
+            return None
+        self.clock += dt
+        if self.kick_cool > 0:
+            self.kick_cool = max(0.0, self.kick_cool - dt)
+        if self.foul_cool > 0:
+            self.foul_cool = max(0.0, self.foul_cool - dt)
+        for k in self.act_cool:
+            if self.act_cool[k] > 0:
+                self.act_cool[k] = max(0.0, self.act_cool[k] - dt)
+        b = self.ball
+        # الاستحواذ: بنعد كل لحظة مين معاه الكورة
+        own = b['owner']
+        if own is not None:
+            self.stats['possession'][own.side] += 1
+        if self.score[1] > self.score[0]:
+            self.stats['behind'] = True
+        # الكورة ماشية لوحدها
+        if b['owner'] is None:
+            b['x'] += b['vx'] * dt
+            b['y'] += b['vy'] * dt
+            b['vx'] *= 0.985
+            b['vy'] *= 0.985
+            if abs(b['vx']) < 0.2 and abs(b['vy']) < 0.2:
+                b['vx'] = b['vy'] = 0.0
+            self._pickup()
+        else:
+            b['x'], b['y'] = b['owner'].x, b['owner'].y
+        # الذكاء البسيط: الفريقين بيتحركوا، والخصم بيلحق ويمرر ويشوط
+        self._ai(0, dt)
+        self._ai(1, dt)
+        # الجول
+        if abs(b['x']) > HALF_X - 0.2 and abs(b['y']) < GOAL_HALF:
+            side = 0 if b['x'] > 0 else 1
+            self.score[side] += 1
+            self.events.append(('goal', side, round(self.clock, 1)))
+            self._kickoff(1 - side)
+            return 'goal%d' % side
+        # خرجت من الملعب؟ ركنية أو ضربة مرمى أو تماس
+        if abs(b['x']) > HALF_X or abs(b['y']) > HALF_Y:
+            side_x = 0 if b['x'] > 0 else 1
+            last = self.last_touch.side if self.last_touch is not None else 0
+            if abs(b['x']) > HALF_X:
+                kind = 'corner' if last == side_x else 'goalkick'
+            else:
+                kind = 'throwin'
+            self.events.append((kind, last, round(self.clock, 1)))
+            self.ball['owner'] = None
+            self.ball['vx'] = self.ball['vy'] = 0.0
+            b['x'] = max(-HALF_X + 2, min(HALF_X - 2, b['x']))
+            b['y'] = max(-HALF_Y + 2, min(HALF_Y - 2, b['y']))
+            taker_side = side_x if kind == 'corner' else (1 - side_x if kind == 'goalkick' else last)
+            taker = self.nearest_to_ball(taker_side)[0]
+            if taker:
+                taker.x, taker.y = b['x'], b['y']
+                self.ball['owner'] = taker
+        if self.clock >= self.minutes * 60:
+            self.phase = 'end'
+            self.events.append(('end', None, round(self.clock, 1)))
+            return 'end'
+        return None
+
+
+    def _pickup(self):
+        """أي لاعب قريب ياخد الكورة — الحارس مش بيمسك أي حاجة سريعة."""
+        b = self.ball
+        speed = math.hypot(b['vx'], b['vy'])
+        for side in (0, 1):
+            p, d = self.nearest_to_ball(side)
+            # كورة سريعة محتاجة قرب أكتر عشان تتلمس، وإلا كل تسديدة بتتحوّل لاستحواذ
+            radius = 1.8 if speed < 18.0 else PICK_R_FAST
+            if not p or d > radius:
+                continue
+            if p is self.last_touch and self.kick_cool > 0:
+                continue
+            if p.role == 'GK' and speed > 10.0:
+                chance = (0.45 - min(0.30, (speed - 10.0) / 60.0)) * RULES.get('keeper', 1.0)
+                if self.rng.random() < chance:
+                    b['owner'] = p
+                    b['vx'] = b['vy'] = 0.0
+                    self.last_touch = p
+                    self.stats['saves'][p.side] += 1
+                    self.events.append(('save', p.side, round(self.clock, 1)))
+                    break
+                continue
+            if speed > 22.0 and self.rng.random() < PICK_SKIP:
+                continue
+            b['owner'] = p
+            b['vx'] = b['vy'] = 0.0
+            self.last_touch = p
+            break
+
+    def _ai(self, side, dt):
+        b = self.ball
+        fx = LEVEL_FX.get(self.level, LEVEL_FX['normal'])
+        me = self.controlled_player() if side == 0 else None
+        # صاحب الكورة
+        if b['owner'] is not None and b['owner'].side == side:
+            p = b['owner']
+            if side == 0:
+                # زمايلك بيتحركوا لوحدهم: اللي قريب بيدعم، والباقي بيرجع لمركزه
+                for q in self.players[0]:
+                    if q is me:
+                        continue
+                    # الزمايل بتطلع قدام عشان يبقى فيه حد تتمرر له
+                    tx = q.home_x + 9.0
+                    if q is not p and abs(q.x - p.x) < 12.0 and abs(q.y - p.y) < 12.0:
+                        tx = p.x
+                    q.x += (tx - q.x) * 0.5 * dt
+                    q.y += (q.home_y - q.y) * 0.5 * dt
+                return
+            if side == 1:
+                # جري بالكورة ناحية المرمى، من غيرها الخصم بيفضل يمرر في نصه
+                dxg = -HALF_X - p.x
+                dyg = -p.y * 0.35
+                dg = math.hypot(dxg, dyg) or 1
+                p.x += dxg / dg * fx['dribble'] * dt
+                p.y += dyg / dg * fx['dribble'] * dt
+                goal_dist = abs(-HALF_X - p.x)
+                if goal_dist < AI_SHOOT_RANGE and self.rng.random() < fx['shoot'] * dt:
+                    gy = self.rng.uniform(-GOAL_HALF, GOAL_HALF)
+                    dx = -HALF_X - p.x
+                    dy = gy - p.y
+                    d = math.hypot(dx, dy) or 1
+                    b['owner'] = None
+                    b['vx'] = dx / d * 28.0
+                    b['vy'] = dy / d * 28.0
+                    self.stats['shots'][1] += 1
+                    self.last_touch = p
+                    self.kick_cool = 0.35
+                elif self.rng.random() < fx['pass'] * dt:
+                    mates = [q for q in self.players[1] if q is not p]
+                    t = mates[self.rng.randrange(len(mates))]
+                    d = math.hypot(t.x - p.x, t.y - p.y) or 1
+                    b['owner'] = None
+                    b['vx'] = (t.x - p.x) / d * 20.0
+                    b['vy'] = (t.y - p.y) / d * 20.0
+                    self.stats['passes'][1] += 1
+                    self.last_touch = p
+                    self.kick_cool = 0.35
+            return
+        # من غير كورة: أقرب واحد يلحق (اللاعب اللي بتتحكم فيه مش بيتحرك لوحده)
+        chaser, d = self.nearest_to_ball(side)
+        if not chaser or chaser is me:
+            return
+        tx, ty = b['x'], b['y']
+        dx, dy = tx - chaser.x, ty - chaser.y
+        dist = math.hypot(dx, dy) or 1
+        sp = fx['sp'] if side == 1 else 5.4
+        chaser.x += dx / dist * sp * dt
+        chaser.y += dy / dist * sp * dt
+        # محاولة قطع: من غيرها الكورة مش بتتغير من رجلك غير لما انت تدوس
+        owner = b['owner']
+        if owner is not None and owner.side != side and dist < 1.9:
+            chance = (0.55 + (chaser.str - owner.str) / 200.0) * fx['tackle'] * dt * 2.2
+            if self.rng.random() < max(0.0, chance):
+                b['owner'] = chaser
+                self.stats['tackles'][side] += 1
+                self.last_touch = chaser
+                self.kick_cool = 0.2
+                return
+        # الباقي بيرجع لمراكزه
+        for p in self.players[side]:
+            if p is chaser or p is me:
+                continue
+            p.x += (p.home_x - p.x) * 0.6 * dt
+            p.y += (p.home_y - p.y) * 0.6 * dt
+
+
+    # ---------- اللي بيغذّي الأذن ----------
+
+    def ball_eta(self):
+        """ثواني لغاية ما الكورة توصل للاعب اللي بتتحكم فيه. None لو مش جاية ناحيته."""
+        p = self.controlled_player()
+        b = self.ball
+        if b['owner'] is p:
+            return 0.0
+        dx, dy = p.x - b['x'], p.y - b['y']
+        d = math.hypot(dx, dy)
+        if d < 1e-6:
+            return 0.0
+        sp = math.hypot(b['vx'], b['vy'])
+        if b['owner'] is not None or sp < 2.0:
+            return None
+        vx, vy = b['vx'] / sp, b['vy'] / sp
+        closing = (dx * vx + dy * vy) / d
+        if closing < 0.35:
+            return None
+        return d / sp
+
+    def ball_distance(self):
+        p = self.controlled_player()
+        b = self.ball
+        return math.hypot(p.x - b['x'], p.y - b['y'])
+
+    def zone(self):
+        """وصف مكان الكورة لكلام اللعب: ناحية، وثلث الملعب، ومين معاه."""
+        b = self.ball
+        me = self.controlled_player()
+        third = 'دفاعك' if b['x'] < -HALF_X / 3 else ('وسط الملعب' if b['x'] < HALF_X / 3 else 'دفاع الخصم')
+        if b['y'] < -HALF_Y / 3:
+            side = 'على الشمال'
+        elif b['y'] > HALF_Y / 3:
+            side = 'على اليمين'
+        else:
+            side = 'في النص'
+        owner = b['owner']
+        if owner is not None and owner.side == 0 and owner is me:
+            who = 'عندك'
+        elif owner is not None and owner.side == 0:
+            who = 'مع زميلك'
+        elif owner is not None:
+            who = 'مع الخصم'
+        else:
+            who = 'سايبة'
+        return {'third': third, 'side': side, 'who': who,
+                'dist': self.ball_distance(), 'eta': self.ball_eta(),
+                'opp_goal_dist': abs(HALF_X - b['x'])}
+
+    # ---------- الصوت ----------
+
+    def audible(self, radius=26.0):
+        """أقرب خمس لاعيبة ليك + الكورة، بمسافاتهم واتجاههم."""
+        me = self.controlled_player()
+        b = self.ball
+        out = []
+        for side in (0, 1):
+            for p in self.players[side]:
+                d = math.hypot(p.x - me.x, p.y - me.y)
+                if d <= radius:
+                    out.append({'kind': 'player', 'side': side, 'name': p.name,
+                                'dist': d, 'pan': self._pan(p.x, p.y, me)})
+        out.sort(key=lambda o: o['dist'])
+        out = out[:5]
+        out.append({'kind': 'ball', 'dist': math.hypot(b['x'] - me.x, b['y'] - me.y),
+                    'pan': self._pan(b['x'], b['y'], me)})
+        return out
+
+    def _pan(self, x, y, me):
+        """اتجاه الصوت: شمال ويمين حسب موقع الحاجة بالنسبة لك."""
+        rel = y - me.y
+        depth = x - me.x
+        if abs(depth) < 0.5:
+            return max(-1.0, min(1.0, rel / 30.0))
+        return max(-1.0, min(1.0, rel / (abs(depth) + 6.0)))
