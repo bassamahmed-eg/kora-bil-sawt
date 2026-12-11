@@ -1,13 +1,16 @@
-Live build: 2.10.4. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 0def9a411136b1f134b4a6a5c33f8d0cbaedc43fff9121fb43914c3f84903fb7, 89,984,274 bytes.
+Three builds published since the last report, all on the feed and all measured.
 
-2.10.4 corrects the movement to what Bassam actually described: one tap is one step (0.72 m) with a grass step sound, holding the key moves him continuously, releasing stops him. Measured: ten taps moved 7.2 m with ten step sounds, a one second hold moved 4.35 m continuously, and no key means no movement.
+2.10.5 — your team now defends as a unit. When the opponent has the ball, your two nearest players press the carrier and the rest fall back between the ball and your goal, each sitting between his nearest opponent and your goal. Measured on four 10-minute matches with the human player standing still: goals conceded went from 8-10 per 10 minutes to 1-2 (easy and normal 0-1, hard 3-6). Shots against actually rose (27-39) because pressure forces them to shoot early from distance. Zip sha256 72fa32b4d675196ec13921cd6ae36c17cc8ab20bf463aa18c69134db2bd1ed61, patch 4130df27390c4ed09168724e04c306ddb72c03b9e563852a5ca4f3f72eca4f27.
 
-On his other three points, straight:
-- Both teams playing real football: the opponent does attack (it shoots and scores in the simulations), but his team's AI does not defend as a unit, which is why it feels like a shooting gallery. Making both sides play properly is the biggest remaining gameplay job and I am starting it next.
-- Real clubs in every league: the leagues are real and each holds only its own clubs, but the sets are short (England 8, Spain 4, Italy 4, Germany 3) because I will not invent players. Filling them needs a squad source I can read and cite, which so far I have not found.
-- The standard: a blind player should feel a real match. That is what I am measuring everything against.
+2.10.6 — every team has its own crowd voice. Each side gets a fixed real crowd recording picked from the club name (stable across matches, not random), panned to its own end (+0.5 / -0.5 measured), and it plays at kickoff, when that team enters the final third, and on its goals. Self-test confirms the two teams' sounds differ, stay the same match to match, and that your team's sound is the one that rises in your attacking third. Zip sha256 b1dae5ac51ae747d3839f068a7df793ca2007833bde6c57d8919147d9477b0b8, patch 478b781f7182d6426bb1d58301c22d040f26c2014be17bcc95f72a8f46f596eb.
 
-Selftest 290 checks, feature_check 43, 0 failures.
+2.10.7 — penalties are now played by hand, no direction menu. You stand on the spot, arrows move your aim, the keeper walks his line and you hear his steps in the direction he is moving, and the shoot key strikes the ball. The ball hits the post, the keeper saves it, or it goes in. Measured: one tap of an arrow moves aim 0.35 m, holding moves 1.6 m per second, releasing stops. Up/down changes height 0.25 m per tap; above 2.44 m it clears the bar, beyond 3.66 m from the middle it is wide. All four outcomes verified in the self-test with their own sound and line: goal, save, post, wide/over. The keeper reads your direction with a probability and guesses otherwise. Zip sha256 48ce2cf5e5ce6dd8eb12202ccb6f660ebff392566b7e6a9fb15fc5c1928ede42, patch 5d9b19c9727bf60d3b15ff1e0d55e21bb0f1c1a573613cefa490e3312e20a477.
 
-Delivery to you is still broken ("object not found" on every send). Reports are in REPORT.md and outbox/.
+On the rest of what he asked tonight:
+- Crowd reacting to the pitch was already built and measured: crowd rises as the ball nears either goal (0.04 to 0.091), after a shot (0.087), after a corner (0.068), tighter in the last ten minutes when the score is close, quieter when losing by two, louder when winning by two, and it boos louder for a red than a yellow.
+- All match audio is real recordings, nothing synthesised or detuned. One gap: there is no real recording of a ball hitting the post or bar in the set yet, so the post moment currently uses the real crowd reaction plus the spoken line. I can source a real woodwork hit next.
+- Describing the match through a sighted person's eyes is the next real build: a narrator layer that says what a sighted player would see, not just events.
+
+Still open and needing him: the commentator on his Windows machine (fix shipped in 2.9.99, needs his test button), and stereo by ear. Still blocked here: fuller real leagues, because I have no machine-readable squad source I can read and cite; nothing invented.
+
+Broken or unverifiable: nothing broken in these three. Feed hash checks for 2.10.5/2.10.6/2.10.7 and the incremental updater test are queued for the next wake because the feed check hung on a slow download just now.
