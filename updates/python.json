@@ -1,12 +1,12 @@
 {
- "version": "2.9.44",
+ "version": "2.9.45",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "5de2f7d2678b5e07192ae36ed8950e4340a9fc5d72d74b15fbbebaa835dc5122",
- "size": 77219932,
+ "sha256": "313973cfc1ba642d34d4980ec3eb94ed68769c218fc9cba5db1bf738c1051130",
+ "size": 79756237,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.44: ثلاثة هورنات CC0 حقيقية. الجرد ٥٦ من ٧٤، والباقي ١٨ (١٠ منهم نغمات تنبيه مقصودة).",
- "notes_ar": "2.9.44: ستة وخمسين تسجيل حقيقي",
- "notes_en": "2.9.44: three more real horns; inventory 56 of 74",
+ "notes": "2.9.45: نسخ الجمهور العريضة بقت تسجيلات حقيقية. الجرد ٥٩ من ٧٤، والباقي ١٥ (١٠ نغمات تنبيه مقصودة و٥ نسخ صافرة بديلة).",
+ "notes_ar": "2.9.45: تسعة وخمسين تسجيل حقيقي",
+ "notes_en": "2.9.45: real wide crowd beds; inventory 59 of 74",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "24e767731f530288902b471f9ee95ff534307600526c5d6664646e57d4b3fa03"
+ "patch_sha256": "07e4db2f16cc68d38766859ff21c7179d8e7c21f7a61b47dd72cd21bb37ec061"
 }

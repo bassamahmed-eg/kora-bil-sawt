@@ -179,3 +179,14 @@ horn_low_5.wav — "hooter small.wav" — cc0 — cupido-1 — https://freesound
 horn_low_6.wav — "blow yo adam f king horns!.wav" — cc0 — laffik — https://freesound.org/people/laffik/sounds/705658
     تنزيل: https://cdn.freesound.org/previews/705/705658_2305630-hq.mp3
     الطول 5.914667 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة حادية عشرة (2.9.45): نسخ الجمهور العريضة من تسجيلات جمهور حقيقية.
+crowd_roar_wide.wav — "Outdoor crowd noise" — cc0 — Awesoman — https://freesound.org/people/Awesoman/sounds/129344
+    تنزيل: https://cdn.freesound.org/previews/129/129344_81361-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_groan_wide.wav — "Crowd Noise 4" — cc0 — toonothing — https://freesound.org/people/toonothing/sounds/180930
+    تنزيل: https://cdn.freesound.org/previews/180/180930_1512122-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_boo_wide.wav — "Crowd Noise 2" — cc0 — toonothing — https://freesound.org/people/toonothing/sounds/180928
+    تنزيل: https://cdn.freesound.org/previews/180/180928_1512122-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
