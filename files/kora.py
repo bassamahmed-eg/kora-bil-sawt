@@ -88,6 +88,7 @@ except Exception as exc:
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 speechmod.LOG_HOOK = filelog
+FORCE_VOICE = None      # --voice auto|sr|game من سطر الأوامر، للتشخيص
 
 
 def unblock_files():
@@ -474,6 +475,9 @@ class Game:
         except Exception:
             pass
         L.set_lang(base.get('lang', 'ar'))
+        if FORCE_VOICE in ('auto', 'sr', 'game'):
+            base['voice'] = FORCE_VOICE
+            filelog('voice forced from command line: %s' % FORCE_VOICE)
         return base
 
     def save_settings(self):
@@ -1838,6 +1842,11 @@ def main():
 
 if __name__ == '__main__':
     try:
+        for i, a in enumerate(sys.argv):
+            if a.startswith('--voice='):
+                FORCE_VOICE = a.split('=', 1)[1].strip()
+            elif a == '--voice' and i + 1 < len(sys.argv):
+                FORCE_VOICE = sys.argv[i + 1].strip()
         if '--voice-test' in sys.argv:
             voice_test()
         elif '--diag' in sys.argv or '--diag-box' in sys.argv:

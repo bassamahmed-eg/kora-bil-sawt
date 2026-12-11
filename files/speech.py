@@ -62,7 +62,8 @@ class NvdaBackend:
                 self.dll = dll
                 self.dll_name = name
                 self.ok = True
-                log('nvda: loaded %s' % name)
+                log('nvda: loaded %s (%d bytes, 64-bit=%s)' % (
+                    name, os.path.getsize(path), sys.maxsize > 2**32))
                 return
             except Exception as exc:
                 log('nvda: %s failed to load: %r' % (name, exc))
@@ -624,10 +625,15 @@ class Commentator:
             self.ps.stop()
 
     def describe(self):
+        if self.volume <= 0.01:
+            return 'مقفول (الصوت على صفر)'
         if self.com.ok:
-            return 'SAPI'
+            return 'SAPI من جوه اللعبة'
         if self.ps is not None and self.ps.ok:
-            return 'SAPI'
+            return 'SAPI باورشل'
+        if self.ps is None:
+            return 'مقفول (مفيش صوت ويندوز)'
+        return 'مقفول (باورشل مش راضي يشتغل)'
         return 'مقفول'
 
     def close(self):
