@@ -1,0 +1,198 @@
+أصوات كورة بالصوت — مصادر التسجيلات
+
+whistle_7.wav
+  "218318 splicesound referee-whistle-blow-gymnasium.wav"
+  المصدر: Wikimedia Commons
+  https://commons.wikimedia.org/wiki/File:218318_splicesound_referee-whistle-blow-gymnasium.wav
+  الرخصة: CC0 1.0 (ملك عام) — الاستخدام التجاري مسموح بدون شرط
+  اتعدل: تحويل لـ48 كيلو ستيريو 16-بت بـffmpeg، من غير أي معالجة على الطابع.
+  الطول 3.33 ثانية، أعلى مستوى 13681، المتوسط 2643 (مقاس بالكود).
+
+باقي الأصوات في الفولدر جاية من تسجيلات حقيقية اتجمعت قبل كده في المشروع،
+ومعظمها ليه أكتر من نسخة (kick, whistle, horn, flourish, crowd).
+أي صوت بيضيفه اللاعب بنفسه في sounds\custom بيفضل ملكه ومسؤوليته.
+
+step_1..step_4.wav
+  مشتقة من تسجيلات ضربة الكورة الحقيقية في نفس الفولدر (kick_1..4) بـffmpeg:
+  lowpass 1100 هرتز، highpass 60 هرتز، مستوى +6، وقص 0.22 ثانية مع fade out.
+  مفيش توليد: نفس التسجيل الحقيقي بعد تصفية، عشان الحركة تبان بصوت أرضي.
+  القياس: 0.22 ثانية، أعلى مستوى 2369-2557، المتوسط 553-617.
+  لو عندك تسجيلات خطوات حقيقية، حطها في sounds\custom واختارها من «أصوات اللعب».
+
+تسجيلات حقيقية اتضافت من Openverse (كلها CC0) بعد الجرد:
+crowd_roar_2.wav — "19 Football Crowd - Reaction To Goal.flac" — cc0 — D.jones — https://freesound.org/people/D.jones/sounds/528799
+    تنزيل: https://cdn.freesound.org/previews/528/528799_11431915-hq.mp3
+crowd_roar_3.wav — "Crowd screaming GOAL during the soccer game Mexico" — cc0 — felix.blume — https://freesound.org/people/felix.blume/sounds/241630
+    تنزيل: https://cdn.freesound.org/previews/241/241630_1661766-hq.mp3
+crowd_5.wav — "football crowd 3.wav" — cc0 — OleSouWester — https://freesound.org/people/OleSouWester/sounds/437675
+    تنزيل: https://cdn.freesound.org/previews/437/437675_5541021-hq.mp3
+whistle_8.wav — "Whistle FX.wav" — cc0 — Cloud-10 — https://freesound.org/people/Cloud-10/sounds/649767
+    تنزيل: https://cdn.freesound.org/previews/649/649767_10403690-hq.mp3
+
+دفعة تانية من Openverse (كلها CC0) — التسجيلات الحقيقية اللي بقت هي الافتراضي:
+step_1..step_4 — Foley Outdoor Footsteps Grass at Delta de l'E — cc0 — bitlab_coop — https://freesound.org/people/bitlab_coop/sounds/487001
+    تنزيل: https://cdn.freesound.org/previews/487/487001_9872712-hq.mp3
+crowd_boo_2 — Crowd Booing 3.mp3 — cc0 — mrrap4food — https://freesound.org/people/mrrap4food/sounds/619047
+    تنزيل: https://cdn.freesound.org/previews/619/619047_781461-hq.mp3
+crowd_cheer_1 — Crowd Cheering — cc0 — SoundsExciting — https://freesound.org/people/SoundsExciting/sounds/365132
+    تنزيل: https://cdn.freesound.org/previews/365/365132_3279490-hq.mp3
+horn_up_7 — hooter small.wav — cc0 — cupido-1 — https://freesound.org/people/cupido-1/sounds/554508
+    تنزيل: https://cdn.freesound.org/previews/554/554508_1030167-hq.mp3
+kick_8 — Soccer Kick.wav — cc0 — musita182 — https://freesound.org/people/musita182/sounds/261267
+    تنزيل: https://cdn.freesound.org/previews/261/261267_2399519-hq.mp3
+
+تسجيلات CC0 حقيقية اتضافت من Openverse (فري ساوند) — دفعة تالتة (2.9.33):
+whistle_1.wav — "Referee whistle sound.wav" — cc0 — Rosa-Orenes256 — https://freesound.org/people/Rosa-Orenes256/sounds/538422
+    تنزيل: https://cdn.freesound.org/previews/538/538422_11966684-hq.mp3
+    الطول 0.535896 ثانية بعد التحويل لـ48 كيلو ستيريو.
+whistle_2.wav — "Perc_WhistleRef_lo" — cc0 — LudwigMueller — https://freesound.org/people/LudwigMueller/sounds/548549
+    تنزيل: https://cdn.freesound.org/previews/548/548549_1442200-hq.mp3
+    الطول 0.169604 ثانية بعد التحويل لـ48 كيلو ستيريو.
+whistle_3.wav — "Perc_WhistleRef_hi" — cc0 — LudwigMueller — https://freesound.org/people/LudwigMueller/sounds/548548
+    تنزيل: https://cdn.freesound.org/previews/548/548548_1442200-hq.mp3
+    الطول 0.169604 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_up.wav — "Maverick Horn.mp3" — cc0 — Streetpoptunez — https://freesound.org/people/Streetpoptunez/sounds/653759
+    تنزيل: https://cdn.freesound.org/previews/653/653759_7123687-hq.mp3
+    الطول 0.928417 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_up_1.wav — "Industrial Air Horn" — cc0 — mcpable — https://freesound.org/people/mcpable/sounds/131930
+    تنزيل: https://cdn.freesound.org/previews/131/131930_1542102-hq.mp3
+    الطول 2.571438 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_up_2.wav — "Air Horn Hype.wav" — cc0 — zar.265 — https://freesound.org/people/zar.265/sounds/581334
+    تنزيل: https://cdn.freesound.org/previews/581/581334_11304525-hq.mp3
+    الطول 2.753917 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_up_3.wav — "Bicycle air horn 001 (2).wav" — cc0 — ristooooo1 — https://freesound.org/people/ristooooo1/sounds/539144
+    تنزيل: https://cdn.freesound.org/previews/539/539144_6205597-hq.mp3
+    الطول 1.864000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة رابعة (2.9.36):
+kick.wav — "Ball Kick" — cc0 — Nicolas4677 — https://freesound.org/people/Nicolas4677/sounds/446639
+    تنزيل: https://cdn.freesound.org/previews/446/446639_9134393-hq.mp3
+    الطول 0.500000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+kick_1.wav — "Soccer Kick.wav" — cc0 — musita182 — https://freesound.org/people/musita182/sounds/261267
+    تنزيل: https://cdn.freesound.org/previews/261/261267_2399519-hq.mp3
+    الطول 0.778667 ثانية بعد التحويل لـ48 كيلو ستيريو.
+kick_2.wav — "Kicking the ball.WAV" — cc0 — 14FPanskaBubik_Lukas — https://freesound.org/people/14FPanskaBubik_Lukas/sounds/418552
+    تنزيل: https://cdn.freesound.org/previews/418/418552_8333239-hq.mp3
+    الطول 1.464042 ثانية بعد التحويل لـ48 كيلو ستيريو.
+kick_3.wav — "kicking a ball against a wall OWI.wav" — cc0 — 1skyland — https://freesound.org/people/1skyland/sounds/543167
+    تنزيل: https://cdn.freesound.org/previews/543/543167_9915489-hq.mp3
+    الطول 2.084646 ثانية بعد التحويل لـ48 كيلو ستيريو.
+kick_4.wav — "10-1 Kicking a ball" — cc0 — 16GPanskaKomarkova_Marina — https://freesound.org/people/16GPanskaKomarkova_Marina/sounds/496733
+    تنزيل: https://cdn.freesound.org/previews/496/496733_10783345-hq.mp3
+    الطول 2.955250 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة خامسة (2.9.38):
+flourish.wav — "BerlinGameScene.com Crowd Cheer 2" — cc0 — BerlinGameScene — https://freesound.org/people/BerlinGameScene/sounds/267248
+    تنزيل: https://cdn.freesound.org/previews/267/267248_5052946-hq.mp3
+    الطول 4.481292 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_1.wav — "Crowd Cheering and Applause" — cc0 — Ev-Dawg — https://freesound.org/people/Ev-Dawg/sounds/360620
+    تنزيل: https://cdn.freesound.org/previews/360/360620_1772601-hq.mp3
+    الطول 5.910417 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_2.wav — "BerlinGameScene.com Crowd Cheer 4" — cc0 — BerlinGameScene — https://freesound.org/people/BerlinGameScene/sounds/267246
+    تنزيل: https://cdn.freesound.org/previews/267/267246_5052946-hq.mp3
+    الطول 5.906917 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_3.wav — "Medium crowd cheering 02" — cc0 — misjoc — https://freesound.org/people/misjoc/sounds/400586
+    تنزيل: https://cdn.freesound.org/previews/400/400586_3372256-hq.mp3
+    الطول 5.999979 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_4.wav — "Short Crowd Cheer 2.flac" — cc0 — qubodup — https://freesound.org/people/qubodup/sounds/182572
+    تنزيل: https://cdn.freesound.org/previews/182/182572_71257-hq.mp3
+    الطول 5.989188 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_5.wav — "Crowd Cheering" — cc0 — SoundsExciting — https://freesound.org/people/SoundsExciting/sounds/365132
+    تنزيل: https://cdn.freesound.org/previews/365/365132_3279490-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low.wav — "Loud boat horn" — cc0 — SamsterBirdies — https://freesound.org/people/SamsterBirdies/sounds/437687
+    تنزيل: https://cdn.freesound.org/previews/437/437687_5487341-hq.mp3
+    الطول 3.529438 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_1.wav — "Boat Horn" — cc0 — PearceWilsonKing — https://freesound.org/people/PearceWilsonKing/sounds/346108
+    تنزيل: https://cdn.freesound.org/previews/346/346108_3906011-hq.mp3
+    الطول 4.153854 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_2.wav — "Angry Boat - Epic Movie Horn" — cc0 — anderz000 — https://freesound.org/people/anderz000/sounds/204310
+    تنزيل: https://cdn.freesound.org/previews/204/204310_1068295-hq.mp3
+    الطول 5.923917 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_3.wav — "120616 Boat horn, harbour tour, NYC.flac" — cc0 — TRP — https://freesound.org/people/TRP/sounds/577494
+    تنزيل: https://cdn.freesound.org/previews/577/577494_97550-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_4.wav — "ship horn.wav" — cc0 — monotraum — https://freesound.org/people/monotraum/sounds/208714
+    تنزيل: https://cdn.freesound.org/previews/208/208714_1756543-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة سادسة (2.9.40): جمهور الملعب من تسجيلات ميدانية طويلة، مقصوصة ٨ ثواني.
+crowd_1.wav — "Football Stadium" — cc0 — ctribolet — https://freesound.org/people/ctribolet/sounds/704764
+    تنزيل: https://cdn.freesound.org/previews/704/704764_15237194-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_2.wav — "College Football Game.wav" — cc0 — timmyg62 — https://freesound.org/people/timmyg62/sounds/328623
+    تنزيل: https://cdn.freesound.org/previews/328/328623_5649321-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_3.wav — "Norwegian football match/soccer game ambience.WAV" — cc0 — habbis92 — https://freesound.org/people/habbis92/sounds/206003
+    تنزيل: https://cdn.freesound.org/previews/206/206003_878508-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_wide.wav — "Benfica - stadium.m4a" — cc0 — Rosachoque — https://freesound.org/people/Rosachoque/sounds/463918
+    تنزيل: https://cdn.freesound.org/previews/463/463918_9722681-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة سابعة (2.9.41): ردود جمهور من تسجيلات ملاعب حقيقية.
+crowd_roar.wav — "goalloop.wav" — cc0 — huubjeroen — https://freesound.org/people/huubjeroen/sounds/113698
+    تنزيل: https://cdn.freesound.org/previews/113/113698_190760-hq.mp3
+    الطول 5.161417 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_groan.wav — "Chance" — cc0 — blaukreuz — https://freesound.org/people/blaukreuz/sounds/189823
+    تنزيل: https://cdn.freesound.org/previews/189/189823_623488-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_2_wide.wav — "Soccer Stadium 10.wav" — cc0 — Sandermotions — https://freesound.org/people/Sandermotions/sounds/494360
+    تنزيل: https://cdn.freesound.org/previews/494/494360_1402315-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_boo.wav — "Milan Derby (Milan vs Inter) at San Siro Stadium (48khz/24Bit)" — cc0 — neilraouf — https://freesound.org/people/neilraouf/sounds/424354
+    تنزيل: https://cdn.freesound.org/previews/424/424354_2639035-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة تامنة (2.9.42): هورن، تشجيع، ونغمة نهاية من تسجيلات حقيقية.
+horn_up_4.wav — "airhorn.wav" — cc0 — guitarguy1985 — https://freesound.org/people/guitarguy1985/sounds/64476
+    تنزيل: https://cdn.freesound.org/previews/64/64476_533680-hq.mp3
+    الطول 10.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_6.wav — "MLB Crowd Cheer - 09032022.wav" — cc0 — tylermyers1992 — https://freesound.org/people/tylermyers1992/sounds/649156
+    تنزيل: https://cdn.freesound.org/previews/649/649156_7149873-hq.mp3
+    الطول 10.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_wide.wav — "crowd large cheer arena stadium hockey game Montreal Canadiens Habs chant applause whistle.flac" — cc0 — kyles — https://freesound.org/people/kyles/sounds/629884
+    تنزيل: https://cdn.freesound.org/previews/629/629884_612689-hq.mp3
+    الطول 10.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+music.wav — "Tada Fanfare A" — cc0 — plasterbrain — https://freesound.org/people/plasterbrain/sounds/397355
+    تنزيل: https://cdn.freesound.org/previews/397/397355_4284968-hq.mp3
+    الطول 1.716771 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة تاسعة (2.9.43): صافرة حكم وضربات كورة حقيقية.
+whistle_4.wav — "Trillerpfeife/ Whistle" — cc0 — Musik-Fan — https://freesound.org/people/Musik-Fan/sounds/631849
+    تنزيل: https://cdn.freesound.org/previews/631/631849_13817463-hq.mp3
+    الطول 1.114000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+kick_5.wav — "Playing with soccer ball.wav" — cc0 — Kiano.ow — https://freesound.org/people/Kiano.ow/sounds/594142
+    تنزيل: https://cdn.freesound.org/previews/594/594142_12624077-hq.mp3
+    الطول 3.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+kick_6.wav — "Ball kicking.wav" — cc0 — Ambientsoundapp — https://freesound.org/people/Ambientsoundapp/sounds/536341
+    تنزيل: https://cdn.freesound.org/previews/536/536341_11926345-hq.mp3
+    الطول 3.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة عاشرة (2.9.44): هورنات.
+horn_up_5.wav — "Airhorn" — cc0 — jacksonacademyashmore — https://freesound.org/people/jacksonacademyashmore/sounds/414208
+    تنزيل: https://cdn.freesound.org/previews/414/414208_6938106-hq.mp3
+    الطول 1.610896 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_5.wav — "hooter small.wav" — cc0 — cupido-1 — https://freesound.org/people/cupido-1/sounds/554508
+    تنزيل: https://cdn.freesound.org/previews/554/554508_1030167-hq.mp3
+    الطول 5.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_6.wav — "blow yo adam f king horns!.wav" — cc0 — laffik — https://freesound.org/people/laffik/sounds/705658
+    تنزيل: https://cdn.freesound.org/previews/705/705658_2305630-hq.mp3
+    الطول 5.914667 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة حادية عشرة (2.9.45): نسخ الجمهور العريضة من تسجيلات جمهور حقيقية.
+crowd_roar_wide.wav — "Outdoor crowd noise" — cc0 — Awesoman — https://freesound.org/people/Awesoman/sounds/129344
+    تنزيل: https://cdn.freesound.org/previews/129/129344_81361-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_groan_wide.wav — "Crowd Noise 4" — cc0 — toonothing — https://freesound.org/people/toonothing/sounds/180930
+    تنزيل: https://cdn.freesound.org/previews/180/180930_1512122-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_boo_wide.wav — "Crowd Noise 2" — cc0 — toonothing — https://freesound.org/people/toonothing/sounds/180928
+    تنزيل: https://cdn.freesound.org/previews/180/180928_1512122-hq.mp3
+    الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+breath_1.wav — "Heavy Breath - 1.wav" — cc0 — freesound — https://freesound.org/people/6150892/sounds/485684
+    تنزيل: https://cdn.freesound.org/previews/485/485684_6150892-hq.mp3
+    ١.٢ ثانية من المقطع بعد التحويل لـ48 كيلو ستيريو.
+breath_2.wav — "Breath Human Sci.wav" — cc0 — freesound — https://freesound.org/people/506609/sounds/54961
+    تنزيل: https://cdn.freesound.org/previews/54/54961_506609-hq.mp3
+    ١.٢ ثانية من المقطع بعد التحويل لـ48 كيلو ستيريو.

@@ -1333,7 +1333,8 @@ class Game:
                  ('cue_my', 'تنبيه لاعيبتي'), ('cue_opp', 'تنبيه لاعيبة الخصم'),
                  ('offside', 'صوت التسلل'), ('corner', 'صوت الكورنر'),
                  ('throwin', 'صوت الرمية الجانبية'), ('goalkick', 'صوت ضربة المرمى'),
-                 ('step', 'صوت الخطوات والحركة'), ('ball', 'صوت حركة الكورة')]
+                 ('step', 'صوت الخطوات والحركة'), ('ball', 'صوت حركة الكورة'),
+                 ('breath', 'صوت النفس لما تتعب')]
 
     def sfx_families(self):
         """الأصوات الموجودة فعلاً في الفولدر، بترتيب ثابت."""
@@ -2351,6 +2352,17 @@ class Game:
                 self.sfx.play('cue_opp', pan, 0.18)
                 self.say('الكورة بعدت عنك.')
             self.far_last = dist
+        # النفس لما طاقة لاعبك تقل: بيتسرّع ويعلى كل ما تتعب
+        me_now = m.controlled_player()
+        if me_now is not None and not weak and self.settings.get('sfx', 1.0) > 0:
+            energy_now = max(0.0, min(1.0, me_now.energy))
+            if energy_now < 0.45:
+                self.breath_cool = getattr(self, 'breath_cool', 0.0) - dt
+                if self.breath_cool <= 0.0:
+                    self.breath_cool = 1.1 + energy_now * 2.2
+                    self.sfx.play('breath', 0.0, 0.10 + (0.45 - energy_now) * 0.55)
+            else:
+                self.breath_cool = 0.4
         self.reader_tick(dt)
 
     REF_WORDS = {'corner': 'ركنية', 'goalkick': 'ضربة مرمى', 'throwin': 'تماس'}
@@ -4968,6 +4980,29 @@ def selftest():
     out['match_report_lines'] = said_rep[:2]
     out['match_report_ok'] = (any('الاستحواذ' in x for x in said_rep)
                               and any('أحسن لاعب' in x for x in said_rep))
+    # النفس: مفيش نفس وانت مليان طاقة، وفيه نفس أعلى وأسرع لما تتعب
+    plays_b = []
+    real_play_b = g.sfx.play
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays_b.append((k, round(vol, 3)))
+    g.start_match(); g.screen = 'match'
+    m21 = g.match
+    m21.phase = 'play'
+    m21.controlled_player().energy = 1.0
+    g.breath_cool = 0.0
+    for _ in range(30):
+        g.update(1 / 60.0)
+    fresh_breath = [v for k, v in plays_b if k.startswith('breath')]
+    plays_b.clear()
+    m21.controlled_player().energy = 0.2
+    g.breath_cool = 0.0
+    for _ in range(30):
+        m21.controlled_player().energy = 0.2
+        g.update(1 / 60.0)
+    tired_breath = [v for k, v in plays_b if k.startswith('breath')]
+    g.sfx.play = real_play_b
+    out['breath_when_fresh'] = fresh_breath[:1]
+    out['breath_when_tired'] = tired_breath[:1]
+    out['breath_only_when_tired'] = (not fresh_breath and bool(tired_breath))
     # نص الماتش: صافرة وجمهور حتى لو المعلق مقفول
     g.start_match(); g.screen = 'match'
     m19 = g.match
