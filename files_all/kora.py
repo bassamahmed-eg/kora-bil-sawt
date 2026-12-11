@@ -2234,10 +2234,13 @@ class Game:
                 boost *= 1.12
             self.sfx.play('crowd_2_wide', m.ball['y'] / 34.0 * 0.35,
                           0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox) * boost)
-        # المعلق: جملة كل شوية عن مكان اللعب، ونص الماتش
-        if self.settings.get('commentary'):
-            if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
-                self.half_said = True
+        # نص الماتش: صافرة وجمهور لكل حد، والكلام على قد إعداداته
+        if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
+            self.half_said = True
+            self.sfx.play('whistle_8' if 'whistle_8' in self.sfx.sounds else 'whistle', 0.0, 0.75)
+            crowd_h = max(0.15, self.settings.get('crowd', 0.6))
+            self.sfx.play('crowd_2', 0.0, 0.3 * crowd_h)
+            if self.settings.get('commentary'):
                 try:
                     rec = EX.match_record(m, L.club(m.names[0]), L.club(m.names[1]),
                                           self.match_mode, self.settings.get('level', 1))
@@ -2246,6 +2249,11 @@ class Game:
                 except Exception:
                     self.say_comm('نص الماتش. النتيجة ' + ar_num(m.score[0]) + ' مقابل ' +
                                   ar_num(m.score[1]) + '.')
+            elif self.settings.get('score_alert', True):
+                self.say('نص الماتش. النتيجة ' + ar_num(m.score[0]) + ' مقابل ' +
+                         ar_num(m.score[1]) + '.')
+        # المعلق: جملة كل شوية عن مكان اللعب
+        if self.settings.get('commentary'):
             self.comm_gap = getattr(self, 'comm_gap', 12.0) - dt
             if self.comm_gap <= 0:
                 self.comm_gap = 14.0
@@ -4816,6 +4824,29 @@ def selftest():
     out['end_has_whistle'] = any('whistle' in k for k in win_sounds)
     out['end_win_roar'] = any(k.startswith('crowd_roar') for k in win_sounds)
     out['end_loss_groan'] = any(k.startswith('crowd_groan') for k in loss_sounds)
+    # نص الماتش: صافرة وجمهور حتى لو المعلق مقفول
+    g.start_match(); g.screen = 'match'
+    m19 = g.match
+    plays12 = []
+    said19 = []
+    real12 = g.sfx.play
+    real_say19 = g.say
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays12.append((k, round(vol, 3)))
+    g.say = lambda t, interrupt=False: said19.append(t)
+    g.settings['commentary'] = False
+    g.settings['score_alert'] = True
+    g.settings['crowd'] = 0.8
+    g.half_said = False
+    m19.clock = m19.minutes * 30 + 1
+    m19.score = [1, 0]
+    g.update(1 / 60.0)
+    half_sounds = [k for k, v in plays12]
+    g.sfx.play = real12
+    g.say = real_say19
+    out['half_sounds'] = half_sounds[:3]
+    out['half_said_text'] = said19[:1]
+    out['half_has_whistle'] = any('whistle' in k for k in half_sounds)
+    out['half_speaks_score'] = bool(said19)
     # النداء على أقرب خصم: بيتسمع أعلى لما يقرب، والرادار بيميل ناحيته
     g.start_match(); g.screen = 'match'
     m11 = g.match
