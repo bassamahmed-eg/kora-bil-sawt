@@ -168,3 +168,14 @@ kick_5.wav — "Playing with soccer ball.wav" — cc0 — Kiano.ow — https://f
 kick_6.wav — "Ball kicking.wav" — cc0 — Ambientsoundapp — https://freesound.org/people/Ambientsoundapp/sounds/536341
     تنزيل: https://cdn.freesound.org/previews/536/536341_11926345-hq.mp3
     الطول 3.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة عاشرة (2.9.44): هورنات.
+horn_up_5.wav — "Airhorn" — cc0 — jacksonacademyashmore — https://freesound.org/people/jacksonacademyashmore/sounds/414208
+    تنزيل: https://cdn.freesound.org/previews/414/414208_6938106-hq.mp3
+    الطول 1.610896 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_5.wav — "hooter small.wav" — cc0 — cupido-1 — https://freesound.org/people/cupido-1/sounds/554508
+    تنزيل: https://cdn.freesound.org/previews/554/554508_1030167-hq.mp3
+    الطول 5.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_6.wav — "blow yo adam f king horns!.wav" — cc0 — laffik — https://freesound.org/people/laffik/sounds/705658
+    تنزيل: https://cdn.freesound.org/previews/705/705658_2305630-hq.mp3
+    الطول 5.914667 ثانية بعد التحويل لـ48 كيلو ستيريو.

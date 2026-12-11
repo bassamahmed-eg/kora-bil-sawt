@@ -1,12 +1,12 @@
 {
- "version": "2.9.43",
+ "version": "2.9.44",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "832fd03c9c39064b20d55835a5ca3726e486d68a6f97b1ea1102d2763363abc2",
- "size": 76090201,
+ "sha256": "5de2f7d2678b5e07192ae36ed8950e4340a9fc5d72d74b15fbbebaa835dc5122",
+ "size": 77219932,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.43: صافرة حكم وضربتي كورة حقيقيتين. الجرد ٥٣ من ٧٤.",
- "notes_ar": "2.9.43: صافرة وضربات حقيقية",
- "notes_en": "2.9.43: real referee whistle and kicks; inventory 53 of 74",
+ "notes": "2.9.44: ثلاثة هورنات CC0 حقيقية. الجرد ٥٦ من ٧٤، والباقي ١٨ (١٠ منهم نغمات تنبيه مقصودة).",
+ "notes_ar": "2.9.44: ستة وخمسين تسجيل حقيقي",
+ "notes_en": "2.9.44: three more real horns; inventory 56 of 74",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "1edc816a48c725e85e74d86c0c42dacd26c919d068c75688ce9759b7e8a02e68"
+ "patch_sha256": "24e767731f530288902b471f9ee95ff534307600526c5d6664646e57d4b3fa03"
 }
