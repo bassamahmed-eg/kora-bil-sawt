@@ -595,6 +595,22 @@ class Game:
         self.idx = 0
         self.announce_row()
 
+    def say_next_fixture(self, which):
+        """بعد ما تعدّي: يقول الدور الجاي والخصم، عشان تعرف تستعد."""
+        try:
+            if which == 'champ' and self.champ:
+                fx = self.champ.next_fixture()
+                if fx:
+                    self.say('اللي جاي: ' + self.champ_stage_label(fx['round'], fx['stage']) +
+                             ' ضد ' + self.champ.name_of(fx['opp']) + '.')
+            elif which == 'cup' and self.cup:
+                fx = self.cup.next_fixture()
+                if fx:
+                    self.say('اللي جاي: الدور ' + ar_num(fx['round']) + ' ضد ' +
+                             self.cup.name_of(fx['opp']) + '.')
+        except Exception as exc:
+            log('say_next_fixture fail: %s' % exc)
+
     def champ_stage_label(self, rnd, stage):
         if stage == 'group':
             return 'الجولة ' + ar_num(rnd) + ' من المجموعات'
@@ -3537,6 +3553,7 @@ class Game:
                     self.say('عدّيت من المجموعات في المركز ' + ar_num(out.get('position') or 0) + '.')
                 else:
                     self.say('عدّيت للدور اللي بعده في كأس الأبطال.')
+                    self.say_next_fixture('champ')
             elif out.get('stage') == 'group':
                 row = self.champ.my_group_row()
                 if row:
@@ -3558,6 +3575,7 @@ class Game:
                     self.say('إنجاز جديد: ' + lab + '.')
             elif out.get('advanced'):
                 self.say('عدّيت للدور اللي بعده.')
+                self.say_next_fixture('cup')
         # نتايج باقي الجولة في الدوري
         if mode == 'season' and self.season:
             try:
@@ -5550,6 +5568,19 @@ def selftest():
     tbl_screen = g.screen
     g.activate()
     out['champ_back_nav'] = {'table_opened': tbl_screen, 'back_to': g.screen}
+    # بعد ما تعدّي: يقول الدور الجاي والخصم
+    said_next = []
+    real_say = g.say
+    g.champ = lg.ChampionsCup(g.champ_team_list(), g.team_obj()['id'])
+    while True:
+        fx = g.champ.next_fixture()
+        if not fx or fx['stage'] != 'group':
+            break
+        g.champ.record(3, 0)
+    g.say = lambda t: said_next.append(t)
+    g.say_next_fixture('champ')
+    g.say = real_say
+    out['say_next_fixture'] = [t for t in said_next if t.startswith('اللي جاي')]
     g.save_progress()
     g4 = Game()
     out['progress_reload'] = {'season': bool(g4.season), 'cup': bool(g4.cup),
