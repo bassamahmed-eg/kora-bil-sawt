@@ -51,8 +51,23 @@ def local_version(base):
         return '0.0.0'
 
 
-def fetch_feed(url=FEED_URL, timeout=20):
-    """بيرجّع dict فيه version, url, sha256, size. بيرمي exception لو الشبكة وحشة."""
+def feed_urls(url=None):
+    """لينكات نسخة اللعبة: جيت هب الخام، جيت هب، وجيه إس ديلفر.
+
+    كل واحد ليه كاش مختلف، فلما واحد يبقى قديم بناخد الأحدث منهم.
+    """
+    base = url or FEED_URL
+    out = [base]
+    repo = 'bassamahmed-eg/kora-bil-sawt'
+    tail = '/main/updates/python.json'
+    for cand in ('https://github.com/%s/raw%s' % (repo, tail),
+                 'https://cdn.jsdelivr.net/gh/%s@main/updates/python.json' % repo):
+        if cand not in out:
+            out.append(cand)
+    return out
+
+
+def _fetch_one(url, timeout=20):
     import urllib.request
     req = urllib.request.Request(url, headers={'User-Agent': 'KoraBilSawt-updater'})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -61,6 +76,27 @@ def fetch_feed(url=FEED_URL, timeout=20):
     if not isinstance(data, dict) or 'version' not in data or 'url' not in data:
         raise ValueError('feed is not shaped like an update file')
     return data
+
+
+def fetch_feed(url=FEED_URL, timeout=20):
+    """بيرجّع dict فيه version, url, sha256, size.
+
+    بيجرب كل اللينكات وياخد أعلى نسخة، عشان كاش جيت هب مايخلّيش اللعبة
+    تفتكر إنها على آخر نسخة وهي مش كده. بيرمي exception لو كله فشل.
+    """
+    best = None
+    errors = []
+    for cand in feed_urls(url):
+        try:
+            data = _fetch_one(cand, timeout)
+        except Exception as exc:
+            errors.append('%s: %r' % (cand, exc))
+            continue
+        if best is None or parse_version(str(data.get('version'))) > parse_version(str(best.get('version'))):
+            best = data
+    if best is None:
+        raise ValueError('feed unreachable: ' + '; '.join(errors[:3]))
+    return best
 
 
 def update_dir(base):

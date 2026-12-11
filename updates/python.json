@@ -1,12 +1,12 @@
 {
- "version": "2.9.28",
+ "version": "2.9.29",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "d7ccb3e3ce538d9e4fb876ea997d7b8a0274f157caa5d4ede1f6b8808db8ecea",
- "size": 71309026,
+ "sha256": "aca339995f2b5858e1b6b1034254605d552c1a3ca3927beb28b4dbc4b30b066c",
+ "size": 71309617,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.28: شاشة التشكيل بقت خطوة قبل الماتش — تشكيل جاهز أو «ابني تشكيلتي»، وتحفظها وترجع لها من «التشكيلات المحفوظة». الخطة بتتظبط قبل الماتش وشيلنا زرار الخطة من اللعب. «كل الأزرار والاختصارات» و«التشكيل والخطة» اتضافوا للمساعدة.",
- "notes_ar": "2.9.28: خطوة تشكيل قبل الماتش، ومساعدة كاملة بالأزرار",
- "notes_en": "2.9.28: pre-match formation step with saved custom formations, full key reference in help",
+ "notes": "2.9.29: التحديث بقى بيسأل أكتر من لينك وياخد أحدث نسخة، عشان كاش جيت هب مايخلّي اللعبة تفتكر إنها محدثة وهي مش كده. وكل مكاتب اللعبة على آخر نسخة مستقرة.",
+ "notes_ar": "2.9.29: تحديث أضمن مع كاش جيت هب",
+ "notes_en": "2.9.29: updater checks several mirrors and takes the newest feed",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "111639a35e1c2c106ff1c365791417e946594bbe90cf31718a5b8d04fbc722d7"
+ "patch_sha256": "854ddbe3f0e8073168f0c1cbd06fd234c616f1953f60d14d4754d8c510659587"
 }
