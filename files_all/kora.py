@@ -511,6 +511,8 @@ class Game:
         self.match_mode = None
         self.list_items = []
         self.list_back = 'season'      # القايمة اللي بترجع لها شاشة الجدول أو النتايج
+        self.subs_back = 'pause'       # شاشة التبديلات بترجع لمين
+        self.settings_back = 'menu'    # الإعدادات بترجع لمين
         self.pen = None
         self.load_progress()
         self.last_tick = 0.0
@@ -1754,6 +1756,54 @@ class Game:
         self.idx = 0
         self.announce_row()
 
+    def open_halftime(self):
+        """قايمة نص الماتش: زي أي ماتش حقيقي، بتوقف اللعب وتسألك قبل الشوط التاني."""
+        self.screen = 'halftime'
+        self.idx = 0
+        self.tones.stop_ball()
+        self.say('نص الماتش. اختار من القايمة: ابدأ الشوط التاني، أو بدّل، أو غيّر التشكيل.')
+        self.announce_row()
+
+    def halftime_items(self):
+        m = self.match
+        subs = ('تبديل، فاضل ' + ar_num(m.subs_left[0])) if m else 'تبديل'
+        return ['ابدأ الشوط التاني', subs, 'تغيير التشكيل', 'الإعدادات',
+                'رجوع لقايمة نص الماتش']
+
+    def run_halftime(self):
+        pick = self.idx
+        its = self.halftime_items()
+        if pick == 0:
+            self.start_second_half()
+        elif pick == 1:
+            self.subs_back = 'halftime'
+            self.open_subs()
+        elif pick == 2:
+            cur = self.form if self.form in FORMS else None
+            self.form = FORMS[0] if cur is None else FORMS[(FORMS.index(cur) + 1) % len(FORMS)]
+            if self.match:
+                try:
+                    self.match.apply_form(0, self.form)
+                except Exception as exc:
+                    log('apply_form fail: %s' % exc)
+            self.say('التشكيل بقى ' + self.form_label() + '، وهيتطبق على الشوط التاني.')
+            self.announce_row()
+        elif pick == 3:
+            self.settings_back = 'halftime'
+            self.go('settings')
+        else:
+            self.say('لسه في نص الماتش. اختار «ابدأ الشوط التاني» لما تكون جاهز.')
+            self.announce_row()
+
+    def start_second_half(self):
+        if not self.match:
+            self.go('menu')
+            return
+        self.screen = 'match'
+        self.sfx.play('whistle_8' if 'whistle_8' in self.sfx.sounds else 'whistle', 0.0, 0.7)
+        self.say('الشوط التاني بدأ.')
+        self.half_started = True
+
     def pause_items(self):
         subs = 'التبديلات: فاضل ' + ar_num(self.match.subs_left[0]) if self.match else 'التبديلات'
         return ['كمّل اللعب', subs,
@@ -1814,6 +1864,8 @@ class Game:
             return self.build_items()
         if self.screen == 'saved_forms':
             return self.saved_form_items()
+        if self.screen == 'halftime':
+            return self.halftime_items()
         if self.screen == 'pause':
             return self.pause_items()
         if self.screen == 'subs':
@@ -2150,7 +2202,9 @@ class Game:
         if scr == 'settings':
             key = self.settings_rows()[self.idx][0]
             if key == 'back':
-                self.go('menu')
+                back = self.settings_back
+                self.settings_back = 'menu'
+                self.go(back)
             elif key == 'comm_test':
                 self.test_commentator_voice()
             elif key == 'changelog':
@@ -2221,6 +2275,9 @@ class Game:
                     self.form = dict(saved[i])
                     self.say('التشكيل بقى ' + self.form_label())
                 self.go('lineup')
+            return
+        if scr == 'halftime':
+            self.run_halftime()
             return
         if scr == 'pause':
             self.run_pause()
@@ -2416,6 +2473,7 @@ class Game:
             elif self.settings.get('score_alert', True):
                 self.say('نص الماتش. النتيجة ' + ar_num(m.score[0]) + ' مقابل ' +
                          ar_num(m.score[1]) + '.')
+            self.open_halftime()
         # المعلق: جملة كل شوية عن مكان اللعب
         if self.settings.get('commentary'):
             self.comm_gap = getattr(self, 'comm_gap', 12.0) - dt
@@ -3616,7 +3674,7 @@ class Game:
     def confirm_sub(self):
         m = self.match
         if not m:
-            self.go('pause')
+            self.go(self.subs_back)
             return
         if self.sub_stage == 0:
             avail = m.available_bench(0)
@@ -5037,6 +5095,8 @@ def selftest():
     out['crowd_tightens_late'] = bool(early_vol and late_vol and late_vol[0] > early_vol[0])
     # فارق كبير في النتيجة بيغيّر صوت الجمهور
     m17 = g.match
+    g.screen = 'match'          # الفحص ده بيقيس الجمهور في ماتش شغال
+    g.half_said = True          # مش عايزين قايمة نص الماتش توقف الفحص
     plays10 = []
     g.sfx.play = lambda k, pan=0.0, vol=1.0: plays10.append((k, round(vol, 3)))
     g.settings['crowd'] = 0.8
@@ -5493,6 +5553,51 @@ def selftest():
                               up.parse_version('2.8') == up.parse_version('2.8.0'),
                               up.parse_version('2.10.0') > up.parse_version('2.9.9')]
     out['update_dir_sibling'] = os.path.basename(up.update_dir(BASE))
+    # نص الماتش: قايمة بتوقف اللعب، وبتفتح بالظبط عند نص الوقت
+    halves = {}
+    length_saved = g.settings.get('length', 1)
+    for li, (lname, lmins) in enumerate(LENGTHS[:3]):
+        g.settings['length'] = li
+        g.start_match()
+        g.screen = 'match'
+        mm = g.match
+        mm.clock = lmins * 30 - 1.0
+        g.update(0.016)
+        before_open = g.screen
+        mm.clock = lmins * 30 + 0.5
+        g.update(0.016)
+        halves[lname] = {'minutes': lmins, 'half_at': lmins * 30,
+                         'screen_before': before_open, 'screen_at_half': g.screen,
+                         'items': g.halftime_items()}
+        g.idx = 0
+        g.activate()
+        halves[lname]['resumed'] = g.screen
+    g.settings['length'] = length_saved
+    out['halftime'] = halves
+    # تغيير التشكيل من نص الماتش بيحرك اللاعيبة فعلاً
+    g.start_match(); g.screen = 'match'
+    m2 = g.match
+    m2.clock = m2.minutes * 30 + 0.5
+    g.update(0.016)
+    pos_before = [(round(p.x, 1), round(p.y, 1)) for p in m2.players[0][:5]]
+    form_before = g.form
+    g.idx = 2
+    g.activate()
+    pos_after = [(round(p.x, 1), round(p.y, 1)) for p in m2.players[0][:5]]
+    out['halftime_form'] = {'form_before': str(form_before), 'form_after': str(g.form),
+                            'players_moved': pos_before != pos_after,
+                            'count_moved': sum(1 for a, b in zip(pos_before, pos_after) if a != b)}
+    # الإعدادات من نص الماتش بترجع لنص الماتش
+    g.idx = 3
+    g.activate()
+    settings_open = g.screen
+    g.idx = [r[0] for r in g.settings_rows()].index('back')
+    g.activate()
+    out['halftime_settings_back'] = {'opened': settings_open, 'back_to': g.screen}
+    # نرجّع الماتش شغال زي ما الفحوص اللي بعده متوقعة
+    g.screen = 'match'
+    if g.match:
+        g.match.clock = 30.0
     # الموسم والكأس والحفظ
     g.progress.clear()
     g.season = None

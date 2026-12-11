@@ -158,6 +158,25 @@ class Match:
             cap.attr['stam'] = min(99, cap.attr.get('stam', 70) + 3)
         self._kickoff(0)
 
+    def apply_form(self, side, form):
+        """تغيير التشكيل أثناء الماتش: نفس اللاعيبة، مراكز جديدة."""
+        raw = form
+        if isinstance(raw, dict):
+            raw = raw.get('pos') or '442'
+        if isinstance(raw, (list, tuple)) and len(raw) >= 11:
+            coords = [(float(a), float(b)) for a, b in raw[:11]]
+        else:
+            coords = FORMATIONS.get(raw, FORMATIONS['442'])
+        shift = PLAN_SHIFT.get(self.plan[side], 0.0) * (1.0 if side == 0 else -1.0)
+        for i, p in enumerate(self.players[side][:11]):
+            fx, fy = coords[i]
+            if side == 1:
+                fx, fy = -fx, -fy
+            p.x = max(-HALF_X + 1, min(HALF_X - 1, (fx + shift) * HALF_X))
+            p.y = max(-HALF_Y + 1, min(HALF_Y - 1, fy * HALF_Y))
+            p.vx = p.vy = 0.0
+        self.form[side] = form
+
     # ---------- التجهيز ----------
 
     def _build(self, me, opp):
