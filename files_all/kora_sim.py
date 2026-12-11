@@ -343,6 +343,14 @@ class Match:
         # دقة التمرير: مفيش تمريرة مثالية، والخطأ بيكبر مع المسافة والقوة
         acc = (src.attr.get('pass', 70) - 60) / 100.0
         err = max(0.0, (1.05 - acc)) * (0.35 + 0.5 * power) * min(2.5, d / 18.0)
+        # ضغط: أقرب خصم جنبك بيقلل دقة التمريرة (0.9 على الصفر متر، صفر على 6 متر)
+        near_opp = 99.0
+        for q in self.players[1 - src.side]:
+            dd = math.hypot(q.x - src.x, q.y - src.y)
+            if dd < near_opp:
+                near_opp = dd
+        if near_opp < 6.0:
+            err *= 1.0 + 0.9 * (6.0 - near_opp) / 6.0
         aim_x = target.x + self.rng.uniform(-err, err)
         aim_y = target.y + self.rng.uniform(-err, err)
         self.last_pass_error = round(math.hypot(aim_x - target.x, aim_y - target.y), 2)
