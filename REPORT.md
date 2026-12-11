@@ -1,33 +1,15 @@
-الحالة دلوقتي (نسخة 2.9.65 اللي على التحديث):
+Live now: 2.9.67. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 b36effdbf6c6f313b39b22cfa135986ced1e7111775bb56825a5bdc17b081ddc, 79,006,374 bytes. Patch sha256 6ab72331f034ec475148714ec8cc525ccd7ca53f91778c47b350da4944db3647, 70,624 bytes.
 
-خلص واتشحن:
-1. كل الأصوات تسجيلات حقيقية من ملعب، مش أصوات مصنوعة.
-2. شاشة لكل صوت فيها مستواه لوحده، وتقدر تحط تسجيلاتك في sounds\custom وتختارها.
-3. نغمة الرادار ونداء أقرب خصم.
-4. يد التحكم (جيمباد) شغالة.
-5. الكورة بقت مسموعة في الهوا، وبقت تسبق جريك، والتمريرة فيها خطأ على قد مهارتك وبعدك وقوتك.
-6. المدافع بقى له وزن وتعجيل، وبيلحق مكان ما الكورة هتكون.
-7. الحارس بيتحرك ناحية التسديدة وبيتصدى على قد مكانه.
-8. الجمهور بيتحرك مع الماتش: بيعلى مع الخطر والتسديدة والركنية، وبيوتر في آخر عشر دقايق، وبيعلى لو كسبان بتنين وبيهدى لو خسران بتنين، والطرد بيولّع الملعب، ونهاية الماتش ليها صافرة وجمهور.
-9. جون عليك بقى صوته مختلف عن جون لك.
-10. كل ماتش بقى عشوائيته جديدة، قبل كده كان كل ماتش بيتلعب بنفس الأحداث.
-11. التحديث بقى يستحمل لحظة النشر ومايرفضش على طول.
-12. المساعدة بتشرح كل ده.
+Shortcuts, as Bassam asked - this is the top priority item done:
+- Every key in the game is now rebindable, including the four movement keys. He can move with W/A/S/D and put actions on the arrows, or put anything on F-keys, keypad keys, numbers.
+- Keys are stored as the key itself, not a name, so any key the keyboard sends can be bound. Before this, several keys (modifier keys, some keypad keys) were silently rejected.
+- If he binds a key another action already used, that action takes his old key instead of being reset to a default, so nothing is lost and every action keeps a key.
+- Enter and Escape stay fixed for menus whatever he changes, so he cannot lock himself out of the menus. Everything else is free.
+- The help topic «الأزرار» explains all of this, and it now lists the movement keys as rebindable too.
 
-اللي فاضل، بالترتيب:
-1. شكل الدفاع: المدافعين يقفلوا خط التمرير. جربته واتقاس ومافرقش في اللعب الحقيقي، فمحتاج طريقة قياس أحسن قبل ما أشحنه.
-2. الحارس: مدى الغطسة والزوايا، الجزء الأول اتعمل ومحتاج ضبط أدق.
-3. صوت النفس لما الطاقة تقل، وصوت الكورة في القائم، محتاجين تسجيلات حقيقية.
-4. أونلاين: محتاج سيرفر مجاني وحساب باسمك، ولسه مؤجل لحد ما تقولي.
+Verified: selftest 261 checks, all pass, including bind pass to F2, bind shoot to keypad 1, bind movement up to W with the swap, old arrow released, Escape refused, and keys stored as codes. feature_check 42 checks, 0 failures, including a check that every one of the 21 bindable actions rebinds and returns with no duplicate keys.
 
+Portable build: removed from the backlog as he asked, and the backlog says why.
 
----
-
-Live now: 2.9.65. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 516f78a6c462e44f58774a11414fcf6d5b911be69e7acca8112756947fa02aba, 79,005,170 bytes. Patch sha256 371d0926840a34b1fd4c6c44e355218bad6883e31f158f2fc0703cf2848c97bb, 69,392 bytes.
-
-2.9.65 - full time now has a whistle and a crowd reaction before the words: a long whistle, then a horn and a roar if you won, a groan if you lost, a quiet crowd if it was a draw. Before this the match just stopped and a voice said it was over.
-
-Selftest now 251 checks, all pass. feature_check 42 checks, 0 failures.
-
-Delivery to you is still broken ("object not found" on every send). Reports are in REPORT.md and outbox/.
+Delivery to you is still broken ("object not found" on every send). This report is in REPORT.md and outbox/.
