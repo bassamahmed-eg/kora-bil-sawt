@@ -9,6 +9,9 @@ import random
 
 PITCH_X = 105.0
 PITCH_Y = 68.0
+# قواعد الماتش اللي بتتغير من الإعدادات: صرامة الحكم، التسلل، مستوى الحارس.
+RULES = {'strict': 1, 'offside': True, 'keeper': 1.0}
+
 HALF_X = PITCH_X / 2.0
 HALF_Y = PITCH_Y / 2.0
 GOAL_HALF = 3.66
@@ -179,6 +182,11 @@ class Match:
         if not target:
             return None
         d = math.hypot(target.x - src.x, target.y - src.y)
+        if RULES.get('offside', True) and self._is_offside(src, target):
+            self.events.append(('offside', 0, round(self.clock, 1)))
+            self.ball['owner'] = None
+            self.ball['vx'] = self.ball['vy'] = 0.0
+            return 'offside'
         b['owner'] = None
         b['vx'] = (target.x - src.x) / max(d, 0.1) * 22.0
         b['vy'] = (target.y - src.y) / max(d, 0.1) * 22.0
@@ -187,6 +195,18 @@ class Match:
         self.last_touch = src
         self.kick_cool = 0.35
         return target
+
+    def _is_offside(self, src, target):
+        """تسلل مبسّط: تمريرة لقدام لزميل ورا آخر مدافع، وهو في نص ملعب الخصم."""
+        if target.x <= src.x:
+            return False
+        if target.x < 0:
+            return False
+        defenders = [p.x for p in self.players[1] if p.role != 'GK']
+        if not defenders:
+            return False
+        last = max(defenders)
+        return target.x > last + 0.6
 
     def do_shoot(self):
         if self.phase != 'play' or not self._ready('shoot', 0.45):
@@ -229,15 +249,17 @@ class Match:
     def _foul(self, side, x, y, offender):
         if self.foul_cool > 0 or self.foul_count >= 24:
             return 'none'
-        self.foul_cool = 18.0
+        strict = RULES.get('strict', 1)
+        self.foul_cool = (26.0, 18.0, 11.0)[strict]
         self.foul_count += 1
         card = 'none'
         roll = self.rng.random()
         near_goal = abs(x + HALF_X) < 30 if side == 0 else abs(HALF_X - x) < 30
-        if roll < (0.04 if near_goal else 0.015):
+        scale = (0.45, 1.0, 1.7)[strict]
+        if roll < (0.04 if near_goal else 0.015) * scale:
             card = 'red'
             self.cards[side]['red'] += 1
-        elif roll < 0.13:
+        elif roll < 0.13 * scale:
             card = 'yellow'
             self.cards[side]['yellow'] += 1
         self.events.append(('foul', side, round(self.clock, 1), card, round(x, 1), round(y, 1)))
@@ -356,7 +378,7 @@ class Match:
             if p is self.last_touch and self.kick_cool > 0:
                 continue
             if p.role == 'GK' and speed > 10.0:
-                chance = 0.45 - min(0.30, (speed - 10.0) / 60.0)
+                chance = (0.45 - min(0.30, (speed - 10.0) / 60.0)) * RULES.get('keeper', 1.0)
                 if self.rng.random() < chance:
                     b['owner'] = p
                     b['vx'] = b['vy'] = 0.0
