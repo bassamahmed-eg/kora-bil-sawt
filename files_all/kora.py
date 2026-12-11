@@ -2698,6 +2698,26 @@ class Game:
                 power = max(0.0, min(1.0, (now - min(c.get('t', now) for c in self.charge.values()))
                                  / self.CHARGE_FULL))
                 self.tones.tick(power, 0.0, 0.5)
+        stride = getattr(self, 'stride', None)
+        if stride:
+            m.move(stride['dir'][0], stride['dir'][1], dt,
+                   sprint=bool(getattr(m, 'sprint', False)))
+            stride['cool'] -= dt
+            if stride['cool'] <= 0.0:
+                stride['cool'] = 0.13
+                stride['left'] -= 1
+                p = m.controlled_player()
+                dx, dy = stride['dir']
+                pan = 0.75 * dx if dx else 0.0
+                vol = 0.30 + 0.25 * max(0.0, min(1.0, p.energy))
+                if 'step' in self.sfx.sounds or 'step' in self.sfx.families:
+                    self.sfx.play('step', pan, vol)
+                if dy < 0:
+                    self.tones.thud(pan, 0.35)
+                if stride['left'] <= 0:
+                    self.stride = None
+                    self.held = (0, 0)
+            return
         if self.held != (0, 0):
             m.move(self.held[0], self.held[1], dt, sprint=bool(getattr(m, 'sprint', False)))
             self.step_cool = getattr(self, 'step_cool', 0.0) - dt
@@ -4342,6 +4362,8 @@ class Game:
                 dx = 1 if k == 'right' else (-1 if k == 'left' else 0)
                 dy = 1 if k == 'down' else (-1 if k == 'up' else 0)
                 self.held = (dx, dy)
+                # ضغطة = ٣ خطوات متقطعة: كل خطوة صوت وحركة، وبعدين بيقف
+                self.stride = {'dir': (dx, dy), 'left': 3, 'cool': 0.0}
                 return
         self.key(k)
 
@@ -6030,6 +6052,39 @@ def selftest():
         g.update(1 / 60.0)
         tt += 1
     g.say_comm = real_comm
+    # الحركة المتقطعة: كل ضغطة ٣ خطوات، وكل خطوة ليها صوت
+    g.sfx.load()
+    g.start_match()
+    g.screen = 'match'
+    g.settings['vol_my'] = 0.7
+    stride_sounds = []
+    real_sfx_play = g.sfx.play
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: stride_sounds.append((k, round(pan, 2)))
+    sm = g.match
+    sp = sm.controlled_player()
+    sx0 = sp.x
+    g.key_down('right')
+    for _ in range(30):
+        g.update(1 / 60.0)
+    dx1 = round(sp.x - sx0, 2)
+    n1 = len([1 for k, _p in stride_sounds if k == 'step'])
+    stride_sounds.clear()
+    sx1 = sp.x
+    g.key_down('right')
+    for _ in range(30):
+        g.update(1 / 60.0)
+    dx2 = round(sp.x - sx1, 2)
+    n2 = len([1 for k, _p in stride_sounds if k == 'step'])
+    stride_sounds.clear()
+    sx2 = sp.x
+    for _ in range(30):
+        g.update(1 / 60.0)
+    dx3 = round(sp.x - sx2, 2)
+    g.sfx.play = real_sfx_play
+    out['stride'] = {'press1_dx': dx1, 'press1_steps': n1,
+                     'press2_dx': dx2, 'press2_steps': n2,
+                     'no_press_dx': dx3,
+                     'step_family': len(g.sfx.families.get('step') or [])}
     # الكابتن في مكانه: بعد اختيار فريقك وقبل الخصم
     g.settings['captain'] = 9
     g.screen = 'team'

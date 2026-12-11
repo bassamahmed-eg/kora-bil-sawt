@@ -238,3 +238,10 @@ crowd_groan_5.wav — "awwwww" — cc0 — freesound — https://freesound.org/p
 crowd_groan_6.wav — "crowd ext large moaning" — cc0 — freesound — https://freesound.org/people/612689/sounds/451050
     تنزيل: https://cdn.freesound.org/previews/451/451050_612689-hq.mp3
     8 ثواني من المقطع (من 125.5) بعد التحويل لـ48 كيلو ستيريو.
+
+step_5.wav / step_6.wav / step_7.wav — "6 footsteps grass" — cc0 — freesound — https://freesound.org/people/10022441/sounds/673305
+    تنزيل: https://cdn.freesound.org/previews/673/673305_10022441-hq.mp3
+    خطوة واحدة من التسجيل لكل ملف، 48 كيلو ستيريو.
+step_8.wav — "FOOTSTEPS GRASS WALK1 (F).wav" — cc0 — freesound — https://freesound.org/people/5756735/sounds/635056
+    تنزيل: https://cdn.freesound.org/previews/635/635056_5756735-hq.mp3
+    خطوة واحدة من التسجيل، 48 كيلو ستيريو.
