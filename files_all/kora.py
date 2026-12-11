@@ -1246,6 +1246,7 @@ class Game:
             if code is None:
                 code = self._resolve_key(default)
             rows.append((action, KEY_LABELS.get(action, action), key_name(code)))
+        rows.append(('reset_keys', 'رجّع كل الأزرار للافتراضي', 'إنتر'))
         rows.append(('back', 'رجوع', 'إنتر أو إسكيب'))
         return rows
 
@@ -1262,6 +1263,13 @@ class Game:
         action = self.key_rows()[self.idx][0]
         if action == 'back':
             self.go('settings')
+            return
+        if action == 'reset_keys':
+            self.settings['keys'] = {}
+            self.build_keycodes()
+            self.save_settings()
+            self.say('كل الأزرار رجعت للافتراضي.')
+            self.announce_row()
             return
         self.key_wait_action = action
         self.key_wait = True
@@ -2887,7 +2895,7 @@ class Game:
         rows = ['الأسهم: الحركة في أربع اتجاهات.',
                 'إنتر: تأكيد. إسكيب: رجوع. الأسهم لفوق وتحت: تتنقل في القايمة.']
         for action, label, value in self.key_rows():
-            if action == 'back':
+            if action in ('back', 'reset_keys'):
                 continue
             rows.append(label + ': ' + value)
         rows.append('كل الأزرار دي تتغير من «الأزرار» في الإعدادات، وتغيير أي زرار بيظهر هنا على طول.')
