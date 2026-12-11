@@ -1,9 +1,11 @@
-Live build: 2.9.74. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 ccec9b540e2ec56dbcc73432856cd1522ee81b83a02fa4cc11a166f5315a8f8d, 79,323,572 bytes. Patch sha256 871efef99a3b343d49f85458121bcc489a130885ea90c99092079438f827e0f1, 80,654 bytes.
+Live now: 2.9.75. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 83f191780f35ae24e0301409a4844f972e0e6903f5e7f50f62074aa0ea1f736d, 79,323,768 bytes. Patch sha256 cb879251857f1e91c0b5a5a683885511b23cf24e9afae26bdbcdedb14a70cd7d, 87,975 bytes.
 
-Updater verified end to end on the live feed: from a real 2.9.73 install the update to 2.9.74 was incremental, 62,912 bytes in 1.1 s, no missing files, second run "on the latest version", updater code identical to the shipped copy, ok true. So the fix works once the GitHub cache has settled: 63 KB instead of the 79 MB full zip I measured during the publish window.
+2.9.75 - the keeper now judges a shot from the wing by where it will cross his line, not by the angle of its path. Wing shots used to beat him almost every time: 8 saves from 60. Now 29 from 80, which puts them in the same range as shots through the middle instead of being a guaranteed goal.
 
-Keeper numbers I measured while looking at angles, for the record: straight 20 m shot at the middle 36 saves of 60, straight at the corner 30 of 60, shots from the wing 25 m out only 8 of 60. Wing shots beating him that often is the weakest part of the keeper model and is the next thing I would tune, but I would rather do that with Bassam's ears on it than tune blind.
+Full keeper picture after the change, 80 shots each at 28 m/s: straight from 20 m through the middle 41 saves, straight at the corner 32, from the left wing 29, from the right wing 29, from 12 m 41.
+
+Verified on the previous build: the incremental update from a real 2.9.73 install to 2.9.74 cost 62,912 bytes in 1.1 s, ok true, second run "on the latest version" - so the updater fix works once the GitHub cache settles.
 
 Selftest 270 checks, feature_check 43, all pass.
 
