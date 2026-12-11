@@ -8,3 +8,5 @@ Update path verified with a real install: starting from a 2.9.85 folder, the upd
 Everything Bassam asked for tonight is shipped: halves, the spoken half-time menu with substitutions, formation change and settings, stadiums that vary each match, and the ends swap at half time.
 
 Remaining open backlog: real lineups (needs a real data source I can verify myself, no invented names), and online play (needs a server and an account in his name).
+
+Lineups: I started on the real-squad verification tonight and stopped before touching any data. The route I tried (fetching the Al Ahly Wikipedia page) came back without the squad table, and a web search surfaced a squad list from an aggregator whose provenance and date I could not establish. Bassam's numbers are load-bearing for him, so I am not editing them on that basis. Next attempt will need a source whose squad table I can read and cite per club, with the date checked.
