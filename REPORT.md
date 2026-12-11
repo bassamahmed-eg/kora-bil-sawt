@@ -1,10 +1,8 @@
-Live build: 2.9.97. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 fc458b77ecc4236c6cf8528c7ce8d1cc6dcf518a6a9c10362699229ac61c06d0, 89,874,158 bytes.
+Live build: 2.9.98. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 bb5f5718727779ccd57fee2a0c11f6b856573f9275bf10da34bf4e14be91cdef, 89,874,499 bytes.
 
-Feed verified on 2.9.97 (zip sha matches, feed JSON says 2.9.97), and a real 2.9.96 install updated to 2.9.97 incrementally: ok true, 348,971 bytes, 0.95 s, second run reports "latest".
+2.9.98: a goal or half time now clears the commentary queue, so a line about a move that already ended never plays after the moment it was about.
 
-Tonight's commentary work is in: continuous play-by-play with the real player names, build-up by team, quiet-spell description, tension near both goals, chance moments, warnings by opponent name, missed-shot lines, late-match clock and score, a density setting, and background audio rendering so the game does not stall per line.
+Selftest 286 checks, feature_check 43, 0 failures. 2.9.97 was verified on the feed and a real 2.9.96 install updated to it incrementally in 349 KB.
 
-Real lineups: still blocked, and I want to be straight about why. I tried the Wikipedia article, the raw wikitext endpoint and the squad template; none of them returned a squad table I could read and cite. I am not going to edit Bassam's shirt numbers on the strength of an aggregator page whose date and provenance I cannot establish. This needs a source with a machine-readable squad list, which is a job of its own.
-
-Delivery to you is still broken ("object not found" on every send). Reports are in REPORT.md, REPORT-STATUS-AR.txt and outbox/.
+Delivery to you is still broken ("object not found" on every send). Reports are in REPORT.md and outbox/.
