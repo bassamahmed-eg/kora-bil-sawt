@@ -67,6 +67,33 @@ except Exception as exc:
     raise
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+speechmod.LOG_HOOK = filelog
+
+
+def unblock_files():
+    """ملفات جاية من نت على ويندوز بيبقى عليها علامة بتمنع تحميل الـ DLL.
+
+    بنشيل العلامة دي من ملفات اللعبة المهمة عشان صوت NVDA يشتغل.
+    """
+    if os.name != 'nt':
+        return []
+    done = []
+    try:
+        import ctypes
+        delete = ctypes.windll.kernel32.DeleteFileW
+        for name in ('nvdaControllerClient64.dll', 'nvdaControllerClient32.dll',
+                     'KoraBilSawt.bat', 'KoraBilSawt-console.bat'):
+            path = os.path.join(BASE, name)
+            if not os.path.exists(path):
+                continue
+            try:
+                if delete(path + ':Zone.Identifier'):
+                    done.append(name)
+            except Exception:
+                pass
+    except Exception as exc:
+        filelog('unblock failed: %r' % (exc,))
+    return done
 SOUNDS = os.path.join(BASE, 'sounds')
 DATA = os.path.join(BASE, 'data')
 SR = 48000          # كل حاجة ٤٨ كيلوهرتز
@@ -480,6 +507,28 @@ class Game:
         self.say('دلوقتي الشمال.')
         self.pending_test = 1
         self.test_at = time.time() + 0.9
+
+    def startup_voice(self):
+        """بنتأكد إن فيه صوت فعلاً قبل أي حاجة. لو مفيش، بنحاول تاني بصوت اللعبة وبنكتب السبب."""
+        rep = self.spk.report()
+        log('voice report: ' + json.dumps(rep, ensure_ascii=False))
+        if self.spk.path is None:
+            log('startup: no speech path worked, forcing the game voice')
+            self.spk.mode = 'game'
+            try:
+                self.spk.sapi.close()
+                self.spk.sapi.ok = False
+                self.spk.sapi.start()
+            except Exception as exc:
+                log('startup: sapi restart failed %r' % (exc,))
+            self.spk.say('صوت اللعبة شغال دلوقتي.')
+        if self.spk.path is None:
+            log('startup: still no voice, showing a message box')
+            fatal('كورة بالصوت: مفيش صوت',
+                  'No speech path worked: NVDA, screen reader and the game voice all failed. '
+                  'See speech-log.txt and sapi-voice.log in the game folder. '
+                  'Voice report: ' + json.dumps(rep, ensure_ascii=False))
+        return rep
 
     # -- التحديث من جيت هب --
 
@@ -1391,6 +1440,7 @@ def selftest():
     pygame.mixer.pre_init(SR, -16, CHANNELS, 512)
     pygame.init()
     pygame.mixer.init(SR, -16, CHANNELS, 512)
+    filelog('unblocked: %s' % (', '.join(unblock_files()) or 'nothing'))
     g = Game()
     up.write_lock(BASE)
     g.sfx.load()
@@ -1677,6 +1727,17 @@ def diag():
         cm.close()
     except Exception as exc:
         lines.append('FAIL commentator %r' % (exc,))
+    try:
+        sp2 = speechmod.Speech()
+        rep = sp2.report()
+        for k in ('mode', 'using', 'nvda_dll', 'nvda_loaded', 'nvda_running',
+                  'nvda_last_code', 'screen_reader', 'screen_reader_active', 'sapi_running'):
+            lines.append('voice.%-20s %s' % (k, rep.get(k)))
+        ok = sp2.say('اختبار الصوت')
+        lines.append('voice.say_test %s' % ('ok' if ok else 'FAILED'))
+        sp2.close()
+    except Exception as exc:
+        lines.append('FAIL voice test %r' % (exc,))
     report = '\n'.join(lines)
     filelog(report)
     try:
@@ -1686,6 +1747,35 @@ def diag():
     if os.name == 'nt' and '--diag-box' in sys.argv:
         fatal('كورة بالصوت: نتيجة الفحص', report[:900])
     return 0
+
+
+def voice_test():
+    """اختبار الصوت لوحده: بيجرب كل مسار ويكتب النتيجة، من غير ما يشغّل اللعبة."""
+    lines = []
+    sp = speechmod.Speech()
+    rep = sp.report()
+    lines.append('report ' + json.dumps(rep, ensure_ascii=False))
+    for path in ('nvda', 'sr', 'sapi'):
+        try:
+            if path == 'nvda':
+                ok = sp.nvda.say('اختبار إن فيدا')
+            elif path == 'sr':
+                ok = sp.sr.say('اختبار قارئ الشاشة')
+            else:
+                sp.sapi.ok = False
+                sp.sapi.start()
+                ok = sp.sapi.say('اختبار صوت اللعبة')
+        except Exception as exc:
+            ok = 'error %r' % (exc,)
+        lines.append('%s -> %s' % (path, ok))
+    lines.append('chosen ' + sp.backend_name())
+    sp.close()
+    report = '\n'.join(lines)
+    filelog(report)
+    try:
+        print(report)
+    except Exception:
+        pass
 
 
 def main():
@@ -1699,6 +1789,8 @@ def main():
     g = Game()
     g.sfx.load()
     g.say('كورة بالصوت. النسخة ' + ar_num(int(open(os.path.join(BASE, 'version.txt')).read().split('.')[0])) + '.')
+    g.startup_voice()
+    g.say('الصوت شغال من ' + g.spk.describe() + '.')
     g.announce_row()
     clock = pygame.time.Clock()
     while g.running:
@@ -1726,7 +1818,9 @@ def main():
 
 if __name__ == '__main__':
     try:
-        if '--diag' in sys.argv or '--diag-box' in sys.argv:
+        if '--voice-test' in sys.argv:
+            voice_test()
+        elif '--diag' in sys.argv or '--diag-box' in sys.argv:
             diag()
         elif '--selftest' in sys.argv:
             selftest()

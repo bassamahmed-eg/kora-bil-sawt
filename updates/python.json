@@ -1,7 +1,17 @@
 {
- "version": "2.8.0",
- "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "60041446010e7d08762ce10d8d8d6ba2d025ad4b482dbb65cc1594251d9f0414",
- "size": 59142677,
- "notes": "2.8.0: in-game updater, languages ar/en/it/es, stereo crowd, team volumes, commentator voice"
+  "version": "2.8.1",
+  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
+  "sha256": "60041446010e7d08762ce10d8d8d6ba2d025ad4b482dbb65cc1594251d9f0414",
+  "size": 59142677,
+  "notes": "2.8.0: in-game updater, languages ar/en/it/es, stereo crowd, team volumes, commentator voice",
+  "notes_ar": "إصلاح الصوت: لو NVDA مش بيرد اللعبة بتتكلم بصوتها، والتعليق شغال، وسجل تشخيص جديد في speech-log.txt",
+  "notes_en": "Voice fix: automatic fallback when NVDA does not answer, commentator works, new speech-log.txt diagnostics",
+  "files": [
+    {
+      "name": "KoraBilSawt-Python.zip",
+      "sha256": "f283466d0fbe91067bc7f7d6f912c8a08ad7f32a5afe6bc838fc41d85946c442",
+      "size": 59187669,
+      "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip"
+    }
+  ]
 }
