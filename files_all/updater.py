@@ -249,19 +249,25 @@ def fetch_manifest(info=None, timeout=25):
     الجزئي اتحول لزيب كامل يبان السبب من السجل بدل ما يبقى سر.
     """
     import urllib.request
+    best = None
     for url in manifest_urls(info):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'KoraBilSawt-updater'})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode('utf-8'))
             if isinstance(data, dict) and data.get('files'):
-                log('manifest ok from %s (%d files)' % (url, len(data['files'])))
+                log('manifest ok from %s (%d files, version %s)' %
+                    (url, len(data['files']), data.get('version')))
                 data['_source'] = url
-                return data
-            log('manifest empty from %s' % url)
+                # بناخد أحدث فهرسة، عشان كاش جيت هب مايجبرناش ننزّل الزيب الكامل
+                if best is None or (parse_version(str(data.get('version'))) >
+                                    parse_version(str(best.get('version')))):
+                    best = data
+            else:
+                log('manifest empty from %s' % url)
         except Exception as exc:
             log('manifest fetch failed from %s: %r' % (url, exc))
-    return None
+    return best
 
 
 def incremental_plan(base, manifest, max_file=12000000, max_total=60000000):
