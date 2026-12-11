@@ -1,16 +1,23 @@
-2.9.33 live. zip sha256 90f5845caa6712b32f4f4306a0ed5d17d25903d185f7ce72c784b233a0125ec8, 71,741,641 bytes. patch sha256 819452f3bd7ad81eb24633ac126f8cce4a7166d0665eb36b3102d986a0f4d349.
-Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+Four items confirmed on the shipped zip (2.9.33): I unpacked the live zip, imported the kora.py inside it, and drove it. Help has «كل الأزرار والاختصارات» generating 20 lines from the live bindings plus «التشكيل والخطة»; the lineup screen has form, plan, ابني تشكيلتي, التشكيلات المحفوظة; the builder keeps ten outfield and produces 11 positions; a saved 3-5-2 went into a real Match object; and the in-match plan key and the pause plan row are gone while the plan row stays in the formation screen. All true at runtime, not on a list.
 
-Shipped since 2.9.32: 3 referee-whistle and 4 air-horn recordings, all CC0 from Openverse/Freesound, each with its source, creator and licence in sounds\CREDITS.txt. Sound library is now 22 real recordings of 74 files; the other 52 are still derived and named in sounds\INVENTORY.txt.
+On realism, here is the measured baseline of what is in the build right now, so you know what is real and what is still crude:
 
-Verification passes he asked for, both done on 2.9.32/2.9.33:
-1. Every function exercised. feature_check.py walks every screen (34), every row, every settings row (45), every key rebind, every help topic (24), every sound file and family, every match action and combo, a goal, save/resume, subs, end of match, season, cup, penalties, career, archive, achievements, report, training, pass test, search, custom team, export/import and the update screen. 42 checks, 0 failures. Self-test at 195 checks.
-2. Updater end to end on the live feed, from a real older install: 2.9.31 install -> 2.9.32 downloaded 264,858 bytes in 1.17 s (not 71 MB), every file hash matched, and a second run said latest. The full-zip fallback also ran cleanly (71,310,173 bytes, staged ready, no error).
+Done and measurable:
+- Pressure changes flight, not volume: shot speed 24.2 m/s on a tap, 44.0 m/s on a full hold (measured on the ball velocity vector). Pass speed 13 to 31 m/s, cross 20 to 34, through pass 22 to 32.
+- Sprint: 0.115 m per frame walking vs 0.152 sprinting at 60 fps (1.32x), and it costs energy.
+- Ball slows on the grass: velocity multiplied by 0.985 every frame (about 40 percent lost per second at high speed), and it stops below 0.2 m/s.
+- Keeper: comes 4.4 m off his line on a full hold; a chip halves his catch chance.
+- Spatial cues: every audible item is panned by its y position (up to ±0.75) and levelled by distance (radius 26 m), with a low thud for anything behind him.
+- Crowd: reacts to goals, corners, fouls and the ball going wide, with volume tied to the crowd setting.
 
-Bugs found and fixed in the process: Enter on the career/archive/achievements/report screens raised NameError; Q+W lob through pass did nothing while holding the ball; commentator speed «سريع» crashed the settings screen; the update manifest was built from my working folder and listed two log files that are not in the zip, which broke the incremental plan (it is now generated from the zip itself).
+Still crude, and I am not going to call it realistic:
+- No momentum. The controlled player's position is set directly each frame, so there is no acceleration, no deceleration, and turning costs nothing. This is the biggest gap and it is next.
+- Ball has drag only: no bounce, no roll vs flight distinction, no first touch, no heavy-touch error.
+- Crowd reacts on a timer as well as on events, so a near miss and a corner sound closer than they should.
+- Player weight does not reach movement yet (it affects speed only), and closing-down distance is in the cue level but not in a separate pressure cue.
 
-Libraries: every bundled package is already the current stable release on PyPI (numpy 2.5.5, pygame 2.6.1, soundfile 0.14.0, sounddevice 0.5.6, comtypes 1.5.0, pywin32 312, cffi 2.1.1, pycparser 3.12, platformdirs 4.14.10, platform-utils 1.6.3, libloader 1.4.3, accessible-output2 0.17, PyOpenAL 0.7.11a1). Nothing to upgrade. The Python runtime stays at 3.12: every compiled extension in runtime/ is built for 3.12, and a 3.13/3.14 jump would need all of them replaced and tested on Windows, which I cannot run from here. That is the one thing left behind.
+Plan for the next build, each with a number to check: velocity-based movement with acceleration and turn loss (measure time to top speed and distance covered in a turn), ball bounce and roll (measure the height and time of two bounces, and roll distance after a drilled vs lofted pass), first touch with a clean/heavy split (measure the ball's exit speed on each), a pressure cue scaled by the nearest defender's distance, and crowd intensity keyed to the event's danger rather than a timer.
 
-Caveat on the sound batch: Openverse search relevance is weak, so I only accept a recording whose title names the sound and whose length is sane. Several results were rejected (a car passing, an accordion). I cannot hear the files, so this is title and measurement, not listening.
+Version live now: 2.9.33, zip sha256 90f5845caa6712b32f4f4306a0ed5d17d25903d185f7ce72c784b233a0125ec8, 71,741,641 bytes; patch 819452f3bd7ad81eb24633ac126f8cce4a7166d0665eb36b3102d986a0f4d349.
 
-Still open: 52 derived sound files, and PSG's squad is unverified.
+One thing broken on my side: agent_message to you keeps failing with "recipient agent ... object not found", so my reports are landing in the repo instead (REPORT.md and /downloads/pykora/outbox/).
