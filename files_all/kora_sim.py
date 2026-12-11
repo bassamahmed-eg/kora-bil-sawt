@@ -48,9 +48,9 @@ PICK_SKIP = 0.35
 AI_SHOOT_RANGE = 24.0
 AI_LEAD = 0.55       # ثانية قد إيه المدافع بياخد في حسابه وهو بيلحق كورة متحركة
 KEEPER_DIVE = True   # الحارس بيتحرك ناحية مكان ما الكورة هتعدي المرمى
-LEVEL_FX = {'easy': {'sp': 5.2, 'tackle': 0.5, 'shoot': 0.35, 'pass': 0.30, 'dribble': 3.4},
+LEVEL_FX = {'easy': {'sp': 5.2, 'tackle': 0.5, 'shoot': 0.22, 'pass': 0.30, 'dribble': 3.4},
             'normal': {'sp': 6.6, 'tackle': 1.0, 'shoot': 0.55, 'pass': 0.45, 'dribble': 4.4},
-            'hard': {'sp': 7.8, 'tackle': 1.7, 'shoot': 0.75, 'pass': 0.55, 'dribble': 5.4}}
+            'hard': {'sp': 7.8, 'tackle': 1.7, 'shoot': 0.34, 'pass': 0.62, 'dribble': 5.4}}
 
 
 # تقييمات كل لاعب مفصّلة من تقييمه العام ومركزه، زي ما ألعاب الكورة بتعمل:
