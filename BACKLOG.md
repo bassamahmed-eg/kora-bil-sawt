@@ -173,3 +173,22 @@
 للتسلل/الرمية/الكورنر، وست نسخ حقيقية لكل صوت (لسه مولدة/مرشحين).
 - مستني تأكيد البارنت وممنوع بناؤه: وضع المستمع، نصيحة تدريب أثناء الماتش،
   تحدي يومي، تسجيل الماتش في ملف صوتي.
+
+## 14) خطة الأصوات الحقيقية (البندين الفاضلين)
+
+المصدر اللي اتأكد رخصته: Signature Sounds — Football Stadium Recordings،
+CC0 صريح ("Free to use in personal and commercial projects with no licensing
+restrictions")، 10 تسجيلات WAV، 170 ميجا مفكوكة، فيها صفير حكم وجمهور
+وضربات كورة وصدى ملعب.
+https://signaturesounds.org/store/p/football-stadium-recordings-free-download-cc0-wav-field-recording-sample-pack-
+
+الخطوات لما يتنفذ:
+1. تنزيل الباك، وفك الضغط في /downloads/، وتسجيل اسم كل ملف وطوله ومستواه.
+2. اختيار اللي يغطي: صافرة تسلل، صافرة خطأ، رمية جانبية، كورنر، وست نسخ لكل
+   نوع موجود (kick, whistle, horn_up, horn_low, flourish, crowd_roar...).
+3. تحويل لأحادية/ستيريو 48k بـffmpeg وتطبيع المستوى، وتسمية الملفات بأسماء
+   اللعبة (whistle_1..6, kick_1..6, throwin_1, corner_1, offside_1...).
+4. ربط المفاتيح الجديدة في drain_events: offside/throwin/corner بدل ما
+   يستخدموا صافرة عامة.
+5. قياس كل ملف قبل النشر (طول + مستوى) وتسجيله، عشان مفيش ملف ساكت يدخل.
+مفيش توليد ولا تقليد: الملفات تتحط زي ما هي من الباك.
