@@ -896,6 +896,17 @@ class Game:
 
     COMM_WAIT = 1.6          # أقصى وقت نستنى فيه صوت الجملة قبل ما نعديها
 
+    def comm_flush(self, why=''):
+        """لحظة كبيرة (جون/نص الماتش/النهاية): بنفرّغ الطابور عشان مايتقالش كلام قديم بعدها."""
+        try:
+            if getattr(self, 'cast', None):
+                self.cast.queue = []
+            self.comm_pending = None
+            if why:
+                filelog('comm queue flushed: %s' % why)
+        except Exception as exc:
+            filelog('comm flush failed: %r' % (exc,))
+
     def comm_queue_line(self, line):
         """جملة جديدة من المعلق: لو الصوت جاهز يتشغل، وإلا يتحضّر في الخلفية."""
         if not self.settings.get('commentary'):
@@ -2598,6 +2609,7 @@ class Game:
         ev = m.step(dt * TEMPOS[self.settings['tempo']][1])
         self.drain_events()
         if ev in ('goal0', 'goal1'):
+            self.comm_flush('goal')
             mine = (ev == 'goal0')
             self.sfx.play('horn_up' if mine else 'horn_low', 0.0, 0.9)
             self.sfx.play('flourish', 0.0, 0.7)
@@ -2667,6 +2679,7 @@ class Game:
         # نص الماتش: صافرة وجمهور لكل حد، والكلام على قد إعداداته
         if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
             self.half_said = True
+            self.comm_flush('half time')
             self.sfx.play('whistle_8' if 'whistle_8' in self.sfx.sounds else 'whistle', 0.0, 0.75)
             crowd_h = max(0.15, self.settings.get('crowd', 0.6))
             self.sfx.play('crowd_2', 0.0, 0.3 * crowd_h)
@@ -5891,6 +5904,17 @@ def selftest():
         g.update(1 / 60.0)
         tt += 1
     g.say_comm = real_comm
+    # لحظة كبيرة بتفرّغ طابور المعلق
+    g.settings['commentary'] = True
+    g.start_match()
+    g.screen = 'match'
+    gm = g.match
+    g.cast.feed({'kind': 'pass', 'who': 'أ', 'to': 'ب', 'zone': 'mid'}, gm.clock)
+    g.cast.feed({'kind': 'shot', 'who': 'ج'}, gm.clock)
+    before_q = len(g.cast.queue)
+    g.comm_flush('test')
+    out['comm_flush'] = {'before': before_q, 'after': len(g.cast.queue),
+                         'pending': g.comm_pending}
     out['commentary_thread'] = {'worker': bool(getattr(g, 'comm_thread', None)),
                                 'pending_cleared': getattr(g, 'comm_pending', None) is None,
                                 'dropped_or_failed': len(getattr(g, 'comm_failed', set()))}
