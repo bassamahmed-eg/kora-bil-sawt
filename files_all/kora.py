@@ -603,7 +603,7 @@ class Game:
                 'weak_device': False, 'fav_lineup': {}, 'comm_via_reader': True,
                 'stadium': 0, 'night': False, 'score_alert': True, 'pass_assist': True,
                 'gamepad': True, 'captain': 9, 'training_def': 2,
-                'frontback': True, 'comm_rate': 0, 'audio_device': ''}
+                'frontback': True, 'comm_rate': 0, 'audio_device': '', 'per_comp': {}}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
         try:
@@ -1304,6 +1304,7 @@ class Game:
             ('gamepad', 'يد التحكم', 'شغالة' if self.settings.get('gamepad', True) else 'مقفولة'),
             ('frontback', 'أمام وخلف', 'شغال' if self.settings.get('frontback', True) else 'مقفول'),
             ('comm_rate', 'سرعة المعلق', self.RATES[max(0, min(4, 1 + int(self.settings.get('comm_rate', 0))))]),
+            ('per_comp', 'إعدادات المسابقة الحالية', self.comp_settings_line()),
             ('audio_device', 'جهاز الصوت', self.audio_device_label()),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
             ('export', 'تصدير الإعدادات', 'إنتر: ملف تنقله لأي جهاز'),
@@ -1591,6 +1592,8 @@ class Game:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
             return
         if scr == 'league':
+            if self.apply_comp_settings():
+                self.say('إعدادات المسابقة: ' + self.comp_settings_line() + '.')
             self.go('team')
             return
         if scr == 'team':
@@ -1718,6 +1721,9 @@ class Game:
                     filelog('comm rate failed: %r' % (exc,))
                 self.say('سرعة المعلق: ' + self.RATES[max(0, min(4, 1 + self.settings['comm_rate']))])
                 self.say_comm('الكورة في النص.')
+            elif key == 'per_comp':
+                self.save_comp_settings()
+                self.say('حفظت إعدادات المسابقة دي: ' + self.comp_settings_line() + '.')
             elif key == 'audio_device':
                 self.cycle_audio_device(step)
             elif key == 'stereo':
@@ -1782,6 +1788,7 @@ class Game:
                     break
         minutes = LENGTHS[self.settings['length']][1]
         level = ['easy', 'normal', 'hard'][self.settings['level']]
+        self.save_comp_settings()
         if training:
             opp = {'name': 'الدفاع', 'players': list(team.get('players') or [])}
         self.match = sim.Match(team, opp, minutes=minutes, form=self.form,
@@ -2121,6 +2128,45 @@ class Game:
             self.pad = None
 
 
+
+
+    # ---------- إعدادات لكل مسابقة ----------
+
+    def comp_id(self):
+        try:
+            return self.leagues()[self.league][0]
+        except Exception:
+            return ''
+
+    def save_comp_settings(self):
+        """كل مسابقة بتفتكر تشكيلتها وخطتها وطول ماتشها لوحدها."""
+        lid = self.comp_id()
+        if not lid:
+            return
+        self.settings.setdefault('per_comp', {})[lid] = {
+            'form': self.form, 'plan': self.plan, 'length': self.settings.get('length', 1)}
+        self.save_settings()
+
+    def apply_comp_settings(self):
+        lid = self.comp_id()
+        saved = (self.settings.get('per_comp') or {}).get(lid) or {}
+        if not saved:
+            return False
+        self.form = saved.get('form', self.form)
+        self.plan = saved.get('plan', self.plan)
+        if 'length' in saved:
+            self.settings['length'] = saved['length']
+        return True
+
+    def comp_settings_line(self):
+        lid = self.comp_id()
+        saved = (self.settings.get('per_comp') or {}).get(lid) or {}
+        if not saved:
+            return 'مفيش إعدادات محفوظة للمسابقة دي لسه'
+        return 'تشكيل %s، خطة %s، طول %s' % (
+            FORM_LABEL.get(saved.get('form', ''), saved.get('form', '')),
+            PLAN_LABEL.get(saved.get('plan', ''), saved.get('plan', '')),
+            LENGTHS[saved.get('length', 1)][0] if saved.get('length', 1) < len(LENGTHS) else '')
 
     # ---------- جهاز الصوت ----------
 
@@ -3285,6 +3331,11 @@ HELP_TOPICS = [
         'إعداداتك وتقدمك في الدوري والكأس مابيتلمسوش أثناء التحديث.',
         'لو حصل خطأ في التنزيل اللعبة بتفضل زي ما هي وشغالة.',
     ]),
+    ('إعدادات كل مسابقة', [
+        'كل مسابقة بتفتكر تشكيلتها وخطتها وطول ماتشها لوحدها.',
+        'اختار الدوري، وبعدين التشكيلة والخطة زي ما تحب: بيتحفظوا على المسابقة دي.',
+        '«إعدادات المسابقة الحالية» في الإعدادات بتقولك المحفوظ إيه، وإنتر بيحفظ اللي انت فيه دلوقتي.',
+    ]),
     ('الحفظ والرجوع', [
         '«احفظ الماتش» في قايمة الإيقاف بيحفظ الماتش زي ما هو: الدقيقة والنتيجة والطاقة.',
         'بعد ما تقفل اللعبة وتفتحها، «كمّل الماتش» في القايمة بيرجعك لنفس اللحظة.',
@@ -3407,6 +3458,13 @@ def selftest():
     out['captain_label'] = g.captain_label()
     out['pad_present'] = bool(g.pad)
     out['menu_rows'] = len(g.menu_items())
+    g.form = '433'; g.plan = 'att'; g.settings['length'] = 2
+    g.save_comp_settings()
+    out['per_comp_saved'] = bool((g.settings.get('per_comp') or {}).get(g.comp_id()))
+    g.form = '442'; g.plan = 'bal'; g.settings['length'] = 1
+    out['per_comp_restore'] = g.apply_comp_settings()
+    out['per_comp_form'] = g.form
+    out['per_comp_line'] = g.comp_settings_line()
     out['audio_devices'] = g.audio_devices()[:3]
     out['audio_label'] = g.audio_device_label()
     out['frontback_default'] = g.settings.get('frontback', True)
