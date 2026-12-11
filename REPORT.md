@@ -1,15 +1,12 @@
-Live now: 2.9.67. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 b36effdbf6c6f313b39b22cfa135986ced1e7111775bb56825a5bdc17b081ddc, 79,006,374 bytes. Patch sha256 6ab72331f034ec475148714ec8cc525ccd7ca53f91778c47b350da4944db3647, 70,624 bytes.
+Live now: 2.9.68. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 761dfef88eb58226d064a4fd54a5b2b2b1107c3900265f6616afa9da44ff40ea, 79,006,519 bytes. Patch sha256 2ebcf8a3c5dfd2467b4cd93abd4b51c503752c96c670dbd239815d89a0e428b4, 70,773 bytes.
 
-Shortcuts, as Bassam asked - this is the top priority item done:
-- Every key in the game is now rebindable, including the four movement keys. He can move with W/A/S/D and put actions on the arrows, or put anything on F-keys, keypad keys, numbers.
-- Keys are stored as the key itself, not a name, so any key the keyboard sends can be bound. Before this, several keys (modifier keys, some keypad keys) were silently rejected.
-- If he binds a key another action already used, that action takes his old key instead of being reset to a default, so nothing is lost and every action keeps a key.
-- Enter and Escape stay fixed for menus whatever he changes, so he cannot lock himself out of the menus. Everything else is free.
-- The help topic «الأزرار» explains all of this, and it now lists the movement keys as rebindable too.
+Shortcuts, continued (his top priority):
+- 2.9.67: every key rebindable including the four movement keys, keys stored as the key itself so F-keys, keypad and numbers all bind, and a swap instead of a reset when two actions want the same key.
+- 2.9.68: a "reset all keys to defaults" row in «الأزرار», and a new check that presses each of the 20 action keys in a live match and confirms something actually happens - 20 of 20 respond, with the two by-design exceptions (sprint only matters while moving, switching needs the ball free) measured the right way.
 
-Verified: selftest 261 checks, all pass, including bind pass to F2, bind shoot to keypad 1, bind movement up to W with the swap, old arrow released, Escape refused, and keys stored as codes. feature_check 42 checks, 0 failures, including a check that every one of the 21 bindable actions rebinds and returns with no duplicate keys.
+The 20 keys that all respond: movement in four directions, pass, cross, shoot, sprint, dribble, keeper out, switch player, stop speech, statistics, help, speech amount, ball position, quick substitution, check for updates, my position, read shortcuts, replay last attack.
 
-Portable build: removed from the backlog as he asked, and the backlog says why.
+Selftest 261 checks, feature_check 43 checks, all pass.
 
 Delivery to you is still broken ("object not found" on every send). This report is in REPORT.md and outbox/.
