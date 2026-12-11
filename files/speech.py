@@ -42,6 +42,7 @@ class NvdaBackend:
         self.dll = None
         self.dll_name = ''
         self.last_code = None
+        self.hung = False
         self.spoken = 0
         self.failed = 0
         if not sys.platform.startswith('win'):
@@ -79,13 +80,40 @@ class NvdaBackend:
             log('nvda: testIfRunning raised %r' % (exc,))
             return False
 
+    TIMEOUT = 1.5
+
+    def _call(self, fn, *args):
+        """بينادي دالة NVDA في ثريد لوحده، عشان لو NVDA علّق اللعبة ماتعلّقش معاه."""
+        import threading
+        box = {}
+
+        def run():
+            try:
+                box['v'] = fn(*args)
+            except BaseException as exc:
+                box['e'] = exc
+
+        th = threading.Thread(target=run, daemon=True)
+        th.start()
+        th.join(self.TIMEOUT)
+        if th.is_alive():
+            return 'hung'
+        if 'e' in box:
+            raise box['e']
+        return box['v']
+
     def say(self, text, interrupt=False):
-        if not self.ok:
+        if not self.ok or self.hung:
             return False
         try:
             if interrupt:
-                self.dll.nvdaController_cancelSpeech()
-            code = self.dll.nvdaController_speakText(text)
+                self._call(self.dll.nvdaController_cancelSpeech)
+            code = self._call(self.dll.nvdaController_speakText, text)
+            if code == 'hung':
+                self.hung = True
+                self.failed += 1
+                log('nvda: speakText did not answer in %.1fs, NVDA is stuck - leaving NVDA' % self.TIMEOUT)
+                return False
             self.last_code = code
             if code == 0:
                 self.spoken += 1
@@ -100,9 +128,9 @@ class NvdaBackend:
             return False
 
     def stop(self):
-        if self.ok:
+        if self.ok and not self.hung:
             try:
-                self.dll.nvdaController_cancelSpeech()
+                self._call(self.dll.nvdaController_cancelSpeech)
             except Exception:
                 pass
 

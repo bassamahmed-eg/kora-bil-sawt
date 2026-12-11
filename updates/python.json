@@ -1,9 +1,9 @@
 {
-  "version": "2.8.1",
+  "version": "2.8.2",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "f283466d0fbe91067bc7f7d6f912c8a08ad7f32a5afe6bc838fc41d85946c442",
-  "size": 59187669,
-  "notes": "2.8.0: in-game updater, languages ar/en/it/es, stereo crowd, team volumes, commentator voice",
+  "sha256": "07c47b47f8f9565751e074ac36ab6097567cfcda140cc1bcbdfb94525ed59c47",
+  "size": 59188784,
+  "notes": "2.8.2: voice paths verified with automatic fallback, NVDA watchdog, commentator via in-process SAPI, start-log.txt hardened",
   "notes_ar": "إصلاح الصوت: لو NVDA مش بيرد اللعبة بتتكلم بصوتها، والتعليق شغال، وسجل تشخيص جديد في speech-log.txt",
   "notes_en": "Voice fix: automatic fallback when NVDA does not answer, commentator works, new speech-log.txt diagnostics"
 }

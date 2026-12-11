@@ -18,12 +18,32 @@ if BASE not in sys.path:
 LOGFILE = os.path.join(BASE, 'start-log.txt')
 
 
+LOGFILE2 = os.path.join(BASE, 'start-log-2.txt')
+LOG_ERRORS = []
+
+
 def filelog(msg):
-    try:
-        with open(LOGFILE, 'a', encoding='utf-8') as fh:
-            fh.write(msg.rstrip() + '\n')
-    except Exception:
-        pass
+    """بيكتب في start-log.txt، ولو الملف مقفول أو مش راضي يتكتب بيلجأ لملف تاني.
+
+    الفشل في الكتابة بيتسجّل في الذاكرة، عشان مايبقاش عندنا لوج بيقف من غير سبب.
+    """
+    line = '%s [%d] %s\n' % (time.strftime('%H:%M:%S'), os.getpid(), msg.rstrip())
+    for path in (LOGFILE, LOGFILE2):
+        for _ in range(2):
+            try:
+                with open(path, 'a', encoding='utf-8', errors='replace') as fh:
+                    fh.write(line)
+                if LOG_ERRORS:
+                    try:
+                        with open(path, 'a', encoding='utf-8', errors='replace') as fh:
+                            fh.write('note: earlier log write errors: %s\n' % '; '.join(LOG_ERRORS[-3:]))
+                    except Exception:
+                        pass
+                return
+            except Exception as exc:
+                LOG_ERRORS.append('%s: %r' % (os.path.basename(path), exc))
+    # مفيش أي ملف راضي يتكتب: مفيش حاجة تانية نعملها، بس منسيبش استثناء يوقّف اللعبة
+    LOG_ERRORS.append('all log files unwritable')
 
 
 def fatal(title, detail):
