@@ -1,11 +1,11 @@
 {
-  "version": "2.8.7",
+  "version": "2.8.8",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "68524e7498b534678a3170820dc841f583396ec2f1a6b2b70b3002e91de19f7a",
-  "size": 59148099,
-  "notes": "2.8.7: إصلاح سبب السكوت (ملف إعدادات قديم كان بيحوّل كل الكلام لصوت اللعبة)، صوت قبل فتح جهاز الصوت، --probe لاختبار الجهاز، سجل كراش، إحصائيات طويلة المدى، نسخ متعددة لكل صوت ومستوى لكل صوت",
-  "notes_ar": "إصلاح الصوت: لو NVDA مش بيرد اللعبة بتتكلم بصوتها، والتعليق شغال، وسجل تشخيص جديد في speech-log.txt",
-  "notes_en": "Voice fix: automatic fallback when NVDA does not answer, commentator works, new speech-log.txt diagnostics",
+  "sha256": "ad989d14dee0e0c5e89bdb62c8c56af3d0da5e9fee373a93029837b3f8eed5c3",
+  "size": 62776214,
+  "notes": "2.8.8: بند «بلّغ عن مشكلة» بيكتب ملف تشخيص (النسخة، الإعدادات، حالة الصوت، آخر السجلات) تقدر تبعته؛ إصلاح Escape كان بيعمل مشكلة في شاشات المساعدة والتحديث والإحصائيات",
+  "notes_ar": "2.8.8: بند جديد في القايمة «بلّغ عن مشكلة» بيكتب ملف فيه كل حاجة عن اللعبة وجهازك تقدر تبعته؛ وإصلاح زر Escape",
+  "notes_en": "2.8.8: new «Report a problem» menu item that writes a diagnostic file; Escape fix",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "e24615607a0d5f64e4ca4c3bd6b9051d34bad81db1429f47d93375630e52ece7"
+  "patch_sha256": "506626ccceccf657dc3e6ff701a261805e22008c1fb56cc89b78e6cdfd4bd13c"
 }

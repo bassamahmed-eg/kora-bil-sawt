@@ -11,6 +11,7 @@ import math
 import time
 import random
 import threading
+import platform
 import traceback
 
 # لو العملية ماتت موتة قوية (كراش من مكتبة صوت أو فيديو) faulthandler بيكتب
@@ -776,7 +777,84 @@ class Game:
 
     def menu_items(self):
         return ['ماتش ودية', 'الدوري', 'الكأس', 'تدريب ركلات الترجيح',
-                'الإعدادات', 'البحث عن تحديثات', 'إحصائياتك', 'المساعدة']
+                'الإعدادات', 'البحث عن تحديثات', 'إحصائياتك', 'بلّغ عن مشكلة',
+                'المساعدة']
+
+    # -- بلّغ عن مشكلة: بيكتب ملف فيه كل حاجة محتاجينها للتشخيص --
+
+    def report_problem(self):
+        """بيكتب ملف تشخيص في فولدر اللعبة ويقول اسمه."""
+        stamp = time.strftime('%Y-%m-%d-%H%M%S')
+        path = os.path.join(BASE, 'مشكلة-%s.txt' % stamp)
+        lines = []
+        add = lines.append
+        add('كورة بالصوت - تقرير مشكلة')
+        add('وقت: ' + time.strftime('%Y-%m-%d %H:%M:%S'))
+        try:
+            add('النسخة: ' + open(os.path.join(BASE, 'version.txt'), encoding='utf-8').read().strip())
+        except Exception:
+            add('النسخة: مش معروف')
+        add('بايثون: ' + sys.version.replace(chr(10), ' '))
+        add('نظام: %s %s' % (sys.platform, platform.version() if 'platform' in globals() else ''))
+        add('فولدر اللعبة: ' + BASE)
+        add('')
+        add('الإعدادات: ' + json.dumps(self.settings, ensure_ascii=False))
+        add('')
+        add('الصوت:')
+        try:
+            add('  mixer: %r' % (pygame.mixer.get_init(),))
+            add('  devices: %r' % (pygame.mixer.get_num_channels(),))
+        except Exception as exc:
+            add('  mixer error: %r' % (exc,))
+        try:
+            rep = self.spk.report()
+            for k in sorted(rep):
+                add('  %-22s %r' % (k, rep[k]))
+        except Exception as exc:
+            add('  voice report failed: %r' % (exc,))
+        try:
+            add('  commentator: ' + str(self.comm.describe()))
+        except Exception as exc:
+            add('  commentator failed: %r' % (exc,))
+        add('')
+        add('آخر سطور start-log.txt:')
+        try:
+            with open(LOGFILE, encoding='utf-8', errors='replace') as fh:
+                tail = fh.readlines()[-120:]
+            for ln in tail:
+                add('  ' + ln.rstrip())
+        except Exception as exc:
+            add('  log read failed: %r' % (exc,))
+        for extra in ('speech-log.txt', 'sapi-voice.log', 'crash-log.txt'):
+            fp = os.path.join(BASE, extra)
+            if os.path.exists(fp):
+                add('')
+                add('آخر سطور %s:' % extra)
+                try:
+                    with open(fp, encoding='utf-8', errors='replace') as fh:
+                        for ln in fh.readlines()[-60:]:
+                            add('  ' + ln.rstrip())
+                except Exception as exc:
+                    add('  read failed: %r' % (exc,))
+        try:
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write('\n'.join(lines))
+            filelog('problem report written: ' + path)
+            return path
+        except Exception as exc:
+            filelog('problem report failed: %r' % (exc,))
+            return None
+
+    def open_report(self):
+        self.screen = 'report'
+        self.idx = 0
+        path = self.report_problem()
+        if path:
+            self.say('كتبت التقرير. اسمه: ' + os.path.basename(path))
+            self.say('هتلاقيه في فولدر اللعبة. ابعته للدعم وهما هيعرفوا المشكلة منين.')
+        else:
+            self.say('مش قادر أكتب التقرير. الفولدر يمكن ممنوع الكتابة فيه.')
+        self.announce_row()
 
     # -- إحصائيات طويلة المدى: بتتحفظ بين الجلسات --
 
@@ -938,6 +1016,8 @@ class Game:
             return self.list_items or ['رجوع']
         if self.screen == 'career':
             return self.career_items()
+        if self.screen == 'report':
+            return ['رجوع']
         if self.screen == 'update':
             if k == 'escape':
                 self.screen = 'menu'
@@ -1065,6 +1145,8 @@ class Game:
                 self.open_update()
             elif pick == 6:
                 self.open_career()
+            elif pick == 7:
+                self.open_report()
             else:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
             return
@@ -1078,6 +1160,10 @@ class Game:
             self.go('lineup')
             return
         if scr == 'career':
+            if k in ('escape', 'enter'):
+                self.go('menu')
+            return
+        if scr == 'report':
             if k in ('escape', 'enter'):
                 self.go('menu')
             return
@@ -1636,7 +1722,7 @@ class Game:
                 self.go('team')
             elif self.screen == 'lineup':
                 self.go('opp')
-            elif self.screen == 'settings':
+            elif self.screen in ('settings', 'career', 'report', 'help', 'update'):
                 self.go('menu')
             elif self.screen in ('season', 'cup', 'table', 'fixtures'):
                 self.go('menu')
