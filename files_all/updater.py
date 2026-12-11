@@ -468,10 +468,16 @@ class UpdateJob(threading.Thread):
                             self.incremental = False
             if str(info.get('version', '')).strip() != self.version:
                 # النسخة الجديدة اتشافت في الفهرسة بس الفيد لسه قديم:
-                # الزيب الكامل اللي في الفيد بيخص نسخة أقدم، فمش بننزّله.
-                self.error = 'update-still-publishing'
-                self.state = 'error'
-                return
+                # بنستنى شوية وبنقرا الفيد تاني قبل ما نقول للاعب جرّب بعدين.
+                for _ in range(3):
+                    time.sleep(10)
+                    info = fetch_feed(self.feed_url)
+                    if str(info.get('version', '')).strip() == self.version:
+                        break
+                if str(info.get('version', '')).strip() != self.version:
+                    self.error = 'update-still-publishing'
+                    self.state = 'error'
+                    return
             upd = update_dir(self.base)
             os.makedirs(upd, exist_ok=True)
             zip_path = os.path.join(upd, 'new.zip')
