@@ -1,17 +1,12 @@
-ANSWER TO THE STATUS + ETA REQUEST (main asked twice, my sends to it keep failing with "object not found"):
-- Arabic status list for Bassam, to read to him: REPORT-STATUS-AR.txt
-- Completion date: December 13, 2026 for everything except online play, honest slip range to December 15. Online play stays undated until he decides to start it.
-- Remaining in order: (1) real lineups, names and numbers verified from a source I can read and cite, (2) defender block shape, needs a better metric, (3) online play, needs a server and an account in his name.
+Live build: 2.9.90. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 210052dd317300564f9461ac836fa97b04b50f515f6e33ff774484fa468acb48, 89,870,282 bytes.
 
-Live build: 2.9.89. Full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 ad0a902648dbe5587d33b9c62a58ddfde82138aae4523143c95b55dd3aeb51a6, 89,866,047 bytes.
+2.9.90 continuous commentary, built to the standard Bassam set tonight.
 
-Feed verified on 2.9.89: the served zip is 2.9.89 with the matching sha256, and the feed JSON now says 2.9.89 (it lags a few minutes behind each push, which is why earlier checks read older versions).
+What it does now: every event in the match becomes a spoken line, not a periodic status readout. Passes name the passer, the receiver and the zone; long balls, crosses, shots, saves, tackles, corners and fouls each have their own phrasing with the real player names from the match. Near the opposition goal it raises the tension ("ارفع! انت قريب من المرمى", "شوت! الجول قريب"), and when the opponent comes at his goal it warns him by name. The big celebration is reserved for goals: "جووووول! <scorer> بيسجل في مرمى <team>" with the score. A new setting «كثافة التعليق» has three levels (غزير default, عادي, هادي) and no line repeats back to back.
 
-Update path verified with a real install: starting from a 2.9.85 folder, the updater went to 2.9.89 incrementally, ok true, 390,165 bytes downloaded in 0.81 s (not the 89 MB full zip), no missing files, and a second run reports "latest". That covers the four releases of tonight's match-structure work in one real update.
+Measured: 45 lines in three minutes of a real match, 30 distinct phrasings, one consecutive repeat. In the selftest, five lines in the first minute of a match including a real player name and a goal line naming the scorer. Selftest 282 checks, feature_check 43, 0 failures.
 
-Everything Bassam asked for tonight is shipped: halves, the spoken half-time menu with substitutions, formation change and settings, stadiums that vary each match, and the ends swap at half time.
+What I cannot judge: whether it sounds like a professional commentator. I wrote the phrasing and measured its variety and rate, but I cannot hear it. The sentences are mine, and if any of them sound like a machine reading a status, his ear is the test and I will rewrite them from what he says.
 
-Remaining open backlog: real lineups (needs a real data source I can verify myself, no invented names), and online play (needs a server and an account in his name).
-
-Lineups: I started on the real-squad verification tonight and stopped before touching any data. The route I tried (fetching the Al Ahly Wikipedia page) came back without the squad table, and a web search surfaced a squad list from an aggregator whose provenance and date I could not establish. Bassam's numbers are load-bearing for him, so I am not editing them on that basis. Next attempt will need a source whose squad table I can read and cite per club, with the date checked.
+Delivery to you is still broken ("object not found" on every send). Reports are in REPORT.md and outbox/.
