@@ -1,6 +1,6 @@
 جرد كل ملف صوت في اللعبة — 2026-12-11 (بعد دفعة 2.9.38)
 
-تسجيلات حقيقية برخصة مسجلة (42 من 74):
+تسجيلات حقيقية برخصة مسجلة (46 من 74):
   crowd_4.wav          Wikimedia CC BY-SA 4.0
   crowd_5.wav          Openverse CC0
   crowd_boo_2.wav      Openverse CC0
@@ -42,10 +42,14 @@
   crowd_1.wav          Openverse CC0
   crowd_2.wav          Openverse CC0
   crowd_3.wav          Openverse CC0
-  crowd_wide.wav       Openverse CC0       Openverse CC0
+  crowd_wide.wav
+  crowd_roar.wav       Openverse CC0
+  crowd_groan.wav      Openverse CC0
+  crowd_2_wide.wav     Openverse CC0
+  crowd_boo.wav        Openverse CC0       Openverse CC0       Openverse CC0
 
-لسه مش تسجيلات مستقلة (32):
-  crowd_2_wide.wav, crowd_boo.wav, crowd_boo_wide.wav, crowd_groan.wav, crowd_groan_wide.wav, crowd_roar.wav, crowd_roar_wide.wav, cue_my_1.wav, cue_my_2.wav, cue_my_3.wav, cue_my_4.wav, cue_my_5.wav, cue_opp_1.wav, cue_opp_2.wav, cue_opp_3.wav, cue_opp_4.wav, cue_opp_5.wav, flourish_6.wav, flourish_wide.wav, horn_low_5.wav, horn_low_6.wav, horn_up_4.wav, horn_up_5.wav, horn_up_6.wav, kick_5.wav, kick_6.wav, music.wav, whistle.wav, whistle_4.wav, whistle_5.wav, whistle_6.wav, whistle_wide.wav
+لسه مش تسجيلات مستقلة (28):
+  crowd_boo_wide.wav, crowd_groan_wide.wav, crowd_roar_wide.wav, cue_my_1.wav, cue_my_2.wav, cue_my_3.wav, cue_my_4.wav, cue_my_5.wav, cue_opp_1.wav, cue_opp_2.wav, cue_opp_3.wav, cue_opp_4.wav, cue_opp_5.wav, flourish_6.wav, flourish_wide.wav, horn_low_5.wav, horn_low_6.wav, horn_up_4.wav, horn_up_5.wav, horn_up_6.wav, kick_5.wav, kick_6.wav, music.wav, whistle.wav, whistle_4.wav, whistle_5.wav, whistle_6.wav, whistle_wide.wav
 
 نغمات مولّدة بالكود (تنبيهات مكان، مش مؤثرات صوتية): نغمة الكورة، تنبيه الاستقبال، ونقرة «وراك».
 

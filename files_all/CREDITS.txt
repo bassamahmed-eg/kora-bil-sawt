@@ -129,3 +129,17 @@ crowd_3.wav — "Norwegian football match/soccer game ambience.WAV" — cc0 — 
 crowd_wide.wav — "Benfica - stadium.m4a" — cc0 — Rosachoque — https://freesound.org/people/Rosachoque/sounds/463918
     تنزيل: https://cdn.freesound.org/previews/463/463918_9722681-hq.mp3
     الطول 8.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة سابعة (2.9.41): ردود جمهور من تسجيلات ملاعب حقيقية.
+crowd_roar.wav — "goalloop.wav" — cc0 — huubjeroen — https://freesound.org/people/huubjeroen/sounds/113698
+    تنزيل: https://cdn.freesound.org/previews/113/113698_190760-hq.mp3
+    الطول 5.161417 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_groan.wav — "Chance" — cc0 — blaukreuz — https://freesound.org/people/blaukreuz/sounds/189823
+    تنزيل: https://cdn.freesound.org/previews/189/189823_623488-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_2_wide.wav — "Soccer Stadium 10.wav" — cc0 — Sandermotions — https://freesound.org/people/Sandermotions/sounds/494360
+    تنزيل: https://cdn.freesound.org/previews/494/494360_1402315-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+crowd_boo.wav — "Milan Derby (Milan vs Inter) at San Siro Stadium (48khz/24Bit)" — cc0 — neilraouf — https://freesound.org/people/neilraouf/sounds/424354
+    تنزيل: https://cdn.freesound.org/previews/424/424354_2639035-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
