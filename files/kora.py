@@ -167,6 +167,7 @@ class Sfx:
 
     def __init__(self):
         self.sounds = {}
+        self.map = {}          # kick -> اسم صوت تاني اللاعب عيّنه
         self.families = {}     # kick -> [kick_1, kick_2, ...]
         self.last_pick = {}
         self.vol = 0.8
@@ -183,18 +184,44 @@ class Sfx:
                 self.sounds[key] = pygame.mixer.Sound(os.path.join(SOUNDS, name))
             except Exception as exc:
                 log('sound fail %s: %s' % (key, exc))
-        self.families = {}
-        for key in sorted(self.sounds):
-            if key + '_1' in self.sounds:
-                fam = []
-                i = 1
-                while key + '_%d' % i in self.sounds:
-                    fam.append(key + '_%d' % i)
-                    i += 1
-                self.families[key] = fam
+        # عائلة كل صوت: كل النسخ اللي ليها نفس الاسم الأساسي. النسخ ممكن
+        # يكون اسمها crowd_1..crowd_3 من غير ملف أساسي اسمه crowd، فبنجمعها
+        # من الأسماء نفسها بدل ما نفترض وجود الأساس.
+        fams = {}
+        for name in sorted(self.sounds):
+            base = self.base_of(name)
+            if base != name:
+                fams.setdefault(base, []).append(name)
+        self.families = {k: v for k, v in fams.items() if len(v) > 1}
         if self.families:
             log('sfx families: %s' % ', '.join('%s(%d)' % (k, len(v))
                                                for k, v in sorted(self.families.items())))
+
+    def base_of(self, key):
+        """kick_3 -> kick. بيرجّع الاسم الأساسي لأي نسخة صوت."""
+        if key in self.families:
+            return key
+        parts = key.rsplit('_', 1)
+        if len(parts) == 2 and parts[1].isdigit():
+            base = parts[0]
+            if base in self.sounds or (base + '_1') in self.sounds:
+                return base
+        return key
+
+    def set_config(self, volumes, mapping):
+        """مستوى كل صوت وتعيينه، جايين من الإعدادات المحفوظة."""
+        self.group_vol = {}
+        for k, v in (volumes or {}).items():
+            try:
+                self.group_vol[k] = max(0.0, min(1.0, float(v)))
+            except Exception:
+                pass
+        self.map = dict(mapping or {})
+
+    def resolve(self, key):
+        """الصوت اللي المفروض يتشغل فعلاً بعد تعيين اللاعب."""
+        base = self.base_of(key)
+        return self.map.get(base, base)
 
     def pick(self, key):
         """بيختار نسخة من الصوت، ومايكررش نفس النسخة مرتين ورا بعض."""
@@ -237,6 +264,7 @@ class Sfx:
             return None
 
     def play(self, key, pan=0.0, vol=1.0):
+        key = self.resolve(key)
         snd = self.sounds.get(self.pick(key))
         if not snd:
             return None
@@ -390,6 +418,7 @@ class Game:
         self.spk.set_rate(self.settings.get('speech_rate', 1))
         self.spk.set_language(self.settings.get('lang', 'ar'))
         self.sfx = Sfx()
+        self.sfx.set_config(self.settings.get('sfx_vol'), self.settings.get('sfx_map'))
         self.tones = Tones()
         self.reader_gap = 0.0
         self.reader_last = ''
@@ -530,7 +559,8 @@ class Game:
         base = {'level': 1, 'length': 3, 'tempo': 1, 'crowd': 0.7,
                 'commentary': True, 'music': True, 'pan_width': 1.0, 'voice': 'auto',
                 'ball_tone': True, 'reader': True, 'speech_rate': 1, 'sentence': 1,
-                'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar'}
+                'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar',
+                'sfx_vol': {}, 'sfx_map': {}}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
         try:
@@ -930,6 +960,100 @@ class Game:
     SENTENCES = ['قصيرة', 'متوسطة', 'طويلة']
     RATES = ['بطيء', 'عادي', 'سريع']
 
+    # الأصوات اللي اللاعب بيسيبها بنفسه: الاسم الداخلي، والاسم اللي بيسمعه
+    SFX_NAMES = [('kick', 'ضربة الكورة'), ('whistle', 'صافرة الحكم'),
+                 ('horn_up', 'الهورن، هدف لينا'), ('horn_low', 'الهورن، هدف علينا'),
+                 ('flourish', 'نغمة نهاية الماتش'), ('crowd_roar', 'زئير الجمهور'),
+                 ('crowd_groan', 'تنهيدة الجمهور'), ('crowd_boo', 'استهجان الجمهور'),
+                 ('cue_my', 'تنبيه لاعيبتي'), ('cue_opp', 'تنبيه لاعيبة الخصم')]
+
+    def sfx_families(self):
+        """الأصوات الموجودة فعلاً في الفولدر، بترتيب ثابت."""
+        out = []
+        for key, label in self.SFX_NAMES:
+            if key in self.sfx.sounds or key in self.sfx.families:
+                out.append((key, label))
+        return out
+
+    def sfx_rows(self):
+        rows = []
+        for key, label in self.sfx_families():
+            vol = self.sfx.group_vol.get(key, 1.0)
+            now = self.sfx.map.get(key, key)
+            extra = ''
+            if now != key:
+                extra = '، معمول بصوت تاني'
+            rows.append((key, label, ar_num(int(round(vol * 100))) + ' في المية' + extra))
+        rows.append(('back', 'رجوع', 'إنتر أو إسكيب'))
+        return rows
+
+    def sfx_items(self):
+        return [label + ': ' + value for _, label, value in self.sfx_rows()]
+
+    def open_sfx(self):
+        self.screen = 'sfx'
+        self.idx = 0
+        self.announce_row()
+
+    def sfx_change(self, step):
+        key = self.sfx_rows()[self.idx][0]
+        if key == 'back':
+            return
+        cur = self.sfx.group_vol.get(key, 1.0)
+        new = max(0.0, min(1.0, round(cur + 0.1 * step, 2)))
+        self.sfx.group_vol[key] = new
+        self.settings.setdefault('sfx_vol', {})[key] = new
+        self.save_settings()
+        self.tick()
+        self.say(self.sfx_rows()[self.idx][1] + ': ' + ar_num(int(round(new * 100))) + ' في المية')
+        self.sfx.play(key, 0.0, 0.9)
+
+    def sfx_candidates(self, key):
+        """كل الأصوات اللي ينفع اللاعب يخلي الصوت ده يبقى واحد منها."""
+        base = self.sfx.base_of(key)
+        out = []
+        for name in sorted(self.sfx.sounds):
+            fam = self.sfx.base_of(name)
+            if fam != name:      # النسخ بتتغطى بالاسم الأساسي
+                continue
+            if fam == base:
+                continue
+            out.append(fam)
+        return out
+
+    def open_sfx_pick(self):
+        key = self.sfx_rows()[self.idx][0]
+        if key == 'back':
+            return
+        self.sfx_row_idx = self.idx
+        self.sfx_pick_key = key
+        self.screen = 'sfx_pick'
+        self.idx = 0
+        self.announce_row()
+
+    def sfx_pick_items(self):
+        key = self.sfx_pick_key
+        label = dict(self.SFX_NAMES).get(key, key)
+        out = ['الافتراضي: ' + label]
+        for name in self.sfx_candidates(key):
+            out.append(name)
+        return out
+
+    def sfx_pick_activate(self):
+        key = self.sfx_pick_key
+        if self.idx == 0:
+            self.settings.setdefault('sfx_map', {}).pop(key, None)
+            self.sfx.map.pop(key, None)
+        else:
+            name = self.sfx_candidates(key)[self.idx - 1]
+            self.settings.setdefault('sfx_map', {})[key] = name
+            self.sfx.map[key] = name
+        self.save_settings()
+        self.screen = 'sfx'
+        self.idx = min(getattr(self, 'sfx_row_idx', 0), len(self.sfx_rows()) - 1)
+        self.announce_row()
+        self.sfx.play(key, 0.0, 0.9)
+
     def settings_rows(self):
         return [
             ('lang', 'اللغة', L.LANG_NAMES.get(self.settings.get('lang', 'ar'), 'العربية')),
@@ -948,6 +1072,7 @@ class Game:
             ('reader', 'قارئ اللعب', 'شغال' if self.settings['reader'] else 'مقفول'),
             ('speech_rate', 'سرعة الكلام', self.RATES[self.settings['speech_rate']]),
             ('sentence', 'طول الجملة', self.SENTENCES[self.settings['sentence']]),
+            ('sfx', 'أصوات اللعب', 'إنتر: مستوى وتعيين كل صوت'),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
             ('stop', 'إيقاف الكلام', 'دوس كيو في أي وقت'),
             ('back', 'رجوع', 'إنتر أو إسكيب'),
@@ -1002,6 +1127,10 @@ class Game:
             return [n for i, n in enumerate(names) if i != self.team]
         if self.screen == 'settings':
             return self.settings_items()
+        if self.screen == 'sfx':
+            return self.sfx_items()
+        if self.screen == 'sfx_pick':
+            return self.sfx_pick_items()
         if self.screen == 'lineup':
             return self.lineup_items()
         if self.screen == 'pause':
@@ -1064,6 +1193,9 @@ class Game:
 
     def change(self, step):
         """شمال ويمين: بيغيّروا القيمة وبيقولوها."""
+        if self.screen == 'sfx':
+            self.sfx_change(step)
+            return
         if self.screen == 'settings':
             key = self.settings_rows()[self.idx][0]
             if key in ('stop', 'back'):
@@ -1167,10 +1299,22 @@ class Game:
             if k in ('escape', 'enter'):
                 self.go('menu')
             return
+        if scr == 'sfx':
+            key = self.sfx_rows()[self.idx][0]
+            if key == 'back':
+                self.go('settings')
+            else:
+                self.open_sfx_pick()
+            return
+        if scr == 'sfx_pick':
+            self.sfx_pick_activate()
+            return
         if scr == 'settings':
             key = self.settings_rows()[self.idx][0]
             if key == 'back':
                 self.go('menu')
+            elif key == 'sfx':
+                self.open_sfx()
             elif key == 'stereo':
                 self.stereo_test()
             elif key == 'stop':
@@ -1722,6 +1866,12 @@ class Game:
                 self.go('team')
             elif self.screen == 'lineup':
                 self.go('opp')
+            elif self.screen == 'sfx_pick':
+                self.screen = 'sfx'
+                self.idx = 0
+                self.announce_row()
+            elif self.screen == 'sfx':
+                self.go('settings')
             elif self.screen in ('settings', 'career', 'report', 'help', 'update'):
                 self.go('menu')
             elif self.screen in ('season', 'cup', 'table', 'fixtures'):
