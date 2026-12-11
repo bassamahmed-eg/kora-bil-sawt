@@ -1,12 +1,12 @@
 {
- "version": "2.9.41",
+ "version": "2.9.42",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "6546587ea987d2b41da352bf3f90594c8b2d60cbbbbbad2eb2dc89e15f991834",
- "size": 80042503,
+ "sha256": "d0ba1785011e84c98e9577a4397d7a4715e0c15e738d1752a637c3e826075a78",
+ "size": 75404898,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.41: أربع تسجيلات CC0 حقيقية لردود الجمهور (زئير جون، تنهيدة فرصة، أرضية جمهور، استهجان). الجرد ٤٦ من ٧٤.",
- "notes_ar": "2.9.41: ردود جمهور حقيقية",
- "notes_en": "2.9.41: real crowd reaction recordings; inventory 46 of 74",
+ "notes": "2.9.42: أربع تسجيلات CC0 حقيقية كمان (هورن، تشجيع MLB، تشجيع ملعب، فانفير نهاية). الجرد ٥٠ من ٧٤.",
+ "notes_ar": "2.9.42: خمسين تسجيل حقيقي",
+ "notes_en": "2.9.42: four more real recordings; inventory 50 of 74",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "2811adc1cf3a25e092a10716c55794ac1c7e80f3dac2cd5218aa3722aec68b37"
+ "patch_sha256": "81b1dfa3b9711d6efc3e058cf34b083f4f3310b4f36816fdf49ac5865f47b601"
 }

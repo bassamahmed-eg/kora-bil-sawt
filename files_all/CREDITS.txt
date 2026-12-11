@@ -143,3 +143,17 @@ crowd_2_wide.wav — "Soccer Stadium 10.wav" — cc0 — Sandermotions — https
 crowd_boo.wav — "Milan Derby (Milan vs Inter) at San Siro Stadium (48khz/24Bit)" — cc0 — neilraouf — https://freesound.org/people/neilraouf/sounds/424354
     تنزيل: https://cdn.freesound.org/previews/424/424354_2639035-hq.mp3
     الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة تامنة (2.9.42): هورن، تشجيع، ونغمة نهاية من تسجيلات حقيقية.
+horn_up_4.wav — "airhorn.wav" — cc0 — guitarguy1985 — https://freesound.org/people/guitarguy1985/sounds/64476
+    تنزيل: https://cdn.freesound.org/previews/64/64476_533680-hq.mp3
+    الطول 10.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_6.wav — "MLB Crowd Cheer - 09032022.wav" — cc0 — tylermyers1992 — https://freesound.org/people/tylermyers1992/sounds/649156
+    تنزيل: https://cdn.freesound.org/previews/649/649156_7149873-hq.mp3
+    الطول 10.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_wide.wav — "crowd large cheer arena stadium hockey game Montreal Canadiens Habs chant applause whistle.flac" — cc0 — kyles — https://freesound.org/people/kyles/sounds/629884
+    تنزيل: https://cdn.freesound.org/previews/629/629884_612689-hq.mp3
+    الطول 10.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+music.wav — "Tada Fanfare A" — cc0 — plasterbrain — https://freesound.org/people/plasterbrain/sounds/397355
+    تنزيل: https://cdn.freesound.org/previews/397/397355_4284968-hq.mp3
+    الطول 1.716771 ثانية بعد التحويل لـ48 كيلو ستيريو.
