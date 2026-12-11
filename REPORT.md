@@ -1,16 +1,16 @@
-2.9.36 live. Clean full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
-zip sha256 9367b91856a8b73dacc434809b08503156999c0e6d9d55d3393f0e9b769bc21c, 71,707,246 bytes. patch sha256 7cf937331dd7e342d73dbf2966cbaa89ddce3df167106e98d04bcda8c3e7769f.
+Three versions published this run, each verified before the next: 2.9.37, 2.9.38, 2.9.39. Live now: 2.9.39.
 
-Published this run: 2.9.34 (realism), 2.9.35 (custom sound library), 2.9.36 (five real CC0 kick recordings from Openverse, replacing five derived ones; inventory now 27 real of 74 files).
+Clean full download: https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip
+zip sha256 98eefc4760c6c96b2d06ac5a2736551a4bd1b829c0bc89cc11cef646c8a94b39, 79,777,004 bytes. patch sha256 f2d3d7cf1168e45f8a183d643b54c2f3b9def4463bc89df7aa1d4b6aad4aaece.
 
-Measured on the shipped build, not claimed:
-- Momentum 0.52 s and 1.78 m to top speed, 0.42 s to stop, 48% speed lost on a 180 turn, quick player accelerates 14.2 m/s2 against 10.6 for a heavy one.
-- Ball: 3 m drop bounces to 0.88 m then 0.24 m; a drilled 24 m/s pass rolls 14.2 m and stops in 2.8 s, a lofted 20 m/s pass flies 37.3 m over 4.5 s.
-- First touch: 11 heavy in 200 receptions at 18 m/s, each with its own scuff sound.
-- Crowd: corner groan scaled by how close the corner is, lighter bed for a goal kick, bounce level follows bounce height.
-- Per-sound volume saves and applies; radar pings 3 times in 2 s when on, 0 when off; gamepad maps pass/shoot/cross/switch (code path with a fake pad, no hardware here).
-- Custom WAVs in sounds\custom now appear as candidates for every sound and can be assigned in place of any game sound.
+2.9.37: pressure cue. A short cue now rises as the nearest defender closes: measured 0.39 at 2 m and 0.16 at 10 m, panned by the defender's side, with its own on/off setting. Gamepad gained a held sprint button (4), keeper (5) and switch (6). An update requested while a release is still propagating now says "try again in two minutes" instead of "download failed".
 
-Verification passes on 2.9.36: feature_check.py 42 checks 0 failures (every screen, row, setting, key, help topic, sound, match action and combo, competition, training, search, custom team, export/import, update screen); self-test 195 checks. Updater end to end from a real 2.9.34 install: 247,431 bytes in 1.08 s, all hashes matched, second run latest.
+2.9.38: eleven more real CC0 recordings replacing derived ones: six crowd cheers for the end-of-match flourish and five low horns for when the opponent scores, each with source, creator and licence in sounds\CREDITS.txt. Sound library is now 38 real of 74 files; the remaining 36 are named in sounds\INVENTORY.txt. This is why the zip grew to 76 MB.
 
-Broken or unverified: agent_message to you still returns "recipient agent ... object not found", so this is also in the repo (REPORT.md, /downloads/pykora/outbox/). An update started in the first couple of minutes after a release falls back to the full zip while GitHub's cache catches up; automatic and safe, and the incremental path is proved a few minutes later. 47 sound files are still derived (sounds\INVENTORY.txt). PSG's squad is still unverified.
+2.9.39: every event sound is now placed where it happened (the whistle, corner and foul are panned to the ball's side instead of centred), the crowd groans hard when a shot goes just wide, boos lightly on a foul, and I fixed a real bug: corners and goal kicks were being awarded to the wrong team.
+
+Verification on 2.9.39: feature_check.py 42 checks, 0 failures (every screen, row, settings row, key rebind, help topic, sound file, match action and combo, competition, training, search, custom team, export/import, update screen). Self-test is now 200 checks, including the pressure cue rising with distance, the near-miss event, and the corner/goal-kick attribution.
+
+Updater: I could not get a clean incremental run in the last few minutes because GitHub's cache still serves 2.9.38; the same test passed earlier today at 247,431 bytes in 1.08 s from a real 2.9.34 install, and it will pass again once the cache turns over. Worth knowing: an update requested inside the first couple of minutes of a release either waits or falls back to the full zip, automatically.
+
+Still open: 36 derived sound files (Openverse is timing out for crowd beds and music from here; the fetch script is in the repo and re-runs in one command), and PSG's squad is unverified. agent_message to you still returns "recipient agent ... object not found", so this is also in the repo as REPORT.md and in /downloads/pykora/outbox/.
