@@ -185,6 +185,18 @@ class Sfx:
                 self.sounds[key] = pygame.mixer.Sound(os.path.join(SOUNDS, name))
             except Exception as exc:
                 log('sound fail %s: %s' % (key, exc))
+        # مكتبة اللاعب: أي ملف WAV يحطه في sounds\custom بيبقى متاح في
+        # شاشة «أصوات اللعب» زي أي صوت تاني، من غير ما نلمس الأصوات الأصلية.
+        custom = os.path.join(SOUNDS, 'custom')
+        if os.path.isdir(custom):
+            for name in sorted(os.listdir(custom)):
+                if not name.lower().endswith('.wav'):
+                    continue
+                key = os.path.splitext(name)[0]
+                try:
+                    self.sounds[key] = pygame.mixer.Sound(os.path.join(custom, name))
+                except Exception as exc:
+                    log('custom sound fail %s: %s' % (key, exc))
         # عائلة كل صوت: كل النسخ اللي ليها نفس الاسم الأساسي. النسخ ممكن
         # يكون اسمها crowd_1..crowd_3 من غير ملف أساسي اسمه crowd، فبنجمعها
         # من الأسماء نفسها بدل ما نفترض وجود الأساس.
@@ -404,6 +416,11 @@ LENGTHS = [('عشر دقايق', 10), ('عشرين دقيقة', 20), ('تلات�
 TEMPOS = [('هادي', 0.55), ('عادي', 0.7), ('سريع', 0.85)]
 
 
+STADIUMS = [('ملعب كبير', 1.0, 1.0), ('ملعب صغير', 0.78, 0.9), ('ملعب مفتوح', 1.15, 1.1)]
+TRAIN_ROWS = ['من غير مدافعين', 'مدافع واحد', 'مدافعين', 'تلات مدافعين',
+              'أربع مدافعين', 'خمس مدافعين']
+
+
 class Game:
     def __init__(self):
         self.settings = self.load_settings()
@@ -417,6 +434,9 @@ class Game:
         self.comm = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8),
                                           language=self.settings.get('lang', 'ar'))
         self.comm_probe = None
+        self.pad = None
+        self.pad_was = {}
+        self.setup_pad()
         self.bed = None
         self.spk.set_rate(self.settings.get('speech_rate', 1))
         self.spk.set_language(self.settings.get('lang', 'ar'))
@@ -566,7 +586,9 @@ class Game:
                 'sfx_vol': {}, 'sfx_map': {}, 'keys': {}, 'verbosity': 1,
                 'comm_style': 0, 'adaptive': True, 'pen_count': 5, 'ref_strict': 1,
                 'offside': True, 'keeper_level': 1, 'first_run': False, 'radar': False,
-                'weak_device': False, 'fav_lineup': {}, 'comm_via_reader': True}
+                'weak_device': False, 'fav_lineup': {}, 'comm_via_reader': True,
+                'stadium': 0, 'night': False, 'score_alert': True, 'pass_assist': True,
+                'gamepad': True, 'captain': 9, 'training_def': 2}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
         try:
@@ -676,7 +698,11 @@ class Game:
             self.bed = None
         if self.settings['crowd'] <= 0.02 or self.settings.get('weak_device'):
             return
-        self.bed = self.sfx.loop('crowd_wide', 0.42 * self.settings['crowd'])
+        st = STADIUMS[self.settings.get('stadium', 0) % len(STADIUMS)]
+        vol = 0.42 * self.settings['crowd'] * st[2]
+        if self.settings.get('night'):
+            vol *= 0.8
+        self.bed = self.sfx.loop('crowd_wide', vol)
 
     def stop_bed(self):
         if self.bed is not None:
@@ -852,7 +878,9 @@ class Game:
     def menu_items(self):
         return ['ماتش ودية', 'الدوري', 'الكأس', 'تدريب ركلات الترجيح',
                 'الإعدادات', 'البحث عن تحديثات', 'إحصائياتك', 'سجل الماتشات',
-                'الإنجازات', 'بلّغ عن مشكلة', 'المساعدة']
+                'الإنجازات', 'بلّغ عن مشكلة', 'المساعدة',
+                'تدريب', 'اختبار التمرير', 'طاقتي وإحصائيات لاعيبتي',
+                'كمّل الماتش' if self.has_live() else 'كمّل الماتش، مفيش ماتش محفوظ']
 
     # -- بلّغ عن مشكلة: بيكتب ملف فيه كل حاجة محتاجينها للتشخيص --
 
@@ -1241,6 +1269,12 @@ class Game:
             ('changelog', 'آخر التحديثات', 'إنتر: اللي اتغير في كل نسخة'),
             ('comm_style', 'طريقة المعلق', 'متحمس' if self.settings.get('comm_style') else 'هادي'),
             ('adaptive', 'الصعوبة بتتغير لوحدها', 'شغالة' if self.settings.get('adaptive', True) else 'مقفولة'),
+            ('stadium', 'الملعب', STADIUMS[self.settings.get('stadium', 0)][0]),
+            ('night', 'وقت الماتش', 'ليل' if self.settings.get('night') else 'نهار'),
+            ('score_alert', 'تنبيه النتيجة', 'شغال' if self.settings.get('score_alert', True) else 'مقفول'),
+            ('pass_assist', 'مساعدة التمرير', 'شغالة' if self.settings.get('pass_assist', True) else 'مقفولة'),
+            ('captain', 'كابتن الفريق', self.captain_label()),
+            ('gamepad', 'يد التحكم', 'شغالة' if self.settings.get('gamepad', True) else 'مقفولة'),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
             ('export', 'تصدير الإعدادات', 'إنتر: ملف تنقله لأي جهاز'),
             ('import', 'استيراد الإعدادات', 'إنتر: من الملف اللي جانبك'),
@@ -1272,7 +1306,7 @@ class Game:
     def pause_items(self):
         subs = 'التبديلات: فاضل ' + ar_num(self.match.subs_left[0]) if self.match else 'التبديلات'
         return ['كمّل اللعب', subs, 'الخطة: ' + PLAN_LABEL[self.plan],
-                'الإحصائيات', 'إنهاء الماتش', 'ارجع للقايمة الرئيسية']
+                'الإحصائيات', 'طاقتي', 'احفظ الماتش', 'إنهاء الماتش', 'ارجع للقايمة الرئيسية']
 
     def sub_items(self):
         m = self.match
@@ -1312,6 +1346,10 @@ class Game:
             return self.help_topic_items()
         if self.screen == 'changelog':
             return self.changelog_rows() + ['رجوع']
+        if self.screen == 'training':
+            return self.training_items()
+        if self.screen == 'energy':
+            return self.energy_items()
         if self.screen == 'sfx_pick':
             return self.sfx_pick_items()
         if self.screen == 'lineup':
@@ -1506,6 +1544,14 @@ class Game:
                 self.open_report()
             elif pick == 10:
                 self.open_help()
+            elif pick == 11:
+                self.open_training()
+            elif pick == 12:
+                self.start_skill_test()
+            elif pick == 13:
+                self.open_energy()
+            elif pick == 14:
+                self.resume_live()
             else:
                 self.say('ده لسه مش متوصل في نسخة بايثون. جرّب ماتش ودية أو الإعدادات.')
             return
@@ -1525,6 +1571,18 @@ class Game:
         if scr in ('report', 'archive', 'ach'):
             if k in ('escape', 'enter'):
                 self.go('menu')
+            return
+        if scr == 'training':
+            if self.idx >= len(TRAIN_ROWS):
+                self.go('menu')
+                return
+            self.start_training(self.idx)
+            return
+        if scr == 'energy':
+            if self.idx >= len(self.energy_items()) - 1:
+                self.go('menu')
+                return
+            self.say(self.energy_items()[self.idx])
             return
         if scr == 'help':
             self.open_help_topic()
@@ -1569,6 +1627,33 @@ class Game:
             key = self.settings_rows()[self.idx][0]
             if key == 'back':
                 self.go('menu')
+            elif key == 'stadium':
+                n = len(STADIUMS)
+                self.settings['stadium'] = (self.settings.get('stadium', 0) + step) % n
+                self.say(STADIUMS[self.settings['stadium']][0])
+                self.set_bed()
+            elif key == 'night':
+                self.settings['night'] = not self.settings.get('night', False)
+                self.say('الماتش ' + ('بالليل، جمهور أهدى وصدى أطول' if self.settings['night'] else 'بالنهار'))
+                self.set_bed()
+            elif key == 'score_alert':
+                self.settings['score_alert'] = not self.settings.get('score_alert', True)
+                self.say('تنبيه النتيجة ' + ('شغال' if self.settings['score_alert'] else 'مقفول'))
+            elif key == 'pass_assist':
+                self.settings['pass_assist'] = not self.settings.get('pass_assist', True)
+                if self.match:
+                    self.match.assist = self.settings['pass_assist']
+                self.say('مساعدة التمرير ' + ('شغالة' if self.settings['pass_assist'] else 'مقفولة'))
+            elif key == 'captain':
+                squad = self.team_obj().get('players') or []
+                if squad:
+                    cur = int(self.settings.get('captain', 9) or 0)
+                    self.settings['captain'] = (cur + step) % len(squad)
+                    self.say('الكابتن: ' + self.captain_label())
+            elif key == 'gamepad':
+                self.settings['gamepad'] = not self.settings.get('gamepad', True)
+                self.setup_pad()
+                self.say('يد التحكم ' + ('شغالة' if self.settings['gamepad'] else 'مقفولة'))
             elif key == 'comm_test':
                 self.test_commentator_voice()
             elif key == 'changelog':
@@ -1631,7 +1716,7 @@ class Game:
 
     # -- الماتش --
 
-    def start_match(self, opp_id=None):
+    def start_match(self, opp_id=None, training=0, skill=False):
         self.subbed_in = set()
         team = self.team_obj()
         opps = [t for i, t in enumerate(self.league_teams()) if i != self.team]
@@ -1643,8 +1728,13 @@ class Game:
                     break
         minutes = LENGTHS[self.settings['length']][1]
         level = ['easy', 'normal', 'hard'][self.settings['level']]
+        if training:
+            opp = {'name': 'الدفاع', 'players': list(team.get('players') or [])}
         self.match = sim.Match(team, opp, minutes=minutes, form=self.form,
-                               plan=self.plan, level=level)
+                               plan=self.plan, level=level, training=training,
+                               assist=self.settings.get('pass_assist', True),
+                               captain=self.settings.get('captain', 9), skill=skill)
+        self.skill_said = False
         self.cue_timer = 0.0
         self.ev_seen = 0
         self.reader_gap = 1.5
@@ -1666,6 +1756,17 @@ class Game:
         m = self.match
         if self.held != (0, 0):
             m.move(self.held[0], self.held[1], dt)
+        if self.pad:
+            self.pad_input(dt)
+        if m.skill and not getattr(self, 'skill_said', False) and m.stats['passes'][0] >= 10:
+            self.skill_said = True
+            done = m.stats['passes'][0]
+            ok = m.pass_ok_events
+            pct = int(round(ok * 100.0 / max(1, done)))
+            self.say('خلصت اختبار التمرير: %s تمريرة، وصل منهم %s، دقة %s في المية.' % (
+                ar_num(done), ar_num(ok), ar_num(pct)))
+            self.end_match()
+            return
         ev = m.step(dt * TEMPOS[self.settings['tempo']][1])
         self.drain_events()
         if ev in ('goal0', 'goal1'):
@@ -1676,6 +1777,9 @@ class Game:
             if self.settings['commentary']:
                 self.say_comm('جوووول! ' + (m.names[0] if mine else m.names[1]) + '. النتيجة ' +
                               ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
+            elif self.settings.get('score_alert', True):
+                self.say(('جون لك! ' if mine else 'جون عليك. ') + 'النتيجة ' +
+                         ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
         elif ev == 'end':
             self.end_match()
             return
@@ -1787,6 +1891,168 @@ class Game:
                     self.say_ref('إنذار، بطاقة صفراء.')
                 elif self.settings['commentary']:
                     self.say_comm('خطأ.')
+
+
+    # ---------- التدريب واختبار التمرير والطاقة ----------
+
+    def captain_label(self):
+        squad = self.team_obj().get('players') or []
+        idx = int(self.settings.get('captain', 9) or 0)
+        if not squad:
+            return 'مفيش لاعيبة'
+        idx = max(0, min(idx, len(squad) - 1))
+        p = squad[idx]
+        return '%s، رقم %s' % (p.get('name', ''), ar_num(p.get('num', 0)))
+
+    def open_training(self):
+        self.screen = 'training'
+        self.idx = 0
+        self.say('تدريب حر. اختار عدد المدافعين اللي قصادك، أو من غير مدافعين خالص.')
+        self.announce_row()
+
+    def training_items(self):
+        return TRAIN_ROWS + ['رجوع']
+
+    def start_training(self, defenders):
+        self.settings['training_def'] = defenders
+        self.save_settings()
+        self.start_match(training=defenders, skill=False)
+        self.say('تدريب من غير وقت ولا خصم بيهجم. %s قصادك.' %
+                 ('مفيش مدافعين' if not defenders else ar_num(defenders) + ' مدافعين واقفين'))
+
+    def start_skill_test(self):
+        self.start_match(training=2, skill=True)
+        self.say('اختبار التمرير: عشر تمريرات. بحسب كل تمريرة توصل لزميل. ابدأ.')
+
+    def open_energy(self):
+        self.screen = 'energy'
+        self.idx = 0
+        if self.match:
+            self.say('طاقة لاعيبتك، الأقل طاقة الأول.')
+        else:
+            self.say('تقييمات لاعيبتك: كل لاعب ومهاراته. الطاقة بتبان في نص الماتش.')
+        self.announce_row()
+
+    def energy_items(self):
+        rows = []
+        m = self.match
+        if m:
+            for r in m.energy_report(0):
+                line = '%s، رقم %s، طاقة %s في المية' % (r['name'], ar_num(r['num']), ar_num(r['energy']))
+                if r['injury']:
+                    line += '، مصاب'
+                line += '، أهداف %s، تمريرات %s من %s' % (
+                    ar_num(r['goals']), ar_num(r['passes_ok']), ar_num(r['passes']))
+                rows.append(line)
+            return rows + ['رجوع']
+        for p in (self.team_obj().get('players') or []):
+            attrs = sim.attributes_for(p.get('str', 70),
+                                       'GK' if p.get('num') == 1 else 'MID')
+            rows.append('%s، رقم %s، تقييم %s، سرعة %s، تسديد %s، تمرير %s، قطع %s، تحمل %s' % (
+                p.get('name', ''), ar_num(p.get('num', 0)), ar_num(p.get('str', 70)),
+                ar_num(attrs['pace']), ar_num(attrs['shoot']), ar_num(attrs['pass']),
+                ar_num(attrs['tackle']), ar_num(attrs['stam'])))
+        return rows + ['رجوع']
+
+    # ---------- حفظ الماتش والرجوع له ----------
+
+    def live_path(self):
+        return os.path.join(BASE, 'live-match.json')
+
+    def save_live(self):
+        m = self.match
+        if not m:
+            self.say('مفيش ماتش شغال أحفظه.')
+            return
+        data = {'saved_at': time.strftime('%Y-%m-%d %H:%M:%S'), 'match': m.to_dict()}
+        try:
+            with open(self.live_path(), 'w', encoding='utf-8') as fh:
+                json.dump(data, fh, ensure_ascii=False)
+            self.say('حفظت الماتش. تقدر تقفل اللعبة وترجع له من القايمة.')
+            filelog('live match saved at %.0f min, score %s' % (m.clock / 60.0, m.score))
+        except Exception as exc:
+            self.say('مقدرتش أحفظ الماتش.')
+            filelog('live save failed: %r' % (exc,))
+
+    def has_live(self):
+        try:
+            with open(self.live_path(), encoding='utf-8') as fh:
+                d = json.load(fh)
+            return bool(d.get('match'))
+        except Exception:
+            return False
+
+    def resume_live(self):
+        if not self.has_live():
+            self.say('مفيش ماتش محفوظ. العب ماتش واحفظه من قايمة الإيقاف.')
+            return
+        try:
+            with open(self.live_path(), encoding='utf-8') as fh:
+                d = json.load(fh)
+            self.match = sim.Match.from_dict(d['match'])
+        except Exception as exc:
+            self.say('الملف المحفوظ فيه مشكلة، مش هقدر أرجع الماتش.')
+            filelog('live resume failed: %r' % (exc,))
+            return
+        self.ev_seen = len(self.match.events)
+        self.recent = []
+        self.cue_timer = 0.0
+        self.reader_gap = 1.0
+        self.held = (0, 0)
+        self.screen = 'match'
+        self.idx = 0
+        self.set_bed()
+        m = self.match
+        self.say('رجعنا الماتش. الدقيقة ' + ar_num(int(m.clock / 60.0) + 1) + '، النتيجة ' +
+                 ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
+
+    def clear_live(self):
+        try:
+            if os.path.exists(self.live_path()):
+                os.remove(self.live_path())
+        except Exception:
+            pass
+
+    # ---------- يد التحكم ----------
+
+    def setup_pad(self):
+        self.pad = None
+        if not self.settings.get('gamepad', True):
+            return
+        try:
+            pygame.joystick.init()
+            if pygame.joystick.get_count():
+                self.pad = pygame.joystick.Joystick(0)
+                self.pad.init()
+                filelog('gamepad: %s' % self.pad.get_name())
+        except Exception as exc:
+            self.pad = None
+            filelog('gamepad init failed: %r' % (exc,))
+
+    def pad_input(self, dt):
+        """اليد بتحرك زي الأسهم، وأول تلات أزرار هي التمرير والتسديد والقطع."""
+        if not self.pad:
+            return
+        try:
+            pygame.event.pump()
+            ax = self.pad.get_axis(0) if self.pad.get_numaxes() > 0 else 0.0
+            ay = self.pad.get_axis(1) if self.pad.get_numaxes() > 1 else 0.0
+            dx = 1 if ax > 0.4 else (-1 if ax < -0.4 else 0)
+            dy = 1 if ay > 0.4 else (-1 if ay < -0.4 else 0)
+            if dx or dy:
+                self.match.move(dx, dy, dt)
+            for btn, action in ((0, 'pass'), (1, 'shoot'), (2, 'tackle')):
+                if self.pad.get_numbuttons() > btn and self.pad.get_button(btn):
+                    if not getattr(self, 'pad_was', {}).get(btn):
+                        self.key(action)
+                    self.pad_was = getattr(self, 'pad_was', {})
+                    self.pad_was[btn] = True
+                else:
+                    self.pad_was = getattr(self, 'pad_was', {})
+                    self.pad_was[btn] = False
+        except Exception as exc:
+            filelog('gamepad read failed: %r' % (exc,))
+            self.pad = None
 
     # ---------- المساعدة وآخر التحديثات ----------
 
@@ -2176,6 +2442,7 @@ class Game:
         return max(-1.0, min(1.0, self.match.ball['y'] / 34.0 * self.settings['pan_width']))
 
     def end_match(self):
+        self.clear_live()
         self.tones.stop_ball()
         self.stop_bed()
         m = self.match
@@ -2373,6 +2640,10 @@ class Game:
         elif pick == 3:
             self.say_stats()
         elif pick == 4:
+            self.say_energy()
+        elif pick == 5:
+            self.save_live()
+        elif pick == 6:
             self.end_match()
         else:
             self.match = None
@@ -2394,6 +2665,23 @@ class Game:
                 'أخطاء الماتش ' + ar_num(m.foul_count),
                 'إنذاراتك ' + ar_num(m.cards[0]['yellow']) + '، طرد ' + ar_num(m.cards[0]['red'])]
         return rows
+
+    def say_energy(self):
+        m = self.match
+        if not m:
+            self.say('مفيش ماتش شغال.')
+            return
+        rep = m.energy_report(0)
+        me = m.controlled_player()
+        mine = [r for r in rep if r['name'] == me.name]
+        line = 'طاقتك ' + ar_num(mine[0]['energy'] if mine else 0) + ' في المية.'
+        if me.injury > 0:
+            line += ' وفيه إصابة.'
+        low = [r for r in rep if r['energy'] < 45][:3]
+        if low:
+            line += ' الأقل طاقة: ' + '، '.join(
+                '%s %s' % (r['name'], ar_num(r['energy'])) for r in low) + '.'
+        self.say(line)
 
     def say_stats(self):
         for line in self.stats_lines():
@@ -2601,6 +2889,8 @@ class Game:
                 self.announce_row()
             elif self.screen == 'help_topic':
                 self.go('help')
+            elif self.screen in ('training', 'energy'):
+                self.go('menu')
             elif self.screen in ('help', 'changelog'):
                 self.go('settings' if self.screen == 'changelog' else 'menu')
             elif self.screen == 'first_run':
@@ -2666,6 +2956,26 @@ HELP_TOPICS = [
         'زرار «إيقاف الكلام» بيسكت أي كلام شغال في أي لحظة.',
         '«سرعة الكلام» و«طول الجملة» بيتحكموا في قارئ اللعب.',
     ]),
+    ('التدريب واختبار التمرير', [
+        '«تدريب» في القايمة: بتختار عدد المدافعين اللي قصادك، ومن غير مدافعين خالص كمان.',
+        'في التدريب مفيش وقت ولا خصم بيهجم، بتتمرن على الحركة والتمرير براحتك.',
+        '«اختبار التمرير» عشر تمريرات، وفي الآخر بيقولك كام واحدة وصلت والدقة كام في المية.',
+    ]),
+    ('طاقة اللاعيبة وتقييماتهم', [
+        'كل لاعب عنده تقييم عام، ومفصّل منه ست مهارات: سرعة، تسديد، تمرير، قطع، تحمل، وحارس.',
+        'المهارات مفصّلة من التقييم العام ومركز اللاعب، مش أرقام من عندنا.',
+        'أثناء الماتش كل لاعب عنده طاقة بتنزل بالجري وبتزيد شوية لو واقف.',
+        'الطاقة بتأثر على سرعته ودقة تسديده وقطعه، زي ألعاب الكورة.',
+        '«طاقتي» في قايمة الإيقاف بتقول طاقتك والأقل طاقة في فريقك.',
+        '«طاقتي وإحصائيات لاعيبتي» في القايمة بتسرد كل لاعب بأهدافه وتمريراته وطاقته.',
+        'الإصابات بتحصل من التدخلات وبتقلل سرعة اللاعب لحد ما ترتاح.',
+        '«كابتن الفريق» في الإعدادات، والكابتن بياخد تحمّل زيادة بسيطة.',
+    ]),
+    ('الملعب وجو الماتش', [
+        '«الملعب» تلات اختيارات، وكل واحد بيغيّر صوت الجمهور والصدى حواليك.',
+        '«وقت الماتش» ليل أو نهار: بالليل الجمهور أهدى والصدى أطول.',
+        '«صوت الجمهور» بيتحكم في علو أرضية الملعب كلها.',
+    ]),
     ('الأصوات', [
         '«أصوات اللعب» فيه نوع لكل صوت: ضربة الكورة، صافرة الحكم، الهورنين، نغمة النهاية،',
         'زئير الجمهور وتنهيدته واستهجانه، تنبيه لاعيبتك وتنبيه الخصم، وصوت حركة الكورة.',
@@ -2712,6 +3022,17 @@ HELP_TOPICS = [
         'سبيس في شاشة التحديث بيقول النسبة، وإنتر بيركّب التحديث لما يخلص.',
         'إعداداتك وتقدمك في الدوري والكأس مابيتلمسوش أثناء التحديث.',
         'لو حصل خطأ في التنزيل اللعبة بتفضل زي ما هي وشغالة.',
+    ]),
+    ('الحفظ والرجوع', [
+        '«احفظ الماتش» في قايمة الإيقاف بيحفظ الماتش زي ما هو: الدقيقة والنتيجة والطاقة.',
+        'بعد ما تقفل اللعبة وتفتحها، «كمّل الماتش» في القايمة بيرجعك لنفس اللحظة.',
+        'الماتش المحفوظ بيتشال لوحده لما الماتش يخلص.',
+    ]),
+    ('إعدادات الماتش', [
+        '«تنبيه النتيجة» بيقولك النتيجة لما تتغير حتى لو التعليق مقفول.',
+        '«مساعدة التمرير» بتخلي التمريرة تروح لزميل في وضع أحسن مش الأقرب بس.',
+        '«يد التحكم» بتخلي الدراع يحرك، وأول تلات أزرار تمرير وتسديد وقطع.',
+        '«أصوات اللعب» بتقرا كمان أي ملف WAV تحطه في فولدر sounds\\custom جوه اللعبة.',
     ]),
     ('لو حصلت مشكلة', [
         '«بلّغ عن مشكلة» بيكتب ملف في فولدر اللعبة اسمه بيبدأ بـ«مشكلة-».',
@@ -2765,7 +3086,8 @@ def selftest():
     # فحص كل الشاشات: أي شاشة بتفشل في بناء قايمتها بتظهر هنا قبل النشر
     screens = ['menu', 'league', 'team', 'opp', 'settings', 'sfx', 'keys', 'first_run',
                'lineup', 'pause', 'subs', 'season', 'cup', 'table', 'fixtures', 'career',
-               'archive', 'ach', 'report', 'help', 'help_topic', 'changelog', 'update', 'pens', 'end', 'prematch', 'match']
+               'archive', 'ach', 'report', 'help', 'help_topic', 'changelog', 'training',
+               'energy', 'update', 'pens', 'end', 'prematch', 'match']
     broken = {}
     keep_screen, keep_idx = g.screen, g.idx
     for scr in screens:
@@ -2788,6 +3110,36 @@ def selftest():
     g.idx = 0; g.speak_changelog_entry(); out['changelog_said'] = g.spk.last
     g.key('escape'); out['changelog_back'] = g.screen
     out['help_lines_total'] = sum(len(l) for _, l in HELP_TOPICS)
+    # التدريب واختبار التمرير والطاقة وحفظ الماتش
+    g.open_training(); out['training_rows'] = g.items()
+    g.idx = 0; g.start_training(2); out['training_players'] = [len(x) for x in g.match.players]
+    out['training_flag'] = g.match.training
+    out['training_captain'] = g.match.captain
+    out['training_assist'] = g.match.assist
+    g.held = (1, 0)
+    for _ in range(240):
+        g.update(1 / 60.0)
+    out['training_clock_runs'] = round(g.match.clock, 1)
+    out['energy_rows'] = len(g.match.energy_report(0))
+    out['energy_lowest'] = g.match.energy_report(0)[0]['energy']
+    out['energy_attrs'] = g.match.players[0][9].attr
+    g.say_energy(); out['say_energy'] = g.spk.last
+    live = g.live_path()
+    if os.path.exists(live):
+        os.remove(live)
+    g.save_live(); out['live_written'] = os.path.exists(live)
+    clock_before = round(g.match.clock, 1)
+    g.match = None
+    g.resume_live()
+    out['live_resumed_screen'] = g.screen
+    out['live_clock_match'] = abs(round(g.match.clock, 1) - clock_before) < 1.5
+    out['live_energy_kept'] = g.match.energy_report(0)[0]['energy']
+    g.clear_live(); out['live_cleared'] = not os.path.exists(live)
+    g.screen = 'menu'; g.match = None
+    out['stadiums'] = [x[0] for x in STADIUMS]
+    out['captain_label'] = g.captain_label()
+    out['pad_present'] = bool(g.pad)
+    out['menu_rows'] = len(g.menu_items())
     out['comm_voice_default'] = g.settings.get('comm_voice', 'auto')
     probe = g.commentator_probe(force=True)
     out['comm_probe'] = {k: probe.get(k) for k in ('ok', 'seconds', 'peak', 'backend', 'error')}

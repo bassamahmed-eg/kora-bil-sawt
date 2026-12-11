@@ -1,12 +1,12 @@
 {
-  "version": "2.9.4",
+  "version": "2.9.5",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "fa0aa353930360c0c6beaa2ca5c28fcaeec25a6b99c3f0adfa0c786aec9dd23d",
-  "size": 62795903,
+  "sha256": "cbf52fdd13f7b2915ad32acbf934b3b2f624cf215831a0a8404bc2d2633f3306",
+  "size": 62803579,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.4: شاشة «المساعدة» بتشرح كل ميزة في اللعبة، و«آخر التحديثات» في الإعدادات بيسرد اللي اتغير في كل نسخة. وصوت المعلق بقى ليه مسار لوحده: اللعبة بتقيسه عند أول ماتش، ولو مطلعش صوت حقيقي التعليق بيتكلم بقارئ الشاشة بدل ما تسكت.",
-  "notes_ar": "2.9.4: المساعدة وآخر التحديثات، وقياس صوت المعلق قبل ما يعلّق",
-  "notes_en": "2.9.4: help screen and last-updates list; commentator voice is measured before use, reader fallback if it produces no audio",
+  "notes": "2.9.5: تدريب حر بعدد مدافعين تختاره، اختبار تمرير عشر تمريرات، وكل لاعب بقى عنده مهارات مفصّلة وطاقة بتأثر على لعبه، وإصابات، وحفظ الماتش والرجوع له، واختيار الملعب وليل/نهار، وتنبيه النتيجة، ومساعدة التمرير، وكابتن الفريق، ويد التحكم، وأصواتك الخاصة.",
+  "notes_ar": "2.9.5: تدريب واختبار تمرير، مهارات وطاقة لكل لاعب، حفظ الماتش، الملعب والليل، تنبيه النتيجة، مساعدة التمرير، الكابتن، يد التحكم، وأصواتك",
+  "notes_en": "2.9.5: training and pass test, per-player skills and energy, mid-match save, stadium and night, score alert, pass assist, captain, gamepad, own sounds",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "873f4aef458125fa8f7fa51057d7fd82bcbcd88c40533dec298b724591ea6d8f"
+  "patch_sha256": "f4f4993aec17e8a3a87d3fa088fa2c576cb5899e0d2ad129986ad51f9726825e"
 }

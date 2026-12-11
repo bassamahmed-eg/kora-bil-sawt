@@ -42,8 +42,36 @@ LEVEL_FX = {'easy': {'sp': 5.2, 'tackle': 0.5, 'shoot': 0.35, 'pass': 0.30, 'dri
             'hard': {'sp': 7.8, 'tackle': 1.7, 'shoot': 0.75, 'pass': 0.55, 'dribble': 5.4}}
 
 
+# تقييمات كل لاعب مفصّلة من تقييمه العام ومركزه، زي ما ألعاب الكورة بتعمل:
+# مش بيانات جديدة من عندنا، بس تفصيل الرقم اللي في الفريق لست مهارات.
+ROLE_FX = {
+    'GK':  {'pace': -8, 'shoot': -30, 'pass': -16, 'tackle': -18, 'stam': -4, 'keep': 0},
+    'DEF': {'pace': 0, 'shoot': -10, 'pass': -2, 'tackle': 7, 'stam': 3, 'keep': -40},
+    'MID': {'pace': 2, 'shoot': 1, 'pass': 6, 'tackle': 2, 'stam': 4, 'keep': -40},
+    'ATT': {'pace': 5, 'shoot': 7, 'pass': -1, 'tackle': -7, 'stam': 1, 'keep': -40},
+}
+
+
+def attributes_for(overall, role):
+    """ست مهارات من التقييم العام والمركز، بين 40 و99."""
+    fx = ROLE_FX.get(role, ROLE_FX['MID'])
+    base = int(overall or 70)
+    out = {
+        'pace': base + fx['pace'],
+        'shoot': base + fx['shoot'],
+        'pass': base + fx['pass'],
+        'tackle': base + fx['tackle'],
+        'stam': base + fx['stam'],
+        'keep': base + fx['keep'] if role == 'GK' else 30,
+    }
+    for k in out:
+        out[k] = max(40, min(99, out[k]))
+    return out
+
+
 class Player:
-    __slots__ = ('i', 'side', 'name', 'num', 'str', 'x', 'y', 'home_x', 'home_y', 'role')
+    __slots__ = ('i', 'side', 'name', 'num', 'str', 'x', 'y', 'home_x', 'home_y', 'role',
+                 'stat', 'energy', 'injury', 'attr', '_lx', '_ly')
 
     def __init__(self, i, side, name, num, strength, x, y):
         self.i = i
@@ -56,11 +84,18 @@ class Player:
         self.home_x = x
         self.home_y = y
         self.role = 'GK' if i == 0 else ('DEF' if i <= 4 else ('MID' if i <= 8 else 'ATT'))
+        self.stat = {'passes': 0, 'passes_ok': 0, 'shots': 0, 'goals': 0, 'tackles': 0,
+                     'saves': 0, 'lost': 0}
+        self.energy = 1.0
+        self.injury = 0.0
+        self.attr = attributes_for(strength, self.role)
+        self._lx, self._ly = x, y
 
 
 class Match:
     def __init__(self, me_team, opp_team, minutes=90, form='442', opp_form='442',
-                 plan='bal', opp_plan='bal', level='normal', rng=None):
+                 plan='bal', opp_plan='bal', level='normal', rng=None,
+                 training=0, assist=True, captain=9, skill=False):
         self.rng = rng or random.Random(7)
         self.minutes = minutes
         self.level = level
@@ -80,11 +115,27 @@ class Match:
         self.bench = [[], []]
         self.subs_left = [3, 3]
         self.cards = [{'yellow': 0, 'red': 0}, {'yellow': 0, 'red': 0}]
+        self.pass_from = None
+        self.pass_ok_events = 0
+        self.last_goal_scorer = ''
+        self.training = 0
+        self.skill = False
+        self.assist = True
+        self.captain = 9
         self.foul_cool = 0.0
         self.foul_count = 0
         self.act_cool = {'pass': 0.0, 'shoot': 0.0, 'tackle': 0.0}
         self.names = [me_team.get('name', 'فريقي'), opp_team.get('name', 'الخصم')]
+        self.training = int(training or 0)   # عدد المدافعين في وضع التدريب، صفر = ماتش عادي
+        self.skill = bool(skill)             # اختبار التمرير: عشر تمريرات وبنعد الصح
+        self.assist = bool(assist)
+        self.captain = max(0, min(10, int(captain if captain is not None else 9)))
         self._build(me_team, opp_team)
+        if self.training:
+            self._trim_for_training(self.training)
+        if 0 <= self.captain < len(self.players[0]):
+            cap = self.players[0][self.captain]
+            cap.attr['stam'] = min(99, cap.attr.get('stam', 70) + 3)
         self._kickoff(0)
 
     # ---------- التجهيز ----------
@@ -107,6 +158,13 @@ class Match:
             for b in (team.get('bench') or []):
                 self.bench[side].append({'name': b.get('name', ''), 'num': b.get('num', 0),
                                          'str': b.get('str', 70), 'pos': b.get('pos', ''), 'used': False})
+
+    def _trim_for_training(self, defenders):
+        """وضع التدريب: الخصم بيبقى حارس وشوية مدافعين واقفين، والباقي بيخرج."""
+        keep = 1 + max(0, int(defenders))
+        self.players[1] = self.players[1][:keep]
+        self.bench[1] = []
+        self.training = keep
 
     def set_plan(self, side, plan):
         """تغيير الخطة أثناء الماتش: الفريق بيتحرك قدام أو ورا على طول."""
@@ -157,11 +215,19 @@ class Match:
         if self.phase != 'play':
             return
         p = self.controlled_player()
-        speed = 7.0
+        speed = self.player_speed(p)
         p.x = max(-HALF_X + 1, min(HALF_X - 1, p.x + dx * speed * dt))
         p.y = max(-HALF_Y + 1, min(HALF_Y - 1, p.y + dy * speed * dt))
         if self.ball['owner'] is p:
             self.ball['x'], self.ball['y'] = p.x, p.y
+
+    def player_speed(self, p):
+        """السرعة من مهارة الجري، والطاقة، والإصابة."""
+        base = 5.6 + (p.attr.get('pace', 70) - 60) * 0.055
+        base *= 0.82 + 0.18 * max(0.0, p.energy)
+        if p.injury > 0:
+            base *= max(0.55, 1.0 - p.injury)
+        return max(3.0, min(9.2, base))
 
     def _ready(self, what, gap):
         if self.act_cool.get(what, 0.0) > 0:
@@ -177,7 +243,12 @@ class Match:
             return None
         src = b['owner']
         mates = [p for p in self.players[0] if p is not src]
-        mates.sort(key=lambda p: (p.x - src.x) - abs(p.y - src.y) * 0.3, reverse=True)
+        if self.assist:
+            # مساعدة التمرير: بتختار الزميل اللي قدامه مساحة أحسن، مش الأقرب لمرمى الخصم بس
+            mates.sort(key=lambda p: (p.x - src.x) * 0.6 - abs(p.y - src.y) * 0.6
+                       - abs(p.home_y - p.y) * 0.4, reverse=True)
+        else:
+            mates.sort(key=lambda p: (p.x - src.x) - abs(p.y - src.y) * 0.3, reverse=True)
         target = mates[0] if mates else None
         if not target:
             return None
@@ -192,6 +263,8 @@ class Match:
         b['vy'] = (target.y - src.y) / max(d, 0.1) * 22.0
         b['x'], b['y'] = src.x, src.y
         self.stats['passes'][0] += 1
+        src.stat['passes'] += 1
+        self.pass_from = src
         self.last_touch = src
         self.kick_cool = 0.35
         return target
@@ -215,7 +288,9 @@ class Match:
         if b['owner'] is None or b['owner'].side != 0:
             return None
         src = b['owner']
-        goal_y = self.rng.uniform(-GOAL_HALF * 0.8, GOAL_HALF * 0.8)
+        acc = (src.attr.get('shoot', 70) - 60) / 100.0 - (1.0 - max(0.0, src.energy)) * 0.25
+        spread = GOAL_HALF * max(0.35, 1.25 - acc)
+        goal_y = self.rng.uniform(-spread, spread)
         dx = HALF_X - src.x
         dy = goal_y - src.y
         d = math.hypot(dx, dy)
@@ -224,6 +299,7 @@ class Match:
         b['vy'] = dy / d * 36.0
         b['x'], b['y'] = src.x, src.y
         self.stats['shots'][0] += 1
+        src.stat['shots'] += 1
         self.last_touch = src
         self.kick_cool = 0.35
         return True
@@ -236,10 +312,12 @@ class Match:
         if b['owner'] is not None and b['owner'].side == 1:
             d = math.hypot(b['owner'].x - p.x, b['owner'].y - p.y)
             if d < 3.0:
-                chance = 0.55 + (p.str - b['owner'].str) / 200.0
+                chance = 0.42 + (p.attr.get('tackle', 70) - b['owner'].attr.get('tackle', 70)) / 160.0 \
+                         + (p.energy - b['owner'].energy) * 0.2
                 if self.rng.random() < chance:
                     b['owner'] = p
                     self.stats['tackles'][0] += 1
+                    p.stat['tackles'] += 1
                     return True
                 # قطع فاشل في نص ملعبك = خطأ محتمل، وبطاقة محتملة
                 if p.x < 0 and self.rng.random() < 0.18:
@@ -262,6 +340,9 @@ class Match:
         elif roll < 0.13 * scale:
             card = 'yellow'
             self.cards[side]['yellow'] += 1
+        if offender is not None and self.rng.random() < 0.12:
+            offender.injury = max(offender.injury, self.rng.uniform(0.15, 0.45))
+            self.events.append(('injury', side, round(self.clock, 1), offender.name))
         self.events.append(('foul', side, round(self.clock, 1), card, round(x, 1), round(y, 1)))
         # الكورة بترجع للفريق اللي اتظلم
         victim_side = 1 - side
@@ -333,10 +414,14 @@ class Match:
         # الذكاء البسيط: الفريقين بيتحركوا، والخصم بيلحق ويمرر ويشوط
         self._ai(0, dt)
         self._ai(1, dt)
+        self._drain(dt)
         # الجول
         if abs(b['x']) > HALF_X - 0.2 and abs(b['y']) < GOAL_HALF:
             side = 0 if b['x'] > 0 else 1
             self.score[side] += 1
+            if self.last_touch is not None and self.last_touch.side == side:
+                self.last_touch.stat['goals'] += 1
+                self.last_goal_scorer = self.last_touch.name
             self.events.append(('goal', side, round(self.clock, 1)))
             self._kickoff(1 - side)
             return 'goal%d' % side
@@ -358,12 +443,52 @@ class Match:
             if taker:
                 taker.x, taker.y = b['x'], b['y']
                 self.ball['owner'] = taker
-        if self.clock >= self.minutes * 60:
+        if not self.training and self.clock >= self.minutes * 60:
             self.phase = 'end'
             self.events.append(('end', None, round(self.clock, 1)))
             return 'end'
         return None
 
+
+    def _drain(self, dt):
+        """الطاقة بتقل على طول الماتش، وأسرع لو اللاعب بيجري، وبترجع شوية لو واقف.
+
+        المعدل متظبط على طول الماتش نفسه، فماتش عشر دقايق وماتش تسعين دقيقة
+        بيخلصوا بنفس الإحساس: اللاعب اللي بيجري طول الوقت بيخلص الماتش تعبان.
+        """
+        total = max(120.0, float(self.minutes) * 60.0)
+        base = 0.30 / total
+        per_m = 0.30 / (total * 5.0)
+        recover = 0.08 / total
+        for side in (0, 1):
+            for p in self.players[side]:
+                dx = p.x - p._lx
+                dy = p.y - p._ly
+                moved = math.hypot(dx, dy)
+                p._lx, p._ly = p.x, p.y
+                stam = p.attr.get('stam', 70)
+                hard = 1.0 + max(0.0, (70 - stam)) * 0.006
+                if self.phase == 'play':
+                    cost = dt * base * hard + moved * per_m * hard
+                    if moved < 0.02:
+                        cost -= dt * recover
+                    if p is self.controlled_player():
+                        cost *= 1.1
+                    p.energy = max(0.0, min(1.0, p.energy - cost))
+                if p.injury > 0:
+                    p.injury = max(0.0, p.injury - 0.004 * dt * 60)
+
+    def energy_report(self, side=0):
+        """طاقة الفريق: الأقل طاقة الأول، عشان تعرف مين محتاج يخرج."""
+        rows = []
+        for p in self.players[side]:
+            rows.append({'name': p.name, 'num': p.num, 'role': p.role,
+                         'energy': round(p.energy * 100), 'injury': round(p.injury * 100),
+                         'goals': p.stat['goals'], 'passes': p.stat['passes'],
+                         'passes_ok': p.stat['passes_ok'], 'shots': p.stat['shots'],
+                         'tackles': p.stat['tackles'], 'saves': p.stat['saves']})
+        rows.sort(key=lambda r: r['energy'])
+        return rows
 
     def _pickup(self):
         """أي لاعب قريب ياخد الكورة — الحارس مش بيمسك أي حاجة سريعة."""
@@ -378,12 +503,14 @@ class Match:
             if p is self.last_touch and self.kick_cool > 0:
                 continue
             if p.role == 'GK' and speed > 10.0:
-                chance = (0.45 - min(0.30, (speed - 10.0) / 60.0)) * RULES.get('keeper', 1.0)
+                keep = (p.attr.get('keep', 60) - 60) / 140.0
+                chance = (0.45 - min(0.30, (speed - 10.0) / 60.0) + keep) * RULES.get('keeper', 1.0)
                 if self.rng.random() < chance:
                     b['owner'] = p
                     b['vx'] = b['vy'] = 0.0
                     self.last_touch = p
                     self.stats['saves'][p.side] += 1
+                    p.stat['saves'] += 1
                     self.events.append(('save', p.side, round(self.clock, 1)))
                     break
                 continue
@@ -391,11 +518,18 @@ class Match:
                 continue
             b['owner'] = p
             b['vx'] = b['vy'] = 0.0
+            if self.pass_from is not None and p is not self.pass_from and p.side == self.pass_from.side:
+                self.pass_from.stat['passes_ok'] += 1
+                self.pass_ok_events += 1
+            self.pass_from = None
             self.last_touch = p
             break
 
     def _ai(self, side, dt):
         b = self.ball
+        if self.training and side == 1:
+            # المدافعين في التدريب واقفين في مكانهم: التدريب على الحركة والتمرير مش على الهجوم
+            return
         fx = LEVEL_FX.get(self.level, LEVEL_FX['normal'])
         me = self.controlled_player() if side == 0 else None
         # صاحب الكورة
@@ -440,6 +574,8 @@ class Match:
                     b['vx'] = (t.x - p.x) / d * 20.0
                     b['vy'] = (t.y - p.y) / d * 20.0
                     self.stats['passes'][1] += 1
+                    p.stat['passes'] += 1
+                    self.pass_from = p
                     self.last_touch = p
                     self.kick_cool = 0.35
             return
@@ -450,7 +586,7 @@ class Match:
         tx, ty = b['x'], b['y']
         dx, dy = tx - chaser.x, ty - chaser.y
         dist = math.hypot(dx, dy) or 1
-        sp = fx['sp'] if side == 1 else 5.4
+        sp = (fx['sp'] * (0.85 + (chaser.attr.get('pace', 70) - 60) * 0.004)) if side == 1 else self.player_speed(chaser)
         chaser.x += dx / dist * sp * dt
         chaser.y += dy / dist * sp * dt
         # محاولة قطع: من غيرها الكورة مش بتتغير من رجلك غير لما انت تدوس
@@ -470,6 +606,75 @@ class Match:
             p.x += (p.home_x - p.x) * 0.6 * dt
             p.y += (p.home_y - p.y) * 0.6 * dt
 
+
+
+    # ---------- حفظ الماتش والرجوع له ----------
+
+    def to_dict(self):
+        def pj(p):
+            return {'i': p.i, 'side': p.side, 'name': p.name, 'num': p.num, 'str': p.str,
+                    'x': round(p.x, 3), 'y': round(p.y, 3), 'home_x': round(p.home_x, 3),
+                    'home_y': round(p.home_y, 3), 'role': p.role, 'stat': dict(p.stat),
+                    'energy': round(p.energy, 4), 'injury': round(p.injury, 4)}
+        owner = self.ball['owner']
+        return {
+            'names': list(self.names), 'form': list(self.form), 'plan': list(self.plan),
+            'level': self.level, 'minutes': self.minutes, 'clock': self.clock,
+            'score': list(self.score), 'phase': self.phase, 'controlled': self.controlled,
+            'training': self.training, 'skill': self.skill, 'assist': self.assist,
+            'captain': self.captain, 'stats': dict(self.stats), 'cards': [dict(c) for c in self.cards],
+            'subs_left': list(self.subs_left), 'bench': [[dict(b) for b in side] for side in self.bench],
+            'ball': {'x': round(self.ball['x'], 3), 'y': round(self.ball['y'], 3),
+                     'vx': round(self.ball['vx'], 3), 'vy': round(self.ball['vy'], 3),
+                     'owner': [owner.side, owner.i] if owner is not None else None},
+            'players': [[pj(p) for p in side] for side in self.players],
+            'pass_ok': self.pass_ok_events, 'last_goal_scorer': self.last_goal_scorer,
+        }
+
+    @classmethod
+    def from_dict(cls, d):
+        me = {'name': (d.get('names') or ['فريقي'])[0], 'players': []}
+        opp = {'name': (d.get('names') or ['', 'الخصم'])[-1], 'players': []}
+        m = cls(me, opp, minutes=d.get('minutes', 90), form=(d.get('form') or ['442'])[0],
+                opp_form=(d.get('form') or ['442', '442'])[-1], level=d.get('level', 'normal'),
+                training=d.get('training', 0), assist=d.get('assist', True),
+                captain=d.get('captain', 9), skill=d.get('skill', False))
+        m.names = list(d.get('names') or m.names)
+        m.form = list(d.get('form') or m.form)
+        m.plan = list(d.get('plan') or m.plan)
+        m.clock = float(d.get('clock', 0.0))
+        m.score = list(d.get('score') or [0, 0])
+        m.phase = d.get('phase', 'play')
+        m.controlled = int(d.get('controlled', 9))
+        m.stats = dict(d.get('stats') or m.stats)
+        m.cards = [dict(c) for c in (d.get('cards') or m.cards)]
+        m.subs_left = list(d.get('subs_left') or m.subs_left)
+        m.bench = [[dict(b) for b in side] for side in (d.get('bench') or m.bench)]
+        m.pass_ok_events = int(d.get('pass_ok', 0))
+        m.last_goal_scorer = d.get('last_goal_scorer', '')
+        m.players = [[], []]
+        for side, rows in enumerate(d.get('players') or []):
+            for row in rows:
+                p = Player(row['i'], row['side'], row['name'], row['num'], row['str'],
+                           row['x'], row['y'])
+                p.home_x, p.home_y = row['home_x'], row['home_y']
+                p.role = row.get('role', p.role)
+                p.stat = dict(row.get('stat') or p.stat)
+                p.energy = float(row.get('energy', 1.0))
+                p.injury = float(row.get('injury', 0.0))
+                p.attr = attributes_for(p.str, p.role)
+                p._lx, p._ly = p.x, p.y
+                m.players[side].append(p)
+        b = d.get('ball') or {}
+        m.ball = {'x': b.get('x', 0.0), 'y': b.get('y', 0.0), 'vx': b.get('vx', 0.0),
+                  'vy': b.get('vy', 0.0), 'owner': None}
+        own = b.get('owner')
+        if own:
+            try:
+                m.ball['owner'] = m.players[int(own[0])][int(own[1])]
+            except Exception:
+                m.ball['owner'] = None
+        return m
 
     # ---------- اللي بيغذّي الأذن ----------
 
