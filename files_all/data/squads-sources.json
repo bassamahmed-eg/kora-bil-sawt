@@ -1,0 +1,236 @@
+{
+ "fetched": "2026-12-11",
+ "note": "squad tables from Wikipedia club or 2026-27 season pages, player names and numbers as published there; ratings are derived from the team rating, not official | national teams: squad tables from each team's Wikipedia page (Current squad section); team rating is a uniform 82, not an official ranking",
+ "clubs": {
+  "ahly": {
+   "name": "الأهلي",
+   "source": "قائمة موجودة من نسخة سابقة، مصدرها مش مسجل",
+   "players": 11,
+   "bench": 7,
+   "league": "eg"
+  },
+  "zamalek": {
+   "name": "الزمالك",
+   "source": "قائمة موجودة من نسخة سابقة، مصدرها مش مسجل",
+   "players": 11,
+   "bench": 7,
+   "league": "eg"
+  },
+  "pyramids": {
+   "name": "بيراميدز",
+   "source": "https://en.wikipedia.org/wiki/Pyramids_FC",
+   "players": 11,
+   "bench": 7,
+   "league": "eg"
+  },
+  "masry": {
+   "name": "المصري البورسعيدي",
+   "source": "https://en.wikipedia.org/wiki/Al_Masry_SC",
+   "players": 11,
+   "bench": 7,
+   "league": "eg"
+  },
+  "ismaily": {
+   "name": "الإسماعيلي",
+   "source": "https://en.wikipedia.org/wiki/Ismaily_SC",
+   "players": 11,
+   "bench": 7,
+   "league": "eg"
+  },
+  "ittihad": {
+   "name": "الاتحاد السكندري",
+   "source": "https://en.wikipedia.org/wiki/Al_Ittihad_Alexandria_Club",
+   "players": 11,
+   "bench": 7,
+   "league": "eg"
+  },
+  "ceramica": {
+   "name": "سيراميكا كليوباترا",
+   "source": "https://en.wikipedia.org/wiki/Ceramica_Cleopatra_FC",
+   "players": 11,
+   "bench": 7,
+   "league": "eg"
+  },
+  "talaia": {
+   "name": "طلائع الجيش",
+   "source": "https://en.wikipedia.org/wiki/Tala%27ea_El_Gaish_SC",
+   "players": 11,
+   "bench": 7,
+   "league": "eg"
+  },
+  "mancity": {
+   "name": "مانشستر سيتي",
+   "source": "https://en.wikipedia.org/wiki/Manchester_City_F.C.",
+   "players": 11,
+   "bench": 7,
+   "league": "en"
+  },
+  "liverpool": {
+   "name": "ليفربول",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Liverpool_F.C._season",
+   "players": 11,
+   "bench": 7,
+   "league": "en"
+  },
+  "arsenal": {
+   "name": "أرسنال",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Arsenal_F.C._season",
+   "players": 11,
+   "bench": 7,
+   "league": "en"
+  },
+  "chelsea": {
+   "name": "تشيلسي",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Chelsea_F.C._season",
+   "players": 11,
+   "bench": 7,
+   "league": "en"
+  },
+  "tottenham": {
+   "name": "توتنهام",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Tottenham_Hotspur_F.C._season",
+   "players": 11,
+   "bench": 7,
+   "league": "en"
+  },
+  "newcastle": {
+   "name": "نيوكاسل",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Newcastle_United_F.C._season",
+   "players": 11,
+   "bench": 7,
+   "league": "en"
+  },
+  "villa": {
+   "name": "أستون فيلا",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Aston_Villa_F.C._season",
+   "players": 11,
+   "bench": 7,
+   "league": "en"
+  },
+  "real": {
+   "name": "ريال مدريد",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Real_Madrid_CF_season",
+   "players": 11,
+   "bench": 7,
+   "league": "es"
+  },
+  "barca": {
+   "name": "برشلونة",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_FC_Barcelona_season",
+   "players": 11,
+   "bench": 6,
+   "league": "es"
+  },
+  "atletico": {
+   "name": "أتلتيكو مدريد",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Atl%C3%A9tico_Madrid_season",
+   "players": 11,
+   "bench": 7,
+   "league": "es"
+  },
+  "bilbao": {
+   "name": "أتلتيك بلباو",
+   "source": "https://en.wikipedia.org/wiki/Athletic_Bilbao",
+   "players": 11,
+   "bench": 7,
+   "league": "es"
+  },
+  "inter": {
+   "name": "إنتر ميلان",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Inter_Milan_season",
+   "players": 11,
+   "bench": 7,
+   "league": "it"
+  },
+  "milan": {
+   "name": "ميلان",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_AC_Milan_season",
+   "players": 11,
+   "bench": 7,
+   "league": "it"
+  },
+  "juve": {
+   "name": "يوفنتوس",
+   "source": "https://en.wikipedia.org/wiki/Juventus_FC",
+   "players": 11,
+   "bench": 7,
+   "league": "it"
+  },
+  "napoli": {
+   "name": "نابولي",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_SSC_Napoli_season",
+   "players": 11,
+   "bench": 7,
+   "league": "it"
+  },
+  "bayern": {
+   "name": "بايرن ميونخ",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_FC_Bayern_Munich_season",
+   "players": 11,
+   "bench": 7,
+   "league": "de"
+  },
+  "dortmund": {
+   "name": "بوروسيا دورتموند",
+   "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Borussia_Dortmund_season",
+   "players": 11,
+   "bench": 7,
+   "league": "de"
+  },
+  "leverkusen": {
+   "name": "باير ليفركوزن",
+   "source": "https://en.wikipedia.org/wiki/Bayer_04_Leverkusen",
+   "players": 11,
+   "bench": 7,
+   "league": "de"
+  },
+  "manutd": {
+   "name": "مانشستر يونايتد",
+   "source": "https://en.wikipedia.org/wiki/Manchester_United_F.C. (First-team squad section)",
+   "players": 11,
+   "bench": 7,
+   "league": "en"
+  },
+  "psg": {
+   "name": "باريس سان جيرمان",
+   "source": "https://en.wikipedia.org/wiki/Paris_Saint-Germain_FC",
+   "players": 11,
+   "bench": 7,
+   "league": "ucl"
+  }
+ },
+ "national_teams": {
+  "argentina": {
+   "name": "الأرجنتين",
+   "source": "https://en.wikipedia.org/wiki/Argentina_national_football_team (Current squad)"
+  },
+  "brazil": {
+   "name": "البرازيل",
+   "source": "https://en.wikipedia.org/wiki/Brazil_national_football_team (Current squad)"
+  },
+  "egypt": {
+   "name": "مصر",
+   "source": "https://en.wikipedia.org/wiki/Egypt_national_football_team (Current squad)"
+  },
+  "england": {
+   "name": "إنجلترا",
+   "source": "https://en.wikipedia.org/wiki/England_national_football_team (Current squad)"
+  },
+  "france": {
+   "name": "فرنسا",
+   "source": "https://en.wikipedia.org/wiki/France_national_football_team (Current squad)"
+  },
+  "morocco": {
+   "name": "المغرب",
+   "source": "https://en.wikipedia.org/wiki/Morocco_national_football_team (Current squad)"
+  },
+  "senegal": {
+   "name": "السنغال",
+   "source": "https://en.wikipedia.org/wiki/Senegal_national_football_team (Current squad)"
+  },
+  "spain": {
+   "name": "إسبانيا",
+   "source": "https://en.wikipedia.org/wiki/Spain_national_football_team (Current squad)"
+  }
+ }
+}

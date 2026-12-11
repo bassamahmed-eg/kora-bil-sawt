@@ -220,49 +220,105 @@
      "id": "pyramids",
      "name": "بيراميدز",
      "str": 80,
-     "players": [],
+     "players": [
+      {
+       "name": "Ahmed El Shenawy",
+       "str": 79,
+       "num": 1
+      },
+      {
+       "name": "Mahmoud Marei",
+       "str": 76,
+       "num": 3
+      },
+      {
+       "name": "Ahmed Samy",
+       "str": 76,
+       "num": 4
+      },
+      {
+       "name": "Ali Gabr",
+       "str": 76,
+       "num": 5
+      },
+      {
+       "name": "Osama Galal",
+       "str": 76,
+       "num": 6
+      },
+      {
+       "name": "Youssef Obama",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Mahmoud Saber",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Mohanad Lasheen",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Zalaka",
+       "str": 78,
+       "num": 17
+      },
+      {
+       "name": "Ahmed Kader",
+       "str": 80,
+       "num": 9
+      },
+      {
+       "name": "Mostafa Fathi",
+       "str": 80,
+       "num": 11
+      }
+     ],
      "bench": [
       {
-       "name": "عمرو حسن",
-       "str": 73,
+       "name": "Ahmed Tawfik",
+       "str": 70,
        "num": 12,
-       "pos": "GK"
+       "pos": "DEF"
       },
       {
-       "name": "طه إبراهيم",
+       "name": "Nadhir Benbouali",
        "str": 74,
        "num": 13,
-       "pos": "DEF"
+       "pos": "ATT"
       },
       {
-       "name": "حسام الدين علي",
-       "str": 75,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "أنس جمال",
-       "str": 73,
+       "name": "Mohamed Chibi",
+       "str": 70,
        "num": 15,
-       "pos": "MID"
+       "pos": "DEF"
       },
       {
-       "name": "إبراهيم نور",
-       "str": 74,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "أيمن رفعت",
-       "str": 75,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "فادي نبيل",
-       "str": 73,
+       "name": "Walid El Karti",
+       "str": 72,
        "num": 18,
+       "pos": "MID"
+      },
+      {
+       "name": "Abdel Rahman Magdy",
+       "str": 74,
+       "num": 20,
        "pos": "ATT"
+      },
+      {
+       "name": "Mohamed Hamdy",
+       "str": 70,
+       "num": 21,
+       "pos": "DEF"
+      },
+      {
+       "name": "Otta",
+       "str": 72,
+       "num": 23,
+       "pos": "MID"
       }
      ]
     },
@@ -270,49 +326,105 @@
      "id": "masry",
      "name": "المصري البورسعيدي",
      "str": 75,
-     "players": [],
-     "bench": [
+     "players": [
       {
-       "name": "حسام الدين علي",
+       "name": "Essam Tharwat",
        "str": 74,
-       "num": 12,
-       "pos": "GK"
+       "num": 1
       },
       {
-       "name": "أنس جمال",
+       "name": "Baher El Mohamady",
+       "str": 71,
+       "num": 2
+      },
+      {
+       "name": "Mohamed Shokry",
+       "str": 71,
+       "num": 3
+      },
+      {
+       "name": "Khaled Sobhi",
+       "str": 71,
+       "num": 5
+      },
+      {
+       "name": "Karim El Eraki",
+       "str": 71,
+       "num": 7
+      },
+      {
+       "name": "Yassin El Mallah",
+       "str": 73,
+       "num": 4
+      },
+      {
+       "name": "Mohamed Makhlouf",
+       "str": 73,
+       "num": 6
+      },
+      {
+       "name": "Hassan Ali",
+       "str": 73,
+       "num": 8
+      },
+      {
+       "name": "Mostafa Aboul-Kheir",
+       "str": 73,
+       "num": 12
+      },
+      {
+       "name": "Salah Mohsen",
        "str": 75,
+       "num": 9
+      },
+      {
+       "name": "Karim Bambo",
+       "str": 75,
+       "num": 10
+      }
+     ],
+     "bench": [
+      {
+       "name": "Mohammed Al Shamy",
+       "str": 69,
+       "num": 11,
+       "pos": "ATT"
+      },
+      {
+       "name": "Amr El Saadawy",
+       "str": 65,
        "num": 13,
        "pos": "DEF"
       },
       {
-       "name": "إبراهيم نور",
-       "str": 76,
+       "name": "Mahmoud Hamada",
+       "str": 67,
        "num": 14,
-       "pos": "DEF"
+       "pos": "MID"
       },
       {
-       "name": "أيمن رفعت",
-       "str": 74,
+       "name": "Ahmed El Armouty",
+       "str": 67,
        "num": 15,
        "pos": "MID"
       },
       {
-       "name": "فادي نبيل",
-       "str": 75,
+       "name": "Mahmoud Hamdy",
+       "str": 68,
        "num": 16,
+       "pos": "GK"
+      },
+      {
+       "name": "Youssef El Gohary",
+       "str": 67,
+       "num": 17,
        "pos": "MID"
       },
       {
-       "name": "محمد عادل",
-       "str": 76,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "أحمد بدوي",
-       "str": 74,
+       "name": "Ameed Sawafta",
+       "str": 67,
        "num": 18,
-       "pos": "ATT"
+       "pos": "MID"
       }
      ]
     },
@@ -320,49 +432,105 @@
      "id": "ismaily",
      "name": "الإسماعيلي",
      "str": 73,
-     "players": [],
+     "players": [
+      {
+       "name": "Ahmed Adel",
+       "str": 72,
+       "num": 1
+      },
+      {
+       "name": "Mohamed Nasr",
+       "str": 69,
+       "num": 2
+      },
+      {
+       "name": "Hatem Sukar",
+       "str": 69,
+       "num": 3
+      },
+      {
+       "name": "Mohamed Ammar",
+       "str": 69,
+       "num": 4
+      },
+      {
+       "name": "Abdallah Mohamed",
+       "str": 69,
+       "num": 5
+      },
+      {
+       "name": "Mohamed Hassan",
+       "str": 71,
+       "num": 6
+      },
+      {
+       "name": "Eric Traoré",
+       "str": 71,
+       "num": 8
+      },
+      {
+       "name": "Nader Farag",
+       "str": 71,
+       "num": 15
+      },
+      {
+       "name": "Mohamed Wagdi",
+       "str": 71,
+       "num": 17
+      },
+      {
+       "name": "Marwan Hamdi",
+       "str": 73,
+       "num": 9
+      },
+      {
+       "name": "Mohamed Abdelsamia",
+       "str": 73,
+       "num": 10
+      }
+     ],
      "bench": [
       {
-       "name": "وليد سامي",
-       "str": 69,
-       "num": 12,
+       "name": "Mohamed Zidan",
+       "str": 67,
+       "num": 11,
+       "pos": "ATT"
+      },
+      {
+       "name": "Abdelrahman Mahrous",
+       "str": 66,
+       "num": 13,
        "pos": "GK"
       },
       {
-       "name": "عصام زكي",
-       "str": 70,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "سامح داود",
-       "str": 71,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "كريم الشامي",
-       "str": 69,
-       "num": 15,
-       "pos": "MID"
-      },
-      {
-       "name": "صابر حسنين",
-       "str": 70,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "محمود عبد الله",
-       "str": 71,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "مصطفى كامل",
-       "str": 69,
+       "name": "Mahmoud Otaka",
+       "str": 65,
        "num": 18,
-       "pos": "ATT"
+       "pos": "MID"
+      },
+      {
+       "name": "Abdelrahman El Dah",
+       "str": 65,
+       "num": 19,
+       "pos": "MID"
+      },
+      {
+       "name": "Mohamed Ehab",
+       "str": 63,
+       "num": 21,
+       "pos": "DEF"
+      },
+      {
+       "name": "Ali El Malawany",
+       "str": 63,
+       "num": 22,
+       "pos": "DEF"
+      },
+      {
+       "name": "Hassan Mansour",
+       "str": 63,
+       "num": 25,
+       "pos": "DEF"
       }
      ]
     },
@@ -370,49 +538,105 @@
      "id": "ittihad",
      "name": "الاتحاد السكندري",
      "str": 73,
-     "players": [],
+     "players": [
+      {
+       "name": "Sobhi Soliman",
+       "str": 72,
+       "num": 1
+      },
+      {
+       "name": "Islam Abdellah",
+       "str": 69,
+       "num": 4
+      },
+      {
+       "name": "Mostafa Ibrahim",
+       "str": 69,
+       "num": 5
+      },
+      {
+       "name": "Mido Mostafa",
+       "str": 69,
+       "num": 7
+      },
+      {
+       "name": "Moamen Sherif",
+       "str": 69,
+       "num": 12
+      },
+      {
+       "name": "Mohamed Tony",
+       "str": 71,
+       "num": 8
+      },
+      {
+       "name": "Mohamed Fakhri",
+       "str": 71,
+       "num": 14
+      },
+      {
+       "name": "Ahmed El Sayed",
+       "str": 71,
+       "num": 19
+      },
+      {
+       "name": "Ahmed Hamdi",
+       "str": 71,
+       "num": 21
+      },
+      {
+       "name": "Hossam Hassan",
+       "str": 73,
+       "num": 10
+      },
+      {
+       "name": "Youssry Wahid",
+       "str": 73,
+       "num": 11
+      }
+     ],
      "bench": [
       {
-       "name": "مصطفى كامل",
-       "str": 67,
-       "num": 12,
+       "name": "Ahmed El Arabi",
+       "str": 66,
+       "num": 16,
        "pos": "GK"
       },
       {
-       "name": "زياد شعبان",
-       "str": 68,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "شادي مصطفى",
-       "str": 69,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "طه عادل",
-       "str": 67,
-       "num": 15,
-       "pos": "MID"
-      },
-      {
-       "name": "وليد سامي",
-       "str": 68,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "عصام زكي",
-       "str": 69,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "سامح داود",
+       "name": "John Ebuka",
        "str": 67,
        "num": 18,
        "pos": "ATT"
+      },
+      {
+       "name": "Nour Alaa",
+       "str": 67,
+       "num": 22,
+       "pos": "ATT"
+      },
+      {
+       "name": "Saviour Isaac",
+       "str": 65,
+       "num": 23,
+       "pos": "MID"
+      },
+      {
+       "name": "Momen Awad",
+       "str": 63,
+       "num": 24,
+       "pos": "DEF"
+      },
+      {
+       "name": "Mahmoud Emad",
+       "str": 65,
+       "num": 25,
+       "pos": "MID"
+      },
+      {
+       "name": "Khaled Mosaad",
+       "str": 63,
+       "num": 30,
+       "pos": "DEF"
       }
      ]
     },
@@ -420,48 +644,104 @@
      "id": "ceramica",
      "name": "سيراميكا كليوباترا",
      "str": 73,
-     "players": [],
+     "players": [
+      {
+       "name": "Mohamed Koko",
+       "str": 72,
+       "num": 1
+      },
+      {
+       "name": "Ahmed Hany",
+       "str": 69,
+       "num": 2
+      },
+      {
+       "name": "Omar Kamal",
+       "str": 69,
+       "num": 3
+      },
+      {
+       "name": "Ragab Nabil",
+       "str": 69,
+       "num": 5
+      },
+      {
+       "name": "Saad Samir",
+       "str": 69,
+       "num": 6
+      },
+      {
+       "name": "Karim Nedved",
+       "str": 71,
+       "num": 4
+      },
+      {
+       "name": "Abdallah Magdy",
+       "str": 71,
+       "num": 8
+      },
+      {
+       "name": "Ahmed Belhadji",
+       "str": 71,
+       "num": 10
+      },
+      {
+       "name": "Hema Mohamed",
+       "str": 71,
+       "num": 14
+      },
+      {
+       "name": "Islam Issa",
+       "str": 73,
+       "num": 7
+      },
+      {
+       "name": "Nejc Gradišar",
+       "str": 73,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "يوسف رمضان",
+       "name": "Peter Gwargis",
        "str": 67,
-       "num": 12,
-       "pos": "GK"
-      },
-      {
-       "name": "نادر فؤاد",
-       "str": 68,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "بلال سعيد",
-       "str": 69,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "سيد عبد الحميد",
-       "str": 67,
-       "num": 15,
-       "pos": "MID"
-      },
-      {
-       "name": "رامي جابر",
-       "str": 68,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "حاتم صابر",
-       "str": 69,
-       "num": 17,
+       "num": 11,
        "pos": "ATT"
       },
       {
-       "name": "أشرف لطفي",
+       "name": "Mohamed Tarek",
+       "str": 66,
+       "num": 13,
+       "pos": "GK"
+      },
+      {
+       "name": "Samir El Eraki",
        "str": 67,
+       "num": 15,
+       "pos": "ATT"
+      },
+      {
+       "name": "Islam Reisha",
+       "str": 66,
+       "num": 16,
+       "pos": "GK"
+      },
+      {
+       "name": "Amr El Solia",
+       "str": 65,
+       "num": 17,
+       "pos": "MID"
+      },
+      {
+       "name": "Mohamed Bassam",
+       "str": 66,
        "num": 18,
+       "pos": "GK"
+      },
+      {
+       "name": "Ayman Mukka",
+       "str": 67,
+       "num": 19,
        "pos": "ATT"
       }
      ]
@@ -470,49 +750,105 @@
      "id": "talaia",
      "name": "طلائع الجيش",
      "str": 71,
-     "players": [],
+     "players": [
+      {
+       "name": "Omar Radwan",
+       "str": 70,
+       "num": 1
+      },
+      {
+       "name": "Moamen Mahmoud",
+       "str": 67,
+       "num": 2
+      },
+      {
+       "name": "Amro Tarek",
+       "str": 67,
+       "num": 3
+      },
+      {
+       "name": "Mohamed Camacho",
+       "str": 67,
+       "num": 4
+      },
+      {
+       "name": "Khaled Stouhi",
+       "str": 67,
+       "num": 6
+      },
+      {
+       "name": "Houssem Eddine Souissi",
+       "str": 69,
+       "num": 5
+      },
+      {
+       "name": "Islam Mohareb",
+       "str": 69,
+       "num": 12
+      },
+      {
+       "name": "Arnaud Komlavi",
+       "str": 69,
+       "num": 13
+      },
+      {
+       "name": "Ahmed Wahid",
+       "str": 69,
+       "num": 14
+      },
+      {
+       "name": "Riga",
+       "str": 71,
+       "num": 7
+      },
+      {
+       "name": "Fares Hatem",
+       "str": 71,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "بلال سعيد",
-       "str": 67,
-       "num": 12,
+       "name": "Ahmed Zola",
+       "str": 61,
+       "num": 8,
+       "pos": "DEF"
+      },
+      {
+       "name": "Mohamed Hany",
+       "str": 65,
+       "num": 10,
+       "pos": "ATT"
+      },
+      {
+       "name": "Karim Tarek",
+       "str": 65,
+       "num": 11,
+       "pos": "ATT"
+      },
+      {
+       "name": "Mahmoud Shabana",
+       "str": 61,
+       "num": 15,
+       "pos": "DEF"
+      },
+      {
+       "name": "Emad El Sayed",
+       "str": 64,
+       "num": 18,
        "pos": "GK"
       },
       {
-       "name": "سيد عبد الحميد",
-       "str": 68,
-       "num": 13,
+       "name": "Hamed El Gabry",
+       "str": 61,
+       "num": 19,
        "pos": "DEF"
       },
       {
-       "name": "رامي جابر",
-       "str": 69,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "حاتم صابر",
-       "str": 67,
-       "num": 15,
+       "name": "Mahmoud Abdelaziz",
+       "str": 63,
+       "num": 20,
        "pos": "MID"
-      },
-      {
-       "name": "أشرف لطفي",
-       "str": 68,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "عمر الفولي",
-       "str": 69,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "محمود الغندور",
-       "str": 67,
-       "num": 18,
-       "pos": "ATT"
       }
      ]
     }
@@ -525,49 +861,105 @@
      "id": "mancity",
      "name": "مانشستر سيتي",
      "str": 88,
-     "players": [],
+     "players": [
+      {
+       "name": "Gianluigi Donnarumma",
+       "str": 87,
+       "num": 1
+      },
+      {
+       "name": "Rúben Dias",
+       "str": 84,
+       "num": 3
+      },
+      {
+       "name": "Marc Guéhi",
+       "str": 84,
+       "num": 6
+      },
+      {
+       "name": "Rayan Aït-Nouri",
+       "str": 84,
+       "num": 21
+      },
+      {
+       "name": "Vitor Reis",
+       "str": 84,
+       "num": 22
+      },
+      {
+       "name": "Elliot Anderson",
+       "str": 86,
+       "num": 5
+      },
+      {
+       "name": "Mateo Kovačić",
+       "str": 86,
+       "num": 8
+      },
+      {
+       "name": "Rayan Cherki",
+       "str": 86,
+       "num": 10
+      },
+      {
+       "name": "Enzo Fernández",
+       "str": 86,
+       "num": 17
+      },
+      {
+       "name": "Iliman Ndiaye",
+       "str": 88,
+       "num": 7
+      },
+      {
+       "name": "Erling Haaland",
+       "str": 88,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "نادر فؤاد",
-       "str": 65,
-       "num": 12,
+       "name": "Jérémy Doku",
+       "str": 82,
+       "num": 11,
+       "pos": "ATT"
+      },
+      {
+       "name": "Marcus Bettinelli",
+       "str": 81,
+       "num": 13,
        "pos": "GK"
       },
       {
-       "name": "بلال سعيد",
-       "str": 66,
-       "num": 13,
+       "name": "Joško Gvardiol",
+       "str": 78,
+       "num": 24,
        "pos": "DEF"
       },
       {
-       "name": "سيد عبد الحميد",
-       "str": 67,
-       "num": 14,
+       "name": "Matheus Nunes",
+       "str": 78,
+       "num": 27,
        "pos": "DEF"
       },
       {
-       "name": "رامي جابر",
-       "str": 65,
-       "num": 15,
+       "name": "Gerónimo Rulli",
+       "str": 81,
+       "num": 28,
+       "pos": "GK"
+      },
+      {
+       "name": "Ayyoub Bouaddi",
+       "str": 80,
+       "num": 32,
        "pos": "MID"
       },
       {
-       "name": "حاتم صابر",
-       "str": 66,
-       "num": 16,
+       "name": "Nico O'Reilly",
+       "str": 80,
+       "num": 33,
        "pos": "MID"
-      },
-      {
-       "name": "أشرف لطفي",
-       "str": 67,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "عمر الفولي",
-       "str": 65,
-       "num": 18,
-       "pos": "ATT"
       }
      ]
     },
@@ -575,49 +967,105 @@
      "id": "liverpool",
      "name": "ليفربول",
      "str": 87,
-     "players": [],
+     "players": [
+      {
+       "name": "Alisson Becker",
+       "str": 86,
+       "num": 1
+      },
+      {
+       "name": "Joe Gomez",
+       "str": 83,
+       "num": 2
+      },
+      {
+       "name": "Virgil van Dijk",
+       "str": 83,
+       "num": 4
+      },
+      {
+       "name": "Jérémy Jacquet",
+       "str": 83,
+       "num": 5
+      },
+      {
+       "name": "Milos Kerkez",
+       "str": 83,
+       "num": 6
+      },
+      {
+       "name": "Wataru Endo",
+       "str": 85,
+       "num": 3
+      },
+      {
+       "name": "Florian Wirtz",
+       "str": 85,
+       "num": 7
+      },
+      {
+       "name": "Dominik Szoboszlai",
+       "str": 85,
+       "num": 8
+      },
+      {
+       "name": "Alexis Mac Allister",
+       "str": 85,
+       "num": 10
+      },
+      {
+       "name": "Alexander Isak",
+       "str": 87,
+       "num": 9
+      },
+      {
+       "name": "Federico Chiesa",
+       "str": 87,
+       "num": 14
+      }
+     ],
      "bench": [
       {
-       "name": "توماس ريدر",
-       "str": 82,
-       "num": 12,
+       "name": "Giorgi Mamardashvili",
+       "str": 80,
+       "num": 25,
        "pos": "GK"
       },
       {
-       "name": "ماركو سيلفا",
-       "str": 83,
-       "num": 13,
+       "name": "Freddie Woodman",
+       "str": 80,
+       "num": 28,
+       "pos": "GK"
+      },
+      {
+       "name": "Vítězslav Jaroš",
+       "str": 80,
+       "num": 56,
+       "pos": "GK"
+      },
+      {
+       "name": "Harvey Davies",
+       "str": 80,
+       "num": 95,
+       "pos": "GK"
+      },
+      {
+       "name": "Conor Bradley",
+       "str": 77,
+       "num": 12,
        "pos": "DEF"
       },
       {
-       "name": "دييغو كاردوسو",
-       "str": 84,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "كايل هاريس",
-       "str": 82,
+       "name": "Giovanni Leoni",
+       "str": 77,
        "num": 15,
-       "pos": "MID"
+       "pos": "DEF"
       },
       {
-       "name": "ناثان بروكس",
-       "str": 83,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "سكوت ميتشل",
-       "str": 84,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "جو ويبستر",
-       "str": 82,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Kostas Tsimikas",
+       "str": 77,
+       "num": 21,
+       "pos": "DEF"
       }
      ]
     },
@@ -625,49 +1073,105 @@
      "id": "arsenal",
      "name": "أرسنال",
      "str": 86,
-     "players": [],
+     "players": [
+      {
+       "name": "David Raya (HG, AT)",
+       "str": 85,
+       "num": 1
+      },
+      {
+       "name": "William Saliba (HG, CT)",
+       "str": 82,
+       "num": 2
+      },
+      {
+       "name": "Cristhian Mosquera",
+       "str": 82,
+       "num": 3
+      },
+      {
+       "name": "Ben White (HG, AT)",
+       "str": 82,
+       "num": 4
+      },
+      {
+       "name": "Piero Hincapié",
+       "str": 82,
+       "num": 5
+      },
+      {
+       "name": "Martin Ødegaard",
+       "str": 84,
+       "num": 8
+      },
+      {
+       "name": "Mikel Merino",
+       "str": 84,
+       "num": 23
+      },
+      {
+       "name": "Martín Zubimendi",
+       "str": 84,
+       "num": 36
+      },
+      {
+       "name": "Bruno Guimarães",
+       "str": 84,
+       "num": 39
+      },
+      {
+       "name": "Bukayo Saka (HG, CT)",
+       "str": 86,
+       "num": 7
+      },
+      {
+       "name": "Eberechi Eze (HG, AT)",
+       "str": 86,
+       "num": 10
+      }
+     ],
      "bench": [
       {
-       "name": "سكوت ميتشل",
-       "str": 81,
-       "num": 12,
+       "name": "Kepa Arrizabalaga",
+       "str": 79,
+       "num": 13,
        "pos": "GK"
       },
       {
-       "name": "جو ويبستر",
-       "str": 82,
-       "num": 13,
+       "name": "Illan Meslier",
+       "str": 79,
+       "num": 30,
+       "pos": "GK"
+      },
+      {
+       "name": "Gabriel Magalhães",
+       "str": 76,
+       "num": 6,
        "pos": "DEF"
       },
       {
-       "name": "سام هيوز",
-       "str": 83,
-       "num": 14,
+       "name": "Jurriën Timber",
+       "str": 76,
+       "num": 12,
        "pos": "DEF"
       },
       {
-       "name": "روب سوليفان",
-       "str": 81,
+       "name": "Ezri Konsa (HG, AT)",
+       "str": 76,
        "num": 15,
-       "pos": "MID"
+       "pos": "DEF"
       },
       {
-       "name": "شون مكارثي",
-       "str": 82,
-       "num": 16,
-       "pos": "MID"
+       "name": "Riccardo Calafiori",
+       "str": 76,
+       "num": 33,
+       "pos": "DEF"
       },
       {
-       "name": "توماس ريدر",
-       "str": 83,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "ماركو سيلفا",
-       "str": 81,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Marli Salmon",
+       "str": 76,
+       "num": 89,
+       "pos": "DEF"
       }
      ]
     },
@@ -675,49 +1179,105 @@
      "id": "chelsea",
      "name": "تشيلسي",
      "str": 83,
-     "players": [],
+     "players": [
+      {
+       "name": "Emiliano Martínez",
+       "str": 82,
+       "num": 1
+      },
+      {
+       "name": "Marco Palestra",
+       "str": 79,
+       "num": 2
+      },
+      {
+       "name": "Wesley Fofana",
+       "str": 79,
+       "num": 3
+      },
+      {
+       "name": "Maxence Lacroix",
+       "str": 79,
+       "num": 5
+      },
+      {
+       "name": "Levi Colwill",
+       "str": 79,
+       "num": 6
+      },
+      {
+       "name": "Valentín Barco",
+       "str": 81,
+       "num": 4
+      },
+      {
+       "name": "Cole Palmer",
+       "str": 81,
+       "num": 10
+      },
+      {
+       "name": "Jordan Henderson",
+       "str": 81,
+       "num": 14
+      },
+      {
+       "name": "Morgan Rogers",
+       "str": 81,
+       "num": 17
+      },
+      {
+       "name": "Pedro Neto",
+       "str": 83,
+       "num": 7
+      },
+      {
+       "name": "João Pedro",
+       "str": 83,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "ماركو سيلفا",
-       "str": 80,
-       "num": 12,
+       "name": "Teddy Sharman-Lowe",
+       "str": 76,
+       "num": 28,
        "pos": "GK"
       },
       {
-       "name": "دييغو كاردوسو",
-       "str": 81,
-       "num": 13,
+       "name": "Mike Penders",
+       "str": 76,
+       "num": 39,
+       "pos": "GK"
+      },
+      {
+       "name": "Gabriel Slonina",
+       "str": 76,
+       "num": 44,
+       "pos": "GK"
+      },
+      {
+       "name": "Jorrel Hato",
+       "str": 73,
+       "num": 21,
        "pos": "DEF"
       },
       {
-       "name": "كايل هاريس",
-       "str": 82,
-       "num": 14,
+       "name": "Reece James",
+       "str": 73,
+       "num": 24,
        "pos": "DEF"
       },
       {
-       "name": "ناثان بروكس",
-       "str": 80,
-       "num": 15,
-       "pos": "MID"
+       "name": "Malo Gusto",
+       "str": 73,
+       "num": 27,
+       "pos": "DEF"
       },
       {
-       "name": "سكوت ميتشل",
-       "str": 81,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "جو ويبستر",
-       "str": 82,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "سام هيوز",
-       "str": 80,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Pep Chavarría",
+       "str": 73,
+       "num": 29,
+       "pos": "DEF"
       }
      ]
     },
@@ -725,48 +1285,104 @@
      "id": "manutd",
      "name": "مانشستر يونايتد",
      "str": 81,
-     "players": [],
+     "players": [
+      {
+       "name": "Senne Lammens",
+       "str": 80,
+       "num": 1
+      },
+      {
+       "name": "Diogo Dalot",
+       "str": 77,
+       "num": 2
+      },
+      {
+       "name": "Noussair Mazraoui",
+       "str": 77,
+       "num": 3
+      },
+      {
+       "name": "Matthijs de Ligt",
+       "str": 77,
+       "num": 4
+      },
+      {
+       "name": "Harry Maguire",
+       "str": 77,
+       "num": 5
+      },
+      {
+       "name": "Mason Mount",
+       "str": 79,
+       "num": 7
+      },
+      {
+       "name": "Bruno Fernandes",
+       "str": 79,
+       "num": 8
+      },
+      {
+       "name": "Andrey Santos",
+       "str": 79,
+       "num": 17
+      },
+      {
+       "name": "Youri Tielemans",
+       "str": 79,
+       "num": 18
+      },
+      {
+       "name": "Marcus Rashford",
+       "str": 81,
+       "num": 9
+      },
+      {
+       "name": "Matheus Cunha",
+       "str": 81,
+       "num": 10
+      }
+     ],
      "bench": [
       {
-       "name": "إريك لارسون",
-       "str": 77,
+       "name": "Lisandro Martínez",
+       "str": 71,
+       "num": 6,
+       "pos": "DEF"
+      },
+      {
+       "name": "Joshua Zirkzee",
+       "str": 75,
+       "num": 11,
+       "pos": "ATT"
+      },
+      {
+       "name": "Karl Darlow",
+       "str": 74,
        "num": 12,
        "pos": "GK"
       },
       {
-       "name": "أندريا بيليني",
-       "str": 78,
+       "name": "Patrick Dorgu",
+       "str": 71,
        "num": 13,
        "pos": "DEF"
       },
       {
-       "name": "جوردان بليك",
-       "str": 79,
-       "num": 14,
+       "name": "Leny Yoro",
+       "str": 71,
+       "num": 15,
        "pos": "DEF"
       },
       {
-       "name": "أوين هيوز",
-       "str": 77,
-       "num": 15,
-       "pos": "MID"
-      },
-      {
-       "name": "هاري دالتون",
-       "str": 78,
+       "name": "Amad Diallo",
+       "str": 75,
        "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "مايكل أوينز",
-       "str": 79,
-       "num": 17,
        "pos": "ATT"
       },
       {
-       "name": "توبي غرين",
-       "str": 77,
-       "num": 18,
+       "name": "Bryan Mbeumo",
+       "str": 75,
+       "num": 19,
        "pos": "ATT"
       }
      ]
@@ -775,49 +1391,105 @@
      "id": "tottenham",
      "name": "توتنهام",
      "str": 81,
-     "players": [],
+     "players": [
+      {
+       "name": "Antonín Kinský",
+       "str": 80,
+       "num": 31
+      },
+      {
+       "name": "Andy Robertson",
+       "str": 77,
+       "num": 3
+      },
+      {
+       "name": "Tosin Adarabioyo",
+       "str": 77,
+       "num": 4
+      },
+      {
+       "name": "Marcos Senesi",
+       "str": 77,
+       "num": 5
+      },
+      {
+       "name": "Jan Paul van Hecke",
+       "str": 77,
+       "num": 6
+      },
+      {
+       "name": "Xavi Simons",
+       "str": 79,
+       "num": 7
+      },
+      {
+       "name": "Conor Gallagher",
+       "str": 79,
+       "num": 8
+      },
+      {
+       "name": "James Maddison (Fourth Captain)",
+       "str": 79,
+       "num": 10
+      },
+      {
+       "name": "Archie Gray (Fifth Captain)",
+       "str": 79,
+       "num": 14
+      },
+      {
+       "name": "Richarlison",
+       "str": 81,
+       "num": 9
+      },
+      {
+       "name": "Mathys Tel",
+       "str": 81,
+       "num": 11
+      }
+     ],
      "bench": [
       {
-       "name": "توماس ريدر",
-       "str": 75,
-       "num": 12,
+       "name": "Martin Dúbravka",
+       "str": 74,
+       "num": 39,
        "pos": "GK"
       },
       {
-       "name": "ماركو سيلفا",
-       "str": 76,
+       "name": "Brandon Austin",
+       "str": 74,
+       "num": 40,
+       "pos": "GK"
+      },
+      {
+       "name": "Destiny Udogie",
+       "str": 71,
        "num": 13,
        "pos": "DEF"
       },
       {
-       "name": "دييغو كاردوسو",
-       "str": 77,
-       "num": 14,
+       "name": "Pedro Porro (Vice Captain)",
+       "str": 71,
+       "num": 23,
        "pos": "DEF"
       },
       {
-       "name": "كايل هاريس",
-       "str": 75,
+       "name": "Ben Davies",
+       "str": 71,
+       "num": 33,
+       "pos": "DEF"
+      },
+      {
+       "name": "Micky van de Ven",
+       "str": 71,
+       "num": 37,
+       "pos": "DEF"
+      },
+      {
+       "name": "Lucas Bergvall",
+       "str": 73,
        "num": 15,
        "pos": "MID"
-      },
-      {
-       "name": "ناثان بروكس",
-       "str": 76,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "سكوت ميتشل",
-       "str": 77,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "جو ويبستر",
-       "str": 75,
-       "num": 18,
-       "pos": "ATT"
       }
      ]
     },
@@ -825,49 +1497,105 @@
      "id": "newcastle",
      "name": "نيوكاسل",
      "str": 81,
-     "players": [],
+     "players": [
+      {
+       "name": "Nick Pope",
+       "str": 80,
+       "num": 1
+      },
+      {
+       "name": "Tino Livramento",
+       "str": 77,
+       "num": 2
+      },
+      {
+       "name": "Lewis Hall",
+       "str": 77,
+       "num": 3
+      },
+      {
+       "name": "Sven Botman",
+       "str": 77,
+       "num": 4
+      },
+      {
+       "name": "Fabian Schär",
+       "str": 77,
+       "num": 5
+      },
+      {
+       "name": "Nico González",
+       "str": 79,
+       "num": 6
+      },
+      {
+       "name": "Joelinton",
+       "str": 79,
+       "num": 7
+      },
+      {
+       "name": "Aladji Bamba",
+       "str": 79,
+       "num": 8
+      },
+      {
+       "name": "Sean Steur",
+       "str": 79,
+       "num": 14
+      },
+      {
+       "name": "Yoane Wissa",
+       "str": 81,
+       "num": 9
+      },
+      {
+       "name": "William Osula",
+       "str": 81,
+       "num": 10
+      }
+     ],
      "bench": [
       {
-       "name": "أندريا بيليني",
-       "str": 75,
-       "num": 12,
+       "name": "Lukáš Horníček",
+       "str": 74,
+       "num": 21,
        "pos": "GK"
       },
       {
-       "name": "جوردان بليك",
-       "str": 76,
-       "num": 13,
+       "name": "Ewen Jaouen",
+       "str": 74,
+       "num": 24,
+       "pos": "GK"
+      },
+      {
+       "name": "Mark Gillespie",
+       "str": 74,
+       "num": 29,
+       "pos": "GK"
+      },
+      {
+       "name": "Malick Thiaw",
+       "str": 71,
+       "num": 12,
        "pos": "DEF"
       },
       {
-       "name": "أوين هيوز",
-       "str": 77,
-       "num": 14,
+       "name": "Dan Burn",
+       "str": 71,
+       "num": 33,
        "pos": "DEF"
       },
       {
-       "name": "هاري دالتون",
-       "str": 75,
-       "num": 15,
+       "name": "Amar Dedić",
+       "str": 71,
+       "num": 37,
+       "pos": "DEF"
+      },
+      {
+       "name": "Jacob Murphy",
+       "str": 73,
+       "num": 23,
        "pos": "MID"
-      },
-      {
-       "name": "مايكل أوينز",
-       "str": 76,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "توبي غرين",
-       "str": 77,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "كيث هاميلتون",
-       "str": 75,
-       "num": 18,
-       "pos": "ATT"
       }
      ]
     },
@@ -875,49 +1603,105 @@
      "id": "villa",
      "name": "أستون فيلا",
      "str": 80,
-     "players": [],
+     "players": [
+      {
+       "name": "Zion Suzuki",
+       "str": 79,
+       "num": 1
+      },
+      {
+       "name": "Matty Cash",
+       "str": 76,
+       "num": 2
+      },
+      {
+       "name": "Victor Lindelöf",
+       "str": 76,
+       "num": 3
+      },
+      {
+       "name": "Taylor Harwood-Bellis",
+       "str": 76,
+       "num": 4
+      },
+      {
+       "name": "Tyrone Mings",
+       "str": 76,
+       "num": 5
+      },
+      {
+       "name": "Ross Barkley",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "John McGinn (c)",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Boubacar Kamara",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Emiliano Buendía",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Nicolas Jackson",
+       "str": 80,
+       "num": 11
+      },
+      {
+       "name": "Alejandro Garnacho",
+       "str": 80,
+       "num": 17
+      }
+     ],
      "bench": [
       {
-       "name": "ليام كونر",
-       "str": 75,
-       "num": 12,
+       "name": "Marco Bizot",
+       "str": 73,
+       "num": 40,
        "pos": "GK"
       },
       {
-       "name": "كولن ريد",
-       "str": 76,
+       "name": "James Wright",
+       "str": 73,
+       "num": 42,
+       "pos": "GK"
+      },
+      {
+       "name": "Matteo Ruggeri",
+       "str": 70,
        "num": 13,
        "pos": "DEF"
       },
       {
-       "name": "بين كارتير",
-       "str": 77,
+       "name": "Pau Torres",
+       "str": 70,
        "num": 14,
        "pos": "DEF"
       },
       {
-       "name": "ديفيد لاني",
-       "str": 75,
-       "num": 15,
-       "pos": "MID"
+       "name": "Ian Maatsen",
+       "str": 70,
+       "num": 22,
+       "pos": "DEF"
       },
       {
-       "name": "جاك باري",
-       "str": 76,
-       "num": 16,
-       "pos": "MID"
+       "name": "Aaron Wan-Bissaka",
+       "str": 70,
+       "num": 29,
+       "pos": "DEF"
       },
       {
-       "name": "بيتر دونيلي",
-       "str": 77,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "دانيال كوستا",
-       "str": 75,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Modou Kéba Cissé",
+       "str": 70,
+       "num": 48,
+       "pos": "DEF"
       }
      ]
     }
@@ -930,49 +1714,105 @@
      "id": "real",
      "name": "ريال مدريد",
      "str": 89,
-     "players": [],
+     "players": [
+      {
+       "name": "Thibaut Courtois",
+       "str": 88,
+       "num": 1
+      },
+      {
+       "name": "Raúl Asencio",
+       "str": 85,
+       "num": 2
+      },
+      {
+       "name": "Éder Militão",
+       "str": 85,
+       "num": 3
+      },
+      {
+       "name": "Dean Huijsen",
+       "str": 85,
+       "num": 4
+      },
+      {
+       "name": "Trent Alexander-Arnold",
+       "str": 85,
+       "num": 12
+      },
+      {
+       "name": "Jude Bellingham",
+       "str": 87,
+       "num": 5
+      },
+      {
+       "name": "Eduardo Camavinga",
+       "str": 87,
+       "num": 6
+      },
+      {
+       "name": "Federico Valverde",
+       "str": 87,
+       "num": 8
+      },
+      {
+       "name": "Aurélien Tchouaméni",
+       "str": 87,
+       "num": 14
+      },
+      {
+       "name": "Vinícius Júnior",
+       "str": 89,
+       "num": 7
+      },
+      {
+       "name": "Endrick",
+       "str": 89,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "أوين هيوز",
-       "str": 74,
-       "num": 12,
+       "name": "Kylian Mbappé",
+       "str": 83,
+       "num": 10,
+       "pos": "ATT"
+      },
+      {
+       "name": "Rodrygo",
+       "str": 83,
+       "num": 11,
+       "pos": "ATT"
+      },
+      {
+       "name": "Andriy Lunin",
+       "str": 82,
+       "num": 13,
        "pos": "GK"
       },
       {
-       "name": "هاري دالتون",
-       "str": 75,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "مايكل أوينز",
-       "str": 76,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "توبي غرين",
-       "str": 74,
+       "name": "Arda Güler",
+       "str": 81,
        "num": 15,
        "pos": "MID"
       },
       {
-       "name": "كيث هاميلتون",
-       "str": 75,
+       "name": "Ibrahima Konaté",
+       "str": 79,
        "num": 16,
-       "pos": "MID"
+       "pos": "DEF"
       },
       {
-       "name": "أليكس فيتز",
-       "str": 76,
+       "name": "Marc Cucurella",
+       "str": 79,
        "num": 17,
-       "pos": "ATT"
+       "pos": "DEF"
       },
       {
-       "name": "أوليفر بيكر",
-       "str": 74,
+       "name": "Álvaro Carreras",
+       "str": 79,
        "num": 18,
-       "pos": "ATT"
+       "pos": "DEF"
       }
      ]
     },
@@ -980,49 +1820,99 @@
      "id": "barca",
      "name": "برشلونة",
      "str": 87,
-     "players": [],
+     "players": [
+      {
+       "name": "Joan Garcia",
+       "str": 86,
+       "num": 1
+      },
+      {
+       "name": "João Cancelo",
+       "str": 83,
+       "num": 2
+      },
+      {
+       "name": "Alejandro Balde",
+       "str": 83,
+       "num": 3
+      },
+      {
+       "name": "Pau Cubarsí",
+       "str": 83,
+       "num": 5
+      },
+      {
+       "name": "Xavi Espart",
+       "str": 83,
+       "num": 12
+      },
+      {
+       "name": "Brian Fariñas",
+       "str": 85,
+       "num": 4
+      },
+      {
+       "name": "Gavi",
+       "str": 85,
+       "num": 6
+      },
+      {
+       "name": "Fermín López",
+       "str": 85,
+       "num": 7
+      },
+      {
+       "name": "Pedri",
+       "str": 85,
+       "num": 8
+      },
+      {
+       "name": "Wojciech Szczęsny",
+       "str": 86,
+       "num": 13
+      },
+      {
+       "name": "Dominik Livaković",
+       "str": 86,
+       "num": 25
+      }
+     ],
      "bench": [
       {
-       "name": "دافيد كابريرا",
-       "str": 83,
-       "num": 12,
-       "pos": "GK"
-      },
-      {
-       "name": "بورخا كاستيو",
-       "str": 84,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "دييغو لوركا",
-       "str": 85,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "ناتشو بيلا",
-       "str": 83,
+       "name": "Andreas Christensen",
+       "str": 77,
        "num": 15,
-       "pos": "MID"
+       "pos": "DEF"
       },
       {
-       "name": "سيزار ديلغادو",
-       "str": 84,
+       "name": "Gerard Martín",
+       "str": 77,
+       "num": 18,
+       "pos": "DEF"
+      },
+      {
+       "name": "Jules Koundé",
+       "str": 77,
+       "num": 23,
+       "pos": "DEF"
+      },
+      {
+       "name": "Eric García",
+       "str": 77,
+       "num": 24,
+       "pos": "DEF"
+      },
+      {
+       "name": "Rodri",
+       "str": 79,
        "num": 16,
        "pos": "MID"
       },
       {
-       "name": "خوان لويس",
-       "str": 85,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "روبن كاماتشو",
-       "str": 83,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Dani Olmo",
+       "str": 79,
+       "num": 20,
+       "pos": "MID"
       }
      ]
     },
@@ -1030,49 +1920,105 @@
      "id": "atletico",
      "name": "أتلتيكو مدريد",
      "str": 84,
-     "players": [],
+     "players": [
+      {
+       "name": "Juan Musso",
+       "str": 83,
+       "num": 1
+      },
+      {
+       "name": "Dávid Hancko",
+       "str": 80,
+       "num": 17
+      },
+      {
+       "name": "Marc Pubill",
+       "str": 80,
+       "num": 18
+      },
+      {
+       "name": "Cristian Romero",
+       "str": 80,
+       "num": 21
+      },
+      {
+       "name": "Álex Grimaldo",
+       "str": 80,
+       "num": 22
+      },
+      {
+       "name": "Obed Vargas",
+       "str": 82,
+       "num": 3
+      },
+      {
+       "name": "Rodri Mendoza",
+       "str": 82,
+       "num": 4
+      },
+      {
+       "name": "Johnny Cardoso",
+       "str": 82,
+       "num": 5
+      },
+      {
+       "name": "Koke",
+       "str": 82,
+       "num": 6
+      },
+      {
+       "name": "Alexander Sørloth",
+       "str": 84,
+       "num": 9
+      },
+      {
+       "name": "Ademola Lookman",
+       "str": 84,
+       "num": 11
+      }
+     ],
      "bench": [
       {
-       "name": "بابلو رويز",
-       "str": 81,
-       "num": 12,
+       "name": "Lee Kang-in",
+       "str": 76,
+       "num": 7,
+       "pos": "MID"
+      },
+      {
+       "name": "Pablo Barrios (4th captain)",
+       "str": 76,
+       "num": 8,
+       "pos": "MID"
+      },
+      {
+       "name": "Álex Baena",
+       "str": 76,
+       "num": 10,
+       "pos": "MID"
+      },
+      {
+       "name": "Jan Oblak",
+       "str": 77,
+       "num": 13,
        "pos": "GK"
       },
       {
-       "name": "ماركوس فيدال",
-       "str": 82,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "راؤول مينديز",
-       "str": 83,
+       "name": "Marcos Llorente (3rd captain)",
+       "str": 76,
        "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "لويس رودريغيز",
-       "str": 81,
-       "num": 15,
        "pos": "MID"
       },
       {
-       "name": "أوسكار ريفيرا",
-       "str": 82,
+       "name": "Jonathan David",
+       "str": 78,
+       "num": 15,
+       "pos": "ATT"
+      },
+      {
+       "name": "Arnau Ortiz",
+       "str": 76,
        "num": 16,
        "pos": "MID"
-      },
-      {
-       "name": "غونزالو مارين",
-       "str": 83,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "فران إسكريبانو",
-       "str": 81,
-       "num": 18,
-       "pos": "ATT"
       }
      ]
     },
@@ -1080,49 +2026,105 @@
      "id": "bilbao",
      "name": "أتلتيك بلباو",
      "str": 79,
-     "players": [],
+     "players": [
+      {
+       "name": "Unai Simón",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Dani Vivian",
+       "str": 75,
+       "num": 3
+      },
+      {
+       "name": "Aitor Paredes",
+       "str": 75,
+       "num": 4
+      },
+      {
+       "name": "Yeray Álvarez",
+       "str": 75,
+       "num": 5
+      },
+      {
+       "name": "Jesús Areso",
+       "str": 75,
+       "num": 12
+      },
+      {
+       "name": "Beñat Prados",
+       "str": 77,
+       "num": 6
+      },
+      {
+       "name": "Oihan Sancet",
+       "str": 77,
+       "num": 8
+      },
+      {
+       "name": "Iñigo Ruiz de Galarreta",
+       "str": 77,
+       "num": 16
+      },
+      {
+       "name": "Mikel Jauregizar",
+       "str": 77,
+       "num": 18
+      },
+      {
+       "name": "Álex Berenguer",
+       "str": 79,
+       "num": 7
+      },
+      {
+       "name": "Iñaki Williams",
+       "str": 79,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "راؤول مينديز",
-       "str": 78,
-       "num": 12,
+       "name": "Nico Williams",
+       "str": 73,
+       "num": 10,
+       "pos": "ATT"
+      },
+      {
+       "name": "Gorka Guruzeta",
+       "str": 73,
+       "num": 11,
+       "pos": "ATT"
+      },
+      {
+       "name": "Álex Padilla",
+       "str": 72,
+       "num": 13,
        "pos": "GK"
       },
       {
-       "name": "لويس رودريغيز",
-       "str": 79,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "أوسكار ريفيرا",
-       "str": 80,
+       "name": "Aymeric Laporte",
+       "str": 69,
        "num": 14,
        "pos": "DEF"
       },
       {
-       "name": "غونزالو مارين",
-       "str": 78,
+       "name": "Hugo Rincón",
+       "str": 69,
        "num": 15,
-       "pos": "MID"
+       "pos": "DEF"
       },
       {
-       "name": "فران إسكريبانو",
-       "str": 79,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "مانويل كيوييدو",
-       "str": 80,
+       "name": "Yuri Berchiche",
+       "str": 69,
        "num": 17,
-       "pos": "ATT"
+       "pos": "DEF"
       },
       {
-       "name": "سيرخيو كانو",
-       "str": 78,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Alejandro Rego",
+       "str": 71,
+       "num": 20,
+       "pos": "MID"
       }
      ]
     }
@@ -1135,49 +2137,105 @@
      "id": "inter",
      "name": "إنتر ميلان",
      "str": 86,
-     "players": [],
+     "players": [
+      {
+       "name": "Josep Martínez",
+       "str": 85,
+       "num": 1
+      },
+      {
+       "name": "John Stones",
+       "str": 82,
+       "num": 6
+      },
+      {
+       "name": "Manuel Akanji",
+       "str": 82,
+       "num": 25
+      },
+      {
+       "name": "Benjamin Pavard",
+       "str": 82,
+       "num": 28
+      },
+      {
+       "name": "Carlos Augusto",
+       "str": 82,
+       "num": 30
+      },
+      {
+       "name": "Aleksandar Stanković",
+       "str": 84,
+       "num": 5
+      },
+      {
+       "name": "Piotr Zieliński",
+       "str": 84,
+       "num": 7
+      },
+      {
+       "name": "Petar Sučić",
+       "str": 84,
+       "num": 8
+      },
+      {
+       "name": "Luis Henrique",
+       "str": 84,
+       "num": 11
+      },
+      {
+       "name": "Marcus Thuram",
+       "str": 86,
+       "num": 9
+      },
+      {
+       "name": "Lautaro Martínez",
+       "str": 86,
+       "num": 10
+      }
+     ],
      "bench": [
       {
-       "name": "إيكر سانز",
-       "str": 73,
+       "name": "Raffaele Di Gennaro",
+       "str": 79,
        "num": 12,
        "pos": "GK"
       },
       {
-       "name": "أنطونيو غايا",
-       "str": 74,
-       "num": 13,
+       "name": "Ivan Provedel",
+       "str": 79,
+       "num": 49,
+       "pos": "GK"
+      },
+      {
+       "name": "Yann Aurel Bisseck",
+       "str": 76,
+       "num": 31,
        "pos": "DEF"
       },
       {
-       "name": "ماتيو سالاس",
-       "str": 75,
-       "num": 14,
+       "name": "Federico Dimarco (4th captain)",
+       "str": 76,
+       "num": 32,
        "pos": "DEF"
       },
       {
-       "name": "إيسيدرو بلانكو",
-       "str": 73,
-       "num": 15,
-       "pos": "MID"
+       "name": "Alessandro Bastoni (3rd captain)",
+       "str": 76,
+       "num": 95,
+       "pos": "DEF"
       },
       {
-       "name": "رومان أرياس",
-       "str": 74,
-       "num": 16,
-       "pos": "MID"
+       "name": "Djed Spence",
+       "str": 76,
+       "num": 99,
+       "pos": "DEF"
       },
       {
-       "name": "بيدرو أوسوريو",
-       "str": 75,
+       "name": "Andy Diouf",
+       "str": 78,
        "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "أدريان بوينو",
-       "str": 73,
-       "num": 18,
-       "pos": "ATT"
+       "pos": "MID"
       }
      ]
     },
@@ -1185,49 +2243,105 @@
      "id": "milan",
      "name": "ميلان",
      "str": 83,
-     "players": [],
+     "players": [
+      {
+       "name": "Pietro Terracciano",
+       "str": 82,
+       "num": 1
+      },
+      {
+       "name": "Pervis Estupiñán",
+       "str": 79,
+       "num": 2
+      },
+      {
+       "name": "Koni De Winter",
+       "str": 79,
+       "num": 5
+      },
+      {
+       "name": "Sankhoun Diawara",
+       "str": 79,
+       "num": 13
+      },
+      {
+       "name": "Fikayo Tomori",
+       "str": 79,
+       "num": 23
+      },
+      {
+       "name": "Ruben Loftus-Cheek",
+       "str": 81,
+       "num": 8
+      },
+      {
+       "name": "Christian Pulisic",
+       "str": 81,
+       "num": 11
+      },
+      {
+       "name": "Adrien Rabiot",
+       "str": 81,
+       "num": 12
+      },
+      {
+       "name": "Luka Modrić",
+       "str": 81,
+       "num": 14
+      },
+      {
+       "name": "Gonçalo Ramos",
+       "str": 83,
+       "num": 9
+      },
+      {
+       "name": "Samuel Chukwueze",
+       "str": 83,
+       "num": 21
+      }
+     ],
      "bench": [
       {
-       "name": "أندريا روسي",
-       "str": 80,
-       "num": 12,
+       "name": "Mike Maignan",
+       "str": 76,
+       "num": 16,
        "pos": "GK"
       },
       {
-       "name": "بيترو لومباردي",
-       "str": 81,
-       "num": 13,
+       "name": "Lorenzo Torriani",
+       "str": 76,
+       "num": 96,
+       "pos": "GK"
+      },
+      {
+       "name": "Strahinja Pavlović",
+       "str": 73,
+       "num": 31,
        "pos": "DEF"
       },
       {
-       "name": "لورينزو بيانكي",
-       "str": 82,
-       "num": 14,
+       "name": "Davide Bartesaghi",
+       "str": 73,
+       "num": 33,
        "pos": "DEF"
       },
       {
-       "name": "غابرييلي موريتي",
-       "str": 80,
-       "num": 15,
-       "pos": "MID"
+       "name": "Mario Gila",
+       "str": 73,
+       "num": 34,
+       "pos": "DEF"
       },
       {
-       "name": "ريكاردو فابري",
-       "str": 81,
-       "num": 16,
-       "pos": "MID"
+       "name": "Valeri Vladimirov",
+       "str": 73,
+       "num": 35,
+       "pos": "DEF"
       },
       {
-       "name": "إدواردو كولومبو",
-       "str": 82,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "سيرجيو دانتي",
-       "str": 80,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Filippo Terracciano",
+       "str": 73,
+       "num": 42,
+       "pos": "DEF"
       }
      ]
     },
@@ -1235,49 +2349,105 @@
      "id": "juve",
      "name": "يوفنتوس",
      "str": 83,
-     "players": [],
+     "players": [
+      {
+       "name": "Kamil Grabara",
+       "str": 82,
+       "num": 1
+      },
+      {
+       "name": "Zeki Çelik",
+       "str": 79,
+       "num": 2
+      },
+      {
+       "name": "Bremer",
+       "str": 79,
+       "num": 3
+      },
+      {
+       "name": "Federico Gatti",
+       "str": 79,
+       "num": 4
+      },
+      {
+       "name": "Lloyd Kelly",
+       "str": 79,
+       "num": 6
+      },
+      {
+       "name": "Manuel Locatelli",
+       "str": 81,
+       "num": 5
+      },
+      {
+       "name": "Teun Koopmeiners",
+       "str": 81,
+       "num": 8
+      },
+      {
+       "name": "Douglas Luiz",
+       "str": 81,
+       "num": 12
+      },
+      {
+       "name": "Kerim Alajbegović",
+       "str": 81,
+       "num": 17
+      },
+      {
+       "name": "Francisco Conceição",
+       "str": 83,
+       "num": 7
+      },
+      {
+       "name": "Randal Kolo Muani",
+       "str": 83,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "فابيو دي ماركو",
+       "name": "Kenan Yıldız",
        "str": 77,
-       "num": 12,
-       "pos": "GK"
-      },
-      {
-       "name": "داريو فينشينزو",
-       "str": 78,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "إيمانويلي سانتورو",
-       "str": 79,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "ستيفانو ألبي",
-       "str": 77,
-       "num": 15,
-       "pos": "MID"
-      },
-      {
-       "name": "جيانلوكا روسي",
-       "str": 78,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "ألبرتو مونتي",
-       "str": 79,
-       "num": 17,
+       "num": 10,
        "pos": "ATT"
       },
       {
-       "name": "روبرتو بيروتي",
+       "name": "Edon Zhegrova",
+       "str": 77,
+       "num": 11,
+       "pos": "ATT"
+      },
+      {
+       "name": "Jérémie Boga",
+       "str": 77,
+       "num": 13,
+       "pos": "ATT"
+      },
+      {
+       "name": "Arkadiusz Milik",
+       "str": 77,
+       "num": 14,
+       "pos": "ATT"
+      },
+      {
+       "name": "Pierre Kalulu",
+       "str": 73,
+       "num": 15,
+       "pos": "DEF"
+      },
+      {
+       "name": "Jeff Ekhator",
        "str": 77,
        "num": 18,
        "pos": "ATT"
+      },
+      {
+       "name": "Khéphren Thuram",
+       "str": 75,
+       "num": 19,
+       "pos": "MID"
       }
      ]
     },
@@ -1285,48 +2455,104 @@
      "id": "napoli",
      "name": "نابولي",
      "str": 83,
-     "players": [],
+     "players": [
+      {
+       "name": "Alex Meret",
+       "str": 82,
+       "num": 1
+      },
+      {
+       "name": "Costantino Favasuli",
+       "str": 79,
+       "num": 2
+      },
+      {
+       "name": "Alessandro Buongiorno",
+       "str": 79,
+       "num": 4
+      },
+      {
+       "name": "Benoît Badiashile",
+       "str": 79,
+       "num": 5
+      },
+      {
+       "name": "Amir Rrahmani",
+       "str": 79,
+       "num": 13
+      },
+      {
+       "name": "Billy Gilmour",
+       "str": 81,
+       "num": 6
+      },
+      {
+       "name": "Scott McTominay",
+       "str": 81,
+       "num": 8
+      },
+      {
+       "name": "Kevin De Bruyne",
+       "str": 81,
+       "num": 11
+      },
+      {
+       "name": "Antonio Vergara",
+       "str": 81,
+       "num": 26
+      },
+      {
+       "name": "David Neres",
+       "str": 83,
+       "num": 7
+      },
+      {
+       "name": "Rasmus Højlund",
+       "str": 83,
+       "num": 19
+      }
+     ],
      "bench": [
       {
-       "name": "داريو فينشينزو",
-       "str": 77,
-       "num": 12,
+       "name": "Nikita Contini",
+       "str": 76,
+       "num": 14,
        "pos": "GK"
       },
       {
-       "name": "إيمانويلي سانتورو",
-       "str": 78,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "ستيفانو ألبي",
-       "str": 79,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "جيانلوكا روسي",
-       "str": 77,
-       "num": 15,
-       "pos": "MID"
-      },
-      {
-       "name": "ألبرتو مونتي",
-       "str": 78,
+       "name": "Rafa Marín",
+       "str": 73,
        "num": 16,
-       "pos": "MID"
+       "pos": "DEF"
       },
       {
-       "name": "روبرتو بيروتي",
-       "str": 79,
+       "name": "Mathías Olivera",
+       "str": 73,
        "num": 17,
+       "pos": "DEF"
+      },
+      {
+       "name": "Lorenzo Lucca",
+       "str": 77,
+       "num": 20,
        "pos": "ATT"
       },
       {
-       "name": "فيتو لومباردو",
+       "name": "Matteo Politano",
        "str": 77,
-       "num": 18,
+       "num": 21,
+       "pos": "ATT"
+      },
+      {
+       "name": "Giovanni Di Lorenzo",
+       "str": 73,
+       "num": 22,
+       "pos": "DEF"
+      },
+      {
+       "name": "Giovane",
+       "str": 77,
+       "num": 23,
        "pos": "ATT"
       }
      ]
@@ -1340,49 +2566,105 @@
      "id": "bayern",
      "name": "بايرن ميونخ",
      "str": 88,
-     "players": [],
+     "players": [
+      {
+       "name": "Manuel Neuer",
+       "str": 87,
+       "num": 1
+      },
+      {
+       "name": "Dayot Upamecano",
+       "str": 84,
+       "num": 2
+      },
+      {
+       "name": "Kim Min-jae",
+       "str": 84,
+       "num": 3
+      },
+      {
+       "name": "Jonathan Tah",
+       "str": 84,
+       "num": 4
+      },
+      {
+       "name": "Nathaniel Brown",
+       "str": 84,
+       "num": 11
+      },
+      {
+       "name": "Joshua Kimmich",
+       "str": 86,
+       "num": 6
+      },
+      {
+       "name": "Tom Bischof",
+       "str": 86,
+       "num": 8
+      },
+      {
+       "name": "Jamal Musiala",
+       "str": 86,
+       "num": 10
+      },
+      {
+       "name": "Konrad Laimer",
+       "str": 86,
+       "num": 27
+      },
+      {
+       "name": "Serge Gnabry",
+       "str": 88,
+       "num": 7
+      },
+      {
+       "name": "Harry Kane (3rd captain)",
+       "str": 88,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "إيمانويلي سانتورو",
-       "str": 77,
-       "num": 12,
-       "pos": "GK"
-      },
-      {
-       "name": "ستيفانو ألبي",
-       "str": 78,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "جيانلوكا روسي",
-       "str": 79,
+       "name": "Luis Díaz",
+       "str": 82,
        "num": 14,
-       "pos": "DEF"
+       "pos": "ATT"
       },
       {
-       "name": "ألبرتو مونتي",
-       "str": 77,
-       "num": 15,
-       "pos": "MID"
-      },
-      {
-       "name": "روبرتو بيروتي",
-       "str": 78,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "فيتو لومباردو",
-       "str": 79,
+       "name": "Michael Olise",
+       "str": 82,
        "num": 17,
        "pos": "ATT"
       },
       {
-       "name": "ماركو ريتشي",
-       "str": 77,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Alphonso Davies",
+       "str": 78,
+       "num": 19,
+       "pos": "DEF"
+      },
+      {
+       "name": "Hiroki Itō",
+       "str": 78,
+       "num": 21,
+       "pos": "DEF"
+      },
+      {
+       "name": "Sacha Boey",
+       "str": 78,
+       "num": 23,
+       "pos": "DEF"
+      },
+      {
+       "name": "Sven Ulreich",
+       "str": 81,
+       "num": 26,
+       "pos": "GK"
+      },
+      {
+       "name": "Cassiano Kiala",
+       "str": 78,
+       "num": 30,
+       "pos": "DEF"
       }
      ]
     },
@@ -1390,49 +2672,105 @@
      "id": "dortmund",
      "name": "بوروسيا دورتموند",
      "str": 82,
-     "players": [],
+     "players": [
+      {
+       "name": "Gregor Kobel",
+       "str": 81,
+       "num": 1
+      },
+      {
+       "name": "Waldemar Anton",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Nico Schlotterbeck",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Ramy Bensebaini",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Joane Gadou",
+       "str": 78,
+       "num": 22
+      },
+      {
+       "name": "Jobe Bellingham",
+       "str": 80,
+       "num": 7
+      },
+      {
+       "name": "Felix Nmecha",
+       "str": 80,
+       "num": 8
+      },
+      {
+       "name": "Maximilian Beier",
+       "str": 80,
+       "num": 14
+      },
+      {
+       "name": "Carney Chukwuemeka",
+       "str": 80,
+       "num": 17
+      },
+      {
+       "name": "Serhou Guirassy",
+       "str": 82,
+       "num": 9
+      },
+      {
+       "name": "Fábio Silva",
+       "str": 82,
+       "num": 21
+      }
+     ],
      "bench": [
       {
-       "name": "سيباستيان كون",
-       "str": 82,
-       "num": 12,
-       "pos": "GK"
-      },
-      {
-       "name": "بيتر كلاين",
-       "str": 83,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "يورغ باومان",
-       "str": 84,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "هانيس غراف",
-       "str": 82,
-       "num": 15,
-       "pos": "MID"
-      },
-      {
-       "name": "شتيفان كوخ",
-       "str": 83,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "ماتياس نويبيرغر",
-       "str": 84,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "روبن فالتر",
-       "str": 82,
+       "name": "Ethan Nwaneri",
+       "str": 74,
        "num": 18,
-       "pos": "ATT"
+       "pos": "MID"
+      },
+      {
+       "name": "Konstantinos Karetsas",
+       "str": 74,
+       "num": 19,
+       "pos": "MID"
+      },
+      {
+       "name": "Marcel Sabitzer",
+       "str": 74,
+       "num": 20,
+       "pos": "MID"
+      },
+      {
+       "name": "Emre Can",
+       "str": 72,
+       "num": 23,
+       "pos": "DEF"
+      },
+      {
+       "name": "Daniel Svensson",
+       "str": 72,
+       "num": 24,
+       "pos": "DEF"
+      },
+      {
+       "name": "Joey Veerman",
+       "str": 74,
+       "num": 25,
+       "pos": "MID"
+      },
+      {
+       "name": "Julian Ryerson",
+       "str": 72,
+       "num": 26,
+       "pos": "DEF"
       }
      ]
     },
@@ -1440,49 +2778,105 @@
      "id": "leverkusen",
      "name": "باير ليفركوزن",
      "str": 83,
-     "players": [],
+     "players": [
+      {
+       "name": "Mark Flekken",
+       "str": 82,
+       "num": 1
+      },
+      {
+       "name": "Facundo Medina",
+       "str": 79,
+       "num": 2
+      },
+      {
+       "name": "Miguel Gutiérrez",
+       "str": 79,
+       "num": 3
+      },
+      {
+       "name": "Jarell Quansah",
+       "str": 79,
+       "num": 4
+      },
+      {
+       "name": "Loïc Badé",
+       "str": 79,
+       "num": 5
+      },
+      {
+       "name": "Equi Fernández",
+       "str": 81,
+       "num": 6
+      },
+      {
+       "name": "Jonas Hofmann",
+       "str": 81,
+       "num": 7
+      },
+      {
+       "name": "Robert Andrich",
+       "str": 81,
+       "num": 8
+      },
+      {
+       "name": "Kennet Eichhorn",
+       "str": 81,
+       "num": 18
+      },
+      {
+       "name": "Afonso Moreira",
+       "str": 83,
+       "num": 9
+      },
+      {
+       "name": "Malik Tillman",
+       "str": 83,
+       "num": 10
+      }
+     ],
      "bench": [
       {
-       "name": "موريتز شتارك",
-       "str": 76,
+       "name": "Martin Terrier",
+       "str": 77,
+       "num": 11,
+       "pos": "ATT"
+      },
+      {
+       "name": "Edmond Tapsoba",
+       "str": 73,
        "num": 12,
-       "pos": "GK"
-      },
-      {
-       "name": "رالف هيرمان",
-       "str": 77,
-       "num": 13,
        "pos": "DEF"
       },
       {
-       "name": "فلوريان ميرتس",
-       "str": 78,
+       "name": "Patrik Schick",
+       "str": 77,
        "num": 14,
+       "pos": "ATT"
+      },
+      {
+       "name": "Tim Oermann",
+       "str": 73,
+       "num": 15,
        "pos": "DEF"
       },
       {
-       "name": "أوليفر هيرتس",
-       "str": 76,
-       "num": 15,
-       "pos": "MID"
-      },
-      {
-       "name": "توماس بيرغر",
+       "name": "Lucas Vázquez",
        "str": 77,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "يان هيس",
-       "str": 78,
        "num": 17,
        "pos": "ATT"
       },
       {
-       "name": "تيم هوفمان",
-       "str": 76,
-       "num": 18,
+       "name": "Moussa Diaby",
+       "str": 77,
+       "num": 19,
        "pos": "ATT"
+      },
+      {
+       "name": "Guéla Doué",
+       "str": 73,
+       "num": 20,
+       "pos": "DEF"
       }
      ]
     }
@@ -1495,49 +2889,105 @@
      "id": "real",
      "name": "ريال مدريد",
      "str": 89,
-     "players": [],
+     "players": [
+      {
+       "name": "Thibaut Courtois",
+       "str": 88,
+       "num": 1
+      },
+      {
+       "name": "Raúl Asencio",
+       "str": 85,
+       "num": 2
+      },
+      {
+       "name": "Éder Militão",
+       "str": 85,
+       "num": 3
+      },
+      {
+       "name": "Dean Huijsen",
+       "str": 85,
+       "num": 4
+      },
+      {
+       "name": "Trent Alexander-Arnold",
+       "str": 85,
+       "num": 12
+      },
+      {
+       "name": "Jude Bellingham",
+       "str": 87,
+       "num": 5
+      },
+      {
+       "name": "Eduardo Camavinga",
+       "str": 87,
+       "num": 6
+      },
+      {
+       "name": "Federico Valverde",
+       "str": 87,
+       "num": 8
+      },
+      {
+       "name": "Aurélien Tchouaméni",
+       "str": 87,
+       "num": 14
+      },
+      {
+       "name": "Vinícius Júnior",
+       "str": 89,
+       "num": 7
+      },
+      {
+       "name": "Endrick",
+       "str": 89,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "أوين هيوز",
-       "str": 74,
-       "num": 12,
+       "name": "Kylian Mbappé",
+       "str": 83,
+       "num": 10,
+       "pos": "ATT"
+      },
+      {
+       "name": "Rodrygo",
+       "str": 83,
+       "num": 11,
+       "pos": "ATT"
+      },
+      {
+       "name": "Andriy Lunin",
+       "str": 82,
+       "num": 13,
        "pos": "GK"
       },
       {
-       "name": "هاري دالتون",
-       "str": 75,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "مايكل أوينز",
-       "str": 76,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "توبي غرين",
-       "str": 74,
+       "name": "Arda Güler",
+       "str": 81,
        "num": 15,
        "pos": "MID"
       },
       {
-       "name": "كيث هاميلتون",
-       "str": 75,
+       "name": "Ibrahima Konaté",
+       "str": 79,
        "num": 16,
-       "pos": "MID"
+       "pos": "DEF"
       },
       {
-       "name": "أليكس فيتز",
-       "str": 76,
+       "name": "Marc Cucurella",
+       "str": 79,
        "num": 17,
-       "pos": "ATT"
+       "pos": "DEF"
       },
       {
-       "name": "أوليفر بيكر",
-       "str": 74,
+       "name": "Álvaro Carreras",
+       "str": 79,
        "num": 18,
-       "pos": "ATT"
+       "pos": "DEF"
       }
      ]
     },
@@ -1545,49 +2995,105 @@
      "id": "bayern",
      "name": "بايرن ميونخ",
      "str": 88,
-     "players": [],
+     "players": [
+      {
+       "name": "Manuel Neuer",
+       "str": 87,
+       "num": 1
+      },
+      {
+       "name": "Dayot Upamecano",
+       "str": 84,
+       "num": 2
+      },
+      {
+       "name": "Kim Min-jae",
+       "str": 84,
+       "num": 3
+      },
+      {
+       "name": "Jonathan Tah",
+       "str": 84,
+       "num": 4
+      },
+      {
+       "name": "Nathaniel Brown",
+       "str": 84,
+       "num": 11
+      },
+      {
+       "name": "Joshua Kimmich",
+       "str": 86,
+       "num": 6
+      },
+      {
+       "name": "Tom Bischof",
+       "str": 86,
+       "num": 8
+      },
+      {
+       "name": "Jamal Musiala",
+       "str": 86,
+       "num": 10
+      },
+      {
+       "name": "Konrad Laimer",
+       "str": 86,
+       "num": 27
+      },
+      {
+       "name": "Serge Gnabry",
+       "str": 88,
+       "num": 7
+      },
+      {
+       "name": "Harry Kane (3rd captain)",
+       "str": 88,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "إيمانويلي سانتورو",
-       "str": 77,
-       "num": 12,
-       "pos": "GK"
-      },
-      {
-       "name": "ستيفانو ألبي",
-       "str": 78,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "جيانلوكا روسي",
-       "str": 79,
+       "name": "Luis Díaz",
+       "str": 82,
        "num": 14,
-       "pos": "DEF"
+       "pos": "ATT"
       },
       {
-       "name": "ألبرتو مونتي",
-       "str": 77,
-       "num": 15,
-       "pos": "MID"
-      },
-      {
-       "name": "روبرتو بيروتي",
-       "str": 78,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "فيتو لومباردو",
-       "str": 79,
+       "name": "Michael Olise",
+       "str": 82,
        "num": 17,
        "pos": "ATT"
       },
       {
-       "name": "ماركو ريتشي",
-       "str": 77,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Alphonso Davies",
+       "str": 78,
+       "num": 19,
+       "pos": "DEF"
+      },
+      {
+       "name": "Hiroki Itō",
+       "str": 78,
+       "num": 21,
+       "pos": "DEF"
+      },
+      {
+       "name": "Sacha Boey",
+       "str": 78,
+       "num": 23,
+       "pos": "DEF"
+      },
+      {
+       "name": "Sven Ulreich",
+       "str": 81,
+       "num": 26,
+       "pos": "GK"
+      },
+      {
+       "name": "Cassiano Kiala",
+       "str": 78,
+       "num": 30,
+       "pos": "DEF"
       }
      ]
     },
@@ -1595,49 +3101,105 @@
      "id": "mancity",
      "name": "مانشستر سيتي",
      "str": 88,
-     "players": [],
+     "players": [
+      {
+       "name": "Gianluigi Donnarumma",
+       "str": 87,
+       "num": 1
+      },
+      {
+       "name": "Rúben Dias",
+       "str": 84,
+       "num": 3
+      },
+      {
+       "name": "Marc Guéhi",
+       "str": 84,
+       "num": 6
+      },
+      {
+       "name": "Rayan Aït-Nouri",
+       "str": 84,
+       "num": 21
+      },
+      {
+       "name": "Vitor Reis",
+       "str": 84,
+       "num": 22
+      },
+      {
+       "name": "Elliot Anderson",
+       "str": 86,
+       "num": 5
+      },
+      {
+       "name": "Mateo Kovačić",
+       "str": 86,
+       "num": 8
+      },
+      {
+       "name": "Rayan Cherki",
+       "str": 86,
+       "num": 10
+      },
+      {
+       "name": "Enzo Fernández",
+       "str": 86,
+       "num": 17
+      },
+      {
+       "name": "Iliman Ndiaye",
+       "str": 88,
+       "num": 7
+      },
+      {
+       "name": "Erling Haaland",
+       "str": 88,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "نادر فؤاد",
-       "str": 65,
-       "num": 12,
+       "name": "Jérémy Doku",
+       "str": 82,
+       "num": 11,
+       "pos": "ATT"
+      },
+      {
+       "name": "Marcus Bettinelli",
+       "str": 81,
+       "num": 13,
        "pos": "GK"
       },
       {
-       "name": "بلال سعيد",
-       "str": 66,
-       "num": 13,
+       "name": "Joško Gvardiol",
+       "str": 78,
+       "num": 24,
        "pos": "DEF"
       },
       {
-       "name": "سيد عبد الحميد",
-       "str": 67,
-       "num": 14,
+       "name": "Matheus Nunes",
+       "str": 78,
+       "num": 27,
        "pos": "DEF"
       },
       {
-       "name": "رامي جابر",
-       "str": 65,
-       "num": 15,
+       "name": "Gerónimo Rulli",
+       "str": 81,
+       "num": 28,
+       "pos": "GK"
+      },
+      {
+       "name": "Ayyoub Bouaddi",
+       "str": 80,
+       "num": 32,
        "pos": "MID"
       },
       {
-       "name": "حاتم صابر",
-       "str": 66,
-       "num": 16,
+       "name": "Nico O'Reilly",
+       "str": 80,
+       "num": 33,
        "pos": "MID"
-      },
-      {
-       "name": "أشرف لطفي",
-       "str": 67,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "عمر الفولي",
-       "str": 65,
-       "num": 18,
-       "pos": "ATT"
       }
      ]
     },
@@ -1645,149 +3207,318 @@
      "id": "liverpool",
      "name": "ليفربول",
      "str": 87,
-     "players": [],
+     "players": [
+      {
+       "name": "Alisson Becker",
+       "str": 86,
+       "num": 1
+      },
+      {
+       "name": "Joe Gomez",
+       "str": 83,
+       "num": 2
+      },
+      {
+       "name": "Virgil van Dijk",
+       "str": 83,
+       "num": 4
+      },
+      {
+       "name": "Jérémy Jacquet",
+       "str": 83,
+       "num": 5
+      },
+      {
+       "name": "Milos Kerkez",
+       "str": 83,
+       "num": 6
+      },
+      {
+       "name": "Wataru Endo",
+       "str": 85,
+       "num": 3
+      },
+      {
+       "name": "Florian Wirtz",
+       "str": 85,
+       "num": 7
+      },
+      {
+       "name": "Dominik Szoboszlai",
+       "str": 85,
+       "num": 8
+      },
+      {
+       "name": "Alexis Mac Allister",
+       "str": 85,
+       "num": 10
+      },
+      {
+       "name": "Alexander Isak",
+       "str": 87,
+       "num": 9
+      },
+      {
+       "name": "Federico Chiesa",
+       "str": 87,
+       "num": 14
+      }
+     ],
      "bench": [
       {
-       "name": "توماس ريدر",
-       "str": 82,
-       "num": 12,
+       "name": "Giorgi Mamardashvili",
+       "str": 80,
+       "num": 25,
        "pos": "GK"
       },
       {
-       "name": "ماركو سيلفا",
-       "str": 83,
-       "num": 13,
+       "name": "Freddie Woodman",
+       "str": 80,
+       "num": 28,
+       "pos": "GK"
+      },
+      {
+       "name": "Vítězslav Jaroš",
+       "str": 80,
+       "num": 56,
+       "pos": "GK"
+      },
+      {
+       "name": "Harvey Davies",
+       "str": 80,
+       "num": 95,
+       "pos": "GK"
+      },
+      {
+       "name": "Conor Bradley",
+       "str": 77,
+       "num": 12,
        "pos": "DEF"
       },
       {
-       "name": "دييغو كاردوسو",
-       "str": 84,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "كايل هاريس",
-       "str": 82,
+       "name": "Giovanni Leoni",
+       "str": 77,
        "num": 15,
-       "pos": "MID"
+       "pos": "DEF"
       },
       {
-       "name": "ناثان بروكس",
-       "str": 83,
-       "num": 16,
-       "pos": "MID"
-      },
-      {
-       "name": "سكوت ميتشل",
-       "str": 84,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "جو ويبستر",
-       "str": 82,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Kostas Tsimikas",
+       "str": 77,
+       "num": 21,
+       "pos": "DEF"
       }
      ]
     },
     {
      "id": "psg",
      "name": "باريس سان جيرمان",
-     "str": 85,
-     "players": [],
+     "str": 88,
+     "players": [
+      {
+       "name": "Alessandro Longoni",
+       "str": 87,
+       "num": 16
+      },
+      {
+       "name": "Achraf Hakimi",
+       "str": 85,
+       "num": 2
+      },
+      {
+       "name": "Lucas Beraldo",
+       "str": 85,
+       "num": 4
+      },
+      {
+       "name": "Marquinhos",
+       "str": 85,
+       "num": 5
+      },
+      {
+       "name": "Illia Zabarnyi",
+       "str": 85,
+       "num": 6
+      },
+      {
+       "name": "Fabián Ruiz",
+       "str": 87,
+       "num": 8
+      },
+      {
+       "name": "Maghnes Akliouche",
+       "str": 87,
+       "num": 11
+      },
+      {
+       "name": "Vitinha",
+       "str": 87,
+       "num": 17
+      },
+      {
+       "name": "Senny Mayulu",
+       "str": 87,
+       "num": 24
+      },
+      {
+       "name": "Khvicha Kvaratskhelia",
+       "str": 88,
+       "num": 7
+      },
+      {
+       "name": "Ferran Torres",
+       "str": 88,
+       "num": 9
+      }
+     ],
      "bench": [
       {
-       "name": "توبياس لانغ",
-       "str": 77,
-       "num": 12,
+       "name": "Lucas Chevalier",
+       "str": 87,
+       "num": 30,
        "pos": "GK"
       },
       {
-       "name": "أندرياس زيمر",
-       "str": 78,
-       "num": 13,
+       "name": "Lucas Digne",
+       "str": 85,
+       "num": 12,
        "pos": "DEF"
       },
       {
-       "name": "كلاس فينتر",
-       "str": 79,
-       "num": 14,
+       "name": "Lucas Hernandez",
+       "str": 85,
+       "num": 21,
        "pos": "DEF"
       },
       {
-       "name": "كريستوف بوش",
-       "str": 77,
-       "num": 15,
+       "name": "Dro Fernández",
+       "str": 87,
+       "num": 27,
        "pos": "MID"
       },
       {
-       "name": "ديرك لورنتس",
-       "str": 78,
-       "num": 16,
+       "name": "Warren Zaïre-Emery",
+       "str": 87,
+       "num": 33,
        "pos": "MID"
       },
       {
-       "name": "ماركوس زايدل",
-       "str": 79,
-       "num": 17,
+       "name": "Ousmane Dembélé",
+       "str": 88,
+       "num": 10,
        "pos": "ATT"
       },
       {
-       "name": "يان شنايدر",
-       "str": 77,
-       "num": 18,
+       "name": "Désiré Doué",
+       "str": 88,
+       "num": 14,
        "pos": "ATT"
       }
-     ]
+     ],
+     "source": "https://en.wikipedia.org/wiki/Paris_Saint-Germain_FC"
     },
     {
      "id": "inter",
      "name": "إنتر ميلان",
      "str": 86,
-     "players": [],
+     "players": [
+      {
+       "name": "Josep Martínez",
+       "str": 85,
+       "num": 1
+      },
+      {
+       "name": "John Stones",
+       "str": 82,
+       "num": 6
+      },
+      {
+       "name": "Manuel Akanji",
+       "str": 82,
+       "num": 25
+      },
+      {
+       "name": "Benjamin Pavard",
+       "str": 82,
+       "num": 28
+      },
+      {
+       "name": "Carlos Augusto",
+       "str": 82,
+       "num": 30
+      },
+      {
+       "name": "Aleksandar Stanković",
+       "str": 84,
+       "num": 5
+      },
+      {
+       "name": "Piotr Zieliński",
+       "str": 84,
+       "num": 7
+      },
+      {
+       "name": "Petar Sučić",
+       "str": 84,
+       "num": 8
+      },
+      {
+       "name": "Luis Henrique",
+       "str": 84,
+       "num": 11
+      },
+      {
+       "name": "Marcus Thuram",
+       "str": 86,
+       "num": 9
+      },
+      {
+       "name": "Lautaro Martínez",
+       "str": 86,
+       "num": 10
+      }
+     ],
      "bench": [
       {
-       "name": "إيكر سانز",
-       "str": 73,
+       "name": "Raffaele Di Gennaro",
+       "str": 79,
        "num": 12,
        "pos": "GK"
       },
       {
-       "name": "أنطونيو غايا",
-       "str": 74,
-       "num": 13,
+       "name": "Ivan Provedel",
+       "str": 79,
+       "num": 49,
+       "pos": "GK"
+      },
+      {
+       "name": "Yann Aurel Bisseck",
+       "str": 76,
+       "num": 31,
        "pos": "DEF"
       },
       {
-       "name": "ماتيو سالاس",
-       "str": 75,
-       "num": 14,
+       "name": "Federico Dimarco (4th captain)",
+       "str": 76,
+       "num": 32,
        "pos": "DEF"
       },
       {
-       "name": "إيسيدرو بلانكو",
-       "str": 73,
-       "num": 15,
-       "pos": "MID"
+       "name": "Alessandro Bastoni (3rd captain)",
+       "str": 76,
+       "num": 95,
+       "pos": "DEF"
       },
       {
-       "name": "رومان أرياس",
-       "str": 74,
-       "num": 16,
-       "pos": "MID"
+       "name": "Djed Spence",
+       "str": 76,
+       "num": 99,
+       "pos": "DEF"
       },
       {
-       "name": "بيدرو أوسوريو",
-       "str": 75,
+       "name": "Andy Diouf",
+       "str": 78,
        "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "أدريان بوينو",
-       "str": 73,
-       "num": 18,
-       "pos": "ATT"
+       "pos": "MID"
       }
      ]
     },
@@ -1795,49 +3526,99 @@
      "id": "barca",
      "name": "برشلونة",
      "str": 87,
-     "players": [],
+     "players": [
+      {
+       "name": "Joan Garcia",
+       "str": 86,
+       "num": 1
+      },
+      {
+       "name": "João Cancelo",
+       "str": 83,
+       "num": 2
+      },
+      {
+       "name": "Alejandro Balde",
+       "str": 83,
+       "num": 3
+      },
+      {
+       "name": "Pau Cubarsí",
+       "str": 83,
+       "num": 5
+      },
+      {
+       "name": "Xavi Espart",
+       "str": 83,
+       "num": 12
+      },
+      {
+       "name": "Brian Fariñas",
+       "str": 85,
+       "num": 4
+      },
+      {
+       "name": "Gavi",
+       "str": 85,
+       "num": 6
+      },
+      {
+       "name": "Fermín López",
+       "str": 85,
+       "num": 7
+      },
+      {
+       "name": "Pedri",
+       "str": 85,
+       "num": 8
+      },
+      {
+       "name": "Wojciech Szczęsny",
+       "str": 86,
+       "num": 13
+      },
+      {
+       "name": "Dominik Livaković",
+       "str": 86,
+       "num": 25
+      }
+     ],
      "bench": [
       {
-       "name": "دافيد كابريرا",
-       "str": 83,
-       "num": 12,
-       "pos": "GK"
-      },
-      {
-       "name": "بورخا كاستيو",
-       "str": 84,
-       "num": 13,
-       "pos": "DEF"
-      },
-      {
-       "name": "دييغو لوركا",
-       "str": 85,
-       "num": 14,
-       "pos": "DEF"
-      },
-      {
-       "name": "ناتشو بيلا",
-       "str": 83,
+       "name": "Andreas Christensen",
+       "str": 77,
        "num": 15,
-       "pos": "MID"
+       "pos": "DEF"
       },
       {
-       "name": "سيزار ديلغادو",
-       "str": 84,
+       "name": "Gerard Martín",
+       "str": 77,
+       "num": 18,
+       "pos": "DEF"
+      },
+      {
+       "name": "Jules Koundé",
+       "str": 77,
+       "num": 23,
+       "pos": "DEF"
+      },
+      {
+       "name": "Eric García",
+       "str": 77,
+       "num": 24,
+       "pos": "DEF"
+      },
+      {
+       "name": "Rodri",
+       "str": 79,
        "num": 16,
        "pos": "MID"
       },
       {
-       "name": "خوان لويس",
-       "str": 85,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "روبن كاماتشو",
-       "str": 83,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Dani Olmo",
+       "str": 79,
+       "num": 20,
+       "pos": "MID"
       }
      ]
     },
@@ -1845,53 +3626,963 @@
      "id": "arsenal",
      "name": "أرسنال",
      "str": 86,
-     "players": [],
+     "players": [
+      {
+       "name": "David Raya (HG, AT)",
+       "str": 85,
+       "num": 1
+      },
+      {
+       "name": "William Saliba (HG, CT)",
+       "str": 82,
+       "num": 2
+      },
+      {
+       "name": "Cristhian Mosquera",
+       "str": 82,
+       "num": 3
+      },
+      {
+       "name": "Ben White (HG, AT)",
+       "str": 82,
+       "num": 4
+      },
+      {
+       "name": "Piero Hincapié",
+       "str": 82,
+       "num": 5
+      },
+      {
+       "name": "Martin Ødegaard",
+       "str": 84,
+       "num": 8
+      },
+      {
+       "name": "Mikel Merino",
+       "str": 84,
+       "num": 23
+      },
+      {
+       "name": "Martín Zubimendi",
+       "str": 84,
+       "num": 36
+      },
+      {
+       "name": "Bruno Guimarães",
+       "str": 84,
+       "num": 39
+      },
+      {
+       "name": "Bukayo Saka (HG, CT)",
+       "str": 86,
+       "num": 7
+      },
+      {
+       "name": "Eberechi Eze (HG, AT)",
+       "str": 86,
+       "num": 10
+      }
+     ],
      "bench": [
       {
-       "name": "سكوت ميتشل",
+       "name": "Kepa Arrizabalaga",
+       "str": 79,
+       "num": 13,
+       "pos": "GK"
+      },
+      {
+       "name": "Illan Meslier",
+       "str": 79,
+       "num": 30,
+       "pos": "GK"
+      },
+      {
+       "name": "Gabriel Magalhães",
+       "str": 76,
+       "num": 6,
+       "pos": "DEF"
+      },
+      {
+       "name": "Jurriën Timber",
+       "str": 76,
+       "num": 12,
+       "pos": "DEF"
+      },
+      {
+       "name": "Ezri Konsa (HG, AT)",
+       "str": 76,
+       "num": 15,
+       "pos": "DEF"
+      },
+      {
+       "name": "Riccardo Calafiori",
+       "str": 76,
+       "num": 33,
+       "pos": "DEF"
+      },
+      {
+       "name": "Marli Salmon",
+       "str": 76,
+       "num": 89,
+       "pos": "DEF"
+      }
+     ]
+    }
+   ]
+  },
+  "nt": {
+   "name": "منتخبات",
+   "teams": [
+    {
+     "id": "argentina",
+     "name": "الأرجنتين",
+     "str": 82,
+     "players": [
+      {
+       "name": "Juan Musso",
        "str": 81,
+       "num": 1
+      },
+      {
+       "name": "Leonardo Balerdi",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Nicolás Tagliafico",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Gonzalo Montiel",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Lisandro Martínez",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Equi Fernández",
+       "str": 80,
+       "num": 5
+      },
+      {
+       "name": "Enzo Fernández",
+       "str": 80,
+       "num": 8
+      },
+      {
+       "name": "Exequiel Palacios",
+       "str": 80,
+       "num": 14
+      },
+      {
+       "name": "Máximo Perrone",
+       "str": 80,
+       "num": 16
+      },
+      {
+       "name": "Giuliano Simeone",
+       "str": 82,
+       "num": 7
+      },
+      {
+       "name": "Julián Alvarez",
+       "str": 82,
+       "num": 9
+      }
+     ],
+     "bench": [
+      {
+       "name": "Gerónimo Rulli",
+       "str": 75,
        "num": 12,
        "pos": "GK"
       },
       {
-       "name": "جو ويبستر",
+       "name": "Emiliano Martínez",
+       "str": 75,
+       "num": 23,
+       "pos": "GK"
+      },
+      {
+       "name": "Santiago Beltrán",
+       "str": 75,
+       "num": 27,
+       "pos": "GK"
+      },
+      {
+       "name": "Agustín Giay",
+       "str": 72,
+       "num": 19,
+       "pos": "DEF"
+      },
+      {
+       "name": "Facundo Medina",
+       "str": 72,
+       "num": 25,
+       "pos": "DEF"
+      },
+      {
+       "name": "Mariano Troilo",
+       "str": 72,
+       "num": 26,
+       "pos": "DEF"
+      },
+      {
+       "name": "Román Vega",
+       "str": 72,
+       "num": 33,
+       "pos": "DEF"
+      }
+     ]
+    },
+    {
+     "id": "brazil",
+     "name": "البرازيل",
+     "str": 82,
+     "players": [
+      {
+       "name": "Bento",
+       "str": 81,
+       "num": 1
+      },
+      {
+       "name": "Wesley França",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Gabriel Magalhães",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Jair Cunha",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Douglas Santos",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Bruno Guimarães",
+       "str": 80,
+       "num": 8
+      },
+      {
+       "name": "André Luiz",
+       "str": 80,
+       "num": 17
+      },
+      {
+       "name": "João Gomes",
+       "str": 80,
+       "num": 18
+      },
+      {
+       "name": "Andrey Santos",
+       "str": 80,
+       "num": 21
+      },
+      {
+       "name": "Vinícius Júnior",
        "str": 82,
+       "num": 7
+      },
+      {
+       "name": "Endrick",
+       "str": 82,
+       "num": 9
+      }
+     ],
+     "bench": [
+      {
+       "name": "Lucas Perri",
+       "str": 75,
+       "num": 12,
+       "pos": "GK"
+      },
+      {
+       "name": "Pedro Morisco",
+       "str": 75,
+       "num": 23,
+       "pos": "GK"
+      },
+      {
+       "name": "Vanderson",
+       "str": 72,
        "num": 13,
        "pos": "DEF"
       },
       {
-       "name": "سام هيوز",
-       "str": 83,
+       "name": "Vitor Reis",
+       "str": 72,
        "num": 14,
        "pos": "DEF"
       },
       {
-       "name": "روب سوليفان",
-       "str": 81,
+       "name": "Arthur Dias",
+       "str": 72,
        "num": 15,
-       "pos": "MID"
+       "pos": "DEF"
       },
       {
-       "name": "شون مكارثي",
-       "str": 82,
+       "name": "Carlos Augusto",
+       "str": 72,
        "num": 16,
+       "pos": "DEF"
+      },
+      {
+       "name": "Jonathan Jesus",
+       "str": 72,
+       "num": 24,
+       "pos": "DEF"
+      }
+     ]
+    },
+    {
+     "id": "egypt",
+     "name": "مصر",
+     "str": 82,
+     "players": [
+      {
+       "name": "Mostafa Shobeir",
+       "str": 81,
+       "num": 1
+      },
+      {
+       "name": "Ramy Rabia",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Mohamed Hany",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Ahmed Fatouh",
+       "str": 78,
+       "num": 13
+      },
+      {
+       "name": "Mohamed Abdelmonem",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Mohamed Salah",
+       "str": 80,
+       "num": 10
+      },
+      {
+       "name": "Zizo",
+       "str": 80,
+       "num": 25
+      },
+      {
+       "name": "Marwan Attia",
+       "str": 80,
+       "num": 19
+      },
+      {
+       "name": "Emam Ashour",
+       "str": 80,
+       "num": 8
+      },
+      {
+       "name": "Osama Faisal",
+       "str": 82,
+       "num": 7
+      },
+      {
+       "name": "Omar Marmoush",
+       "str": 82,
+       "num": 22
+      }
+     ],
+     "bench": [
+      {
+       "name": "Mohamed Alaa",
+       "str": 75,
+       "num": 26,
+       "pos": "GK"
+      },
+      {
+       "name": "Abdelaziz El Balouti",
+       "str": 75,
+       "num": 14,
+       "pos": "GK"
+      },
+      {
+       "name": "El Mahdy Soliman",
+       "str": 75,
+       "num": 16,
+       "pos": "GK"
+      },
+      {
+       "name": "Hossam Abdelmaguid",
+       "str": 72,
+       "num": 4,
+       "pos": "DEF"
+      },
+      {
+       "name": "Karim Hafez",
+       "str": 72,
+       "num": 15,
+       "pos": "DEF"
+      },
+      {
+       "name": "Tarek Alaa",
+       "str": 72,
+       "num": 24,
+       "pos": "DEF"
+      },
+      {
+       "name": "Omar Fayed",
+       "str": 72,
+       "num": 2,
+       "pos": "DEF"
+      }
+     ]
+    },
+    {
+     "id": "england",
+     "name": "إنجلترا",
+     "str": 82,
+     "players": [
+      {
+       "name": "Jordan Pickford",
+       "str": 81,
+       "num": 1
+      },
+      {
+       "name": "Trent Alexander-Arnold",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Lewis Hall",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Ezri Konsa",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Jarell Quansah",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Declan Rice",
+       "str": 80,
+       "num": 4
+      },
+      {
+       "name": "Morgan Gibbs-White",
+       "str": 80,
+       "num": 7
+      },
+      {
+       "name": "Elliot Anderson",
+       "str": 80,
+       "num": 8
+      },
+      {
+       "name": "Jude Bellingham",
+       "str": 80,
+       "num": 10
+      },
+      {
+       "name": "Harry Kane",
+       "str": 82,
+       "num": 9
+      },
+      {
+       "name": "Anthony Gordon",
+       "str": 82,
+       "num": 11
+      }
+     ],
+     "bench": [
+      {
+       "name": "James Trafford",
+       "str": 75,
+       "num": 13,
+       "pos": "GK"
+      },
+      {
+       "name": "Jason Steele",
+       "str": 75,
+       "num": 23,
+       "pos": "GK"
+      },
+      {
+       "name": "Ben White",
+       "str": 72,
+       "num": 12,
+       "pos": "DEF"
+      },
+      {
+       "name": "Djed Spence",
+       "str": 72,
+       "num": 14,
+       "pos": "DEF"
+      },
+      {
+       "name": "Dan Burn",
+       "str": 72,
+       "num": 15,
+       "pos": "DEF"
+      },
+      {
+       "name": "James Hill",
+       "str": 72,
+       "num": 18,
+       "pos": "DEF"
+      },
+      {
+       "name": "Jarrad Branthwaite",
+       "str": 72,
+       "num": 24,
+       "pos": "DEF"
+      }
+     ]
+    },
+    {
+     "id": "france",
+     "name": "فرنسا",
+     "str": 82,
+     "players": [
+      {
+       "name": "Guillaume Restes",
+       "str": 81,
+       "num": 1
+      },
+      {
+       "name": "Malo Gusto",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Adrien Truffert",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Dayot Upamecano",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Saël Kumbedi",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Eduardo Camavinga",
+       "str": 80,
+       "num": 6
+      },
+      {
+       "name": "Rayan Cherki",
+       "str": 80,
+       "num": 7
+      },
+      {
+       "name": "Adrien Rabiot",
+       "str": 80,
+       "num": 14
+      },
+      {
+       "name": "Warren Zaïre-Emery",
+       "str": 80,
+       "num": 18
+      },
+      {
+       "name": "Senny Mayulu",
+       "str": 82,
+       "num": 8
+      },
+      {
+       "name": "Eli Junior Kroupi",
+       "str": 82,
+       "num": 9
+      }
+     ],
+     "bench": [
+      {
+       "name": "Mike Maignan",
+       "str": 75,
+       "num": 16,
+       "pos": "GK"
+      },
+      {
+       "name": "Robin Risser",
+       "str": 75,
+       "num": 23,
+       "pos": "GK"
+      },
+      {
+       "name": "Andy Diouf",
+       "str": 72,
+       "num": 13,
+       "pos": "DEF"
+      },
+      {
+       "name": "Ibrahima Konaté",
+       "str": 72,
+       "num": 15,
+       "pos": "DEF"
+      },
+      {
+       "name": "Leny Yoro",
+       "str": 72,
+       "num": 17,
+       "pos": "DEF"
+      },
+      {
+       "name": "Jérémy Jacquet",
+       "str": 72,
+       "num": 22,
+       "pos": "DEF"
+      },
+      {
+       "name": "Lucas Da Cunha",
+       "str": 74,
+       "num": 21,
+       "pos": "MID"
+      }
+     ]
+    },
+    {
+     "id": "morocco",
+     "name": "المغرب",
+     "str": 82,
+     "players": [
+      {
+       "name": "Yassine Bounou",
+       "str": 81,
+       "num": 1
+      },
+      {
+       "name": "Achraf Hakimi",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Noussair Mazraoui",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Souffian El Karouani",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Nayef Aguerd",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Ayyoub Bouaddi",
+       "str": 80,
+       "num": 6
+      },
+      {
+       "name": "Amine Sbaï",
+       "str": 80,
+       "num": 7
+      },
+      {
+       "name": "Reda Belahyane",
+       "str": 80,
+       "num": 13
+      },
+      {
+       "name": "Samir El Mourabet",
+       "str": 80,
+       "num": 15
+      },
+      {
+       "name": "Ayoub Oufkir",
+       "str": 82,
+       "num": 9
+      },
+      {
+       "name": "Brahim Díaz",
+       "str": 82,
+       "num": 10
+      }
+     ],
+     "bench": [
+      {
+       "name": "Munir Mohamedi",
+       "str": 75,
+       "num": 12,
+       "pos": "GK"
+      },
+      {
+       "name": "Ahmed Reda Tagnaouti",
+       "str": 75,
+       "num": 8,
+       "pos": "GK"
+      },
+      {
+       "name": "Alaa Bellaarouch",
+       "str": 75,
+       "num": 11,
+       "pos": "GK"
+      },
+      {
+       "name": "Issa Diop",
+       "str": 72,
+       "num": 14,
+       "pos": "DEF"
+      },
+      {
+       "name": "Redouane Halhal",
+       "str": 72,
+       "num": 25,
+       "pos": "DEF"
+      },
+      {
+       "name": "Anass Salah-Eddine",
+       "str": 72,
+       "num": 26,
+       "pos": "DEF"
+      },
+      {
+       "name": "Abdelhamid Aït Boudlal",
+       "str": 72,
+       "num": 27,
+       "pos": "DEF"
+      }
+     ]
+    },
+    {
+     "id": "senegal",
+     "name": "السنغال",
+     "str": 82,
+     "players": [
+      {
+       "name": "Yehvann Diouf",
+       "str": 81,
+       "num": 1
+      },
+      {
+       "name": "Kalidou Koulibaly",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Sadibou Sané",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Arouna Sangante",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Moussa Niakhaté",
+       "str": 78,
+       "num": 19
+      },
+      {
+       "name": "Lamine Camara",
+       "str": 80,
+       "num": 8
+      },
+      {
+       "name": "Pape Matar Sarr",
+       "str": 80,
+       "num": 17
+      },
+      {
+       "name": "Dion Lopy",
+       "str": 80,
+       "num": 21
+      },
+      {
+       "name": "Pape Demba Diop",
+       "str": 80,
+       "num": 24
+      },
+      {
+       "name": "Pathé Mboup",
+       "str": 82,
+       "num": 7
+      },
+      {
+       "name": "Boulaye Dia",
+       "str": 82,
+       "num": 9
+      }
+     ],
+     "bench": [
+      {
+       "name": "Mamour Ndiaye",
+       "str": 75,
+       "num": 16,
+       "pos": "GK"
+      },
+      {
+       "name": "Mory Diaw",
+       "str": 75,
+       "num": 23,
+       "pos": "GK"
+      },
+      {
+       "name": "El Hadji Malick Diouf",
+       "str": 72,
+       "num": 25,
+       "pos": "DEF"
+      },
+      {
+       "name": "Malang Sarr",
+       "str": 72,
+       "num": 27,
+       "pos": "DEF"
+      },
+      {
+       "name": "Massiré Sylla",
+       "str": 72,
+       "num": 29,
+       "pos": "DEF"
+      },
+      {
+       "name": "Pape Gueye",
+       "str": 74,
+       "num": 26,
        "pos": "MID"
       },
       {
-       "name": "توماس ريدر",
-       "str": 83,
-       "num": 17,
+       "name": "Iliman Ndiaye",
+       "str": 76,
+       "num": 10,
        "pos": "ATT"
+      }
+     ]
+    },
+    {
+     "id": "spain",
+     "name": "إسبانيا",
+     "str": 82,
+     "players": [
+      {
+       "name": "David Raya",
+       "str": 81,
+       "num": 1
       },
       {
-       "name": "ماركو سيلفا",
-       "str": 81,
-       "num": 18,
-       "pos": "ATT"
+       "name": "Marc Pubill",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Dean Huijsen",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Pau Cubarsí",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Pedro Porro",
+       "str": 78,
+       "num": 12
+      },
+      {
+       "name": "Marc Roca",
+       "str": 80,
+       "num": 3
+      },
+      {
+       "name": "Mikel Merino",
+       "str": 80,
+       "num": 6
+      },
+      {
+       "name": "Fabián Ruiz",
+       "str": 80,
+       "num": 8
+      },
+      {
+       "name": "Fermín López",
+       "str": 80,
+       "num": 9
+      },
+      {
+       "name": "Ferran Torres",
+       "str": 82,
+       "num": 7
+      },
+      {
+       "name": "Lamine Yamal",
+       "str": 82,
+       "num": 10
+      }
+     ],
+     "bench": [
+      {
+       "name": "Joan Garcia",
+       "str": 75,
+       "num": 13,
+       "pos": "GK"
+      },
+      {
+       "name": "Unai Simón",
+       "str": 75,
+       "num": 23,
+       "pos": "GK"
+      },
+      {
+       "name": "Álvaro Valles",
+       "str": 75,
+       "num": 24,
+       "pos": "GK"
+      },
+      {
+       "name": "Aymeric Laporte",
+       "str": 72,
+       "num": 14,
+       "pos": "DEF"
+      },
+      {
+       "name": "Marc Cucurella",
+       "str": 72,
+       "num": 22,
+       "pos": "DEF"
+      },
+      {
+       "name": "Álex Grimaldo",
+       "str": 72,
+       "num": 25,
+       "pos": "DEF"
+      },
+      {
+       "name": "Jacobo Ramón",
+       "str": 72,
+       "num": 26,
+       "pos": "DEF"
       }
      ]
     }
    ]
   }
- }
+ },
+ "updated": "2026-12-11"
 }
