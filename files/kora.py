@@ -10,6 +10,7 @@ import json
 import math
 import time
 import random
+import threading
 import traceback
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -555,6 +556,33 @@ class Game:
         return rep
 
     # -- التحديث من جيت هب --
+
+    def start_update_check(self):
+        """بيسأل جيت هب في الخلفية لو فيه نسخة أحدث، ويقولها مرة واحدة بس."""
+        if getattr(self, 'check_started', False):
+            return
+        self.check_started = True
+        self.new_version = None
+        self.new_announced = False
+
+        def work():
+            try:
+                info = up.fetch_feed()
+                new = str(info.get('version', '')).strip()
+                if up.parse_version(new) > up.parse_version(up.local_version(BASE)):
+                    self.new_version = new
+                    filelog('update check: newer version %s available' % new)
+                else:
+                    filelog('update check: %s is the latest' % up.local_version(BASE))
+            except Exception as exc:
+                filelog('update check failed: %r' % (exc,))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def tick_update_check(self):
+        if getattr(self, 'new_version', None) and not getattr(self, 'new_announced', False):
+            self.new_announced = True
+            self.say('فيه نسخة جديدة ' + ar_num(int(self.new_version.split('.')[0])) + '. دوس إف تسعة عشان تحدّث.')
 
     def open_update(self):
         self.screen = 'update'
@@ -1354,6 +1382,12 @@ class Game:
     # -- الكيبورد --
 
     def key(self, k):
+        if k == 'update':
+            # F9 من أي شاشة: البحث عن تحديثات، عشان التحديث يبقى متاح
+            # حتى لو القارئ مش شغال واللعبة مش بتتكلم
+            if self.screen != 'update':
+                self.open_update()
+            return
         if k == 'stop':
             self.spk.stop()
             self.tones.stop_ball()
@@ -1453,7 +1487,7 @@ KEYMAP = {
     pygame.K_RETURN: 'enter', pygame.K_KP_ENTER: 'enter', pygame.K_SPACE: 'space',
     pygame.K_ESCAPE: 'escape', pygame.K_w: 'up', pygame.K_s: 'down', pygame.K_a: 'left',
     pygame.K_d: 'right', pygame.K_x: 'shoot', pygame.K_c: 'tackle',
-    pygame.K_q: 'stop', pygame.K_i: 'info',
+    pygame.K_q: 'stop', pygame.K_i: 'info', pygame.K_F9: 'update',
 }
 
 
@@ -1816,6 +1850,7 @@ def main():
     g.startup_voice()
     g.say('الصوت شغال من ' + g.spk.describe() + '.')
     g.announce_row()
+    g.start_update_check()
     clock = pygame.time.Clock()
     while g.running:
         dt = clock.tick(60) / 1000.0
@@ -1832,6 +1867,7 @@ def main():
                     g.held = (0, 0)
         g.update(dt)
         g.tick_update()
+        g.tick_update_check()
         if getattr(g, 'pending_test', 0) == 1 and time.time() >= getattr(g, 'test_at', 0.0):
             g.stereo_test_step()
     g.spk.close()
