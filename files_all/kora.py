@@ -620,6 +620,13 @@ class Game:
                 return
         if owner is None:
             return
+        # سكوت طويل: بيوصف الحالة العامة زي معلق راديو، من غير ما يزحم
+        idle = m.clock - getattr(self.cast, 'last_at', -99.0)
+        if idle > 9.0 and self.cast.density >= 2:
+            self.cast.feed({'kind': 'flow', 'team': m.names[owner.side],
+                            'zone': m._zone_key()}, m.clock)
+            self.cast_tense_at = 4.0
+            return
         if owner.side == 0:
             near = (m.opp_goal_x - b['x']) * m.dir
             if near < 28.0:

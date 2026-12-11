@@ -21,6 +21,7 @@ PRIORITY = {
     'long': 35,
     'pass': 20,
     'build': 30,
+    'flow': 25,
 }
 
 # كثافة التعليق: أقصى حد بين الجُمل، وأقل نوع بيتقال
@@ -153,6 +154,13 @@ class Commentator:
                 'استخلاص من %s في نص الملعب.' % who])
         if k == 'build':
             return None
+        if k == 'flow':
+            team = ev.get('team') or 'الخصم'
+            return self.rng.choice([
+                'الكورة %s، %s بيتبادلوا التمرير.' % (zone, team),
+                'لعب هادي %s، والكرة مع %s.' % (zone, team),
+                '%s بيدوّروا على فتحة %s.' % (team, zone),
+                'الكورة بتتحرك %s بين لاعيبة %s.' % (zone, team)])
         if k == 'tension':
             return self.rng.choice([
                 'ارفع! انت قريب من المرمى.',
