@@ -128,10 +128,15 @@ set "WAITED=0"
 echo Waiting for the game to close...
 :wait
 if not exist "%GAME%\running.lock" goto go
+del /q "%GAME%\running.lock" 2>nul
+if not exist "%GAME%\running.lock" goto stale
 timeout /t 1 /nobreak >nul
 set /a WAITED+=1
-if %WAITED% GEQ 90 goto go
+if %WAITED% GEQ 20 goto go
 goto wait
+
+:stale
+echo The old game was not running. A leftover lock was cleared.
 
 :go
 echo Backing up the current game...
@@ -315,16 +320,34 @@ def lock_path(base):
     return os.path.join(base, 'running.lock')
 
 
+_LOCK_FH = None
+
+
 def write_lock(base):
+    """بيكتب الـ PID ويسيب الملف مفتوح طول ما اللعبة شغالة.
+
+    الملف المفتوح مش بيتشال من الـ bat، فالبتالي وجوده معناه إن اللعبة فعلاً شغالة،
+    ولو اللعبة قفلت غلط أو كراشت، الملف بيتشال عادي ومابيعطّلش التحديث.
+    """
+    global _LOCK_FH
     try:
-        with open(lock_path(base), 'w', encoding='utf-8') as fh:
-            fh.write(str(os.getpid()))
+        _LOCK_FH = open(lock_path(base), 'w', encoding='utf-8')
+        _LOCK_FH.write(str(os.getpid()))
+        _LOCK_FH.flush()
         return True
     except Exception:
+        _LOCK_FH = None
         return False
 
 
 def clear_lock(base):
+    global _LOCK_FH
+    try:
+        if _LOCK_FH is not None:
+            _LOCK_FH.close()
+            _LOCK_FH = None
+    except Exception:
+        _LOCK_FH = None
     try:
         os.remove(lock_path(base))
     except Exception:
