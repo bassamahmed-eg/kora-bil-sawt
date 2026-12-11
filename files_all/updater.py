@@ -465,6 +465,11 @@ class UpdateJob(threading.Thread):
                 plan = incremental_plan(self.base, man)
                 if plan is not None:
                     todo, total = plan
+                    if not todo:
+                        # مفيش ملف مختلف عن الفهرسة: يبقى احنا على آخر نسخة فعلاً
+                        self.state = 'latest'
+                        self.finished = time.time()
+                        return
                     if todo:
                         self.state = 'downloading'
                         self.total = total
