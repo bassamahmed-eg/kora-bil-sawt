@@ -3248,6 +3248,16 @@ class Game:
         if not m:
             self.go('menu')
             return
+        # صافرة النهاية والجمهور، قبل الكلام
+        self.sfx.play('whistle_8' if 'whistle_8' in self.sfx.sounds else 'whistle', 0.0, 0.9)
+        crowd_e = max(0.15, self.settings.get('crowd', 0.6))
+        if m.score[0] > m.score[1]:
+            self.sfx.play('horn_up', 0.0, 0.8)
+            self.sfx.play('crowd_roar', 0.0, 0.7 * crowd_e)
+        elif m.score[0] < m.score[1]:
+            self.sfx.play('crowd_groan', 0.0, 0.6 * crowd_e)
+        else:
+            self.sfx.play('crowd_2', 0.0, 0.35 * crowd_e)
         self.say('الماتش خلص. %s %s، %s %s.' % (m.names[0], ar_num(m.score[0]),
                                                 m.names[1], ar_num(m.score[1])))
         try:
@@ -4785,6 +4795,27 @@ def selftest():
     out['match_rng_1'] = round(r1, 4)
     out['match_rng_2'] = round(r2, 4)
     out['matches_are_not_identical'] = (r1 != r2)
+    # نهاية الماتش: صافرة وجمهور على النتيجة
+    g.start_match(); g.screen = 'match'
+    m18 = g.match
+    plays11 = []
+    real11 = g.sfx.play
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays11.append((k, round(vol, 3)))
+    g.settings['crowd'] = 0.8
+    m18.score = [2, 0]
+    g.end_match()
+    win_sounds = [k for k, v in plays11]
+    plays11.clear()
+    g.start_match(); g.screen = 'match'
+    g.match.score = [0, 2]
+    g.end_match()
+    loss_sounds = [k for k, v in plays11]
+    g.sfx.play = real11
+    out['end_win_sounds'] = win_sounds[:4]
+    out['end_loss_sounds'] = loss_sounds[:4]
+    out['end_has_whistle'] = any('whistle' in k for k in win_sounds)
+    out['end_win_roar'] = any(k.startswith('crowd_roar') for k in win_sounds)
+    out['end_loss_groan'] = any(k.startswith('crowd_groan') for k in loss_sounds)
     # النداء على أقرب خصم: بيتسمع أعلى لما يقرب، والرادار بيميل ناحيته
     g.start_match(); g.screen = 'match'
     m11 = g.match
