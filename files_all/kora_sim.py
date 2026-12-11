@@ -738,11 +738,13 @@ class Match:
                 d = math.hypot(p.x - me.x, p.y - me.y)
                 if d <= radius:
                     out.append({'kind': 'player', 'side': side, 'name': p.name,
-                                'dist': d, 'pan': self._pan(p.x, p.y, me)})
+                                'dist': d, 'pan': self._pan(p.x, p.y, me),
+                                'depth': p.x - me.x, 'x': p.x, 'y': p.y})
         out.sort(key=lambda o: o['dist'])
         out = out[:5]
         out.append({'kind': 'ball', 'dist': math.hypot(b['x'] - me.x, b['y'] - me.y),
-                    'pan': self._pan(b['x'], b['y'], me)})
+                    'pan': self._pan(b['x'], b['y'], me), 'depth': b['x'] - me.x,
+                    'x': b['x'], 'y': b['y']})
         return out
 
     def _pan(self, x, y, me):

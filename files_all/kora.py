@@ -308,6 +308,7 @@ class Tones:
             return
         try:
             self.sounds['ping'] = self._make(1180, 0.11, 0.5)
+            self.sounds['behind'] = self._make(155, 0.10, 0.42)
             for _, hz in self.BANDS:
                 self.sounds[hz] = self._make(hz, 0.34, 0.30)
             self.ok = True
@@ -354,6 +355,15 @@ class Tones:
             self.channel.stop()
         self.channel = None
         self.band = None
+
+    def thud(self, pan=0.0, vol=1.0):
+        """نقرة واطية معناها الحاجة وراك، مش قدامك."""
+        if not self.ok or 'behind' not in self.sounds:
+            return
+        gl, gr = equal_power(pan)
+        ch = self.sounds['behind'].play()
+        if ch is not None:
+            ch.set_volume(gl * vol, gr * vol)
 
     def ping(self, pan=0.0, vol=1.0):
         if not self.ok:
@@ -434,6 +444,10 @@ class Game:
         self.comm = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8),
                                           language=self.settings.get('lang', 'ar'))
         self.comm_probe = None
+        try:
+            self.comm.set_rate(int(self.settings.get('comm_rate', 0)))
+        except Exception as exc:
+            filelog('comm rate at startup failed: %r' % (exc,))
         self.pad = None
         self.pad_was = {}
         self.setup_pad()
@@ -588,7 +602,8 @@ class Game:
                 'offside': True, 'keeper_level': 1, 'first_run': False, 'radar': False,
                 'weak_device': False, 'fav_lineup': {}, 'comm_via_reader': True,
                 'stadium': 0, 'night': False, 'score_alert': True, 'pass_assist': True,
-                'gamepad': True, 'captain': 9, 'training_def': 2}
+                'gamepad': True, 'captain': 9, 'training_def': 2,
+                'frontback': True, 'comm_rate': 0, 'audio_device': ''}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
         try:
@@ -1287,6 +1302,9 @@ class Game:
             ('pass_assist', 'مساعدة التمرير', 'شغالة' if self.settings.get('pass_assist', True) else 'مقفولة'),
             ('captain', 'كابتن الفريق', self.captain_label()),
             ('gamepad', 'يد التحكم', 'شغالة' if self.settings.get('gamepad', True) else 'مقفولة'),
+            ('frontback', 'أمام وخلف', 'شغال' if self.settings.get('frontback', True) else 'مقفول'),
+            ('comm_rate', 'سرعة المعلق', self.RATES[max(0, min(4, 1 + int(self.settings.get('comm_rate', 0))))]),
+            ('audio_device', 'جهاز الصوت', self.audio_device_label()),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
             ('export', 'تصدير الإعدادات', 'إنتر: ملف تنقله لأي جهاز'),
             ('import', 'استيراد الإعدادات', 'إنتر: من الملف اللي جانبك'),
@@ -1689,6 +1707,19 @@ class Game:
                 self.open_sfx()
             elif key == 'keys':
                 self.open_keys()
+            elif key == 'frontback':
+                self.settings['frontback'] = not self.settings.get('frontback', True)
+                self.say('أمام وخلف ' + ('شغال: الحاجة اللي وراك ليها نقرة واطية' if self.settings['frontback'] else 'مقفول'))
+            elif key == 'comm_rate':
+                self.settings['comm_rate'] = max(-2, min(2, int(self.settings.get('comm_rate', 0)) + step))
+                try:
+                    self.comm.set_rate(self.settings['comm_rate'])
+                except Exception as exc:
+                    filelog('comm rate failed: %r' % (exc,))
+                self.say('سرعة المعلق: ' + self.RATES[max(0, min(4, 1 + self.settings['comm_rate']))])
+                self.say_comm('الكورة في النص.')
+            elif key == 'audio_device':
+                self.cycle_audio_device(step)
             elif key == 'stereo':
                 self.stereo_test()
             elif key == 'stop':
@@ -1823,6 +1854,10 @@ class Game:
             vol_opp = self.settings.get('vol_opp', 0.7)
             for item in m.audible(radius=26.0):
                 pan = item['pan'] * self.settings['pan_width']
+                if self.settings.get('frontback', True) and item.get('depth', 0.0) < -2.0:
+                    # الحاجة اللي وراك: نقرة واطية مع الصوت، عشان الاتجاه يبان في العمق مش الشمال واليمين بس
+                    if item['dist'] < 18.0:
+                        self.tones.thud(pan, 0.5 if item['kind'] != 'ball' else 0.7)
                 if item['kind'] == 'ball':
                     self.sfx.play('ball' if 'ball' in self.sfx.sounds or 'ball' in self.sfx.map else 'kick', pan, 0.30)
                 elif item['side'] == 0:
@@ -2085,6 +2120,33 @@ class Game:
             filelog('gamepad read failed: %r' % (exc,))
             self.pad = None
 
+
+
+    # ---------- جهاز الصوت ----------
+
+    def audio_devices(self):
+        names = []
+        try:
+            from pygame import _sdl2 as sdl2
+            names = list(sdl2.audio.get_audio_device_names(False))
+        except Exception as exc:
+            filelog('audio device list failed: %r' % (exc,))
+        return names
+
+    def audio_device_label(self):
+        name = self.settings.get('audio_device', '')
+        return name or 'تلقائي، جهاز ويندوز الافتراضي'
+
+    def cycle_audio_device(self, step):
+        names = [''] + self.audio_devices()
+        cur = names.index(self.settings.get('audio_device', '')) if self.settings.get('audio_device', '') in names else 0
+        self.settings['audio_device'] = names[(cur + step) % len(names)]
+        self.save_settings()
+        self.say('جهاز الصوت: ' + self.audio_device_label())
+        if self.settings['audio_device']:
+            self.say('الاختيار ده بيتطبق لما تفتح اللعبة تاني، عشان الصوت ميتقطعش في نص الماتش.')
+        else:
+            self.say('رجعت للجهاز الافتراضي، وده بيتطبق مع إعادة التشغيل كمان.')
 
     # ---------- البحث بالاسم ----------
 
@@ -3170,6 +3232,12 @@ HELP_TOPICS = [
         '«وقت الماتش» ليل أو نهار: بالليل الجمهور أهدى والصدى أطول.',
         '«صوت الجمهور» بيتحكم في علو أرضية الملعب كلها.',
     ]),
+    ('أمام وخلف وجهار الصوت', [
+        '«أمام وخلف»: أي حاجة وراك بتسمع معاها نقرة واطية، عشان تعرف إنها وراك مش قدامك.',
+        'ده غير الاستريو: الاستريو بيقول يمين وشمال، والنقرة بتقول ورا.',
+        '«جهاز الصوت» في الإعدادات بيسرد أجهزة الصوت اللي على الجهاز، والاختيار بيتطبق مع إعادة التشغيل.',
+        '«سرعة المعلق» بتظبط سرعة صوت المعلق لوحده، من غير ما تغيّر سرعة قارئ الشاشة.',
+    ]),
     ('الأصوات', [
         '«أصوات اللعب» فيه نوع لكل صوت: ضربة الكورة، صافرة الحكم، الهورنين، نغمة النهاية،',
         'زئير الجمهور وتنهيدته واستهجانه، تنبيه لاعيبتك وتنبيه الخصم، وصوت حركة الكورة.',
@@ -3339,6 +3407,12 @@ def selftest():
     out['captain_label'] = g.captain_label()
     out['pad_present'] = bool(g.pad)
     out['menu_rows'] = len(g.menu_items())
+    out['audio_devices'] = g.audio_devices()[:3]
+    out['audio_label'] = g.audio_device_label()
+    out['frontback_default'] = g.settings.get('frontback', True)
+    out['comm_rate_default'] = g.settings.get('comm_rate', 0)
+    dep = [it for it in g.match.audible(radius=40.0)] if g.match else []
+    out['audible_has_depth'] = all('depth' in it for it in dep) if dep else None
     g.screen = 'menu'; g.match = None
     g.start_match(); g.screen = 'match'
     for _ in range(600):
@@ -3744,7 +3818,21 @@ def main():
     step('pygame.init')
     pygame.init()
     step('mixer.init')
-    pygame.mixer.init(SR, -16, CHANNELS, 512)
+    dev = ''
+    try:
+        with open(os.path.join(BASE, 'settings.json'), encoding='utf-8') as fh:
+            dev = (json.load(fh) or {}).get('audio_device') or ''
+    except Exception:
+        dev = ''
+    if dev:
+        try:
+            pygame.mixer.init(SR, -16, CHANNELS, 512, devicename=dev)
+            filelog('mixer opened on chosen device %r' % (dev,))
+        except Exception as exc:
+            filelog('chosen device %r failed (%r), using the default' % (dev, exc))
+            pygame.mixer.init(SR, -16, CHANNELS, 512)
+    else:
+        pygame.mixer.init(SR, -16, CHANNELS, 512)
     step('mixer is %r' % (pygame.mixer.get_init(),))
     if probe and pre is not None and pre.ok:
         # الاختبار الحاسم: نقفل المكسر ونتكلم تاني، وبعدين نفتحه.

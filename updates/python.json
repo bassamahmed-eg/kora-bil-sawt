@@ -1,12 +1,12 @@
 {
-  "version": "2.9.11",
+  "version": "2.9.12",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "9c46e68b9410e909fc08d5130c11905ce80b071dfa71ac1c65a3e2f0cce9221b",
-  "size": 62813467,
+  "sha256": "9977f459b86436cfb816c9e1aa33d0d3195263e3d4d206ed8f587b25a2cef9c7",
+  "size": 62814917,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.11: بند «نسخة محمولة» في المساعدة: اللعبة بتشتغل من فلاشة، وإعداداتك وتقدمك بيتحفظوا جوه الفولدر وبيتنقلوا معاك.",
-  "notes_ar": "2.9.11: توضيح النسخة المحمولة في المساعدة",
-  "notes_en": "2.9.11: portable use explained in the help screen",
+  "notes": "2.9.12: «أمام وخلف»: الحاجة اللي وراك ليها نقرة واطية فبقى فيه عمق مش يمين وشمال بس، «سرعة المعلق» لوحده، و«جهاز الصوت» بيختار جهاز الإخراج.",
+  "notes_ar": "2.9.12: أمام وخلف، سرعة المعلق، واختيار جهاز الصوت",
+  "notes_en": "2.9.12: front/back cue, commentator speed, audio device choice",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "7ce1530050f5a3581ecaea5870ecd4b3db2d60a4686071a18cabb0f706da48bd"
+  "patch_sha256": "120e697ff21cc03003727f6a0980182d7a0c41d4ac9abfcbbf89b95da9544eaa"
 }

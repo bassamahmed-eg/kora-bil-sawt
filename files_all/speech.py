@@ -629,6 +629,15 @@ class Commentator:
         if self.ps is not None:
             self.ps.set_culture(code)
 
+    def set_rate(self, rate):
+        """سرعة كلام المعلق لوحده، من -2 لـ +2."""
+        try:
+            self.com.set_rate(int(max(-2, min(2, rate))))
+            if self.ps is not None:
+                self.ps.set_rate(int(max(-2, min(2, rate))))
+        except Exception as exc:
+            log('comm rate failed %r' % (exc,))
+
     def set_volume(self, v):
         v = float(max(0.0, min(1.0, v)))
         if abs(v - self.volume) < 0.005:
