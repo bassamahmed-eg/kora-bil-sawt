@@ -2751,6 +2751,9 @@ class Game:
         self.set_bed()
 
     def update(self, dt):
+        if self.screen == 'pens':
+            self.pen_update(dt)
+            return
         if self.screen != 'match' or not self.match:
             return
         m = self.match
@@ -4303,69 +4306,163 @@ class Game:
 
     PEN_DIRS = {-1: 'شمال', 0: 'النص', 1: 'يمين'}
 
+    PEN_GOAL_W = 3.66     # نص عرض المرمى بالمتر (٧٫٣٢ متر)
+    PEN_GOAL_H = 2.44     # ارتفاع العارضة
+
     def open_pens(self):
         self.pen = {'kick': 1, 'goals': 0, 'saves': 0, 'misses': 0,
-                    'dir': 0, 'high': False, 'done': False, 'rng': random.Random()}
+                    'dir': 0, 'high': False, 'done': False, 'rng': random.Random(),
+                    'aim_x': 0.0, 'aim_h': 0.6, 'phase': 'aim',
+                    'keeper_x': 0.0, 'keeper_target': 0.0, 'keeper_timer': 0.9,
+                    'step_cool': 0.0, 'flight_t': 0.0, 'last': None}
         self.screen = 'pens'
         self.idx = 0
         n = int(self.settings.get('pen_count', 5))
-        self.say('تدريب ركلات الترجيح. %s ركلات. شمال ويمين بيختاروا الاتجاه، فوق بتخليها عالية، وإكس بتصوّب.' % ar_num(n))
         self.pen_prep()
+        self.say('تدريب ركلات الترجيح. %s ركلات. انت اللي بتلعبها بنفسك: الأسهم شمال ويمين بتحرك مكانك، '
+                 'فوق وتحت بيعلّوا الكورة أو يوطّوها، وإكس بتصوّب. اسمع خطوات الحارس على الخط قبل ما تصوّب.' % ar_num(n))
 
     def pen_prep(self):
-        """قبل كل ركلة: الحارس واقف في ناحية، واللعبة بتقول الناحية التانية غالباً."""
+        """قبل كل ركلة: الحارس بيتحرك على الخط، وصوته هو اللي بيقولك فين."""
         p = self.pen
-        p['covers'] = p['rng'].choice([-1, 0, 1])
-        true_open = 0 if p['covers'] != 0 else p['rng'].choice([-1, 1])
-        if p['rng'].random() < 0.7:
-            said = true_open
-        else:
-            said = p['rng'].choice([d for d in (-1, 0, 1) if d != true_open])
-        p['said_open'] = said
-        p['true_open'] = true_open
-        self.say('ركلة %s من ٥. المرمى فاضي على %s. إكس للتصويب.' %
-                 (ar_num(p['kick']), self.PEN_DIRS[said]))
+        p['phase'] = 'aim'
+        p['flight_t'] = 0.0
+        p['aim_x'] = 0.0
+        p['aim_h'] = 0.6
+        p['dir'] = 0
+        p['high'] = False
+        p['keeper_x'] = p['rng'].uniform(-2.4, 2.4)
+        p['keeper_target'] = p['keeper_x']
+        p['keeper_timer'] = p['rng'].uniform(0.15, 0.6)
+        p['step_cool'] = 0.0
+        p['last'] = None
+        self.say('ركلة %s من %s. الحارس على الخط. حرّك نفسك بالأسهم، وإكس للتصويب.' %
+                 (ar_num(p['kick']), ar_num(int(self.settings.get('pen_count', 5)))))
 
     def pen_items(self):
         p = self.pen
         if not p:
             return ['رجوع']
         if p['done']:
-            return ['خلصت. جبت %s من ٥. إنتر ترجع للقايمة.' % ar_num(p['goals'])]
-        return ['ركلة %s من ٥. الاتجاه %s، %s. إكس للتصويب.' %
-                (ar_num(p['kick']), self.PEN_DIRS[p['dir']], 'عالية' if p['high'] else 'واطية')]
+            return ['خلصت. جبت %s من %s. إنتر ترجع للقايمة.' %
+                    (ar_num(p['goals']), ar_num(int(self.settings.get('pen_count', 5))))]
+        return ['ركلة %s من %s. انت على بعد %s متر من النص، والكورة على ارتفاع %s متر. إكس للتصويب.' %
+                (ar_num(p['kick']), ar_num(int(self.settings.get('pen_count', 5))),
+                 ar_num(round(abs(p['aim_x']), 1)), ar_num(round(p['aim_h'], 1)))]
 
-    def pen_shoot(self):
+    def pen_aim(self, dx=0.0, dh=0.0):
+        """تحريك مكان التصويب: صوت خطوة في اتجاه الحركة، والكورة مش بتتكلم لوحدها."""
+        p = self.pen
+        if not p or p['done'] or p.get('phase') != 'aim':
+            return None
+        p['aim_x'] = max(-4.4, min(4.4, p['aim_x'] + dx))
+        p['aim_h'] = max(0.15, min(3.0, p['aim_h'] + dh))
+        p['dir'] = -1 if p['aim_x'] < -0.6 else (1 if p['aim_x'] > 0.6 else 0)
+        p['high'] = p['aim_h'] > 1.4
+        cool = getattr(self, 'pen_snd_cool', 0.0)
+        if dx and cool <= 0.0:
+            self.pen_snd_cool = 0.26
+            pan = max(-1.0, min(1.0, p['aim_x'] / 4.4))
+            self.sfx.play('step', pan * 0.8, 0.55)
+        if dh:
+            self.say('عالية' if p['high'] else 'واطية')
+        return p['aim_x'], p['aim_h']
+
+    def pen_update(self, dt):
+        """الحارس بيتحرك على الخط بصوت خطوات، والكورة بتمشي بعد التصويب."""
         p = self.pen
         if not p or p['done']:
-            return None
-        keeper = p.get('covers', 0)
-        r = p['rng'].random()
-        if keeper == p['dir']:
-            outcome = 'goal' if r < (0.45 if p['high'] else 0.20) else 'save'
+            return
+        if p.get('phase') == 'flight':
+            p['flight_t'] += dt
+            if p['flight_t'] >= 0.45:
+                self.pen_resolve()
+            return
+        self.pen_snd_cool = max(0.0, getattr(self, 'pen_snd_cool', 0.0) - dt)
+        # لو فضل ضاغط على السهم: حركة متصلة. تكة واحدة = خطوة واحدة
+        hold = getattr(self, 'pen_hold', (0, 0))
+        if hold != (0, 0):
+            self.pen_hold_delay = getattr(self, 'pen_hold_delay', 0.22) - dt
+            if self.pen_hold_delay <= 0.0:
+                self.pen_aim(dx=hold[0] * 1.6 * dt, dh=hold[1] * 0.9 * dt)
         else:
-            outcome = 'goal' if r < (0.88 if p['high'] else 0.92) else 'miss'
-        self.sfx.play('kick', 0.0, 0.95)
+            self.pen_hold_delay = 0.22
+        p['keeper_timer'] -= dt
+        if p['keeper_timer'] <= 0.0:
+            p['keeper_timer'] = p['rng'].uniform(0.6, 1.4)
+            p['keeper_target'] = p['rng'].uniform(-2.7, 2.7)
+        gap = p['keeper_target'] - p['keeper_x']
+        if abs(gap) > 0.03:
+            s = 1.0 if gap > 0 else -1.0
+            p['keeper_x'] += s * min(2.1 * dt, abs(gap))
+            p['step_cool'] = p.get('step_cool', 0.0) - dt
+            if p['step_cool'] <= 0.0:
+                p['step_cool'] = 0.30
+                self.sfx.play('step', max(-1.0, min(1.0, p['keeper_x'] / 3.6)) * 0.8, 0.42)
+
+    def pen_shoot(self):
+        """تصويبة حقيقية: مكانك وارتفاعك بيحددوا النتيجة، والحارس بيغطي مساحة."""
+        p = self.pen
+        if not p or p['done'] or p.get('phase') != 'aim':
+            return None
+        rng = p['rng']
+        aim_x, aim_h = p['aim_x'], p['aim_h']
+        # الحارس بيرتمي لحظة التصويب: بيقرا اتجاهك باحتمال، والباقي تخمين
+        read = aim_x if rng.random() < 0.45 else rng.uniform(-3.4, 3.4)
+        dive = read + rng.uniform(-0.9, 0.9)
+        pan = max(-1.0, min(1.0, aim_x / 4.4)) * 0.7
+        self.sfx.play('kick', pan, 0.95)
+        if abs(aim_x) > self.PEN_GOAL_W + 0.35:
+            outcome = 'wide'
+        elif aim_h > self.PEN_GOAL_H + 0.25:
+            outcome = 'over'
+        elif abs(aim_x) > self.PEN_GOAL_W or aim_h > self.PEN_GOAL_H:
+            outcome = 'woodwork'
+        elif abs(dive - aim_x) <= 1.25 and aim_h <= 1.95:
+            outcome = 'save'
+        else:
+            outcome = 'goal'
+        p['last'] = outcome
+        p['phase'] = 'flight'
+        p['flight_t'] = 0.0
+        p['dive'] = dive
         if outcome == 'goal':
             p['goals'] += 1
-            self.sfx.play('horn_up', 0.0, 0.85)
-            self.sfx.play('crowd_roar', 0.0, 0.8 * max(0.15, self.settings['crowd']))
-            self.say('جووول! الحارس راح ' + self.PEN_DIRS[keeper] + '.')
-        elif outcome == 'save':
+        elif outcome in ('save', 'woodwork'):
             p['saves'] += 1
-            self.sfx.play('crowd_groan', 0.0, 0.7 * max(0.15, self.settings['crowd']))
-            self.say('حارسهم صدّها. راح ' + self.PEN_DIRS[keeper] + '.')
         else:
             p['misses'] += 1
-            self.sfx.play('crowd_boo', 0.0, 0.6 * max(0.15, self.settings['crowd']))
+        return outcome
+
+    def pen_resolve(self):
+        """بعد ما الكورة توصل: صوت الجمهور والكلام."""
+        p = self.pen
+        if not p:
+            return
+        crowd = max(0.15, self.settings.get('crowd', 0.6))
+        out = p.get('last')
+        if out == 'goal':
+            self.sfx.play('crowd_roar', 0.0, 0.85 * crowd)
+            self.say('جووول! الكورة في الشبكة.')
+        elif out == 'save':
+            self.sfx.play('crowd_groan', 0.0, 0.7 * crowd)
+            self.say('الحارس صدّها!')
+        elif out == 'woodwork':
+            self.sfx.play('crowd_groan_2', 0.0, 0.8 * crowd)
+            self.say('في القايم! الكورة رجعت في الملعب.')
+        elif out == 'over':
+            self.sfx.play('crowd_groan_3', 0.0, 0.75 * crowd)
+            self.say('عالية! عدّت من فوق العارضة.')
+        else:
+            self.sfx.play('crowd_boo', 0.0, 0.6 * crowd)
             self.say('برة! راحت جنب القايم.')
         p['kick'] += 1
         if p['kick'] > int(self.settings.get('pen_count', 5)):
             p['done'] = True
-            self.say('خلصت. جبت %s من ٥. إنتر ترجع للقايمة.' % ar_num(p['goals']))
+            self.say('خلصت. جبت %s من %s. إنتر ترجع للقايمة.' %
+                     (ar_num(p['goals']), ar_num(int(self.settings.get('pen_count', 5)))))
         else:
             self.pen_prep()
-        return outcome
 
     def open_pause(self):
         self.charge.clear()
@@ -4431,6 +4528,10 @@ class Game:
 
     def key_up(self, k):
         """زرار اتساب: هنا بتنفّذ الحركة بقوتها."""
+        if getattr(self, 'pen_hold', (0, 0)) != (0, 0) and k in ('up', 'down', 'left', 'right'):
+            self.pen_hold = (0, 0)
+            if self.screen == 'pens':
+                return
         if self.screen == 'match' and self.match:
             if k in ('up', 'down', 'left', 'right'):
                 if self.held != (0, 0):
@@ -4552,18 +4653,15 @@ class Game:
                 self.go('menu')
                 return
             if p and not p['done']:
-                if k == 'left':
-                    p['dir'] = max(-1, p['dir'] - 1)
-                    self.say(self.PEN_DIRS[p['dir']])
-                elif k == 'right':
-                    p['dir'] = min(1, p['dir'] + 1)
-                    self.say(self.PEN_DIRS[p['dir']])
-                elif k == 'up':
-                    p['high'] = True
-                    self.say('عالية')
-                elif k == 'down':
-                    p['high'] = False
-                    self.say('واطية')
+                if k in ('left', 'right', 'up', 'down'):
+                    dx = -0.35 if k == 'left' else (0.35 if k == 'right' else 0.0)
+                    dh = 0.25 if k == 'up' else (-0.25 if k == 'down' else 0.0)
+                    self.pen_aim(dx=dx, dh=dh)
+                    self.pen_hold = (-1 if k == 'left' else (1 if k == 'right' else 0),
+                                     -1 if k == 'down' else (1 if k == 'up' else 0))
+                    self.pen_hold_delay = 0.22
+                elif k == 'info':
+                    self.say(self.pen_items()[0])
                 elif k in ('shoot', 'space', 'enter'):
                     self.pen_shoot()
             return
@@ -5921,9 +6019,70 @@ def selftest():
     g.match.set_plan(0, 'bal')
     out['plan_shift'] = {'dx': round(dx, 3), 'before': round(x_before, 3),
                          'after': round(x_after, 3), 'plan_back': g.match.plan[0]}
-    # تدريب ركلات الترجيح: خمس ركلات
+    # ركلات الترجيح: انت اللي بتلعبها — الحارس بيتحرك، والكورة بتضرب القايم أو تتحفظ أو تدخل
     g.open_pens()
-    pen_outs = [g.pen_shoot() for _ in range(5)]
+    pen = g.pen
+    kx0 = pen['keeper_x']
+    for _ in range(50):
+        g.pen_update(1 / 60.0)
+    out['pen_keeper_move_5s'] = round(abs(pen['keeper_x'] - kx0), 2)
+    pen['keeper_target'] = 2.7
+    pen['keeper_timer'] = 9.0
+    for _ in range(60):
+        g.pen_update(1 / 60.0)
+    out['pen_keeper_reached'] = round(pen['keeper_x'], 2)
+    a0 = pen['aim_x']
+    g.pen_aim(dx=0.35)
+    out['pen_tap_shift'] = round(pen['aim_x'] - a0, 2)
+    g.pen_hold = (1, 0)
+    g.pen_hold_delay = 0.0
+    for _ in range(60):
+        g.pen_update(1 / 60.0)
+    out['pen_hold_shift'] = round(pen['aim_x'] - a0 - 0.35, 2)
+    g.pen_hold = (0, 0)
+    g.pen_aim(dh=0.25)
+    out['pen_height'] = round(pen['aim_h'], 2)
+
+    class _StubRng(object):
+        def __init__(self, r):
+            self.r = r
+        def random(self):
+            return self.r
+        def uniform(self, a, b):
+            return (a + b) / 2.0
+
+    def _one(r, ax, ah):
+        pen.update({'phase': 'aim', 'kick': 1, 'done': False, 'goals': 0, 'saves': 0,
+                    'misses': 0, 'aim_x': ax, 'aim_h': ah, 'rng': _StubRng(r),
+                    'keeper_x': 0.0, 'keeper_target': 0.0, 'keeper_timer': 9.0,
+                    'step_cool': 0.0, 'flight_t': 0.0, 'last': None, 'dir': 0, 'high': False})
+        res = g.pen_shoot()
+        said = ''
+        orig = g.say
+
+        def _cap(t, _o=orig):
+            nonlocal_holder.append(t)
+            return _o(t)
+
+        nonlocal_holder = []
+        g.say = _cap
+        g.pen_resolve()
+        g.say = orig
+        said = nonlocal_holder[0] if nonlocal_holder else ''
+        return res, said
+
+    out['pen_outcomes'] = {}
+    for label, r, ax, ah in (('goal', 0.9, 2.6, 0.6), ('save', 0.0, 0.0, 0.6),
+                             ('wide', 0.9, 5.0, 0.6), ('woodwork', 0.9, 3.8, 0.6),
+                             ('over', 0.9, 0.0, 2.9)):
+        res, said = _one(r, ax, ah)
+        out['pen_outcomes'][label] = [res, (said or '')[:24]]
+    # خمس ركلات كاملة وخلصت
+    g.open_pens()
+    pen_outs = []
+    for _ in range(int(g.settings.get('pen_count', 5))):
+        pen_outs.append(g.pen_shoot())
+        g.pen_resolve()
     out['pens'] = {'outs': pen_outs, 'goals': g.pen['goals'], 'saves': g.pen['saves'],
                    'misses': g.pen['misses'], 'done': g.pen['done'], 'rows': g.pen_items()}
     g.pen = None
