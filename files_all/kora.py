@@ -3899,6 +3899,69 @@ class Game:
         if opps:
             parts.append('أقرب خصم ' + '، و'.join(describe(q) for q in opps))
         self.say('، '.join(parts) + '.')
+    def narrate_scene(self):
+        """وصف الملعب زي ما واحد شايفه بيشوفه: الكورة فين، مين قدامها، والحارس فين."""
+        m = self.match
+        if not m:
+            return 'مفيش ماتش شغال.'
+        gx = getattr(m, 'my_goal_x', -sim.HALF_X)
+        att = 1.0 if gx < 0 else -1.0
+        bx, by = m.ball['x'], m.ball['y']
+        rel = bx * att
+        half = sim.HALF_X
+        if rel <= -half / 3.0:
+            third = 'في دفاعك'
+        elif rel >= half / 3.0:
+            third = 'في تلث الخصم الأخير'
+        else:
+            third = 'في نص الملعب'
+        if abs(by) < 8.0:
+            flank = 'في النص'
+        elif by > 0:
+            flank = 'على اليمين'
+        else:
+            flank = 'على الشمال'
+        owner = m.ball.get('owner')
+        if owner is None:
+            who = 'الكورة سايبة بتجري'
+        elif getattr(owner, 'side', 0) == 0:
+            who = 'الكورة مع ' + owner.name
+        else:
+            who = 'الكورة مع الخصم، ' + owner.name
+        ogx = -gx
+        dist_goal = int(round(abs(ogx - bx)))
+        # كام خصم بين الكورة والمرمى
+        blockers = 0
+        for o in m.players[1]:
+            if o.role == 'GK':
+                continue
+            between = (o.x - bx) * att > -2.0 and (ogx - o.x) * att > -2.0
+            if between and abs(o.y - by) < 14.0:
+                blockers += 1
+        ahead = 0
+        for q in m.players[0]:
+            if q.role != 'GK' and (q.x - bx) * att > 0:
+                ahead += 1
+        keeper = [q for q in m.players[1] if q.role == 'GK']
+        if keeper:
+            k = keeper[0]
+            keeper_line = 'حارسهم على بعد %s متر من خط مرماهم' % ar_num(int(round(abs(ogx - k.x))))
+        else:
+            keeper_line = 'مفيش حارس للخصم'
+        left = int(round((m.minutes * 60 - m.clock) / 60.0))
+        parts = ['الدقيقة %s' % ar_num(int(m.clock / 60.0) + 1),
+                 'النتيجة %s مقابل %s' % (ar_num(m.score[0]), ar_num(m.score[1])),
+                 who + ' ' + third + ' ' + flank,
+                 'بينه وبين المرمى %s متر' % ar_num(dist_goal),
+                 'قدامه %s من لاعيبة الخصم' % ar_num(blockers),
+                 'فريقك طالع بـ%s لاعب قدام الكورة' % ar_num(ahead),
+                 keeper_line,
+                 'فاضل %s دقيقة' % ar_num(max(0, left))]
+        return '، و'.join(parts) + '.'
+
+    def say_narrate(self):
+        self.say(self.narrate_scene())
+
     def reader_line(self, z):
         who, third, side, eta = z['who'], z['third'], z['side'], z['eta']
         if who == 'عندك':
@@ -4751,6 +4814,8 @@ class Game:
                 self.say_position()
             elif k == 'where_all':
                 self.say_where_all()
+            elif k == 'narrate':
+                self.say_narrate()
             elif k == 'readkeys':
                 self.read_keys()
             elif k == 'replay':
@@ -4835,6 +4900,7 @@ HELP_TOPICS = [
         'زرار «مكان الكورة» بيقول مكانها ومين شايلها من غير أي كلام زيادة.',
         'زرار «مكاني أنا» بيقول انت فين وبعدك عن مرمى الخصم.',
         'زرار «كل اللاعيبة فين» بيقول أقرب اتنين من فريقك وأقرب اتنين من الخصم بمسافاتهم واتجاههم، من غير ما يوقف اللعب.',
+        'زرار «وصف الملعب كله» بيوصفلك الملعب زي واحد شايفه: الكورة في أنهي تلث وفي أنهي ناحية، مين شايلها، بينها وبين المرمى كام متر، قدامها كام مدافع، فريقك طالع بكام لاعب، وحارسهم واقف فين، وفاضل كام دقيقة.',
         'زرار «ساعدني» بيقول مكانك ومكان الكورة وإيه اللي المفروض تعمله دلوقتي.',
         'اللاعب بقى له وزن وزخم: بياخد وقت لحد ما يجري بأقصى سرعة (نص ثانية تقريباً)، واللفة الحادة بتكلفه نص سرعته.',
         'اللاعب التقيل بيتسارع أبطأ من السريع، ولمن تسيب الأسهم بيقف في أقل من نص ثانية.',
@@ -5025,7 +5091,7 @@ DEFAULT_KEYS = [
     ('stop', 'K_m'), ('info', 'K_i'), ('help', 'K_h'),
     ('verbosity', 'K_v'), ('ballpos', 'K_b'),
     ('sub', 'K_u'), ('update', 'K_F9'), ('pos', 'K_n'), ('readkeys', 'K_k'), ('replay', 'K_r'),
-    ('where_all', 'K_t'),
+    ('where_all', 'K_t'), ('narrate', 'K_g'),
 ]
 KEY_LABELS = {
     'up': 'حركة لقدام', 'down': 'حركة لورا', 'left': 'حركة شمال', 'right': 'حركة يمين',
@@ -5037,7 +5103,7 @@ KEY_LABELS = {
     'verbosity': 'مقدار الكلام', 'ballpos': 'مكان الكورة',
     'plan': 'تغيير الخطة', 'sub': 'تبديل سريع', 'update': 'البحث عن تحديثات',
     'pos': 'مكاني أنا', 'readkeys': 'قول الاختصارات', 'replay': 'إعادة آخر هجمة',
-    'where_all': 'كل اللاعيبة فين',
+    'where_all': 'كل اللاعيبة فين', 'narrate': 'وصف الملعب كله',
 }
 # إسكيب وإنتر بيفضلوا شغالين في القوايم مهما اللاعب غيّر، عشان مايقفلش على نفسه
 FIXED_KEYS = [('K_ESCAPE', 'escape'), ('K_RETURN', 'enter'), ('K_KP_ENTER', 'enter')]
@@ -6607,6 +6673,22 @@ def selftest():
                       'narrator': g2.spk.describe()}
     g2.spk.close()
     g.spk.close()
+    # وصف الملعب زي اللي شايفه: التلث والناحية والمسافة والمدافعين والحارس
+    _m = g.match
+    _me = _m.controlled_player()
+    _att = 1.0 if _m.my_goal_x < 0 else -1.0
+    _me.x = _att * sim.HALF_X * 0.8
+    _me.y = 9.0
+    _m.ball['owner'] = _me
+    _m.ball['x'] = _me.x
+    _m.ball['y'] = _me.y
+    _line = g.narrate_scene()
+    out['narrate_line'] = _line
+    out['narrate_third_ok'] = 'تلث الخصم' in _line
+    out['narrate_flank_ok'] = 'على اليمين' in _line
+    out['narrate_has_goal_dist'] = 'بينه وبين المرمى' in _line
+    out['narrate_has_keeper'] = 'حارسهم' in _line
+    out['narrate_key'] = ('narrate' in [k for k, _ in DEFAULT_KEYS])
     # هوية صوت لكل فريق: كل فريق ليه جمهور بصوته، وبيسمع جوه المرمى وفي التلث الأخير
     try:
         g.start_match()
