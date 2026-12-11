@@ -3100,6 +3100,14 @@ class Game:
                     self.sfx.play('crowd_groan', pan, 0.55 * crowd)
                 if self.settings['commentary']:
                     self.say_comm('قريبة! عدت جنب القايم.')
+            elif kind == 'call':
+                # نداء لاعب حقيقي: زميل بينادي على الكورة (مش كل تمريرة)
+                if m.clock - getattr(self, 'last_call', -9.0) < 3.0:
+                    return
+                self.last_call = m.clock
+                y = e[3] if len(e) > 3 else m.ball['y']
+                pan_c = max(-1.0, min(1.0, y / 34.0 * self.settings['pan_width']))
+                self.sfx.play('call_%d' % (1 + (int(abs(y)) % 3)), pan_c, 0.34)
             elif kind == 'tackle':
                 # عرقلة حقيقية: صوت جسم حقيقي في مكانها، وجمهور بيفاعل معاها
                 x = e[3] if len(e) > 3 else m.ball['x']
