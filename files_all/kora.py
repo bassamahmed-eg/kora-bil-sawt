@@ -2904,6 +2904,19 @@ class Game:
         # هوية صوت لكل فريق: جمهور فريقك ليه صوته هو، وجمهور الخصم ليه صوته
         if self.settings['crowd'] > 0.02 and not weak:
             self._team_fans(dt, m)
+        # وصف تلقائي من غير زرار: اللعبة بتحكي اللي شايفه في لحظات محددة
+        if self.settings.get('commentary') and not getattr(self, 'narr_marks_done', None):
+            self.narr_marks_done = set()
+        if self.settings.get('commentary'):
+            total = float(max(1, m.minutes * 60))
+            for frac in (0.25, 0.75):
+                key = int(frac * 100)
+                if key not in self.narr_marks_done and m.clock >= total * frac:
+                    self.narr_marks_done.add(key)
+                    try:
+                        self.say_comm(self.narrate_short())
+                    except Exception:
+                        pass
         # نص الماتش: صافرة وجمهور لكل حد، والكلام على قد إعداداته
         if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
             self.half_said = True
@@ -3993,6 +4006,40 @@ class Game:
                  keeper_line,
                  'فاضل %s دقيقة' % ar_num(max(0, left))]
         return '، و'.join(parts) + '.'
+
+    def narrate_short(self):
+        """جملة وصف قصيرة للمعلق: اللي واحد شايفه بيشوفه في لحظتها."""
+        m = self.match
+        if not m:
+            return ''
+        gx = getattr(m, 'my_goal_x', -sim.HALF_X)
+        att = 1.0 if gx < 0 else -1.0
+        bx, by = m.ball['x'], m.ball['y']
+        rel = bx * att
+        half = sim.HALF_X
+        if rel <= -half / 3.0:
+            third = 'في دفاعك'
+        elif rel >= half / 3.0:
+            third = 'قدام مرماهم'
+        else:
+            third = 'في نص الملعب'
+        if abs(by) < 8.0:
+            flank = 'في النص'
+        elif by > 0:
+            flank = 'على اليمين'
+        else:
+            flank = 'على الشمال'
+        owner = m.ball.get('owner')
+        if owner is None:
+            who = 'والكورة سايبة'
+        elif getattr(owner, 'side', 0) == 0:
+            who = 'ومعاك ' + owner.name
+        else:
+            who = 'ومعاهم ' + owner.name
+        mine = len([q for q in m.players[0] if q.role != 'GK' and (q.x - bx) * att > 0])
+        theirs = len([q for q in m.players[1] if q.role != 'GK' and (bx - q.x) * att > 0])
+        return ('اللي شايف الملعب بيشوف الكورة %s %s، %s. انت طالع بـ%s لاعب قدام الكورة، '
+                'وهم راجعين بـ%s.' % (third, flank, who, ar_num(mine), ar_num(theirs)))
 
     def say_narrate(self):
         self.say(self.narrate_scene())
@@ -6724,6 +6771,24 @@ def selftest():
     out['narrate_has_goal_dist'] = 'بينه وبين المرمى' in _line
     out['narrate_has_keeper'] = 'حارسهم' in _line
     out['narrate_key'] = ('narrate' in [k for k, _ in DEFAULT_KEYS])
+    # الوصف التلقائي في اللحظات الكبيرة
+    _was = g.settings.get('commentary')
+    g.settings['commentary'] = True
+    _lines = []
+    _orig_comm = g.say_comm
+    g.say_comm = lambda t, _o=_orig_comm: (_lines.append(t), _o(t))[1]
+    g.narr_marks_done = set()
+    g.screen = 'match'
+    g.half_said = True
+    _tot = g.match.minutes * 60.0
+    for _f in (0.25, 0.75):
+        g.match.clock = _tot * _f + 0.2
+        for _ in range(3):
+            g.update(1 / 60.0)
+    g.say_comm = _orig_comm
+    g.settings['commentary'] = _was
+    out['narr_marks'] = sorted(g.narr_marks_done)
+    out['narr_auto_lines'] = len([x for x in _lines if 'اللي شايف الملعب' in x])
     # هوية صوت لكل فريق: كل فريق ليه جمهور بصوته، وبيسمع جوه المرمى وفي التلث الأخير
     try:
         g.start_match()
