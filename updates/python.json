@@ -1,12 +1,12 @@
 {
-  "version": "2.9.25",
+  "version": "2.9.26",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "dea70e034316c5535b0ed7d785a3fa3925990275398e9db4d691291ad0a8dc6d",
-  "size": 69364247,
+  "sha256": "cfadd1100848ffad04d5b5224ba71a3e80634b3633e8a515d3de02426ba0d638",
+  "size": 71300736,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.25: أربع تسجيلات حقيقية جديدة CC0 من Openverse/Freesound (زئير جمهور مرتين، جمهور ملعب، صافرة تانية)، وجرد sounds\\\\INVENTORY.txt محدّث: ٧ ملفات حقيقية برخصة مسجلة والباقي مكتوب عليه.",
-  "notes_ar": "2.9.25: ٤ تسجيلات CC0 جديدة وجرد محدّث",
-  "notes_en": "2.9.25: four new CC0 recordings and an updated per-file inventory",
+  "notes": "2.9.26: الخطوات بقت من تسجيل خطوات حقيقي على نجيلة (CC0)، وأصوات حقيقية جديدة: جمهور بيسهجن، جمهور بيشجع، هورن ملعب، وضربة كورة تانية — ١٥ ملف حقيقي برخصة مسجلة، والباقي مكتوب بالاسم في sounds\\\\INVENTORY.txt.",
+  "notes_ar": "2.9.26: خطوات حقيقية و٤ أصوات CC0 جداد",
+  "notes_en": "2.9.26: real footstep slices and four new CC0 recordings; inventory at 15 verified files",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "abcda9b9240ed3e7aafbd385f5df7034292297bc6edc214aa8018879a7462922"
+  "patch_sha256": "29bfdcaa0a3699dc331329a25591f15b02b3a55768d744df086dbab5a7c3b222"
 }
