@@ -1,12 +1,12 @@
 {
-  "version": "2.9.16",
+  "version": "2.9.17",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "e7aaf13764a67eab8768229b25d167b41a313d5127b1284d7fe7e0334350a341",
-  "size": 63033424,
+  "sha256": "3239be53fe81e178b20b6f20e643ded22e3821c367876d8c6822489cd68a39a3",
+  "size": 63033860,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.16: تسجيل صافرة حكم حقيقي جديد (CC0 من ويكيميديا كومنز) في عيلة الصافرة، وكل حدث بقى ليه صوته: التسلل بصافرة مختلفة، الكورنر بصوت جمهور، الرمية بضربة كورة، وضربة المرمى بصافرة تانية. المصدر والرخصة في sounds\\\\CREDITS.txt.",
-  "notes_ar": "2.9.16: صافرة حقيقية جديدة (CC0) وصوت مختلف لكل حدث",
-  "notes_en": "2.9.16: new real CC0 referee whistle and a distinct sound per event",
+  "notes": "2.9.17: إصلاح مهم — بنود الإعدادات الجديدة (الملعب، ليل/نهار، تنبيه النتيجة، مساعدة التمرير، الكابتن، يد التحكم، أمام وخلف، سرعة المعلق، جهاز الصوت) كانت متوصلة في مكان غلط وماكانتش بتتغير بالأسهم؛ اتصلحت واتأكدت بمراجعة آلية لكل بند.",
+  "notes_ar": "2.9.17: إصلاح بنود إعدادات ماكانتش بتتغير، ومراجعة آلية لكل بند",
+  "notes_en": "2.9.17: fixes settings rows that could not be changed, plus an automated audit of every row",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "b127bfc8ca478b4ae631df5553ac0a7847e0235c5e726b39b49ba52b698b92b1"
+  "patch_sha256": "28dc48ff51bc1d3a2314c7fa2aff2929916d487187f8af06cbc8c6050a4cb6a4"
 }

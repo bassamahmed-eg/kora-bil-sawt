@@ -1546,6 +1546,46 @@ class Game:
                 self.spk.set_rate(self.settings['speech_rate'])
             elif key == 'sentence':
                 self.settings['sentence'] = (self.settings['sentence'] + step) % len(self.SENTENCES)
+            elif key == 'frontback':
+                self.settings['frontback'] = not self.settings.get('frontback', True)
+                self.say('أمام وخلف ' + ('شغال: الحاجة اللي وراك ليها نقرة واطية' if self.settings['frontback'] else 'مقفول'))
+            elif key == 'comm_rate':
+                self.settings['comm_rate'] = max(-2, min(2, int(self.settings.get('comm_rate', 0)) + step))
+                try:
+                    self.comm.set_rate(self.settings['comm_rate'])
+                except Exception as exc:
+                    filelog('comm rate failed: %r' % (exc,))
+                self.say('سرعة المعلق: ' + self.RATES[max(0, min(4, 1 + self.settings['comm_rate']))])
+                self.say_comm('الكورة في النص.')
+            elif key == 'audio_device':
+                self.cycle_audio_device(step)
+            elif key == 'stadium':
+                n = len(STADIUMS)
+                self.settings['stadium'] = (self.settings.get('stadium', 0) + step) % n
+                self.say(STADIUMS[self.settings['stadium']][0])
+                self.set_bed()
+            elif key == 'night':
+                self.settings['night'] = not self.settings.get('night', False)
+                self.say('الماتش ' + ('بالليل، جمهور أهدى وصدى أطول' if self.settings['night'] else 'بالنهار'))
+                self.set_bed()
+            elif key == 'score_alert':
+                self.settings['score_alert'] = not self.settings.get('score_alert', True)
+                self.say('تنبيه النتيجة ' + ('شغال' if self.settings['score_alert'] else 'مقفول'))
+            elif key == 'pass_assist':
+                self.settings['pass_assist'] = not self.settings.get('pass_assist', True)
+                if self.match:
+                    self.match.assist = self.settings['pass_assist']
+                self.say('مساعدة التمرير ' + ('شغالة' if self.settings['pass_assist'] else 'مقفولة'))
+            elif key == 'captain':
+                squad = self.team_obj().get('players') or []
+                if squad:
+                    cur = int(self.settings.get('captain', 9) or 0)
+                    self.settings['captain'] = (cur + step) % len(squad)
+                    self.say('الكابتن: ' + self.captain_label())
+            elif key == 'gamepad':
+                self.settings['gamepad'] = not self.settings.get('gamepad', True)
+                self.setup_pad()
+                self.say('يد التحكم ' + ('شغالة' if self.settings['gamepad'] else 'مقفولة'))
             self.save_settings()
             self.tick()
             self.say(self.settings_items()[self.idx])
@@ -1691,33 +1731,6 @@ class Game:
             key = self.settings_rows()[self.idx][0]
             if key == 'back':
                 self.go('menu')
-            elif key == 'stadium':
-                n = len(STADIUMS)
-                self.settings['stadium'] = (self.settings.get('stadium', 0) + step) % n
-                self.say(STADIUMS[self.settings['stadium']][0])
-                self.set_bed()
-            elif key == 'night':
-                self.settings['night'] = not self.settings.get('night', False)
-                self.say('الماتش ' + ('بالليل، جمهور أهدى وصدى أطول' if self.settings['night'] else 'بالنهار'))
-                self.set_bed()
-            elif key == 'score_alert':
-                self.settings['score_alert'] = not self.settings.get('score_alert', True)
-                self.say('تنبيه النتيجة ' + ('شغال' if self.settings['score_alert'] else 'مقفول'))
-            elif key == 'pass_assist':
-                self.settings['pass_assist'] = not self.settings.get('pass_assist', True)
-                if self.match:
-                    self.match.assist = self.settings['pass_assist']
-                self.say('مساعدة التمرير ' + ('شغالة' if self.settings['pass_assist'] else 'مقفولة'))
-            elif key == 'captain':
-                squad = self.team_obj().get('players') or []
-                if squad:
-                    cur = int(self.settings.get('captain', 9) or 0)
-                    self.settings['captain'] = (cur + step) % len(squad)
-                    self.say('الكابتن: ' + self.captain_label())
-            elif key == 'gamepad':
-                self.settings['gamepad'] = not self.settings.get('gamepad', True)
-                self.setup_pad()
-                self.say('يد التحكم ' + ('شغالة' if self.settings['gamepad'] else 'مقفولة'))
             elif key == 'comm_test':
                 self.test_commentator_voice()
             elif key == 'changelog':
@@ -1730,22 +1743,9 @@ class Game:
                 self.open_sfx()
             elif key == 'keys':
                 self.open_keys()
-            elif key == 'frontback':
-                self.settings['frontback'] = not self.settings.get('frontback', True)
-                self.say('أمام وخلف ' + ('شغال: الحاجة اللي وراك ليها نقرة واطية' if self.settings['frontback'] else 'مقفول'))
-            elif key == 'comm_rate':
-                self.settings['comm_rate'] = max(-2, min(2, int(self.settings.get('comm_rate', 0)) + step))
-                try:
-                    self.comm.set_rate(self.settings['comm_rate'])
-                except Exception as exc:
-                    filelog('comm rate failed: %r' % (exc,))
-                self.say('سرعة المعلق: ' + self.RATES[max(0, min(4, 1 + self.settings['comm_rate']))])
-                self.say_comm('الكورة في النص.')
             elif key == 'per_comp':
                 self.save_comp_settings()
                 self.say('حفظت إعدادات المسابقة دي: ' + self.comp_settings_line() + '.')
-            elif key == 'audio_device':
-                self.cycle_audio_device(step)
             elif key == 'stereo':
                 self.stereo_test()
             elif key == 'stop':
@@ -3584,6 +3584,29 @@ def selftest():
     out['captain_label'] = g.captain_label()
     out['pad_present'] = bool(g.pad)
     out['menu_rows'] = len(g.menu_items())
+    # مراجعة: كل بند في الإعدادات لازم يعمل حاجة — تغيير قيمة أو يفتح شاشة
+    audit = {}
+    for i, row in enumerate(g.settings_rows()):
+        key = row[0]
+        if key in ('back', 'stop'):
+            continue
+        g.screen = 'settings'
+        g.idx = i
+        before = json.dumps(g.settings, sort_keys=True, ensure_ascii=False)
+        try:
+            g.change(1)
+            after = json.dumps(g.settings, sort_keys=True, ensure_ascii=False)
+            if before == after:
+                g.change(-1)
+                after = json.dumps(g.settings, sort_keys=True, ensure_ascii=False)
+            audit[key] = 'value changed' if before != after else 'screen/action: %s' % g.screen
+        except Exception as exc:
+            audit[key] = 'ERROR %r' % (exc,)
+        g.screen = 'settings'
+    out['settings_audit'] = audit
+    out['settings_dead'] = [k for k, v in audit.items() if v.startswith('ERROR')]
+    out['settings_untouched'] = [k for k, v in audit.items() if v == 'screen/action: settings']
+    g.go('menu')
     out['event_sfx'] = dict(g.EVENT_SFX)
     out['has_whistle7'] = 'whistle_7' in g.sfx.sounds
     out['whistle_family'] = g.sfx.families.get('whistle', [])
