@@ -540,6 +540,25 @@ class SapiCom:
             self.ok = False
             return False
 
+    def say_sync(self, text):
+        """بيتكلم ويستنى لحد ما يخلص.
+
+        بنستخدمه في أول اللعبة قبل ما نفتح جهاز الصوت، عشان نعرف إذا كان
+        الصوت نفسه شغال ولا لأ، من غير ما المكسر يكون لامس الجهاز.
+        """
+        if not self.alive():
+            if not self.ok:
+                self.start()
+            if not self.alive():
+                return False
+        try:
+            self.voice.Speak(str(text).replace('\n', ' '), 0)
+            return True
+        except Exception as exc:
+            log('sapi-com: sync speak failed %r' % (exc,))
+            self.ok = False
+            return False
+
     def stop(self):
         try:
             self.voice.Speak('', self.SVSFPURGE | self.SVSF_ASYNC)

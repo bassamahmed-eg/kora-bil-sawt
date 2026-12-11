@@ -1,9 +1,9 @@
 {
-  "version": "2.8.5",
+  "version": "2.8.6",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "675f46b915c15afd34fad56a6d11727a49b7276db3469fb303a087d90bbfa6d6",
-  "size": 59145278,
-  "notes": "2.8.5: automatic voice fallback with the voice named out loud, NVDA watchdog and per-call codes, in-process SAPI commentator, F9 update from any screen, background update check at start, --voice auto|sr|game",
+  "sha256": "bfdd3bf7c06ff6763c3d0a724abf65e6fa4c6a85010f268c90b11d0f05b0096a",
+  "size": 59146224,
+  "notes": "2.8.6: speaks through Windows SAPI before the mixer opens, --probe closes the mixer and speaks again, faulthandler crash-log, startup step log, NVDA watchdog and verified fallback, in-process SAPI commentator, F9 update from any screen",
   "notes_ar": "إصلاح الصوت: لو NVDA مش بيرد اللعبة بتتكلم بصوتها، والتعليق شغال، وسجل تشخيص جديد في speech-log.txt",
   "notes_en": "Voice fix: automatic fallback when NVDA does not answer, commentator works, new speech-log.txt diagnostics",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",

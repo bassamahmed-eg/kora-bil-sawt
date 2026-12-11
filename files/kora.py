@@ -13,6 +13,15 @@ import random
 import threading
 import traceback
 
+# لو العملية ماتت موتة قوية (كراش من مكتبة صوت أو فيديو) faulthandler بيكتب
+# مكان الموت في اللوج، بدل ما اللوج يقف من غير أي سبب.
+try:
+    import faulthandler
+    _CRASH_LOG = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'crash-log.txt'), 'a')
+    faulthandler.enable(file=_CRASH_LOG, all_threads=True)
+except Exception:
+    _CRASH_LOG = None
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
@@ -122,6 +131,11 @@ SR = 48000          # كل حاجة ٤٨ كيلوهرتز
 CHANNELS = 2        # ستيريو حقيقي، مش مونو
 
 LOG = []
+
+
+def step(msg):
+    """علامة في اللوج قبل كل خطوة من خطوات التشغيل، عشان نعرف وقفنا فين."""
+    filelog('step: ' + msg)
 
 
 def log(msg):
@@ -1837,15 +1851,51 @@ def voice_test():
 
 
 def main():
+    probe = '--probe' in sys.argv
+    step('main start, probe=%s' % probe)
+    # كلمة قبل أي حاجة تلمس جهاز الصوت: لو اتسمعت يبقى الصوت شغال،
+    # ولو مفيش، المشكلة في مخرج الصوت نفسه مش في NVDA.
+    pre = None
+    try:
+        pre = speechmod.SapiCom()
+        if pre.ok:
+            filelog('probe: SAPI ready before the mixer, voice=%s' % (pre.name or '?'))
+            pre.say_sync('كورة بالصوت بتبدأ.')
+            filelog('probe: spoke before the mixer')
+        else:
+            filelog('probe: SAPI not available before the mixer')
+    except Exception as exc:
+        filelog('probe: pre-mixer speech failed %r' % (exc,))
+    step('mixer.pre_init')
     pygame.mixer.pre_init(SR, -16, CHANNELS, 512)
+    step('pygame.init')
     pygame.init()
+    step('mixer.init')
     pygame.mixer.init(SR, -16, CHANNELS, 512)
+    step('mixer is %r' % (pygame.mixer.get_init(),))
+    if probe and pre is not None and pre.ok:
+        # الاختبار الحاسم: نقفل المكسر ونتكلم تاني، وبعدين نفتحه.
+        try:
+            pygame.mixer.quit()
+            filelog('probe: mixer closed')
+            pre.say_sync('قفلت الصوت ولسه بتكلم.')
+            filelog('probe: spoke with the mixer closed')
+            time.sleep(0.4)
+            pygame.mixer.init(SR, -16, CHANNELS, 512)
+            filelog('probe: mixer reopened %r' % (pygame.mixer.get_init(),))
+            pre.say_sync('فتحت الصوت تاني.')
+        except Exception as exc:
+            filelog('probe: mixer test failed %r' % (exc,))
+    step('display.set_mode')
     screen = pygame.display.set_mode((900, 600))
     pygame.display.set_caption('كورة بالصوت')
     screen.fill((0, 0, 0))
     pygame.display.flip()
+    step('Game()')
     g = Game()
+    step('sfx.load()')
     g.sfx.load()
+    step('first speech')
     g.say('كورة بالصوت. النسخة ' + ar_num(int(open(os.path.join(BASE, 'version.txt')).read().split('.')[0])) + '.')
     g.startup_voice()
     g.say('الصوت شغال من ' + g.spk.describe() + '.')
