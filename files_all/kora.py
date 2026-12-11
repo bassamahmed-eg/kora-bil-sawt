@@ -894,6 +894,103 @@ class Game:
         """صوت المعلق بيتستخدم بس لو القياس قال إنه بيطلّع صوت."""
         return bool(self.commentator_probe().get('ok'))
 
+    COMM_WAIT = 1.6          # أقصى وقت نستنى فيه صوت الجملة قبل ما نعديها
+
+    def comm_queue_line(self, line):
+        """جملة جديدة من المعلق: لو الصوت جاهز يتشغل، وإلا يتحضّر في الخلفية."""
+        if not self.settings.get('commentary'):
+            return
+        if self.comm_play_ready(line):
+            return
+        if self.comm_request(line):
+            self.comm_play_ready(line)
+            return
+        self.comm_pending = (line, time.time())
+
+    def comm_tick(self):
+        """كل فريم: لو فيه جملة مستنية صوتها، نشغّلها أول ما يبقى جاهز."""
+        pend = getattr(self, 'comm_pending', None)
+        if not pend:
+            return
+        line, t0 = pend
+        if self.comm_play_ready(line):
+            self.comm_pending = None
+            return
+        if line in getattr(self, 'comm_failed', set()):
+            # التسجيل فشل على الجهاز ده: نتكلم على طول بدل ما نسكت
+            self.comm_pending = None
+            self.say_comm(line)
+            return
+        if time.time() - t0 > self.COMM_WAIT:
+            # الصوت اتأخر: جملة قد كده مبقاش ليها معنى، فبنسيبها بدل ما نوقف اللعب
+            self.comm_pending = None
+            filelog('comm line dropped after %.1fs: %s' % (time.time() - t0, line[:40]))
+
+    def comm_worker_start(self):
+        """خيط واحد بيحضّر صوت المعلق في الخلفية: التسجيل بياخد وقت، ومش عايزينه يوقف اللعب."""
+        import threading
+        import queue as _queue
+        if getattr(self, 'comm_thread', None):
+            return
+        self.comm_render_q = _queue.Queue()
+        self.comm_ready = {}
+        self.comm_failed = set()
+        self.comm_inflight = set()
+        self.comm_lock = threading.Lock()
+
+        def work():
+            while True:
+                line = self.comm_render_q.get()
+                if line is None:
+                    return
+                try:
+                    path = self.comm.render_to_wav(line)
+                except Exception as exc:
+                    filelog('comm render thread failed: %r' % (exc,))
+                    path = None
+                with self.comm_lock:
+                    if path:
+                        self.comm_ready[line] = path
+                    else:
+                        self.comm_failed.add(line)
+                    self.comm_inflight.discard(line)
+
+        self.comm_thread = threading.Thread(target=work, daemon=True)
+        self.comm_thread.start()
+
+    def comm_request(self, line):
+        """بيطلب تحضير جملة في الخلفية. بيرجع True لو جاهزة دلوقتي."""
+        if not line:
+            return False
+        self.comm_worker_start()
+        with self.comm_lock:
+            if line in self.comm_ready:
+                return True
+            if line in self.comm_failed or line in self.comm_inflight:
+                return False
+            self.comm_inflight.add(line)
+        self.comm_render_q.put(line)
+        return False
+
+    def comm_play_ready(self, line):
+        """بيشغّل جملة اتحضّرت خلاص. بيرجع True لو اتشغلت."""
+        self.comm_worker_start()
+        with self.comm_lock:
+            path = self.comm_ready.pop(line, None)
+        if not path:
+            return False
+        try:
+            snd = pygame.mixer.Sound(path)
+            ch = snd.play()
+            if ch is not None:
+                v = max(0.0, min(1.0, self.settings.get('vol_comm', 0.8) * self.sfx.vol))
+                ch.set_volume(v, v)
+            self.comm_lines_played = getattr(self, 'comm_lines_played', 0) + 1
+            return True
+        except Exception as exc:
+            filelog('comm play ready failed: %r' % (exc,))
+            return False
+
     def say_comm(self, text):
         mode = self.settings.get('comm_voice', 'auto')
         style = int(self.settings.get('comm_style', 0) or 0)
@@ -2598,7 +2695,8 @@ class Game:
             self.cast_tense(m, dt)
             line = self.cast.next_line(m.clock)
             if line:
-                self.say_comm(line)
+                self.comm_queue_line(line)
+            self.comm_tick()
         # المعلق: جملة كل شوية عن مكان اللعب (اتقفلت لصالح التعليق المستمر)
         if self.settings.get('commentary') and not getattr(self, 'cast', None):
             self.comm_gap = getattr(self, 'comm_gap', 12.0) - dt
@@ -5793,6 +5891,9 @@ def selftest():
         g.update(1 / 60.0)
         tt += 1
     g.say_comm = real_comm
+    out['commentary_thread'] = {'worker': bool(getattr(g, 'comm_thread', None)),
+                                'pending_cleared': getattr(g, 'comm_pending', None) is None,
+                                'dropped_or_failed': len(getattr(g, 'comm_failed', set()))}
     out['commentary_live'] = {'lines': len(said_comm),
                               'unique': len(set(said_comm)),
                               'sample': said_comm[:3],
