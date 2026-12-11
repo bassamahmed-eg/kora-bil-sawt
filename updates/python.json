@@ -1,12 +1,12 @@
 {
- "version": "2.9.37",
+ "version": "2.9.38",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "29f43957408999b62e6af1947a7fb7661b00785bce9ea927a3827025542424b7",
- "size": 71708203,
+ "sha256": "2b323f90330622512075e96a690a800494bf72603b4fde6ad5609086d68c30f6",
+ "size": 79776255,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.37: نداء ضغط بيقيس قرب المدافع ويسمّعه في المستوى والمكان، يد تحكم بزر جري وحارس وتغيير لاعب، ورسالة أوضح وقت النشر.",
- "notes_ar": "2.9.37: نداء ضغط ويد تحكم أكمل",
- "notes_en": "2.9.37: pressure cue by defender distance, fuller gamepad mapping",
+ "notes": "2.9.38: ١١ تسجيل CC0 حقيقي جديد (تشجيع جمهور وهورنات واطية). الجرد ٣٨ حقيقي من ٧٤.",
+ "notes_ar": "2.9.38: تشجيع جمهور وهورنات حقيقية",
+ "notes_en": "2.9.38: real crowd cheer and low horn recordings; inventory 38 of 74",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "f9cf41390e3803df74897a59cf2ea374544910b34c4bf7c2aeb090099862aebd"
+ "patch_sha256": "19d4de5d63d17a72029dc26a37ef962ef882e67376dead87866a4efe7eec68ae"
 }

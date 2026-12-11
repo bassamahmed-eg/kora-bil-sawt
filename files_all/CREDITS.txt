@@ -80,3 +80,38 @@ kick_3.wav — "kicking a ball against a wall OWI.wav" — cc0 — 1skyland — 
 kick_4.wav — "10-1 Kicking a ball" — cc0 — 16GPanskaKomarkova_Marina — https://freesound.org/people/16GPanskaKomarkova_Marina/sounds/496733
     تنزيل: https://cdn.freesound.org/previews/496/496733_10783345-hq.mp3
     الطول 2.955250 ثانية بعد التحويل لـ48 كيلو ستيريو.
+
+تسجيلات CC0 حقيقية — دفعة خامسة (2.9.38):
+flourish.wav — "BerlinGameScene.com Crowd Cheer 2" — cc0 — BerlinGameScene — https://freesound.org/people/BerlinGameScene/sounds/267248
+    تنزيل: https://cdn.freesound.org/previews/267/267248_5052946-hq.mp3
+    الطول 4.481292 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_1.wav — "Crowd Cheering and Applause" — cc0 — Ev-Dawg — https://freesound.org/people/Ev-Dawg/sounds/360620
+    تنزيل: https://cdn.freesound.org/previews/360/360620_1772601-hq.mp3
+    الطول 5.910417 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_2.wav — "BerlinGameScene.com Crowd Cheer 4" — cc0 — BerlinGameScene — https://freesound.org/people/BerlinGameScene/sounds/267246
+    تنزيل: https://cdn.freesound.org/previews/267/267246_5052946-hq.mp3
+    الطول 5.906917 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_3.wav — "Medium crowd cheering 02" — cc0 — misjoc — https://freesound.org/people/misjoc/sounds/400586
+    تنزيل: https://cdn.freesound.org/previews/400/400586_3372256-hq.mp3
+    الطول 5.999979 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_4.wav — "Short Crowd Cheer 2.flac" — cc0 — qubodup — https://freesound.org/people/qubodup/sounds/182572
+    تنزيل: https://cdn.freesound.org/previews/182/182572_71257-hq.mp3
+    الطول 5.989188 ثانية بعد التحويل لـ48 كيلو ستيريو.
+flourish_5.wav — "Crowd Cheering" — cc0 — SoundsExciting — https://freesound.org/people/SoundsExciting/sounds/365132
+    تنزيل: https://cdn.freesound.org/previews/365/365132_3279490-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low.wav — "Loud boat horn" — cc0 — SamsterBirdies — https://freesound.org/people/SamsterBirdies/sounds/437687
+    تنزيل: https://cdn.freesound.org/previews/437/437687_5487341-hq.mp3
+    الطول 3.529438 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_1.wav — "Boat Horn" — cc0 — PearceWilsonKing — https://freesound.org/people/PearceWilsonKing/sounds/346108
+    تنزيل: https://cdn.freesound.org/previews/346/346108_3906011-hq.mp3
+    الطول 4.153854 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_2.wav — "Angry Boat - Epic Movie Horn" — cc0 — anderz000 — https://freesound.org/people/anderz000/sounds/204310
+    تنزيل: https://cdn.freesound.org/previews/204/204310_1068295-hq.mp3
+    الطول 5.923917 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_3.wav — "120616 Boat horn, harbour tour, NYC.flac" — cc0 — TRP — https://freesound.org/people/TRP/sounds/577494
+    تنزيل: https://cdn.freesound.org/previews/577/577494_97550-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
+horn_low_4.wav — "ship horn.wav" — cc0 — monotraum — https://freesound.org/people/monotraum/sounds/208714
+    تنزيل: https://cdn.freesound.org/previews/208/208714_1756543-hq.mp3
+    الطول 6.000000 ثانية بعد التحويل لـ48 كيلو ستيريو.
