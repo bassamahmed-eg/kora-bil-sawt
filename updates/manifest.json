@@ -1,5 +1,5 @@
 {
- "version": "2.9.23",
+ "version": "2.9.24",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 13711,
-   "sha256": "4c911023e8e4783c1a1c70708e9325451c372cd37652b0f41878c85ad547b201",
+   "size": 14325,
+   "sha256": "0b57771404974b81075c1b505dd2f510a11183515adbe321cd3472ae830c3571",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -10271,6 +10271,12 @@
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/CREDITS.txt"
   },
   {
+   "path": "sounds/INVENTORY.txt",
+   "size": 1874,
+   "sha256": "b753ea4ccd992b7e56b539df71ddee00c0c0fc990f2b19b5e5208e08c79460c8",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/INVENTORY.txt"
+  },
+  {
    "path": "sounds/crowd_1.wav",
    "size": 1728078,
    "sha256": "cf0d14099a21b80fcf0e9e7fae2072205705053c528826df306101e72acfcc12",
@@ -10293,6 +10299,12 @@
    "size": 1728078,
    "sha256": "23985262a5c10a6251bf2edc1e602e6f7c82aa094ccdde4cf5135a6d1b8a9b6e",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/crowd_3.wav"
+  },
+  {
+   "path": "sounds/crowd_4.wav",
+   "size": 1728078,
+   "sha256": "38de6dc277782ccea2c2aba4bc61494597188cf51f7caf6675122b402e95ae5e",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/crowd_4.wav"
   },
   {
    "path": "sounds/crowd_boo.wav",
@@ -10571,6 +10583,12 @@
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/kick_6.wav"
   },
   {
+   "path": "sounds/kick_7.wav",
+   "size": 220842,
+   "sha256": "df1665f8e64e2cd1128a3e2e105120ed91156b1add642f992cb5621a435d9c8b",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/kick_7.wav"
+  },
+  {
    "path": "sounds/music.wav",
    "size": 10560078,
    "sha256": "e3cd0e5d22a92700a069d8565ffab5011f08a9442ff3c07ce02066f36b1d1497",
@@ -10675,7 +10693,7 @@
   {
    "path": "version.txt",
    "size": 7,
-   "sha256": "732a01e02db832d9be65e5bb6cc1f38f26d1ea0a93d55de5424d2f06aff32ad0",
+   "sha256": "a219132ee2cc3a3e07e191a28b720d6421d6b78de729db553e400eae535cee6c",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   }
  ]
