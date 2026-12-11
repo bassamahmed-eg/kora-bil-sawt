@@ -800,7 +800,7 @@ class Game:
 
     def stereo_test(self):
         """تشغيل نغمة شمال وبعدين يمين، عشان يتأكد إن الاستريو واصل فعلاً."""
-        self.sfx.play('whistle_wide', -0.9, 0.9)
+        self.sfx.play('whistle_2', -0.9, 0.9)
         self.say('دلوقتي الشمال.')
         self.pending_test = 1
         self.test_at = time.time() + 0.9
@@ -958,7 +958,7 @@ class Game:
     def stereo_test_step(self):
         if getattr(self, 'pending_test', 0) == 1:
             self.pending_test = 0
-            self.sfx.play('whistle_wide', 0.9, 0.9)
+            self.sfx.play('whistle_2', 0.9, 0.9)
             self.say('دلوقتي اليمين.')
 
     def tick(self):
@@ -2293,7 +2293,7 @@ class Game:
     REF_WORDS = {'corner': 'ركنية', 'goalkick': 'ضربة مرمى', 'throwin': 'تماس'}
     # صوت مختلف لكل حدث، مش صافرة واحدة لكل حاجة
     EVENT_SFX = {'corner': ('crowd_2_wide', 0.45), 'throwin': ('kick', 0.55),
-                 'goalkick': ('whistle_wide', 0.6), 'offside': ('whistle_7', 0.85)}
+                 'goalkick': ('whistle_1', 0.6), 'offside': ('whistle_7', 0.85)}
 
     def drain_events(self):
         m = self.match
@@ -2305,7 +2305,7 @@ class Game:
             kind = e[0]
             self.recent = (getattr(self, 'recent', []) + [e])[-8:]
             if kind in self.REF_WORDS:
-                key, vol = self.EVENT_SFX.get(kind, ('whistle_wide', 0.75))
+                key, vol = self.EVENT_SFX.get(kind, ('whistle_1', 0.75))
                 # كل صوت في مكانه: الصافرة بتتسمع من ناحية ما الحدث حصل
                 pan_e = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
                 self.sfx.play(kind if (kind in self.sfx.map or kind in self.sfx.sounds) else key,

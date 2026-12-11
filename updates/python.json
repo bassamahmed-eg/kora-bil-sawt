@@ -1,12 +1,12 @@
 {
- "version": "2.9.45",
+ "version": "2.9.46",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "313973cfc1ba642d34d4980ec3eb94ed68769c218fc9cba5db1bf738c1051130",
- "size": 79756237,
+ "sha256": "6964813f6b672ce38eac748ff6d381efbf52fe59f0eae47505c3f90160d16a81",
+ "size": 78997730,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.45: نسخ الجمهور العريضة بقت تسجيلات حقيقية. الجرد ٥٩ من ٧٤، والباقي ١٥ (١٠ نغمات تنبيه مقصودة و٥ نسخ صافرة بديلة).",
- "notes_ar": "2.9.45: تسعة وخمسين تسجيل حقيقي",
- "notes_en": "2.9.45: real wide crowd beds; inventory 59 of 74",
+ "notes": "2.9.46: المكتبة خلصت — شيلنا آخر الأصوات المشتقة. كل صوت مؤثرات بقى تسجيل حقيقي، والباقي ١٠ نغمات تنبيه مقصودة.",
+ "notes_ar": "2.9.46: كل المؤثرات تسجيلات حقيقية",
+ "notes_en": "2.9.46: every sound effect is now a real recording",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "07e4db2f16cc68d38766859ff21c7179d8e7c21f7a61b47dd72cd21bb37ec061"
+ "patch_sha256": "02afa780055b2c6e6fcc7645ff2d460c8b95d5a1cb356e32bb737d02fd693897"
 }

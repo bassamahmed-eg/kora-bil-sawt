@@ -1,5 +1,5 @@
 {
- "version": "2.9.45",
+ "version": "2.9.46",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 25478,
-   "sha256": "340e171532f844e731af5455f2ce7c73ffb0b81ef88291bba8d1deeb591e8a65",
+   "size": 26055,
+   "sha256": "7102b7d32b91f4edc16ccc340abdd01c80af64c329d1fa42df60b4ecb58ff87e",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -51,8 +51,8 @@
   },
   {
    "path": "kora.py",
-   "size": 231104,
-   "sha256": "862259a695194dbb2d4530c826d0ea3d249ccd1962d829dd917312b8bccf16a2",
+   "size": 231092,
+   "sha256": "509bbac762250cd66fec7680464eb014bb88634da5422a12f98e8aa03be173bc",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora.py"
   },
   {
@@ -10277,8 +10277,8 @@
   },
   {
    "path": "sounds/INVENTORY.txt",
-   "size": 3115,
-   "sha256": "5de89232eb888e70c98f2181428e7128419bfb3a63e6feed5412933fe40bb04d",
+   "size": 2745,
+   "sha256": "447cfd5e1d0929f7e8aaa1c2e27f4ec3970c0ba9e6101dc00e975976a308bccb",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/INVENTORY.txt"
   },
   {
@@ -10570,12 +10570,6 @@
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/horn_up_5.wav"
   },
   {
-   "path": "sounds/horn_up_6.wav",
-   "size": 38476,
-   "sha256": "cc7a427f4911110b425e452e5605286c826a04cd3690e63f98efb367ae08aa3d",
-   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/horn_up_6.wav"
-  },
-  {
    "path": "sounds/horn_up_7.wav",
    "size": 576078,
    "sha256": "438ce353c64c9968246659b4fbb9572603e534537f44075a3cf53829e9c4a8bf",
@@ -10666,12 +10660,6 @@
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/step_4.wav"
   },
   {
-   "path": "sounds/whistle.wav",
-   "size": 238042,
-   "sha256": "7a9a796acf6d2dc80f83f888a5412da1e139f51549b6da00bfa01de8d48037b0",
-   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/whistle.wav"
-  },
-  {
    "path": "sounds/whistle_1.wav",
    "size": 102970,
    "sha256": "797efa098c202ec7f50df3f47ae634b82ee9205e7396205753b2959b0e8c2c7c",
@@ -10696,18 +10684,6 @@
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/whistle_4.wav"
   },
   {
-   "path": "sounds/whistle_5.wav",
-   "size": 238008,
-   "sha256": "91093d46218b8d4a6ede4f3c51c31c5ff44a3f3d74df9045c73066334da7f110",
-   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/whistle_5.wav"
-  },
-  {
-   "path": "sounds/whistle_6.wav",
-   "size": 238008,
-   "sha256": "ab0300400c2dd59be4ab1bce857309e48d1cf21bd27d69acece8ac31565db83c",
-   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/whistle_6.wav"
-  },
-  {
    "path": "sounds/whistle_7.wav",
    "size": 639332,
    "sha256": "5810cba4aaf129cff71b72a2a4a322c4657869e2e56656d8545f75b3daf60bc2",
@@ -10718,12 +10694,6 @@
    "size": 85670,
    "sha256": "6a11d067cf64f308595463e8f92f9902a8e177345ccaf270e412dd864858b3d3",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/whistle_8.wav"
-  },
-  {
-   "path": "sounds/whistle_wide.wav",
-   "size": 238008,
-   "sha256": "872bbc66869330597dc72e80f607cb042a40d66463bb6ec9216e34808ceffb4a",
-   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/whistle_wide.wav"
   },
   {
    "path": "speech.py",
@@ -10746,7 +10716,7 @@
   {
    "path": "version.txt",
    "size": 7,
-   "sha256": "125c69add5a86c09f75a6b95860bad2f8001cb66511309d1b308314c1361e9cf",
+   "sha256": "e6f75501f53b53091097a427406687663a1415d9f5a926a603b90fb9d07e8233",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   }
  ]
