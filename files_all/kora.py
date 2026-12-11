@@ -2698,27 +2698,8 @@ class Game:
                 power = max(0.0, min(1.0, (now - min(c.get('t', now) for c in self.charge.values()))
                                  / self.CHARGE_FULL))
                 self.tones.tick(power, 0.0, 0.5)
-        stride = getattr(self, 'stride', None)
-        if stride:
-            m.move(stride['dir'][0], stride['dir'][1], dt,
-                   sprint=bool(getattr(m, 'sprint', False)))
-            stride['cool'] -= dt
-            if stride['cool'] <= 0.0:
-                stride['cool'] = 0.13
-                stride['left'] -= 1
-                p = m.controlled_player()
-                dx, dy = stride['dir']
-                pan = 0.75 * dx if dx else 0.0
-                vol = 0.30 + 0.25 * max(0.0, min(1.0, p.energy))
-                if 'step' in self.sfx.sounds or 'step' in self.sfx.families:
-                    self.sfx.play('step', pan, vol)
-                if dy < 0:
-                    self.tones.thud(pan, 0.35)
-                if stride['left'] <= 0:
-                    self.stride = None
-                    self.held = (0, 0)
-            return
-        if self.held != (0, 0):
+        self.hold_delay = max(0.0, getattr(self, 'hold_delay', 0.0) - dt)
+        if self.held != (0, 0) and self.hold_delay <= 0.0:
             m.move(self.held[0], self.held[1], dt, sprint=bool(getattr(m, 'sprint', False)))
             self.step_cool = getattr(self, 'step_cool', 0.0) - dt
             if self.step_cool <= 0.0 and ('step' in self.sfx.sounds or 'step' in self.sfx.families):
@@ -4362,8 +4343,22 @@ class Game:
                 dx = 1 if k == 'right' else (-1 if k == 'left' else 0)
                 dy = 1 if k == 'down' else (-1 if k == 'up' else 0)
                 self.held = (dx, dy)
-                # ضغطة = ٣ خطوات متقطعة: كل خطوة صوت وحركة، وبعدين بيقف
-                self.stride = {'dir': (dx, dy), 'left': 3, 'cool': 0.0}
+                # ضغطة = خطوة واحدة بالظبط، زي الدراع: كل تكة خطوة
+                try:
+                    moved = self.match.tap_step(dx, dy)
+                except Exception as exc:
+                    filelog('tap_step failed: %r' % (exc,))
+                    moved = 0.0
+                if moved:
+                    p = self.match.controlled_player()
+                    pan = 0.75 * dx if dx else 0.0
+                    vol = 0.30 + 0.25 * max(0.0, min(1.0, p.energy if p else 0.7))
+                    if 'step' in self.sfx.sounds or 'step' in self.sfx.families:
+                        self.sfx.play('step', pan, vol)
+                    if dy < 0:
+                        self.tones.thud(pan, 0.35)
+                # لو فضل ضاغط، الحركة المتصلة تبدأ بعد لحظة عشان الخطوة ماتتكررش
+                self.hold_delay = 0.22
                 return
         self.key(k)
 
@@ -6063,27 +6058,30 @@ def selftest():
     sm = g.match
     sp = sm.controlled_player()
     sx0 = sp.x
-    g.key_down('right')
-    for _ in range(30):
+    for _ in range(10):
+        g.key_down('right')
+        g.key_up('right')
         g.update(1 / 60.0)
-    dx1 = round(sp.x - sx0, 2)
-    n1 = len([1 for k, _p in stride_sounds if k == 'step'])
+    dx_taps = round(sp.x - sx0, 2)
+    n_taps = len([1 for k, _p in stride_sounds if k == 'step'])
     stride_sounds.clear()
     sx1 = sp.x
     g.key_down('right')
-    for _ in range(30):
+    for _ in range(60):
         g.update(1 / 60.0)
-    dx2 = round(sp.x - sx1, 2)
-    n2 = len([1 for k, _p in stride_sounds if k == 'step'])
+    g.key_up('right')
+    dx_hold = round(sp.x - sx1, 2)
+    n_hold = len([1 for k, _p in stride_sounds if k == 'step'])
     stride_sounds.clear()
     sx2 = sp.x
     for _ in range(30):
         g.update(1 / 60.0)
-    dx3 = round(sp.x - sx2, 2)
+    dx_idle = round(sp.x - sx2, 2)
     g.sfx.play = real_sfx_play
-    out['stride'] = {'press1_dx': dx1, 'press1_steps': n1,
-                     'press2_dx': dx2, 'press2_steps': n2,
-                     'no_press_dx': dx3,
+    out['stride'] = {'ten_taps_dx': dx_taps, 'ten_taps_steps': n_taps,
+                     'hold_1s_dx': dx_hold, 'hold_1s_steps': n_hold,
+                     'idle_dx': dx_idle,
+                     'one_tap_m': round(dx_taps / 10.0, 2),
                      'step_family': len(g.sfx.families.get('step') or [])}
     # الكابتن في مكانه: بعد اختيار فريقك وقبل الخصم
     g.settings['captain'] = 9

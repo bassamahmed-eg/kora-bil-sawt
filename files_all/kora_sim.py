@@ -343,6 +343,22 @@ class Match:
         a *= (1.18 - (weight - 60) * 0.0035)
         return max(5.0, min(20.0, a))
 
+    def tap_step(self, dx, dy, dist=0.72):
+        """خطوة واحدة بالظبط مع ضغطة الزرار: مسافة ثابتة في اتجاه الضغط."""
+        if self.phase != 'play':
+            return 0.0
+        p = self.controlled_player()
+        if not p:
+            return 0.0
+        n = math.hypot(dx, dy) or 1.0
+        nx, ny = dx / n, dy / n
+        x0, y0 = p.x, p.y
+        p.x = max(-HALF_X + 1, min(HALF_X - 1, p.x + nx * dist))
+        p.y = max(-HALF_Y + 1, min(HALF_Y - 1, p.y + ny * dist))
+        if self.ball.get('owner') is p:
+            self.ball['x'], self.ball['y'] = p.x, p.y
+        return math.hypot(p.x - x0, p.y - y0)
+
     def player_speed(self, p, sprint=False):
         """السرعة من مهارة الجري، والطاقة، والإصابة، وزرار الجري."""
         base = 5.6 + (p.attr.get('pace', 70) - 60) * 0.055
