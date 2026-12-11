@@ -3309,6 +3309,30 @@ class Game:
             return 0.0
         return max(-1.0, min(1.0, self.match.ball['y'] / 34.0 * self.settings['pan_width']))
 
+    def say_match_report(self, m):
+        """تقرير الماتش بالصوت: التسديدات والاستحواذ وأحسن لاعب."""
+        try:
+            st = m.stats
+            shots = st.get('shots') or [0, 0]
+            poss = st.get('possession') or [0, 0]
+            total = max(1, poss[0] + poss[1])
+            mine = int(round(poss[0] * 100.0 / total))
+            self.say('تسديداتك ' + ar_num(shots[0]) + '، وتسديداتهم ' + ar_num(shots[1]) +
+                     '. الاستحواذ ' + ar_num(mine) + ' في المية.')
+            best, score = None, -1.0
+            for side in (0, 1):
+                for p in m.players[side]:
+                    ps = p.stat
+                    val = (ps.get('goals', 0) * 3.0 + ps.get('passes_ok', 0) * 0.4 +
+                           ps.get('tackles', 0) * 0.5 + ps.get('saves', 0) * 2.0)
+                    if val > score:
+                        best, score = (p, side), val
+            if best is not None:
+                p, side = best
+                self.say('أحسن لاعب في الماتش: ' + p.name + '، من ' + m.names[side] + '.')
+        except Exception as exc:
+            log('match report fail: %s' % exc)
+
     def end_match(self):
         self.clear_live()
         self.tones.stop_ball()
@@ -3339,6 +3363,7 @@ class Game:
             log('career record fail: %s' % exc)
         self.say_comm('نهاية الماتش. %s %s، %s %s.' % (m.names[0], ar_num(m.score[0]),
                                                        m.names[1], ar_num(m.score[1])))
+        self.say_match_report(m)
         # السجل والتحليل والإنجازات
         try:
             rec = EX.match_record(m, L.club(m.names[0]), L.club(m.names[1]),
@@ -4929,6 +4954,20 @@ def selftest():
     out['end_has_whistle'] = any('whistle' in k for k in win_sounds)
     out['end_win_roar'] = any(k.startswith('crowd_roar') for k in win_sounds)
     out['end_loss_groan'] = any(k.startswith('crowd_groan') for k in loss_sounds)
+    # تقرير الماتش بالصوت: تسديدات واستحواذ وأحسن لاعب
+    said_rep = []
+    real_say_rep = g.say
+    g.say = lambda t, interrupt=False: said_rep.append(t)
+    g.start_match(); g.screen = 'match'
+    m20 = g.match
+    m20.stats['shots'] = [7, 3]
+    m20.stats['possession'] = [600, 400]
+    m20.players[0][4].stat['goals'] = 2
+    g.say_match_report(m20)
+    g.say = real_say_rep
+    out['match_report_lines'] = said_rep[:2]
+    out['match_report_ok'] = (any('الاستحواذ' in x for x in said_rep)
+                              and any('أحسن لاعب' in x for x in said_rep))
     # نص الماتش: صافرة وجمهور حتى لو المعلق مقفول
     g.start_match(); g.screen = 'match'
     m19 = g.match
