@@ -430,6 +430,13 @@ def load_squads():
 FORMS = ['442', '433', '352', '532']
 FORM_LABEL = {'442': 'أربعة أربعة اتنين', '433': 'أربعة تلاتة تلاتة',
               '352': 'تلاتة خمسة اتنين', '532': 'خمسة تلاتة اتنين'}
+
+
+def form_name(form):
+    """اسم أي تشكيل: جاهز بمفتاحه، أو اللي بناه اللاعب باسمه."""
+    if isinstance(form, dict):
+        return form.get('name') or 'تشكيلتي'
+    return FORM_LABEL.get(form, str(form))
 PLANS = ['def', 'bal', 'att']
 PLAN_LABEL = {'def': 'دفاعي', 'bal': 'متوازن', 'att': 'هجومي'}
 LEVELS = ['سهل', 'متوسط', 'صعب']
@@ -1451,19 +1458,138 @@ class Game:
             return 'صوت اللعبة'
         return 'تلقائي، دلوقتي ' + self.spk.describe()
 
+    def form_label(self, form=None):
+        """اسم التشكيل اللي بيتقال: الجاهز باسمه، واللي بنيته انت باسمه انت."""
+        form = self.form if form is None else form
+        return form_name(form)
+
+    def lineup_rows(self):
+        return [('form', 'التشكيل: ' + self.form_label()),
+                ('plan', 'الخطة: ' + PLAN_LABEL[self.plan]),
+                ('build', 'ابني تشكيلتي'),
+                ('saved', 'التشكيلات المحفوظة'),
+                ('show', 'شوف التشكيلة'),
+                ('opp', 'معلومات الخصم'),
+                ('save', 'احفظ التشكيلة'),
+                ('load', 'رجّع التشكيلة المحفوظة'),
+                ('play', 'لعب'),
+                ('back', 'رجوع')]
+
     def lineup_items(self):
-        return ['التشكيل: ' + FORM_LABEL[self.form],
-                'الخطة: ' + PLAN_LABEL[self.plan],
-                'شوف التشكيلة',
-                'معلومات الخصم',
-                'احفظ التشكيلة',
-                'رجّع التشكيلة المحفوظة',
-                'لعب',
-                'رجوع']
+        return [label for _, label in self.lineup_rows()]
+
+    # ---- بناء تشكيلة بنفسه ----
+    BUILD_LO = {'def': 3, 'mid': 3, 'att': 1}
+    BUILD_HI = {'def': 5, 'mid': 5, 'att': 3}
+
+    def build_counts(self):
+        f = self.settings.get('my_form')
+        if isinstance(f, dict) and isinstance(f.get('counts'), list) and len(f['counts']) == 3:
+            return [int(x) for x in f['counts']]
+        return [4, 4, 2]
+
+    def make_positions(self, defs, mids, atts):
+        """مراكز اللاعيبة من أعداد الخطوط: حارس، دفاع، وسط، هجوم."""
+        def spread(n, x, lo, hi):
+            if n <= 1:
+                return [(x, 0.0)]
+            return [(x, lo + (hi - lo) * i / (n - 1.0)) for i in range(n)]
+        pos = [(-0.92, 0.0)]
+        pos += spread(int(defs), -0.72, -0.62, 0.62)
+        pos += spread(int(mids), -0.34, -0.60, 0.60)
+        pos += spread(int(atts), 0.28, -0.24, 0.24)
+        while len(pos) < 11:
+            pos.append((0.0, 0.0))
+        return pos[:11]
+
+    def build_rows(self):
+        c = self.build_counts()
+        return [('def', 'المدافعين: ' + ar_num(c[0])),
+                ('mid', 'خط الوسط: ' + ar_num(c[1])),
+                ('att', 'المهاجمين: ' + ar_num(c[2])),
+                ('save', 'احفظ التشكيلة دي واستخدمها'),
+                ('back', 'رجوع')]
+
+    def build_items(self):
+        return [label for _, label in self.build_rows()]
+
+    def change_build(self, which, step):
+        """تغيير عدد خط: المجموع بيفضل عشرة لاعبين، والفرق بيتوزّع على الخطين التانيين."""
+        c = self.build_counts()
+        idx = {'def': 0, 'mid': 1, 'att': 2}[which]
+        keys = ['def', 'mid', 'att']
+        new = c[idx] + step
+        if new < self.BUILD_LO[which] or new > self.BUILD_HI[which]:
+            self.say('مينفعش. من ' + ar_num(self.BUILD_LO[which]) + ' لـ ' +
+                     ar_num(self.BUILD_HI[which]) + '.')
+            return False
+        delta = new - c[idx]
+        c[idx] = new
+        remaining = -delta
+        others = [i for i in (0, 1, 2) if i != idx]
+        guard = 0
+        while remaining != 0 and guard < 20:
+            guard += 1
+            moved = False
+            for i in others:
+                if remaining == 0:
+                    break
+                d = 1 if remaining > 0 else -1
+                cand = c[i] + d
+                if self.BUILD_LO[keys[i]] <= cand <= self.BUILD_HI[keys[i]]:
+                    c[i] = cand
+                    remaining -= d
+                    moved = True
+            if not moved:
+                break
+        if remaining != 0:
+            c[idx] += remaining
+            self.say('مينفعش، مفيش مكان للفرق في الخطوط التانية.')
+            return False
+        self.settings['my_form'] = {'name': 'تشكيلتي ' + '-'.join(ar_num(x) for x in c),
+                                    'counts': c, 'pos': self.make_positions(*c)}
+        self.save_settings()
+        return True
+
+    def save_my_form(self):
+        c = self.build_counts()
+        f = {'name': 'تشكيلتي ' + '-'.join(ar_num(x) for x in c),
+             'counts': list(c), 'pos': self.make_positions(*c)}
+        self.settings['my_form'] = f
+        saved = [x for x in (self.settings.get('saved_forms') or []) if x.get('name') != f['name']]
+        saved.insert(0, f)
+        self.settings['saved_forms'] = saved[:8]
+        self.save_settings()
+        self.say('حفظت ' + f['name'] + '. هتلاقيها في التشكيلات المحفوظة.')
+
+    def saved_form_rows(self):
+        saved = self.settings.get('saved_forms') or []
+        rows = []
+        for i, f in enumerate(saved):
+            counts = f.get('counts') or []
+            extra = ('، ' + '-'.join(ar_num(x) for x in counts)) if counts else ''
+            rows.append(('use%d' % i, str(f.get('name') or 'تشكيلة') + extra))
+        if not rows:
+            rows.append(('none', 'مفيش تشكيلات محفوظة لسه. ابني واحدة الأول.'))
+        rows.append(('back', 'رجوع'))
+        return rows
+
+    def saved_form_items(self):
+        return [label for _, label in self.saved_form_rows()]
+
+    def open_build(self):
+        self.screen = 'build'
+        self.idx = 0
+        self.announce_row()
+
+    def open_saved_forms(self):
+        self.screen = 'saved_forms'
+        self.idx = 0
+        self.announce_row()
 
     def pause_items(self):
         subs = 'التبديلات: فاضل ' + ar_num(self.match.subs_left[0]) if self.match else 'التبديلات'
-        return ['كمّل اللعب', subs, 'الخطة: ' + PLAN_LABEL[self.plan],
+        return ['كمّل اللعب', subs,
                 'الإحصائيات', 'طاقتي', 'سجل الماتش بالكلام', 'احفظ الماتش', 'إنهاء الماتش',
                 'ارجع للقايمة الرئيسية']
 
@@ -1517,6 +1643,10 @@ class Game:
             return self.sfx_pick_items()
         if self.screen == 'lineup':
             return self.lineup_items()
+        if self.screen == 'build':
+            return self.build_items()
+        if self.screen == 'saved_forms':
+            return self.saved_form_items()
         if self.screen == 'pause':
             return self.pause_items()
         if self.screen == 'subs':
@@ -1704,19 +1834,26 @@ class Game:
             self.tick()
             self.say(self.settings_items()[self.idx])
             return
-        if self.screen == 'pause':
-            if self.idx == 2 and self.match:
-                self.plan = PLANS[(PLANS.index(self.plan) + step) % len(PLANS)]
-                self.match.set_plan(0, self.plan)
-                self.tick()
-                self.say('الخطة بقت ' + PLAN_LABEL[self.plan])
+        if self.screen == 'build':
+            rows = self.build_rows()
+            key = rows[min(self.idx, len(rows) - 1)][0]
+            if key in ('def', 'mid', 'att'):
+                if self.change_build(key, step):
+                    self.tick()
+                    self.say(self.build_items()[self.idx])
             return
         if self.screen == 'lineup':
-            if self.idx == 0:
-                self.form = FORMS[(FORMS.index(self.form) + step) % len(FORMS)]
+            rows = self.lineup_rows()
+            key = rows[min(self.idx, len(rows) - 1)][0]
+            if key == 'form':
+                cur = self.form if self.form in FORMS else None
+                if cur is None:
+                    self.form = FORMS[0]
+                else:
+                    self.form = FORMS[(FORMS.index(cur) + step) % len(FORMS)]
                 self.tick()
-                self.say('التشكيل بقى ' + FORM_LABEL[self.form])
-            elif self.idx == 1:
+                self.say('التشكيل بقى ' + self.form_label())
+            elif key == 'plan':
                 self.plan = PLANS[(PLANS.index(self.plan) + step) % len(PLANS)]
                 self.tick()
                 self.say('الخطة بقت ' + PLAN_LABEL[self.plan])
@@ -1773,13 +1910,8 @@ class Game:
         if scr == 'opp':
             self.go('lineup')
             return
-        if scr == 'career':
-            if k in ('escape', 'enter'):
-                self.go('menu')
-            return
-        if scr in ('report', 'archive', 'ach'):
-            if k in ('escape', 'enter'):
-                self.go('menu')
+        if scr in ('career', 'report', 'archive', 'ach'):
+            self.go('menu')
             return
         if scr == 'custom':
             self.custom_activate()
@@ -1869,20 +2001,52 @@ class Game:
                 self.change(1)
             return
         if scr == 'lineup':
-            if self.idx == 2:
+            rows = self.lineup_rows()
+            key = rows[min(self.idx, len(rows) - 1)][0]
+            if key == 'build':
+                self.open_build()
+            elif key == 'saved':
+                self.open_saved_forms()
+            elif key == 'show':
                 self.speak_lineup()
-            elif self.idx == 3:
+            elif key == 'opp':
                 self.say_opponent_info()
-            elif self.idx == 4:
+            elif key == 'save':
                 self.save_fav_lineup()
-            elif self.idx == 5:
+            elif key == 'load':
                 self.load_fav_lineup()
-            elif self.idx == 6:
+            elif key == 'play':
                 self.start_match()
-            elif self.idx == 7:
+            elif key == 'back':
                 self.go('opp')
             else:
                 self.change(1)
+            return
+        if scr == 'build':
+            rows = self.build_rows()
+            key = rows[min(self.idx, len(rows) - 1)][0]
+            if key == 'save':
+                self.save_my_form()
+                self.form = dict(self.settings['my_form'])
+                self.say('التشكيل بقى ' + self.form_label())
+                self.go('lineup')
+            elif key == 'back':
+                self.go('lineup')
+            else:
+                self.change(1)
+            return
+        if scr == 'saved_forms':
+            rows = self.saved_form_rows()
+            key = rows[min(self.idx, len(rows) - 1)][0]
+            if key == 'back' or key == 'none':
+                self.go('lineup')
+            else:
+                saved = self.settings.get('saved_forms') or []
+                i = int(key[3:])
+                if 0 <= i < len(saved):
+                    self.form = dict(saved[i])
+                    self.say('التشكيل بقى ' + self.form_label())
+                self.go('lineup')
             return
         if scr == 'pause':
             self.run_pause()
@@ -1903,7 +2067,7 @@ class Game:
     def speak_lineup(self):
         team = self.team_obj()
         players = team.get('players', [])
-        parts = ['تشكيلة ' + team.get('name', '') + '، تشكيل ' + FORM_LABEL[self.form] + '.']
+        parts = ['تشكيلة ' + team.get('name', '') + '، تشكيل ' + self.form_label() + '.']
         for p in players[:11]:
             parts.append('%s، رقم %s' % (p.get('name', ''), ar_num(p.get('num', 0))))
         self.say('. '.join(parts))
@@ -2422,7 +2586,7 @@ class Game:
         if not saved:
             return 'مفيش إعدادات محفوظة للمسابقة دي لسه'
         return 'تشكيل %s، خطة %s، طول %s' % (
-            FORM_LABEL.get(saved.get('form', ''), saved.get('form', '')),
+            form_name(saved.get('form', '')),
             PLAN_LABEL.get(saved.get('plan', ''), saved.get('plan', '')),
             LENGTHS[saved.get('length', 1)][0] if saved.get('length', 1) < len(LENGTHS) else '')
 
@@ -2571,6 +2735,26 @@ class Game:
         self.say('المساعدة. اختار موضوع وإنتر يقراه، أو نزّل بالأسهم.')
         self.announce_row()
 
+    KEYS_TOPIC = 'كل الأزرار والاختصارات'
+
+    def help_lines(self, idx):
+        """أسطر موضوع المساعدة. موضوع الأزرار بيتولّد من التعيين الحالي."""
+        idx = max(0, min(idx, len(HELP_TOPICS) - 1))
+        title, lines = HELP_TOPICS[idx]
+        if title == self.KEYS_TOPIC:
+            return self.all_keys_lines()
+        return list(lines)
+
+    def all_keys_lines(self):
+        rows = ['الأسهم: الحركة في أربع اتجاهات.',
+                'إنتر: تأكيد. إسكيب: رجوع. الأسهم لفوق وتحت: تتنقل في القايمة.']
+        for action, label, value in self.key_rows():
+            if action == 'back':
+                continue
+            rows.append(label + ': ' + value)
+        rows.append('كل الأزرار دي تتغير من «الأزرار» في الإعدادات، وتغيير أي زرار بيظهر هنا على طول.')
+        return rows
+
     def help_rows(self):
         return [t for t, _ in HELP_TOPICS] + ['رجوع']
 
@@ -2581,13 +2765,14 @@ class Game:
         self.help_topic = self.idx
         self.screen = 'help_topic'
         self.idx = 0
-        title, lines = HELP_TOPICS[self.help_topic]
+        title = HELP_TOPICS[self.help_topic][0]
+        lines = self.help_lines(self.help_topic)
         self.say(title + '. ' + lines[0])
         self.say('فيه ' + ar_num(len(lines)) + ' سطر. نزّل بالأسهم.')
 
     def help_topic_items(self):
         idx = min(getattr(self, 'help_topic', 0), len(HELP_TOPICS) - 1)
-        return list(HELP_TOPICS[idx][1]) + ['رجوع']
+        return self.help_lines(idx) + ['رجوع']
 
     def open_changelog(self):
         self.screen = 'changelog'
@@ -2709,7 +2894,7 @@ class Game:
             return
         self.form = fav.get('form', self.form)
         self.plan = fav.get('plan', self.plan)
-        self.say('رجعت التشكيلة المحفوظة: ' + FORM_LABEL[self.form] + '، ' + PLAN_LABEL[self.plan] + '.')
+        self.say('رجعت التشكيلة المحفوظة: ' + self.form_label() + '، ' + PLAN_LABEL[self.plan] + '.')
 
     def say_position(self):
         """مكاني أنا: فين، وبعدي عن مرمى الخصم، والمفروض أروح فين."""
@@ -2815,16 +3000,6 @@ class Game:
             self.say('مش هتكلم غير لما تطلب.')
         else:
             self.say_ballpos()
-
-    def cycle_plan_match(self):
-        """تغيير الخطة أثناء اللعب من غير ما تفتح قوايم."""
-        m = self.match
-        if not m:
-            return
-        self.plan = PLANS[(PLANS.index(self.plan) + 1) % len(PLANS)]
-        m.set_plan(0, self.plan)
-        self.tick()
-        self.say('الخطة بقت ' + PLAN_LABEL[self.plan] + '.')
 
     def quick_sub(self):
         """تبديل سريع: أضعف لاعب عندك يخرج، وأول بديل يخش."""
@@ -3153,16 +3328,14 @@ class Game:
         elif pick == 1:
             self.open_subs()
         elif pick == 2:
-            self.change(1)
-        elif pick == 3:
             self.say_stats()
-        elif pick == 4:
+        elif pick == 3:
             self.say_energy()
-        elif pick == 5:
+        elif pick == 4:
             self.say_match_log()
-        elif pick == 6:
+        elif pick == 5:
             self.save_live()
-        elif pick == 7:
+        elif pick == 6:
             self.end_match()
         else:
             self.match = None
@@ -3439,6 +3612,10 @@ class Game:
             return
         if k == 'keeper':
             if own:
+                # كيو + دبليو = بينية عالية، مش خروج الحارس
+                if combo == 'through':
+                    if m.do_through(power):
+                        self.sfx.play('kick', 0.0, 0.7)
                 return
             if m.keeper_rush(power):
                 self.sfx.play('kick', 0.0, 0.45)
@@ -3565,8 +3742,6 @@ class Game:
                 self.cycle_verbosity()
             elif k == 'ballpos':
                 self.say_ballpos()
-            elif k == 'plan':
-                self.cycle_plan_match()
             elif k == 'sub':
                 self.quick_sub()
             elif k == 'pos':
@@ -3597,6 +3772,8 @@ class Game:
                 self.announce_row()
             elif self.screen == 'help_topic':
                 self.go('help')
+            elif self.screen in ('build', 'saved_forms'):
+                self.go('lineup')
             elif self.screen in ('training', 'energy', 'search', 'custom'):
                 self.go('menu')
             elif self.screen in ('help', 'changelog'):
@@ -3666,6 +3843,16 @@ HELP_TOPICS = [
         'وانت بتشحن التسديدة بتسمع تكة بتعلى مع القوة، فلما تبقى عالية يبقى الضربة قوية.',
         'إس مراوغة زي ما هي، وكل الأزرار دي تتغير من «الأزرار» في الإعدادات.',
     ]),
+    ('التشكيل والخطة', [
+        'قبل الماتش، بعد ما تختار فريقك، بتوصل لشاشة التشكيل.',
+        'التشكيل: شمال ويمين بتلف على التشكيلات الجاهزة: أربعة أربعة اتنين، أربعة تلاتة تلاتة، تلاتة خمسة اتنين، خمسة تلاتة اتنين.',
+        'ابني تشكيلتي: بتحدد عدد المدافعين وخط الوسط والمهاجمين بنفسك، والمجموع بيفضل عشرة لاعبين مع الحارس.',
+        'احفظ التشكيلة دي واستخدمها: بتتحفظ باسمها، وترجع لها من «التشكيلات المحفوظة» في أي وقت.',
+        'الخطة: دفاعي أو متوازن أو هجومي، وبتزحزح الفريق كله لورا أو لقدام في الملعب.',
+        '«احفظ التشكيلة» و«رجّع التشكيلة المحفوظة» بيحفظوا التشكيل والخطة مع بعض بزرار واحد.',
+        'مفيش زرار للخطة أثناء اللعب: الخطة بتتظبط قبل الماتش من هنا.',
+    ]),
+    ('كل الأزرار والاختصارات', []),
     ('الكلام والتعليق', [
         'القوايم والشاشات بتتكلم لوحدها بصوت قارئ الشاشة.',
         'التعليق أثناء الماتش بيتكلم كل شوية عن مكان اللعب، وبيقول الجون ونص الماتش.',
@@ -3801,7 +3988,7 @@ DEFAULT_KEYS = [
     ('dribble', 'K_s'), ('keeper', 'K_w'),
     ('switch', 'K_q'),
     ('stop', 'K_m'), ('info', 'K_i'), ('help', 'K_h'),
-    ('verbosity', 'K_v'), ('ballpos', 'K_b'), ('plan', 'K_p'),
+    ('verbosity', 'K_v'), ('ballpos', 'K_b'),
     ('sub', 'K_u'), ('update', 'K_F9'), ('pos', 'K_n'), ('readkeys', 'K_k'), ('replay', 'K_r'),
 ]
 KEY_LABELS = {
@@ -3844,7 +4031,7 @@ def selftest():
     # السجل والإنجازات
     # فحص كل الشاشات: أي شاشة بتفشل في بناء قايمتها بتظهر هنا قبل النشر
     screens = ['menu', 'league', 'team', 'opp', 'settings', 'sfx', 'keys', 'first_run',
-               'lineup', 'pause', 'subs', 'season', 'cup', 'table', 'fixtures', 'career',
+               'lineup', 'build', 'saved_forms', 'pause', 'subs', 'season', 'cup', 'table', 'fixtures', 'career',
                'archive', 'ach', 'report', 'help', 'help_topic', 'changelog', 'training',
                'energy', 'update', 'pens', 'end', 'prematch', 'match']
     broken = {}
@@ -3863,6 +4050,33 @@ def selftest():
     g.open_archive(); out['archive_screen'] = (g.screen, len(g.items()))
     g.open_ach(); out['ach_screen'] = (g.screen, len(g.items()))
     g.open_help(); out['help_topics'] = len(HELP_TOPICS); out['help_rows'] = len(g.items())
+    kids = [i for i, (t, _) in enumerate(HELP_TOPICS) if t == Game.KEYS_TOPIC]
+    out['keys_topic_present'] = bool(kids)
+    if kids:
+        kl = g.all_keys_lines()
+        out['keys_topic_lines'] = len(kl)
+        out['keys_topic_has_pass'] = any('تمرير' in x for x in kl)
+        out['keys_topic_has_keeper'] = any('خروج الحارس' in x for x in kl)
+    g.settings['my_form'] = {'name': 'تشكيلتي ٤-٤-٢', 'counts': [4, 4, 2],
+                             'pos': g.make_positions(4, 4, 2)}
+    g.screen = 'build'; g.idx = 0
+    g.change_build('def', -1)
+    out['build_counts_after'] = g.build_counts()
+    out['build_sum_10'] = sum(g.build_counts()) == 10
+    g.screen = 'lineup'; g.idx = 0
+    g.change(1)
+    out['lineup_form_cycles'] = g.form_label()
+    g.form = dict(g.settings['my_form'])
+    g.save_my_form()
+    out['saved_forms'] = [f.get('name') for f in (g.settings.get('saved_forms') or [])]
+    out['saved_form_has_pos'] = bool((g.settings.get('saved_forms') or [{}])[0].get('pos'))
+    g.screen = 'saved_forms'; g.idx = 0
+    g.activate()
+    out['form_after_load'] = g.form_label()
+    g.start_match()
+    out['custom_form_in_match'] = bool(isinstance(g.match.form[0], (dict, list)))
+    out['custom_def_y'] = sorted(round(p.y, 1) for p in g.match.players[0][1:5])
+    g.match = None; g.go('menu')
     g.idx = 0; g.open_help_topic(); out['help_topic_rows'] = len(g.items()); out['help_topic_said'] = g.spk.last
     g.key('escape'); out['help_topic_back'] = g.screen
     g.open_changelog(); out['changelog_rows'] = len(g.changelog_rows()); out['changelog_last'] = g.changelog_rows()[0]
@@ -4207,10 +4421,13 @@ def selftest():
     g.key('enter'); out['lineup'] = g.lineup_items()
     g.key('right'); out['form'] = g.form
     g.key('down'); g.key('right'); out['plan'] = g.plan
-    g.key('down'); g.key('down'); out['lineup_opp_row'] = g.items()[g.idx]
+    g.screen = 'lineup'; g.idx = g.lineup_rows().index(('opp', g.lineup_rows()[5][1]))
+    out['lineup_opp_row'] = g.items()[g.idx]
     g.key('enter'); out['opp_info'] = g.spk.last
-    g.key('down'); g.key('enter'); out['fav_saved'] = dict(g.settings.get('fav_lineup') or {})
-    g.key('down'); g.key('down'); out['lineup_play_row'] = g.items()[g.idx]
+    g.idx = g.lineup_rows().index(('save', g.lineup_rows()[6][1])); g.key('enter')
+    out['fav_saved'] = dict(g.settings.get('fav_lineup') or {})
+    g.idx = g.lineup_rows().index(('play', g.lineup_rows()[8][1]))
+    out['lineup_play_row'] = g.items()[g.idx]
     g.key('enter')
     out['prematch_screen'] = g.screen
     out['prematch_line'] = g.spk.last

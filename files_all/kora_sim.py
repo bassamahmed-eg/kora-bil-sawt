@@ -146,7 +146,13 @@ class Match:
 
     def _build(self, me, opp):
         for side, team in ((0, me), (1, opp)):
-            form = FORMATIONS.get(self.form[side], FORMATIONS['442'])
+            raw = self.form[side]
+            if isinstance(raw, dict):
+                raw = raw.get('pos') or '442'
+            if isinstance(raw, (list, tuple)) and len(raw) >= 11:
+                form = [(float(a), float(b)) for a, b in raw[:11]]
+            else:
+                form = FORMATIONS.get(raw, FORMATIONS['442'])
             shift = PLAN_SHIFT.get(self.plan[side], 0.0) * (1.0 if side == 0 else -1.0)
             squad = team.get('players') or []
             for i in range(11):

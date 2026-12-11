@@ -1,12 +1,12 @@
 {
- "version": "2.9.27",
+ "version": "2.9.28",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "97fabbff8828faf217e1732aadda8dbbf895842d1ea95f3e86476acaff18a9be",
- "size": 71306153,
+ "sha256": "d7ccb3e3ce538d9e4fb876ea997d7b8a0274f157caa5d4ede1f6b8808db8ecea",
+ "size": 71309026,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.27: التحكم زي بي إي إس — كل زرار بيتشحن بالضغط. شايل الكورة: إكس تمرير، دي عرضية، إيه تسديدة، إي جري، وكيو مع إيه/دبليو/دي/إكس للرفعة والبينية والعرضية الأدق والواحد-اتنين. من غير كورة: إكس ضغط بلاعب، إيه ضغط بلاعبين، دي عرقلة، دبليو خروج الحارس، كيو لوحدها تغيير اللاعب. وإيقاف الكلام اتنقل على إم.",
- "notes_ar": "2.9.27: تحكم بي إي إس بالضغط المستمر",
- "notes_en": "2.9.27: PES-style pressure-sensitive control scheme as defaults",
+ "notes": "2.9.28: شاشة التشكيل بقت خطوة قبل الماتش — تشكيل جاهز أو «ابني تشكيلتي»، وتحفظها وترجع لها من «التشكيلات المحفوظة». الخطة بتتظبط قبل الماتش وشيلنا زرار الخطة من اللعب. «كل الأزرار والاختصارات» و«التشكيل والخطة» اتضافوا للمساعدة.",
+ "notes_ar": "2.9.28: خطوة تشكيل قبل الماتش، ومساعدة كاملة بالأزرار",
+ "notes_en": "2.9.28: pre-match formation step with saved custom formations, full key reference in help",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "694d2732554367256b055fb617c96752c488a473f9d0b6083aaa6fbb0bafc05a"
+ "patch_sha256": "111639a35e1c2c106ff1c365791417e946594bbe90cf31718a5b8d04fbc722d7"
 }
