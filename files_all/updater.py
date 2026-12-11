@@ -105,6 +105,45 @@ def update_dir(base):
     return os.path.join(parent, 'KoraBilSawt-update')
 
 
+def bust(url, tag):
+    """بيلزق علامة على اللينك عشان كاش جيت هب مايرجّعش ملف قديم."""
+    if not tag:
+        return url
+    sep = '&' if '?' in url else '?'
+    return url + sep + 'v=' + str(tag)[:12]
+
+
+def mirrors_for(url, tag):
+    """نفس الملف من أكتر من مكان: الخام، جيت هب، وجيه إس ديلفر."""
+    out = [bust(url, tag)]
+    repo = 'bassamahmed-eg/kora-bil-sawt'
+    name = url.rsplit('/', 1)[-1]
+    if url.startswith('https://raw.githubusercontent.com/'):
+        segs = url.split('raw.githubusercontent.com/', 1)[1].split('/', 3)
+        tail = segs[3] if len(segs) > 3 else ''
+        if tail:
+            out.append(bust('https://github.com/%s/raw/main/%s' % (repo, tail), tag))
+            out.append(bust('https://cdn.jsdelivr.net/gh/%s@main/%s' % (repo, tail), tag))
+    elif name:
+        out.append(bust('https://github.com/%s/raw/main/%s' % (repo, name), tag))
+    seen = []
+    for u in out:
+        if u not in seen:
+            seen.append(u)
+    return seen
+
+
+def download_any(url, dest, sha256=None, size=None, timeout=60, progress=None):
+    """بينزّل من أول مكان شغال، وبيجرّب التاني لو البصمة طلعت قديمة."""
+    last = None
+    for u in mirrors_for(url, sha256 or size):
+        try:
+            return download(u, dest, sha256, size, timeout, progress)
+        except Exception as exc:
+            last = exc
+    raise last if last else ValueError('no mirror worked')
+
+
 def download(url, dest, sha256=None, size=None, timeout=60, progress=None):
     """بينزّل الملف وبيتحقق من البصمة والحجم. لو أي حاجة غلط، الملف بيتشال."""
     import urllib.request
@@ -349,7 +388,7 @@ def apply_incremental(base, todo, on_progress=None):
             if on_progress:
                 on_progress(_base + got, None)
 
-        download(f['url'], tmp, f.get('sha256'), f.get('size'), progress=step)
+        download_any(f['url'], tmp, f.get('sha256'), f.get('size'), progress=step)
         os.replace(tmp, dst)
         done_bytes += int(f.get('size') or 0)
     return True
