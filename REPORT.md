@@ -1,13 +1,11 @@
-Feed serves 2.9.11 now.
-- 2.9.11 zip sha256 9c46e68b9410e909fc08d5130c11905ce80b071dfa71ac1c65a3e2f0cce9221b, 62,813,467 bytes; patch sha256 7ce1530050f5a3581ecaea5870ecd4b3db2d60a4686071a18cabb0f706da48bd. Adds a «نسخة محمولة» section in help: the folder runs from a flash drive and settings and progress travel with it.
-- 2.9.10: «سجل الماتش بالكلام» (every event with its minute, then the final score) and a score-and-minute summary the moment he pauses.
-- 2.9.9: Manchester United squad added, so 34 of 35 teams have real player names and numbers. Only Paris Saint-Germain is still placeholder and the game says so out loud.
-- 2.9.8: search any player or club by name and hear the numbers.
-- 2.9.7: real squads for 33 teams from published squad tables, each club's source URL in data/squads-sources.json.
-- 2.9.5/2.9.6: training with defender count, pass test, per-player skills, energy and injuries, mid-match save, stadium/night, score alert, pass assist, captain, gamepad, own sounds, and unverified squads labelled.
+2.9.17 pushed; the zip is already serving 63,033,860 bytes and the feed JSON lags a few minutes.
+- 2.9.17 zip sha256 3239be53fe81e178b20b6f20e643ded22e3821c367876d8c6822489cd68a39a3, patch sha256 28dc48ff51bc1d3a2314c7fa2aff2929916d487187f8af06cbc8c6050a4cb6a4.
+- It fixes a real bug I shipped earlier today: nine settings rows (stadium, night/day, score alert, pass assist, captain, gamepad, front/back, commentator speed, audio device) were wired into the Enter branch instead of the arrow-key branch, so they could not be changed at all in 2.9.12, 2.9.13 and 2.9.16. They are now in the right place and every one of them changes a value.
+- I added an automated audit that walks all 43 settings rows and checks each one actually does something: 35 change a value, 8 open a screen or run a test (sound screen, keys, commentator test, last updates, per-competition save, stereo test, export, import). No dead rows.
 
-Updater check against the live feed passed: a 2.9.3 install pulled 4 files and 172,982 bytes instead of 62.8 MB, hash-verified, and a second run planned nothing.
+Also in 2.9.16: a real referee whistle recorded CC0 (Wikimedia Commons, source and licence in sounds\CREDITS.txt, 3.33s, peak 13681, rms 2643 measured) added to the whistle family, and a distinct sound per event: offside that whistle, corner a crowd reaction, throw-in a ball kick, goal-kick another whistle.
+Sound families on disk now: whistle 7 candidates, kick 6, horn_up 6, horn_low 6, flourish 6, player cues 5 each, crowd roar/groan/boo one each.
 
-Broken: nothing known, 30 screens pass the self-test. Unverifiable from here: gamepad, the separate commentator voice, and stadium/night ambience in his ears, since I cannot hear audio. PSG stays labelled rather than invented.
+Your list checked against the code: per-sound volume screen, the own-files sound library (sounds\custom), the radar tone and gamepad are all live since 2.9.0 to 2.9.5. What is genuinely missing is more real crowd recordings and a second real recording for throw-in and corner.
 
-Next: custom team, per-competition settings, more competitions, separate offside/throw-in/corner sounds (needs real recordings), six real variants per sound.
+Blocked there, plainly: six different real recordings per crowd sound needs a licensed pack. The CC0 Signature Sounds pack states CC0 but exposes no direct file link, and Commons only yielded the one referee whistle. I will not fake variants by detuning copies, which is the fake quality he rejected. If he records or downloads a pack himself, dropping the WAVs in sounds\custom makes them selectable immediately.
