@@ -1070,6 +1070,37 @@ class Match:
         """أي لاعب قريب ياخد الكورة — الحارس مش بيمسك أي حاجة سريعة."""
         b = self.ball
         speed = math.hypot(b['vx'], b['vy'])
+        # الحارس بيصد التسديدة اللي جاية على مرماه، حتى لو مفيش مدافع أقرب للكورة
+        if speed >= 12.0 and b['vx']:
+            for side in (0, 1):
+                if not self.players[side]:
+                    continue
+                gk = self.players[side][0]
+                goal_x = self.my_goal_x if side == 0 else self.opp_goal_x
+                # كورة بقت جوه المنطقة الصغيرة جنب الخط: مفيش وقت للغطسة
+                if abs(goal_x - b['x']) < 3.0:
+                    continue
+                if (goal_x - b['x']) * b['vx'] <= 0:
+                    continue
+                tt = (goal_x - b['x']) / b['vx']
+                if not (0.0 < tt < 1.5):
+                    continue
+                cross_y = b['y'] + b['vy'] * tt
+                if abs(cross_y) > GOAL_HALF + 1.2:
+                    continue
+                gap = abs(cross_y - gk.y)
+                keep = (gk.attr.get('keep', 60) - 60) / 140.0
+                chance = max(0.0, 1.0 - gap / 2.4) * (1.0 - min(0.35, (speed - 12.0) / 80.0)) + keep * 0.25
+                if self.rng.random() < max(0.05, min(0.85, chance)):
+                    b['owner'] = gk
+                    b['vx'] = b['vy'] = 0.0
+                    self.stats['saves'][side] += 1
+                    gk.stat['saves'] += 1
+                    self.events.append(('save', side, round(self.clock, 1)))
+                    self._comm('save', who=gk.name, side=side)
+                    self.last_touch = gk
+                    self.keeper_roll = None
+                    return
         for side in (0, 1):
             p, d = self.nearest_to_ball(side)
             # كورة سريعة محتاجة قرب أكتر عشان تتلمس، وإلا كل تسديدة بتتحوّل لاستحواذ
@@ -1166,15 +1197,33 @@ class Match:
                 return
             if side == 1:
                 # جري بالكورة ناحية المرمى، من غيرها الخصم بيفضل يمرر في نصه
+                if getattr(self, 'hold_owner', None) is p:
+                    self.hold_time = getattr(self, 'hold_time', 0.0) + dt
+                else:
+                    self.hold_owner = p
+                    self.hold_time = 0.0
                 dxg = self.my_goal_x - p.x
                 dyg = -p.y * 0.35
                 dg = math.hypot(dxg, dyg) or 1
                 p.x += dxg / dg * fx['dribble'] * dt
                 p.y += dyg / dg * fx['dribble'] * dt
                 goal_dist = abs(self.my_goal_x - p.x)
-                if goal_dist < AI_SHOOT_RANGE and self.rng.random() < fx['shoot'] * dt:
+                # بناء هجمة حقيقية: مابيسددش أول ما يشوف المرمى. بيمرر ويقرّب،
+                # وبيسدد لما يبقى قريب فعلًا، والاحتمال بيقل كل ما بعد.
+                hold = getattr(self, 'hold_time', 0.0)
+                near = max(0.0, 1.0 - goal_dist / max(1.0, AI_SHOOT_RANGE))
+                shoot_chance = fx['shoot'] * dt * 0.16 * (0.25 + 0.75 * near)
+                if hold < 1.2:
+                    shoot_chance = 0.0
+                # مش كل لمسة تسديدة: فيه وقت بين التسديدات زي أي ماتش
+                self.shot_cool = max(0.0, getattr(self, 'shot_cool', 0.0) - dt)
+                must_shoot = goal_dist < 7.5 and self.rng.random() < 2.5 * dt
+                if self.shot_cool <= 0.0 and (must_shoot or (
+                        goal_dist < AI_SHOOT_RANGE * 0.85 and self.rng.random() < shoot_chance)):
                     self._comm('shot', who=p.name, side=1, zone='att')
-                    gy = self.rng.uniform(-GOAL_HALF, GOAL_HALF)
+                    # التسديدة مش دايمًا على المرمى: خطأ في التصويب بيكبر مع البعد
+                    err = 1.0 + 0.9 * (goal_dist / max(1.0, AI_SHOOT_RANGE))
+                    gy = self.rng.uniform(-GOAL_HALF * err, GOAL_HALF * err)
                     dx = self.my_goal_x - p.x
                     dy = gy - p.y
                     d = math.hypot(dx, dy) or 1
@@ -1182,11 +1231,14 @@ class Match:
                     b['vx'] = dx / d * 28.0
                     b['vy'] = dy / d * 28.0
                     self.stats['shots'][1] += 1
+                    self.shot_cool = 3.2
                     self.last_touch = p
                     self.kick_cool = 0.35
-                elif self.rng.random() < fx['pass'] * dt:
-                    mates = [q for q in self.players[1] if q is not p]
-                    t = mates[self.rng.randrange(len(mates))]
+                elif self.rng.random() < fx['pass'] * dt * 0.9:
+                    mates = [q for q in self.players[1] if q is not p and q.role != 'GK']
+                    # التمريرة بتروح لحد قدام، مش أي حد: بنختار من تلاتة أقرب واحد للمرمى
+                    pick = [mates[self.rng.randrange(len(mates))] for _ in range(3)] if mates else []
+                    t = min(pick, key=lambda q: abs(self.my_goal_x - q.x)) if pick else p
                     d = math.hypot(t.x - p.x, t.y - p.y) or 1
                     self._comm('pass', who=p.name, to=t.name, side=p.side,
                                long=(d > 25.0), zone=self._zone_key(p.x))
