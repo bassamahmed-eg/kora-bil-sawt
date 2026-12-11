@@ -10,3 +10,5 @@ Two things in this one.
 Selftest now 233 checks, all pass. feature_check 42 checks, 0 failures, run three times in a row to make sure the new randomness does not make it flaky.
 
 Delivery to you is still broken ("object not found" on every send). This report is in REPORT.md and outbox/report-2.9.60.txt as well.
+
+Verification of 2.9.60 (same slot): full download link checked, version inside the zip 2.9.60 and sha256 matches the published one. End-to-end updater from a real 2.9.59 install: 2.9.59 to 2.9.60 incremental, 330,238 bytes in 0.4-1.2 s, no missing files, second run "on the latest version", updater code identical to the shipped copy. At the time of that run the feed JSON still said 2.9.59 while the zip and per-file manifest were already 2.9.60, and the update installed 2.9.60 correctly - the skew handling from 2.9.53 doing its job.
