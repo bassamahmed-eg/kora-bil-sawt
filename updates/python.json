@@ -1,12 +1,12 @@
 {
-  "version": "2.9.10",
+  "version": "2.9.11",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "e4bdf31fa1301b05d42f2fcb43d7efd1b78aa4cf97a33d5aee8f877d5d796801",
-  "size": 62813257,
+  "sha256": "9c46e68b9410e909fc08d5130c11905ce80b071dfa71ac1c65a3e2f0cce9221b",
+  "size": 62813467,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.10: «سجل الماتش بالكلام» في قايمة الإيقاف بيقرا الأحداث بالترتيب بالدقيقة والنتيجة النهائية، وأول ما توقف اللعب بتسمع ملخص سريع بالنتيجة والدقيقة.",
-  "notes_ar": "2.9.10: سجل الماتش بالكلام وملخص عند الإيقاف",
-  "notes_en": "2.9.10: spoken match log in order, and a quick summary the moment he pauses",
+  "notes": "2.9.11: بند «نسخة محمولة» في المساعدة: اللعبة بتشتغل من فلاشة، وإعداداتك وتقدمك بيتحفظوا جوه الفولدر وبيتنقلوا معاك.",
+  "notes_ar": "2.9.11: توضيح النسخة المحمولة في المساعدة",
+  "notes_en": "2.9.11: portable use explained in the help screen",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "452dc63b8a733f18833a9be192d3791e4cb9dff7fb617a5d15a423095f854f1e"
+  "patch_sha256": "7ce1530050f5a3581ecaea5870ecd4b3db2d60a4686071a18cabb0f706da48bd"
 }
