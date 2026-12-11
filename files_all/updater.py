@@ -441,6 +441,17 @@ class UpdateJob(threading.Thread):
             self.version = str(info.get('version', '')).strip()
             man = fetch_manifest(info)
             man_ver = str((man or {}).get('version', '')).strip()
+            # الفهرسة بتتأخر عن الفيد دقايق بعد كل نشر. بنستناها شوية بدل ما
+            # ننزّل الزيب الكامل (٧٩ ميجا) عشان ٣ ملفات بس.
+            if man_ver and parse_version(man_ver) < parse_version(str(info.get('version', '')).strip()):
+                for _ in range(2):
+                    time.sleep(6)
+                    man2 = fetch_manifest(info)
+                    man2_ver = str((man2 or {}).get('version', '')).strip()
+                    if man2_ver and parse_version(man2_ver) > parse_version(man_ver):
+                        man, man_ver = man2, man2_ver
+                    if man_ver and parse_version(man_ver) >= parse_version(str(info.get('version', '')).strip()):
+                        break
             # الفهرسة ممكن تكون أحدث من الفيد (كاش جيت هب مختلف)، فبناخد الأحدث
             if man_ver and parse_version(man_ver) > parse_version(self.version):
                 self.version = man_ver

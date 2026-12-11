@@ -4372,8 +4372,13 @@ def selftest():
     g.open_update()
     out['update_rows'] = g.update_items()[:2]
     try:
-        if getattr(g, 'job', None):
-            g.job.join(timeout=8)
+        # التحديث بيستنى الفهرسة لو متأخرة، فبنستنى الوظيفة تخلص (بحد أقصى ٣٠ ثانية)
+        job = getattr(g, 'job', None)
+        if job:
+            for _ in range(60):
+                job.join(timeout=0.5)
+                if getattr(job, 'state', None) not in ('checking', 'downloading', 'verifying', 'staging'):
+                    break
         out['update_state'] = getattr(g.job, 'state', None)
         out['update_incremental'] = getattr(g.job, 'incremental', None)
     except Exception as exc:
