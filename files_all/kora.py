@@ -754,7 +754,7 @@ class Game:
                 'comm_style': 0, 'adaptive': True, 'pen_count': 5, 'ref_strict': 1,
                 'offside': True, 'keeper_level': 1, 'first_run': False, 'radar': False, 'pressure': True,
                 'weak_device': False, 'fav_lineup': {}, 'comm_via_reader': True,
-                'stadium': 0, 'night': False, 'score_alert': True, 'pass_assist': True,
+                'stadium': len(STADIUMS), 'night': False, 'score_alert': True, 'pass_assist': True,
                 'gamepad': True, 'captain': 9, 'training_def': 2,
                 'frontback': True, 'comm_rate': 0, 'audio_device': '', 'per_comp': {}}
         path = os.path.join(BASE, 'settings.json')
@@ -778,7 +778,12 @@ class Game:
             filelog('settings repair: saved voice mode was %r (my test file shipped by mistake '
                     'in 2.8.0), resetting it to auto' % (base.get('voice'),))
             base['voice'] = 'auto'
-        base['settings_version'] = 287
+        if old_ver < 288:
+            # بسام طلب إن الملاعب تتغير من ماتش لماتش زي الكورة الحقيقية
+            if int(base.get('stadium', 0) or 0) < len(STADIUMS):
+                base['stadium'] = len(STADIUMS)
+            filelog('settings: stadium -> auto per match')
+        base['settings_version'] = 288
         L.set_lang(base.get('lang', 'ar'))
         if FORCE_VOICE in ('auto', 'sr', 'game'):
             base['voice'] = FORCE_VOICE
@@ -794,7 +799,7 @@ class Game:
 
     def save_settings(self):
         try:
-            self.settings['settings_version'] = 287
+            self.settings['settings_version'] = 288
             with open(os.path.join(BASE, 'settings.json'), 'w', encoding='utf-8') as fh:
                 json.dump(self.settings, fh, ensure_ascii=False, indent=1)
         except Exception as exc:
@@ -901,6 +906,19 @@ class Game:
             return
         self.spk.say(L.tr(text))
 
+    def stadium_label(self):
+        i = self.settings.get('stadium', len(STADIUMS))
+        if i >= len(STADIUMS):
+            return 'يتغير كل ماتش'
+        return STADIUMS[i][0]
+
+    def stadium_of_match(self):
+        """ملعب الماتش: ثابت لو اللاعب اختار واحد، ومتغير كل ماتش زي الحقيقي."""
+        i = self.settings.get('stadium', len(STADIUMS))
+        if i < len(STADIUMS):
+            return i
+        return getattr(self, 'match_stadium', 0)
+
     def set_bed(self):
         """أرضية الملعب: صوت ستيريو حقيقي بيلف في الخلفية على قد إعداد الجمهور."""
         if self.bed is not None:
@@ -911,7 +929,7 @@ class Game:
             self.bed = None
         if self.settings['crowd'] <= 0.02 or self.settings.get('weak_device'):
             return
-        st = STADIUMS[self.settings.get('stadium', 0) % len(STADIUMS)]
+        st = STADIUMS[self.stadium_of_match() % len(STADIUMS)]
         vol = 0.42 * self.settings['crowd'] * st[2]
         if self.settings.get('night'):
             vol *= 0.8
@@ -1599,7 +1617,7 @@ class Game:
             ('changelog', 'آخر التحديثات', 'إنتر: اللي اتغير في كل نسخة'),
             ('comm_style', 'طريقة المعلق', 'متحمس' if self.settings.get('comm_style') else 'هادي'),
             ('adaptive', 'الصعوبة بتتغير لوحدها', 'شغالة' if self.settings.get('adaptive', True) else 'مقفولة'),
-            ('stadium', 'الملعب', STADIUMS[self.settings.get('stadium', 0)][0]),
+            ('stadium', 'الملعب', self.stadium_label()),
             ('night', 'وقت الماتش', 'ليل' if self.settings.get('night') else 'نهار'),
             ('score_alert', 'تنبيه النتيجة', 'شغال' if self.settings.get('score_alert', True) else 'مقفول'),
             ('pass_assist', 'مساعدة التمرير', 'شغالة' if self.settings.get('pass_assist', True) else 'مقفولة'),
@@ -2029,8 +2047,8 @@ class Game:
                 self.cycle_audio_device(step)
             elif key == 'stadium':
                 n = len(STADIUMS)
-                self.settings['stadium'] = (self.settings.get('stadium', 0) + step) % n
-                self.say(STADIUMS[self.settings['stadium']][0])
+                self.settings['stadium'] = (self.settings.get('stadium', n) + step) % (n + 1)
+                self.say(self.stadium_label())
                 self.set_bed()
             elif key == 'night':
                 self.settings['night'] = not self.settings.get('night', False)
@@ -2328,6 +2346,7 @@ class Game:
                                plan=self.plan, level=level, training=training,
                                assist=self.settings.get('pass_assist', True),
                                captain=self.settings.get('captain', 9), skill=skill)
+        self.match_stadium = self.match.rng.randrange(len(STADIUMS))
         self.skill_said = False
         self.cue_timer = 0.0
         self.ev_seen = 0
@@ -2339,7 +2358,8 @@ class Game:
         self.idx = 0
         if self.settings['crowd'] > 0.02:
             self.sfx.play('crowd_wide', 0.0, 0.35 * self.settings['crowd'])
-        self.say('اللاعبين بيدخلوا الملعب. %s قصاد %s.' % (self.match.names[0], self.match.names[1]))
+        self.say('اللاعبين بيدخلوا الملعب. %s قصاد %s. الملعب النهاردة %s.' % (
+            self.match.names[0], self.match.names[1], STADIUMS[self.stadium_of_match()][0]))
         missing = []
         if not self.squad_is_verified(team):
             missing.append(self.match.names[0])
@@ -5598,6 +5618,24 @@ def selftest():
     g.screen = 'match'
     if g.match:
         g.match.clock = 30.0
+    # الملاعب: لازم تتغير من ماتش لماتش، وكل ملعب ليه مستوى أرضية مختلف
+    stad = {}
+    st_vol = {}
+    g.settings['stadium'] = len(STADIUMS)
+    for _ in range(24):
+        g.start_match()
+        idx = g.stadium_of_match()
+        name = STADIUMS[idx][0]
+        stad[name] = stad.get(name, 0) + 1
+        st_vol[name] = round(0.42 * g.settings['crowd'] * STADIUMS[idx][2], 3)
+    g.settings['stadium'] = 1
+    g.start_match()
+    fixed = STADIUMS[g.stadium_of_match()][0]
+    g.settings['stadium'] = len(STADIUMS)
+    out['stadiums_vary'] = {'spread': stad, 'bed_volumes': st_vol,
+                            'all_three': len(stad) == len(STADIUMS),
+                            'fixed_choice_honoured': fixed == STADIUMS[1][0],
+                            'auto_label': g.stadium_label()}
     # الموسم والكأس والحفظ
     g.progress.clear()
     g.season = None
