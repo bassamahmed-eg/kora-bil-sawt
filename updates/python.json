@@ -1,12 +1,12 @@
 {
-  "version": "2.9.2",
+  "version": "2.9.3",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "98474a4a80a76b85caf63ee74483c6765394aaeee8b2e98cd8ef05135e1c1133",
-  "size": 62789501,
+  "sha256": "4c4c703e96870cf061fff1c4cfa16a9f459257d3788320fba012d57f43b0b259",
+  "size": 62789763,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.2: في «أصوات اللعب» كل نوع بقى ليه مرشحين تختار منهم واحد وتسمعه قبل ما تختار، واللي تختاره هو اللي يتشغل على النوع كله من غير تبديل تلقائي. ضربة الكورة والصافرة والهورنين ونغمة النهاية فيهم ست مرشحين؛ الزئير والتنهيدة والاستهجان والتنبيهات فيهم أقل لحد ما التسجيلات الجديدة تتنزل.",
-  "notes_ar": "2.9.2: اختار صوتك لكل نوع من ست مرشحين واسمعهم قبل الاختيار، والصوت المختار يتشغل لوحده من غير تبديل",
-  "notes_en": "2.9.2: pick one sound per category from its candidates, with preview; the chosen sound is used every time",
+  "notes": "2.9.3: التعليق بقى بيتكلم بصوت قارئ الشاشة اللي متأكد إنه شغال عندك، وفيه اختيار «المعلق يتكلم بصوت مين» في الإعدادات؛ وصوت حركة الكورة بقى نوع لوحده في «أصوات اللعب» تختار له من مرشحين.",
+  "notes_ar": "2.9.3: المعلق بيتكلم أثناء الماتش بصوت قارئ الشاشة، وفيه اختيار لصوت المعلق، وصوت حركة الكورة بقى ليه اختيار لوحده",
+  "notes_en": "2.9.3: commentary now speaks through the screen reader path that works, with a setting to choose its voice; ball movement sound has its own chooser",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "e69b7c48b9e7183fd550a9e86f19dbd1d87ebcff7c2402b418b769e51ca35f76"
+  "patch_sha256": "b7850f1a9da49a8fe5754a018f805942793c531ea194f9198b1f05a7fb9549cd"
 }

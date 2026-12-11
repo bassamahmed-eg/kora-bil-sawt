@@ -565,7 +565,7 @@ class Game:
                 'sfx_vol': {}, 'sfx_map': {}, 'keys': {}, 'verbosity': 1,
                 'comm_style': 0, 'adaptive': True, 'pen_count': 5, 'ref_strict': 1,
                 'offside': True, 'keeper_level': 1, 'first_run': False, 'radar': False,
-                'weak_device': False, 'fav_lineup': {}}
+                'weak_device': False, 'fav_lineup': {}, 'comm_via_reader': True}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
         try:
@@ -615,6 +615,11 @@ class Game:
         self.spk.say(L.tr(text))
 
     def say_comm(self, text):
+        if self.settings.get('comm_via_reader', True):
+            # قارئ الشاشة هو المسار اللي اتأكد إنه شغال عنده. صوت المعلق
+            # لوحده ممكن يقول إنه نطق وهو مش مسموع، فبنستخدم القارئ الأول.
+            self.spk.say(L.tr(text))
+            return
         """كلام المعلق: بيروح لصوت المعلق لو شغال، وإلا لقارئ الشاشة عشان المعلومة متضيعش."""
         style = int(self.settings.get('comm_style', 0) or 0)
         if style:
@@ -1080,13 +1085,14 @@ class Game:
                  ('horn_up', 'الهورن، هدف لينا'), ('horn_low', 'الهورن، هدف علينا'),
                  ('flourish', 'نغمة نهاية الماتش'), ('crowd_roar', 'زئير الجمهور'),
                  ('crowd_groan', 'تنهيدة الجمهور'), ('crowd_boo', 'استهجان الجمهور'),
-                 ('cue_my', 'تنبيه لاعيبتي'), ('cue_opp', 'تنبيه لاعيبة الخصم')]
+                 ('cue_my', 'تنبيه لاعيبتي'), ('cue_opp', 'تنبيه لاعيبة الخصم'),
+                 ('ball', 'صوت حركة الكورة')]
 
     def sfx_families(self):
         """الأصوات الموجودة فعلاً في الفولدر، بترتيب ثابت."""
         out = []
         for key, label in self.SFX_NAMES:
-            if key in self.sfx.sounds or key in self.sfx.families:
+            if key == 'ball' or key in self.sfx.sounds or key in self.sfx.families:
                 out.append((key, label))
         return out
 
@@ -1126,6 +1132,8 @@ class Game:
     def sfx_candidates(self, key):
         """المرشحين لنفس النوع بس: النسخ اللي موجودة ليه."""
         base = self.sfx.base_of(key)
+        if base == 'ball':
+            base = 'kick'          # الكورة بتاخد نفس مرشحين ضربة الكورة
         fam = list(self.sfx.families.get(base) or [])
         if not fam:
             fam = [base] if base in self.sfx.sounds else []
@@ -1192,6 +1200,7 @@ class Game:
             ('keeper_level', 'مستوى حارس الخصم', self.STRICT[self.settings.get('keeper_level', 1)]),
             ('radar', 'نغمة الرادار', 'شغالة' if self.settings.get('radar') else 'مقفولة'),
             ('weak_device', 'جهاز ضعيف', 'شغال' if self.settings.get('weak_device') else 'مقفول'),
+            ('comm_via_reader', 'المعلق يتكلم بصوت مين', 'قارئ الشاشة' if self.settings.get('comm_via_reader', True) else 'صوت المعلق'),
             ('comm_style', 'طريقة المعلق', 'متحمس' if self.settings.get('comm_style') else 'هادي'),
             ('adaptive', 'الصعوبة بتتغير لوحدها', 'شغالة' if self.settings.get('adaptive', True) else 'مقفولة'),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
@@ -1387,6 +1396,10 @@ class Game:
             elif key == 'radar':
                 self.settings['radar'] = not self.settings.get('radar', False)
                 self.say('الرادار ' + ('شغال' if self.settings['radar'] else 'مقفول'))
+            elif key == 'comm_via_reader':
+                self.settings['comm_via_reader'] = not self.settings.get('comm_via_reader', True)
+                self.say('المعلق هيتكلم بصوت ' + ('قارئ الشاشة' if self.settings['comm_via_reader'] else 'المعلق'))
+                self.say_comm('الكورة في النص، واللعب مفتوح.')
             elif key == 'comm_style':
                 self.settings['comm_style'] = 1 - int(self.settings.get('comm_style', 0))
                 self.say('المعلق بقى ' + ('متحمس' if self.settings['comm_style'] else 'هادي'))
@@ -1613,7 +1626,7 @@ class Game:
             for item in m.audible(radius=26.0):
                 pan = item['pan'] * self.settings['pan_width']
                 if item['kind'] == 'ball':
-                    self.sfx.play('kick', pan, 0.30)
+                    self.sfx.play('ball' if 'ball' in self.sfx.sounds or 'ball' in self.sfx.map else 'kick', pan, 0.30)
                 elif item['side'] == 0:
                     if vol_my > 0.02:
                         self.sfx.play('cue_my_%d' % (1 + (item.get('i', 0) % 5)), pan, 0.34 * vol_my)
