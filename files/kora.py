@@ -568,7 +568,8 @@ class Game:
                 'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar',
                 'sfx_vol': {}, 'sfx_map': {}, 'keys': {}, 'verbosity': 1,
                 'comm_style': 0, 'adaptive': True, 'pen_count': 5, 'ref_strict': 1,
-                'offside': True, 'keeper_level': 1, 'first_run': False, 'radar': False}
+                'offside': True, 'keeper_level': 1, 'first_run': False, 'radar': False,
+                'weak_device': False, 'fav_lineup': {}}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
         try:
@@ -641,7 +642,7 @@ class Game:
             except Exception:
                 pass
             self.bed = None
-        if self.settings['crowd'] <= 0.02:
+        if self.settings['crowd'] <= 0.02 or self.settings.get('weak_device'):
             return
         self.bed = self.sfx.loop('crowd_wide', 0.42 * self.settings['crowd'])
 
@@ -1198,6 +1199,7 @@ class Game:
             ('offside', 'التسلل', 'شغال' if self.settings.get('offside', True) else 'مقفول'),
             ('keeper_level', 'مستوى حارس الخصم', self.STRICT[self.settings.get('keeper_level', 1)]),
             ('radar', 'نغمة الرادار', 'شغالة' if self.settings.get('radar') else 'مقفولة'),
+            ('weak_device', 'جهاز ضعيف', 'شغال' if self.settings.get('weak_device') else 'مقفول'),
             ('comm_style', 'طريقة المعلق', 'متحمس' if self.settings.get('comm_style') else 'هادي'),
             ('adaptive', 'الصعوبة بتتغير لوحدها', 'شغالة' if self.settings.get('adaptive', True) else 'مقفولة'),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
@@ -1223,6 +1225,8 @@ class Game:
                 'الخطة: ' + PLAN_LABEL[self.plan],
                 'شوف التشكيلة',
                 'معلومات الخصم',
+                'احفظ التشكيلة',
+                'رجّع التشكيلة المحفوظة',
                 'لعب',
                 'رجوع']
 
@@ -1385,6 +1389,9 @@ class Game:
                 self.settings['offside'] = not self.settings.get('offside', True)
                 self.apply_rules()
                 self.say('التسلل ' + ('شغال' if self.settings['offside'] else 'مقفول'))
+            elif key == 'weak_device':
+                self.settings['weak_device'] = not self.settings.get('weak_device', False)
+                self.say('وضع الجهاز الضعيف: ' + ('شغال، الأصوات الثانوية اتشالت' if self.settings['weak_device'] else 'مقفول'))
             elif key == 'radar':
                 self.settings['radar'] = not self.settings.get('radar', False)
                 self.say('الرادار ' + ('شغال' if self.settings['radar'] else 'مقفول'))
@@ -1520,8 +1527,12 @@ class Game:
             elif self.idx == 3:
                 self.say_opponent_info()
             elif self.idx == 4:
-                self.start_match()
+                self.save_fav_lineup()
             elif self.idx == 5:
+                self.load_fav_lineup()
+            elif self.idx == 6:
+                self.start_match()
+            elif self.idx == 7:
                 self.go('opp')
             else:
                 self.change(1)
@@ -1601,8 +1612,9 @@ class Game:
             self.end_match()
             return
         # نداءات المكان: أقرب اللاعيبة والكورة، كل واحد باتجاهه
+        weak = bool(self.settings.get('weak_device'))
         self.cue_timer -= dt
-        if self.cue_timer <= 0:
+        if self.cue_timer <= 0 and not weak:
             self.cue_timer = 0.24
             vol_my = self.settings.get('vol_my', 0.7)
             vol_opp = self.settings.get('vol_opp', 0.7)
@@ -1617,7 +1629,7 @@ class Game:
                     if vol_opp > 0.02:
                         self.sfx.play('cue_opp_%d' % (1 + (item.get('i', 0) % 5)), pan, 0.34 * vol_opp)
         self.crowd_cool = max(0.0, getattr(self, 'crowd_cool', 0.0) - dt)
-        if self.settings['crowd'] > 0.02 and self.crowd_cool <= 0.0:
+        if self.settings['crowd'] > 0.02 and self.crowd_cool <= 0.0 and not weak:
             self.crowd_cool = 1.6
             self.sfx.play('crowd_2_wide', m.ball['y'] / 34.0 * 0.35, 0.06 * self.settings['crowd'])
         # المعلق: جملة كل شوية عن مكان اللعب، ونص الماتش
@@ -1690,6 +1702,7 @@ class Game:
             e = m.events[self.ev_seen]
             self.ev_seen += 1
             kind = e[0]
+            self.recent = (getattr(self, 'recent', []) + [e])[-8:]
             if kind in self.REF_WORDS:
                 self.sfx.play('whistle_wide', 0.0, 0.75)
                 if self.settings['commentary']:
@@ -1706,6 +1719,49 @@ class Game:
                     self.say_ref('إنذار، بطاقة صفراء.')
                 elif self.settings['commentary']:
                     self.say_comm('خطأ.')
+
+    def replay_last(self):
+        """إعادة آخر هجمة بالكلام: آخر الأحداث اللي حصلت في الملعب."""
+        evs = getattr(self, 'recent', [])[-5:]
+        if not evs:
+            m = self.match
+            if m:
+                z = m.zone()
+                self.say('مفيش أحداث لسه. النتيجة ' + ar_num(m.score[0]) + ' مقابل ' +
+                         ar_num(m.score[1]) + '، والكورة ' + z['third'] + ' ' + z['side'] + '.')
+            else:
+                self.say('مفيش ماتش شغال.')
+            return
+        self.say('آخر اللي حصل:')
+        for e in evs:
+            kind = e[0]
+            minute = ar_num(int(e[2] // 60) + 1) if len(e) > 2 else ar_num(1)
+            if kind in self.REF_WORDS:
+                self.say(self.REF_WORDS[kind] + '، الدقيقة ' + minute + '.')
+            elif kind == 'foul':
+                self.say('خطأ، الدقيقة ' + minute + '.')
+            elif kind in ('goal0', 'goal1'):
+                self.say('جون، الدقيقة ' + minute + '.')
+            elif kind == 'save':
+                self.say('تصدي من الحارس، الدقيقة ' + minute + '.')
+            elif kind == 'offside':
+                self.say('تسلل، الدقيقة ' + minute + '.')
+            elif kind == 'sub' and len(e) > 3:
+                self.say('تبديل: دخل ' + str(e[3]) + '.')
+
+    def save_fav_lineup(self):
+        self.settings['fav_lineup'] = {'form': self.form, 'plan': self.plan}
+        self.save_settings()
+        self.say('حفظت التشكيلة والخطة. زرار واحد يرجعهم في أي وقت.')
+
+    def load_fav_lineup(self):
+        fav = self.settings.get('fav_lineup') or {}
+        if not fav:
+            self.say('مفيش تشكيلة محفوظة لسه. اختار تشكيلتك واحفظها.')
+            return
+        self.form = fav.get('form', self.form)
+        self.plan = fav.get('plan', self.plan)
+        self.say('رجعت التشكيلة المحفوظة: ' + FORM_LABEL[self.form] + '، ' + PLAN_LABEL[self.plan] + '.')
 
     def say_position(self):
         """مكاني أنا: فين، وبعدي عن مرمى الخصم، والمفروض أروح فين."""
@@ -2352,6 +2408,8 @@ class Game:
                 self.say_position()
             elif k == 'readkeys':
                 self.read_keys()
+            elif k == 'replay':
+                self.replay_last()
             return
         if k in ('up', 'down'):
             self.move(-1 if k == 'up' else 1)
@@ -2412,14 +2470,14 @@ DEFAULT_KEYS = [
     ('space', 'K_SPACE'), ('shoot', 'K_x'), ('tackle', 'K_c'),
     ('stop', 'K_q'), ('info', 'K_i'), ('help', 'K_h'),
     ('verbosity', 'K_v'), ('ballpos', 'K_b'), ('plan', 'K_p'),
-    ('sub', 'K_u'), ('update', 'K_F9'), ('pos', 'K_n'), ('readkeys', 'K_k'),
+    ('sub', 'K_u'), ('update', 'K_F9'), ('pos', 'K_n'), ('readkeys', 'K_k'), ('replay', 'K_r'),
 ]
 KEY_LABELS = {
     'space': 'تمرير', 'shoot': 'تسديد', 'tackle': 'عرقلة',
     'stop': 'إيقاف الكلام', 'info': 'الإحصائيات', 'help': 'ساعدني',
     'verbosity': 'مقدار الكلام', 'ballpos': 'مكان الكورة',
     'plan': 'تغيير الخطة', 'sub': 'تبديل سريع', 'update': 'البحث عن تحديثات',
-    'pos': 'مكاني أنا', 'readkeys': 'قول الاختصارات',
+    'pos': 'مكاني أنا', 'readkeys': 'قول الاختصارات', 'replay': 'إعادة آخر هجمة',
 }
 FIXED_KEYS = [('K_UP', 'up'), ('K_DOWN', 'down'), ('K_LEFT', 'left'), ('K_RIGHT', 'right'),
               ('K_ESCAPE', 'escape'), ('K_RETURN', 'enter'), ('K_KP_ENTER', 'enter')]
@@ -2490,7 +2548,9 @@ def selftest():
     g.key('down'); g.key('right'); out['plan'] = g.plan
     g.key('down'); g.key('down'); out['lineup_opp_row'] = g.items()[g.idx]
     g.key('enter'); out['opp_info'] = g.spk.last
-    g.key('down'); g.key('enter')
+    g.key('down'); g.key('enter'); out['fav_saved'] = dict(g.settings.get('fav_lineup') or {})
+    g.key('down'); g.key('down'); out['lineup_play_row'] = g.items()[g.idx]
+    g.key('enter')
     out['prematch_screen'] = g.screen
     out['prematch_line'] = g.spk.last
     g.key('enter'); out['match_screen'] = g.screen
