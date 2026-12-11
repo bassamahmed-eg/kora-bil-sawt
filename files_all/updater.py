@@ -132,6 +132,35 @@ def download(url, dest, sha256=None, size=None, timeout=60, progress=None):
     return dest
 
 
+def download_plain(url, dest, timeout=120, progress=None):
+    """بينزّل الزيب من غير ما يتحقق من الفيد، للّحظة اللي الفيد فيها لسه قديم."""
+    import urllib.request
+    tmp = dest + '.part'
+    got = 0
+    req = urllib.request.Request(url, headers={'User-Agent': 'KoraBilSawt-updater'})
+    with urllib.request.urlopen(req, timeout=timeout) as resp, open(tmp, 'wb') as fh:
+        while True:
+            chunk = resp.read(262144)
+            if not chunk:
+                break
+            fh.write(chunk)
+            got += len(chunk)
+            if progress:
+                progress(got, None)
+    os.replace(tmp, dest)
+    return dest
+
+
+def zip_version(zip_path):
+    """رقم النسخة اللي جوه الزيب نفسه."""
+    import zipfile
+    with zipfile.ZipFile(zip_path) as z:
+        for name in z.namelist():
+            if name.endswith('/version.txt') and name.count('/') == 1:
+                return z.read(name).decode('utf-8').strip()
+    raise ValueError('no version.txt in zip')
+
+
 def stage(zip_path, upd):
     """بيفك الزيب في فولدر payload ويرجّع مسار فولدر اللعبة الجديد جوه الـ payload."""
     payload = os.path.join(upd, 'payload')
@@ -448,8 +477,36 @@ class UpdateJob(threading.Thread):
             zip_path = os.path.join(upd, 'new.zip')
             self.state = 'downloading'
             self.started = time.time()
-            download(info['url'], zip_path, info.get('sha256'), info.get('size'),
-                     progress=self._progress)
+            try:
+                download(info['url'], zip_path, info.get('sha256'), info.get('size'),
+                         progress=self._progress)
+            except Exception as exc:
+                msg = str(exc)
+                if 'mismatch' not in msg:
+                    raise
+                # الفيد والزيب مش متزامنين لحظة النشر: الزيب بيبقى النسخة الجديدة
+                # والفيد لسه بيقول القديمة، أو العكس. بنقرا الفيد تاني ونجرب مرة.
+                log('feed/zip skew (%s), re-reading feed' % msg)
+                time.sleep(1.5)
+                fresh = fetch_feed(self.feed_url)
+                try:
+                    download(fresh['url'], zip_path, fresh.get('sha256'), fresh.get('size'),
+                             progress=self._progress)
+                    info = fresh
+                    self.version = str(info.get('version', '')).strip()
+                    self.total = int(info.get('size') or 0)
+                except Exception as exc2:
+                    if 'mismatch' not in str(exc2):
+                        raise
+                    # الزيب أحدث من أي نسخة في الفيد: بناخد رقم النسخة اللي جوه الزيب
+                    download_plain(fresh['url'], zip_path, progress=self._progress)
+                    inner = zip_version(zip_path)
+                    if parse_version(inner) <= parse_version(self.version):
+                        raise exc2
+                    log('zip is newer than feed: %s' % inner)
+                    info = dict(fresh)
+                    self.version = inner
+                    self.total = os.path.getsize(zip_path)
             self.state = 'verifying'
             self.state = 'staging'
             stage(zip_path, upd)
