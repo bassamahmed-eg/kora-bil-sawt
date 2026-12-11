@@ -16,6 +16,7 @@ PRIORITY = {
     'warn': 65,
     'shot': 70,
     'save': 75,
+    'miss': 70,
     'foul': 55,
     'corner': 50,
     'cross': 45,
@@ -141,6 +142,17 @@ class Commentator:
                 'فرصة! %s بيسدد!' % who,
                 '%s بيضربها قوية!' % who,
                 'الكورة قدام %s، وبيسدد!' % who])
+        if k == 'miss':
+            wide = ev.get('wide')
+            if wide is not None and wide < 4.0:
+                return self.rng.choice([
+                    'الكورة جنب القائم! كانت قريبة جدًا.',
+                    'بعيدة شبرين عن القائم!',
+                    'يا سلام لو كانت جوه! جنب القائم.'])
+            return self.rng.choice([
+                'تسديدة بعيدة عن المرمى.',
+                'الكورة عدّت جنب المرمى.',
+                '%s شاطها بره.' % who])
         if k == 'save':
             return self.rng.choice([
                 'الحارس بيبعدها بصعوبة!',

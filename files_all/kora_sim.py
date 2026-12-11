@@ -941,6 +941,8 @@ class Match:
                 if abs(b['y']) < 12.0 and last != defending:
                     self.events.append(('near_miss', last, round(self.clock, 1),
                                         round(abs(b['y']), 1)))
+                    self._comm('miss', who=(self.last_touch.name if self.last_touch else ''),
+                               side=last, wide=round(abs(b['y']), 1))
             else:
                 kind = 'throwin'
             self.events.append((kind, last, round(self.clock, 1)))
