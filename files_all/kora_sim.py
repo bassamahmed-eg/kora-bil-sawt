@@ -117,6 +117,7 @@ class Match:
         self.players = [[], []]
         self.form = [form, opp_form]
         # اتجاه المرميين: مرماك ومرمى الخصم. الشوط التاني بيبدلهم.
+        self.comm_feed = []          # أحداث التعليق: المعلق بيقراها ويحوّلها كلام
         self.my_goal_x = -HALF_X
         self.opp_goal_x = HALF_X
         self.pan_sign = 1.0
@@ -395,6 +396,8 @@ class Match:
                 near_opp = dd
         if near_opp < 6.0:
             err *= 1.0 + 0.9 * (6.0 - near_opp) / 6.0
+        self._comm('pass', who=src.name, to=target.name,
+                   long=(d > 25.0), bad=(err > 0.9), zone=self._zone_key(src.x))
         aim_x = target.x + self.rng.uniform(-err, err)
         aim_y = target.y + self.rng.uniform(-err, err)
         self.last_pass_error = round(math.hypot(aim_x - target.x, aim_y - target.y), 2)
@@ -435,6 +438,7 @@ class Match:
         acc = (src.attr.get('shoot', 70) - 60) / 100.0 - (1.0 - max(0.0, src.energy)) * 0.25
         acc -= max(0.0, power - 0.6) * 0.35
         spread = GOAL_HALF * max(0.35, 1.25 - acc)
+        self._comm('shot', who=src.name, zone=self._zone_key(src.x))
         goal_y = self.rng.uniform(-spread, spread)
         dx = self.opp_goal_x - src.x
         dy = goal_y - src.y
@@ -521,6 +525,9 @@ class Match:
         return b['owner']
 
     def do_cross(self, power=0.5, accurate=False):
+        if self.phase == 'play':
+            self._comm('cross', who=self.players[0][self.controlled].name,
+                       zone=self._zone_key())
         """عرضية على منطقة الجزاء. الأدق بتحطها على زميل بعينه، والعادية فيها أخطاء."""
         if self.phase != 'play' or not self._ready('cross', 0.5):
             return None
@@ -582,6 +589,22 @@ class Match:
         self.last_touch = src
         self.kick_cool = 0.35
         return True
+
+    def _comm(self, kind, **kw):
+        """تسجيل حدث للمعلق: النوع واللاعب والمنطقة."""
+        ev = {'kind': kind, 'clock': round(self.clock, 1)}
+        ev.update(kw)
+        self.comm_feed.append(ev)
+
+    def _zone_key(self, x=None):
+        b = self.ball
+        xx = b['x'] if x is None else x
+        prog = (xx - self.my_goal_x) * self.dir
+        if prog < PITCH_X / 3:
+            return 'def'
+        if prog < PITCH_X * 2 / 3:
+            return 'mid'
+        return 'att'
 
     def _toward_goal(self, x, margin=2.0):
         """بيمنع الكورة إنها تعدي خط مرمى الخصم: بيقف قبل الخط بـmargin."""
@@ -912,6 +935,8 @@ class Match:
             if abs(b['x']) > HALF_X:
                 # لمسة المدافع = ركنية، لمسة المهاجم = ضربة مرمى
                 kind = 'corner' if last == defending else 'goalkick'
+                if kind == 'corner':
+                    self._comm('corner')
                 # كورة طلعت جنب المرمى: الجمهور بيتنهد
                 if abs(b['y']) < 12.0 and last != defending:
                     self.events.append(('near_miss', last, round(self.clock, 1),
@@ -1010,6 +1035,7 @@ class Match:
                 self.keeper_roll = self.rng.random() < max(0.05, min(0.92, chance + keep * 0.3))
                 if not self.keeper_roll:
                     continue
+                self._comm('save', who=p.name)
                 if self.clock < self.chip_t:
                     chance *= 0.30
                 if self.rng.random() < chance:
@@ -1039,6 +1065,10 @@ class Match:
                 self.events.append(('touch_heavy', p.side, round(self.clock, 1),
                                     round(speed, 1)))
                 return
+            # تدخل: لاعب من الفريق التاني بياخد الكورة من صاحبها
+            prev = b['owner']
+            if prev is not None and prev.side != p.side and speed < 18.0:
+                self._comm('tackle', who=p.name, zone=self._zone_key())
             b['owner'] = p
             b['vx'] = b['vy'] = 0.0
             b['z'] = 0.0
@@ -1082,6 +1112,7 @@ class Match:
                 p.y += dyg / dg * fx['dribble'] * dt
                 goal_dist = abs(self.my_goal_x - p.x)
                 if goal_dist < AI_SHOOT_RANGE and self.rng.random() < fx['shoot'] * dt:
+                    self._comm('shot', who=p.name, zone='att')
                     gy = self.rng.uniform(-GOAL_HALF, GOAL_HALF)
                     dx = self.my_goal_x - p.x
                     dy = gy - p.y
@@ -1096,6 +1127,8 @@ class Match:
                     mates = [q for q in self.players[1] if q is not p]
                     t = mates[self.rng.randrange(len(mates))]
                     d = math.hypot(t.x - p.x, t.y - p.y) or 1
+                    self._comm('pass', who=p.name, to=t.name,
+                               long=(d > 25.0), zone=self._zone_key(p.x))
                     b['owner'] = None
                     b['vx'] = (t.x - p.x) / d * 20.0
                     b['vy'] = (t.y - p.y) / d * 20.0

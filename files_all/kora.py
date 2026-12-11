@@ -87,6 +87,7 @@ except Exception as exc:
     raise
 try:
     import kora_sim as sim
+    import kora_comm
     import speech as speechmod
     import league as lg
     import lang as L
@@ -602,6 +603,26 @@ class Game:
         m = getattr(self, 'match', None)
         return getattr(m, 'pan_sign', 1.0) if m is not None else 1.0
 
+    def cast_tense(self, m, dt):
+        """قرب المرمى: تنبيه وضغط في الكلام زي المعلق الحقيقي، من غير تكرار."""
+        self.cast_tense_at = max(0.0, getattr(self, 'cast_tense_at', 0.0) - dt)
+        if self.cast_tense_at > 0:
+            return
+        b = m.ball
+        if b.get('owner') is None:
+            return
+        owner = b['owner']
+        if owner.side == 0:
+            near = (m.opp_goal_x - b['x']) * m.dir
+            if near < 28.0:
+                self.cast.feed({'kind': 'tension', 'who': owner.name}, m.clock)
+                self.cast_tense_at = 6.0
+        else:
+            near = (b['x'] - m.my_goal_x) * m.dir
+            if near < 30.0:
+                self.cast.feed({'kind': 'warn', 'who': owner.name}, m.clock)
+                self.cast_tense_at = 7.0
+
     def say_next_fixture(self, which):
         """بعد ما تعدّي: يقول الدور الجاي والخصم، عشان تعرف تستعد."""
         try:
@@ -756,7 +777,7 @@ class Game:
                 'ball_tone': True, 'reader': True, 'speech_rate': 1, 'sentence': 1,
                 'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar',
                 'sfx_vol': {}, 'sfx_map': {}, 'keys': {}, 'verbosity': 1,
-                'comm_style': 0, 'adaptive': True, 'pen_count': 5, 'ref_strict': 1,
+                'comm_style': 0, 'comm_density': 2, 'adaptive': True, 'pen_count': 5, 'ref_strict': 1,
                 'offside': True, 'keeper_level': 1, 'first_run': False, 'radar': False, 'pressure': True,
                 'weak_device': False, 'fav_lineup': {}, 'comm_via_reader': True,
                 'stadium': len(STADIUMS), 'night': False, 'score_alert': True, 'pass_assist': True,
@@ -1467,6 +1488,12 @@ class Game:
     RATES = ['بطيء', 'عادي', 'سريع']
     COMM_RATES = ['بطيء جداً', 'بطيء', 'عادي', 'سريع', 'سريع جداً']
 
+    COMM_DENSITY = ['هادي', 'عادي', 'غزير']
+
+    def comm_density_label(self):
+        i = self.settings.get('comm_density', 2)
+        return self.COMM_DENSITY[i] if 0 <= i < len(self.COMM_DENSITY) else 'غزير'
+
     def comm_rate_label(self, v):
         """اسم سرعة المعلق: القيمة من -٢ لـ ٢، ومفيش خروج عن الجدول."""
         try:
@@ -1621,6 +1648,7 @@ class Game:
             ('comm_test', 'اختبار صوت المعلق', 'إنتر: تسمع جملة بصوت المعلق'),
             ('changelog', 'آخر التحديثات', 'إنتر: اللي اتغير في كل نسخة'),
             ('comm_style', 'طريقة المعلق', 'متحمس' if self.settings.get('comm_style') else 'هادي'),
+            ('comm_density', 'كثافة التعليق', self.comm_density_label()),
             ('adaptive', 'الصعوبة بتتغير لوحدها', 'شغالة' if self.settings.get('adaptive', True) else 'مقفولة'),
             ('stadium', 'الملعب', self.stadium_label()),
             ('night', 'وقت الماتش', 'ليل' if self.settings.get('night') else 'نهار'),
@@ -2025,6 +2053,12 @@ class Game:
                 self.say('نداء الضغط ' + ('شغال' if self.settings['pressure'] else 'مقفول'))
             elif key == 'comm_voice':
                 self.set_comm_voice(step)
+            elif key == 'comm_density':
+                n = len(self.COMM_DENSITY)
+                self.settings['comm_density'] = (self.settings.get('comm_density', 2) + step) % n
+                if getattr(self, 'cast', None):
+                    self.cast.density = self.settings['comm_density']
+                self.say('كثافة التعليق: ' + self.comm_density_label())
             elif key == 'comm_style':
                 self.settings['comm_style'] = 1 - int(self.settings.get('comm_style', 0))
                 self.say('المعلق بقى ' + ('متحمس' if self.settings['comm_style'] else 'هادي'))
@@ -2380,6 +2414,8 @@ class Game:
                      ' و'.join(missing))
         self.half_said = False
         self.comm_gap = 12.0
+        self.cast = kora_comm.Commentator(self.settings.get('comm_density', 2))
+        self.cast_tense_at = 0.0
         self.set_bed()
 
     def update(self, dt):
@@ -2437,8 +2473,15 @@ class Game:
                 self.sfx.play('crowd_groan', 0.0, 0.85 * crowd_g)
                 self.sfx.play('crowd_roar', 0.0, 0.35 * crowd_g)
             if self.settings['commentary']:
-                self.say_comm('جوووول! ' + (m.names[0] if mine else m.names[1]) + '. النتيجة ' +
-                              ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
+                scorer = getattr(m, 'last_goal_scorer', '') or ''
+                if mine:
+                    line = 'جووووول! ' + (scorer + ' ' if scorer else '') + 'بيسجل في مرمى ' + \
+                           m.names[1] + '! النتيجة ' + ar_num(m.score[0]) + ' مقابل ' + \
+                           ar_num(m.score[1]) + '.'
+                else:
+                    line = 'جون عليك. ' + (scorer + ' ' if scorer else '') + 'سجل في مرماك. النتيجة ' + \
+                           ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.'
+                self.say_comm(line)
             elif self.settings.get('score_alert', True):
                 self.say(('جون لك! ' if mine else 'جون عليك. ') + 'النتيجة ' +
                          ar_num(m.score[0]) + ' مقابل ' + ar_num(m.score[1]) + '.')
@@ -2504,8 +2547,19 @@ class Game:
                 self.say('نص الماتش. النتيجة ' + ar_num(m.score[0]) + ' مقابل ' +
                          ar_num(m.score[1]) + '.')
             self.open_halftime()
-        # المعلق: جملة كل شوية عن مكان اللعب
+        # المعلق: كل حدث في الملعب بيتحوّل جملة، والجُمل بتتبدل ببعض
         if self.settings.get('commentary'):
+            feed = getattr(m, 'comm_feed', None)
+            if feed:
+                for ev in feed[:20]:
+                    self.cast.feed(ev, m.clock)
+                del feed[:20]
+            self.cast_tense(m, dt)
+            line = self.cast.next_line(m.clock)
+            if line:
+                self.say_comm(line)
+        # المعلق: جملة كل شوية عن مكان اللعب (اتقفلت لصالح التعليق المستمر)
+        if self.settings.get('commentary') and not getattr(self, 'cast', None):
             self.comm_gap = getattr(self, 'comm_gap', 12.0) - dt
             if self.comm_gap <= 0:
                 self.comm_gap = 14.0
@@ -5631,6 +5685,43 @@ def selftest():
     g.screen = 'match'
     if g.match:
         g.match.clock = 30.0
+    # المعلق المستمر: كل حدث بيطلع جملة باسم اللاعب، والكثافة بتتحكم في السرعة
+    cast = kora_comm.Commentator(2, rng=random.Random(3))
+    cast.feed({'kind': 'pass', 'who': 'محمد صلاح', 'to': 'إمام عاشور', 'zone': 'mid'}, 0.0)
+    first = cast.next_line(0.0)
+    early = cast.next_line(0.5)
+    cast.feed({'kind': 'shot', 'who': 'محمد صلاح'}, 5.0)
+    second = cast.next_line(5.0)
+    cast2 = kora_comm.Commentator(0, rng=random.Random(3))
+    cast2.feed({'kind': 'pass', 'who': 'أ', 'to': 'ب', 'zone': 'mid'}, 0.0)
+    quiet_pass = cast2.next_line(0.0)
+    cast2.feed({'kind': 'tension', 'who': 'ج'}, 10.0)
+    quiet_tension = cast2.next_line(10.0)
+    out['commentator'] = {'first': first, 'early_blocked': early is None,
+                          'second': second, 'has_names': bool(first and 'محمد صلاح' in first),
+                          'quiet_skips_pass': quiet_pass is None,
+                          'quiet_keeps_tension': bool(quiet_tension and 'الجول' in quiet_tension
+                                                      or 'شوت' in (quiet_tension or ''))}
+    # تشغيل ٦٠ ثانية من ماتش وتعليق مستمر
+    said_comm = []
+    g.settings['commentary'] = True
+    g.settings['vol_comm'] = 0.8
+    real_comm = g.say_comm
+    g.say_comm = lambda t: said_comm.append(t)
+    g.start_match()
+    g.screen = 'match'
+    mt = g.match
+    tt = 0
+    while mt.clock < 60 and tt < 5000:
+        g.update(1 / 60.0)
+        tt += 1
+    g.say_comm = real_comm
+    out['commentary_live'] = {'lines': len(said_comm),
+                              'unique': len(set(said_comm)),
+                              'sample': said_comm[:3],
+                              'names_used': any(pp.name and pp.name in line
+                                                for line in said_comm
+                                                for pp in (mt.players[0] + mt.players[1]))}
     # تبديل المرامي في نص الماتش
     def _probe(swap):
         mm = sim.Match({'name': 'A', 'players': [{'name': 'a%d' % i, 'num': i + 1,

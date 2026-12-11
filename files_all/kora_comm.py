@@ -1,0 +1,145 @@
+# -*- coding: utf-8 -*-
+"""المعلق: بيحوّل أحداث الماتش لجُمل زي معلق راديو حقيقي.
+
+مش إعلانات كل شوية — كل حدث في الملعب ليه جملة، والجُمل بتتبدل ببعض عشان
+مش كل مرة نفس الكلام. الترتيب بالأهمية: الجون والتسديدة والتصدي قبل
+التمريرة القصيرة.
+"""
+import random
+
+# أولوية كل نوع: الأعلى بيتقال الأول
+PRIORITY = {
+    'goal': 100,
+    'tension': 60,
+    'warn': 65,
+    'shot': 70,
+    'save': 75,
+    'foul': 55,
+    'corner': 50,
+    'cross': 45,
+    'tackle': 40,
+    'long': 35,
+    'pass': 20,
+    'build': 15,
+}
+
+# كثافة التعليق: أقصى حد بين الجُمل، وأقل نوع بيتقال
+DENSITY = {
+    0: ('هادي', 7.0, 45),        # الأحداث المهمة بس
+    1: ('عادي', 4.0, 35),
+    2: ('غزير', 2.2, 0),         # كل حاجة، زي معلق راديو
+}
+
+ZONE_WORD = {'def': 'في دفاعك', 'mid': 'في نص الملعب', 'att': 'في دفاع الخصم'}
+
+
+class Commentator:
+    """طابور جُمل: بياخد أحداث، وبيطلّع جملة واحدة كل ما يكون فاضي."""
+
+    def __init__(self, density=2, rng=None):
+        self.rng = rng or random.Random(7)
+        self.density = density
+        self.queue = []
+        self.last_at = -99.0
+        self.said = 0
+        self.last_text = ''
+
+    def gap(self):
+        return DENSITY.get(self.density, DENSITY[1])[1]
+
+    def floor(self):
+        return DENSITY.get(self.density, DENSITY[1])[2]
+
+    def feed(self, ev, now):
+        """حدث من المحاكاة: بيتحوّل لجملة وبيتحط في الطابور."""
+        if not ev:
+            return
+        kind = ev.get('kind')
+        pri = PRIORITY.get(kind, 0)
+        if pri < self.floor():
+            return
+        text = self.phrase(ev)
+        if not text:
+            return
+        # نفس الجملة مرتين ورا بعض مملة: بندوّر على صيغة تانية
+        if text == self.last_text:
+            alt = self.phrase(ev)
+            if alt and alt != text:
+                text = alt
+        # لو نفس الحدث اتكرر كلام كتير، الطابور ميزحمش
+        if len(self.queue) > 6:
+            self.queue = sorted(self.queue, key=lambda q: -q[0])[:4]
+        self.queue.append((pri, now, text))
+
+    def next_line(self, now):
+        """الجملة الجاية لو الدور جه، وإلا None."""
+        if not self.queue:
+            return None
+        if now - self.last_at < self.gap():
+            return None
+        self.queue = [q for q in self.queue if now - q[1] < 2.5]   # القديم مبقاش مهم
+        if not self.queue:
+            return None
+        self.queue.sort(key=lambda q: (-q[0], q[1]))
+        pri, ts, text = self.queue.pop(0)
+        self.last_text = text
+        self.last_at = now
+        self.said += 1
+        return text
+
+    def phrase(self, ev):
+        k = ev.get('kind')
+        who = ev.get('who') or 'اللاعب'
+        to = ev.get('to') or 'زميله'
+        zone = ZONE_WORD.get(ev.get('zone') or 'mid', 'في نص الملعب')
+        if k == 'pass':
+            if ev.get('bad'):
+                return self.rng.choice([
+                    '%s بيغلط في التمريرة والكورة بتضيع.' % who,
+                    'تمريرة %s مقطوعة.' % who,
+                    '%s بيدّي كورة مش مظبوطة.' % who])
+            if ev.get('long'):
+                return self.rng.choice([
+                    'كورة طويلة من %s ناحية %s.' % (who, to),
+                    '%s بيرفعها لقدام ناحية %s.' % (who, to)])
+            return self.rng.choice([
+                '%s بيمرر لـ%s %s.' % (who, to, zone),
+                'الكورة من %s لـ%s.' % (who, to),
+                '%s بيوصلها لـ%s %s.' % (who, to, zone)])
+        if k == 'cross':
+            return self.rng.choice([
+                'عرضية من %s على منطقة الجزاء!' % who,
+                '%s بيرفع عرضية في الهوا!' % who])
+        if k == 'shot':
+            return self.rng.choice([
+                'تسديدة من %s!' % who,
+                '%s بيشوط ناحية المرمى!' % who,
+                'فرصة! %s بيسدد!' % who])
+        if k == 'save':
+            return self.rng.choice([
+                'الحارس بيبعدها بصعوبة!',
+                'تصدي! الحارس بيطير لها.',
+                'الحارس بيحطها ورا القائم.'])
+        if k == 'tackle':
+            return self.rng.choice([
+                '%s بيقطع الكورة.' % who,
+                'تدخل من %s والكورة بتتغير.' % who])
+        if k == 'tension':
+            return self.rng.choice([
+                'ارفع! انت قريب من المرمى.',
+                'شوت! الجول قريب.',
+                'قدامك مرمى، اضرب!',
+                'انت في منطقة الخطر، شوت.'])
+        if k == 'warn':
+            return self.rng.choice([
+                'خد بالك، الخصم جاي عليك!',
+                'الخصم بيقرب من مرماك!',
+                'ارجع! الخصم في منطقتك.',
+                'انتبه، %s معاه الكورة وبيقرب.' % who,
+                'الخصم بيضغط، %s على الكورة.' % who,
+                'خد بالك من %s، جاي ناحية مرماك.' % who])
+        if k == 'corner':
+            return self.rng.choice(['ركنية.', 'الكورة خرجت ركنية.'])
+        if k == 'foul':
+            return self.rng.choice(['الحكم بيوقف اللعب، خطأ.', 'خطأ، والحكم بيعدّ.'])
+        return None
