@@ -2211,7 +2211,10 @@ class Game:
         self.crowd_cool = max(0.0, getattr(self, 'crowd_cool', 0.0) - dt)
         if self.settings['crowd'] > 0.02 and self.crowd_cool <= 0.0 and not weak:
             self.crowd_cool = 1.6
-            self.sfx.play('crowd_2_wide', m.ball['y'] / 34.0 * 0.35, 0.06 * self.settings['crowd'])
+            # الجمهور بيعلى كل ما الكورة تقرب من أي مرمى
+            prox = min(1.0, abs(m.ball['x']) / (sim.HALF_X or 52.5))
+            self.sfx.play('crowd_2_wide', m.ball['y'] / 34.0 * 0.35,
+                          0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox))
         # المعلق: جملة كل شوية عن مكان اللعب، ونص الماتش
         if self.settings.get('commentary'):
             if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
@@ -4569,6 +4572,27 @@ def selftest():
     out['pass_error_good'] = good
     out['pass_error_bad'] = bad
     out['pass_error_grows'] = bool(bad > good)
+    # الجمهور بيعلى مع قرب الكورة من المرمى
+    m10 = g.match
+    plays3 = []
+    real3 = g.sfx.play
+    g.sfx.play = lambda k, pan=0.0, vol=1.0: plays3.append((k, round(vol, 3)))
+    g.settings['crowd'] = 0.8
+    g.settings['weak_device'] = False
+    m10.ball['owner'] = None
+    m10.ball['x'], m10.ball['y'] = 0.0, 0.0
+    g.crowd_cool = 0.0
+    g.update(1 / 60.0)
+    mid_vol = [v for k, v in plays3 if k.startswith('crowd')]
+    plays3.clear()
+    m10.ball['x'] = 48.0
+    g.crowd_cool = 0.0
+    g.update(1 / 60.0)
+    near_vol = [v for k, v in plays3 if k.startswith('crowd')]
+    g.sfx.play = real3
+    out['crowd_mid'] = mid_vol[:1]
+    out['crowd_near_goal'] = near_vol[:1]
+    out['crowd_rises'] = bool(mid_vol and near_vol and near_vol[0] > mid_vol[0])
     g.match = None; g.go('menu')
     g.open_search(); out['search_screen'] = g.screen
     g.query = 'محمد'
