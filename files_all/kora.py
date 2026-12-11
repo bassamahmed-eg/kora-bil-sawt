@@ -3361,6 +3361,13 @@ class Game:
             elif k == 'shoot':
                 if m.do_shoot():
                     self.sfx.play('kick', 0.0, 0.85)
+            elif k == 'dribble':
+                if m.do_dribble():
+                    self.sfx.play('kick', 0.0, 0.5)
+                    self.say('مراوغة.')
+            elif k == 'loft':
+                if m.do_loft():
+                    self.sfx.play('kick', 0.0, 0.9)
             elif k == 'shoot_high':
                 if m.do_shoot(high=True):
                     self.sfx.play('kick', 0.0, 1.0)
@@ -3454,7 +3461,7 @@ HELP_TOPICS = [
     ]),
     ('الحركة والكورة', [
         'الأسهم بتحرك لاعبك في أربع اتجاهات، والكورة بتتلزق في رجلك.',
-        'الأزرار الافتراضية: إكس تمرير، واي تسديدة خفيفة، دي تسديدة عالية، دبليو رمية، سي عرقلة. كلها تتغير من الإعدادات.',
+        'الأزرار الافتراضية: إكس تمرير، إيه تسديدة خفيفة، إس مراوغة، إي رفعة، دبليو رمية، سي عرقلة. كلها تتغير من الإعدادات.',
         'نغمة الكورة بتعلى لما تقرب وبتتغير مع مكانها يمين وشمال.',
         'زرار «مكان الكورة» بيقول مكانها ومين شايلها من غير أي كلام زيادة.',
         'زرار «مكاني أنا» بيقول انت فين وبعدك عن مرمى الخصم.',
@@ -3592,15 +3599,15 @@ HELP_TOPICS = [
 
 # الأزرار اللي اللاعب يقدر يغيّرها. الأسهم ثابتة للحركة دايماً.
 DEFAULT_KEYS = [
-    ('pass', 'K_x'), ('shoot', 'K_y'), ('shoot_high', 'K_d'), ('throw', 'K_w'),
+    ('pass', 'K_x'), ('shoot', 'K_a'), ('dribble', 'K_s'), ('loft', 'K_e'), ('throw', 'K_w'),
     ('tackle', 'K_c'),
     ('stop', 'K_q'), ('info', 'K_i'), ('help', 'K_h'),
     ('verbosity', 'K_v'), ('ballpos', 'K_b'), ('plan', 'K_p'),
     ('sub', 'K_u'), ('update', 'K_F9'), ('pos', 'K_n'), ('readkeys', 'K_k'), ('replay', 'K_r'),
 ]
 KEY_LABELS = {
-    'pass': 'تمرير', 'shoot': 'تسديد خفيف', 'shoot_high': 'تسديدة عالية', 'throw': 'رمية',
-    'tackle': 'عرقلة',
+    'pass': 'تمرير', 'shoot': 'تسديدة خفيفة', 'dribble': 'مراوغة', 'loft': 'رفعة',
+    'throw': 'رمية', 'shoot_high': 'تسديدة عالية', 'tackle': 'عرقلة',
     'stop': 'إيقاف الكلام', 'info': 'الإحصائيات', 'help': 'ساعدني',
     'verbosity': 'مقدار الكلام', 'ballpos': 'مكان الكورة',
     'plan': 'تغيير الخطة', 'sub': 'تبديل سريع', 'update': 'البحث عن تحديثات',
@@ -3691,7 +3698,12 @@ def selftest():
     out['captain_label'] = g.captain_label()
     out['pad_present'] = bool(g.pad)
     out['menu_rows'] = len(g.menu_items())
-    out['default_keys'] = {a: key_name(g.code_for(a)) for a, _ in DEFAULT_KEYS[:5]}
+    out['default_keys'] = {a: key_name(g.code_for(a)) for a, _ in DEFAULT_KEYS[:6]}
+    g.start_match(); g.screen = 'match'
+    out['dribble_ok'] = bool(g.match.do_dribble())
+    g.match.act_cool['loft'] = 0.0
+    out['loft_ok'] = bool(g.match.do_loft())
+    g.match = None; g.go('menu')
     out['step_in_sounds'] = ('step' in g.sfx.sounds) or ('step' in g.sfx.families)
     plays = []
     real_play = g.sfx.play

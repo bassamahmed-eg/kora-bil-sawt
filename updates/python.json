@@ -1,12 +1,12 @@
 {
-  "version": "2.9.21",
+  "version": "2.9.22",
   "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
-  "sha256": "d5c8bd7263a49c2bad4ba66050291e0c259d61c5e73ccd1380b7b6fb739efce7",
-  "size": 63133582,
+  "sha256": "5f023beeac337b6bbb1d34dcd4598bfa2dc880624a67c97116a574c4f2438ad8",
+  "size": 63134005,
   "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
-  "notes": "2.9.21: صوت الأرض والخطوات أول ما تتحرك (بيميل يمين وشمال، ونقرة واطية لما ترجع لورا، أربع نسخ تختار منها)، والأزرار الافتراضية اللي طلبتها (إكس تمرير، واي تسديدة خفيفة، دي عالية، دبليو رمية، سي عرقلة)، والتعليق بقى بيتشغّل من مكسر اللعبة نفسه، وإصلاح قفلة الخروج، والتحديث الجزئي بقى بيجرب أربع لينكات للفهرسة وبيقول السبب في اللوج.",
-  "notes_ar": "2.9.21: خطوات وحركة، أزرارك الافتراضية، تعليق من مكسر اللعبة، إصلاح الخروج والتحديث",
-  "notes_en": "2.9.21: movement footsteps, his default keys, commentary through the game mixer, exit-crash and updater fixes",
+  "notes": "2.9.22: الأزرار الافتراضية زي ما أكدتها — إكس تمرير، إيه تسديدة خفيفة، إس مراوغة، إي رفعة، دبليو رمية، الأسهم للحركة. ومعاها مراوغة ورفعة جداد بيتسمعوا.",
+  "notes_ar": "2.9.22: أزرارك المؤكدة (X تمرير، A تسديدة، S مراوغة، E رفعة، W رمية) + مراوغة ورفعة",
+  "notes_en": "2.9.22: his confirmed defaults (X pass, A light shot, S dribble, E loft, W throw) plus dribble and loft actions",
   "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
-  "patch_sha256": "3dc0af4faba124ed2791ab0c6a31480155e26a3d6690a4ee9433d95d8d40dbd4"
+  "patch_sha256": "5863370e7ec82632fc70ace84a65bb6ac0b0d13c48c4064d7b32c5909d4ed5dd"
 }

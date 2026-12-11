@@ -124,7 +124,7 @@ class Match:
         self.captain = 9
         self.foul_cool = 0.0
         self.foul_count = 0
-        self.act_cool = {'pass': 0.0, 'shoot': 0.0, 'tackle': 0.0}
+        self.act_cool = {'pass': 0.0, 'shoot': 0.0, 'tackle': 0.0, 'dribble': 0.0, 'loft': 0.0}
         self.names = [me_team.get('name', 'فريقي'), opp_team.get('name', 'الخصم')]
         self.training = int(training or 0)   # عدد المدافعين في وضع التدريب، صفر = ماتش عادي
         self.skill = bool(skill)             # اختبار التمرير: عشر تمريرات وبنعد الصح
@@ -304,6 +304,45 @@ class Match:
         self.last_touch = src
         self.kick_cool = 0.35
         return True
+
+    def do_dribble(self):
+        """مراوغة: دفعة سريعة لقدام بالكورة، بتخليك تعدي أقرب مدافع."""
+        if self.phase != 'play' or not self._ready('dribble', 0.55):
+            return False
+        b = self.ball
+        if b['owner'] is None or b['owner'].side != 0:
+            return False
+        p = b['owner']
+        boost = 6.0 + (p.attr.get('pace', 70) - 60) * 0.08
+        p.x = max(-HALF_X + 1, min(HALF_X - 1, p.x + boost))
+        b['x'], b['y'] = p.x, p.y
+        self.last_touch = p
+        return True
+
+    def do_loft(self):
+        """رفعة: كورة طويلة عالية لقدام، بتعدي المدافعين."""
+        if self.phase != 'play' or not self._ready('loft', 0.7):
+            return None
+        b = self.ball
+        if b['owner'] is None or b['owner'].side != 0:
+            return None
+        src = b['owner']
+        mates = [p for p in self.players[0] if p is not src and p.x > src.x + 4.0]
+        mates.sort(key=lambda p: (p.x - src.x), reverse=True)
+        target = mates[0] if mates else None
+        if not target:
+            return None
+        d = math.hypot(target.x - src.x, target.y - src.y) or 1
+        b['owner'] = None
+        b['vx'] = (target.x - src.x) / d * 26.0
+        b['vy'] = (target.y - src.y) / d * 26.0
+        b['x'], b['y'] = src.x, src.y
+        self.stats['passes'][0] += 1
+        src.stat['passes'] += 1
+        self.pass_from = src
+        self.last_touch = src
+        self.kick_cool = 0.4
+        return target
 
     def do_throw(self):
         """رمية: كورة قصيرة سريعة لقدام، من غير ما ترفع."""
