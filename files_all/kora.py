@@ -607,6 +607,7 @@ class Game:
         """قرب المرمى: تنبيه وضغط في الكلام زي المعلق الحقيقي، من غير تكرار."""
         self.cast_tense_at = max(0.0, getattr(self, 'cast_tense_at', 0.0) - dt)
         self.cast_chance_at = max(0.0, getattr(self, 'cast_chance_at', 0.0) - dt)
+        self.cast_time_at = max(0.0, getattr(self, 'cast_time_at', 0.0) - dt)
         if self.cast_tense_at > 0:
             return
         b = m.ball
@@ -632,6 +633,15 @@ class Game:
                 return
         if owner is None:
             return
+        # آخر الدقايق: المعلق بيقول الوقت والنتيجة زي أي معلق
+        if getattr(self, 'cast_time_at', 0.0) <= 0 and m.clock > m.minutes * 60 * 0.8:
+            state = 'level'
+            if m.score[0] < m.score[1]:
+                state = 'behind'
+            elif m.score[0] > m.score[1]:
+                state = 'ahead'
+            self.cast.feed({'kind': 'time', 'state': state}, m.clock)
+            self.cast_time_at = 90.0
         # سكوت طويل: بيوصف الحالة العامة زي معلق راديو، من غير ما يزحم
         idle = m.clock - getattr(self.cast, 'last_at', -99.0)
         if idle > 9.0 and self.cast.density >= 2:
@@ -2444,6 +2454,7 @@ class Game:
         self.cast = kora_comm.Commentator(self.settings.get('comm_density', 2))
         self.cast_tense_at = 0.0
         self.cast_chance_at = 0.0
+        self.cast_time_at = 0.0
         self.set_bed()
 
     def update(self, dt):
@@ -5755,6 +5766,19 @@ def selftest():
     g.say_comm = real_c2
     out['cast_chance'] = [t for t in chance_said
                           if 'فرصة' in t or 'لوحدك' in t or 'هجم' in t or 'مساحة' in t or 'المرمى قدامك' in t]
+    # آخر الدقايق: المعلق بيقول الوقت والنتيجة
+    g.settings['commentary'] = True
+    g.start_match()
+    g.screen = 'match'
+    time_said = []
+    real_c3 = g.say_comm
+    g.say_comm = lambda t: time_said.append(t)
+    mm3 = g.match
+    mm3.clock = mm3.minutes * 60 * 0.85
+    mm3.score = [1, 1]
+    g.update(1 / 60.0)
+    g.say_comm = real_c3
+    out['cast_time'] = [t for t in time_said if 'الوقت' in t or 'آخر الدقايق' in t or 'فاضل' in t]
     # تشغيل ٦٠ ثانية من ماتش وتعليق مستمر
     said_comm = []
     g.settings['commentary'] = True

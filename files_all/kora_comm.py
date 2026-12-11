@@ -11,6 +11,7 @@ import random
 PRIORITY = {
     'goal': 100,
     'chance': 85,
+    'time': 55,
     'tension': 60,
     'warn': 65,
     'shot': 70,
@@ -162,6 +163,20 @@ class Commentator:
                 'لعب هادي %s، والكرة مع %s.' % (zone, team),
                 '%s بيدوّروا على فتحة %s.' % (team, zone),
                 'الكورة بتتحرك %s بين لاعيبة %s.' % (zone, team)])
+        if k == 'time':
+            state = ev.get('state') or 'level'
+            if state == 'level':
+                return self.rng.choice([
+                    'الوقت بيخلص والنتيجة متعادلة، لازم جون.',
+                    'آخر الدقايق والنتيجة زي ما هي، محتاجين جون.',
+                    'الوقت بيمشي، والنتيجة متعادلة.'])
+            if state == 'behind':
+                return self.rng.choice([
+                    'الوقت بيخلص وانت متأخر، لازم تندفع.',
+                    'آخر الدقايق وانت ورا، كل حاجة لقدام.'])
+            return self.rng.choice([
+                'فاضل شوية وانت قدام، حافظ على الكورة.',
+                'الوقت بيخلص وانت متقدم، هدّي اللعب.'])
         if k == 'chance':
             return self.rng.choice([
                 'فرصة! انت لوحدك قدام الحارس!',
