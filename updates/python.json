@@ -1,12 +1,12 @@
 {
- "version": "2.9.36",
+ "version": "2.9.37",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "9367b91856a8b73dacc434809b08503156999c0e6d9d55d3393f0e9b769bc21c",
- "size": 71707246,
+ "sha256": "29f43957408999b62e6af1947a7fb7661b00785bce9ea927a3827025542424b7",
+ "size": 71708203,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.36: خمس تسجيلات CC0 حقيقية لضربات الكورة مكان الخمس المشتقة. الجرد ٢٧ حقيقي من ٧٤.",
- "notes_ar": "2.9.36: ضربات كورة حقيقية",
- "notes_en": "2.9.36: five real CC0 ball-kick recordings; inventory 27 of 74",
+ "notes": "2.9.37: نداء ضغط بيقيس قرب المدافع ويسمّعه في المستوى والمكان، يد تحكم بزر جري وحارس وتغيير لاعب، ورسالة أوضح وقت النشر.",
+ "notes_ar": "2.9.37: نداء ضغط ويد تحكم أكمل",
+ "notes_en": "2.9.37: pressure cue by defender distance, fuller gamepad mapping",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "7cf937331dd7e342d73dbf2966cbaa89ddce3df167106e98d04bcda8c3e7769f"
+ "patch_sha256": "f9cf41390e3803df74897a59cf2ea374544910b34c4bf7c2aeb090099862aebd"
 }

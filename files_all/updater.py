@@ -394,6 +394,8 @@ class UpdateJob(threading.Thread):
         if self.state == 'latest':
             return t('انت على آخر نسخة.')
         if self.state == 'error':
+            if getattr(self, 'error', '') == 'update-still-publishing':
+                return t('النسخة الجديدة لسه بتتنشر. جرّب بعد دقيقتين، واللعبة زي ما هي وشغالة.')
             return t('التنزيل فشل. اللعبة زي ما هي وشغالة.')
         return ''
 

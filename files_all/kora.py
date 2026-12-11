@@ -445,6 +445,7 @@ LEVELS = ['سهل', 'متوسط', 'صعب']
 LENGTHS = [('عشر دقايق', 10), ('عشرين دقيقة', 20), ('تلاتين دقيقة', 30),
            ('تسعين دقيقة', 90)]
 TEMPOS = [('هادي', 0.55), ('عادي', 0.7), ('سريع', 0.85)]
+PRESSURE_RANGE = 12.0   # مسافة الضغط بالمتر: أقرب من كده النداء بيعلى
 
 
 STADIUMS = [('ملعب كبير', 1.0, 1.0), ('ملعب صغير', 0.78, 0.9), ('ملعب مفتوح', 1.15, 1.1)]
@@ -624,7 +625,7 @@ class Game:
                 'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar',
                 'sfx_vol': {}, 'sfx_map': {}, 'keys': {}, 'verbosity': 1,
                 'comm_style': 0, 'adaptive': True, 'pen_count': 5, 'ref_strict': 1,
-                'offside': True, 'keeper_level': 1, 'first_run': False, 'radar': False,
+                'offside': True, 'keeper_level': 1, 'first_run': False, 'radar': False, 'pressure': True,
                 'weak_device': False, 'fav_lineup': {}, 'comm_via_reader': True,
                 'stadium': 0, 'night': False, 'score_alert': True, 'pass_assist': True,
                 'gamepad': True, 'captain': 9, 'training_def': 2,
@@ -1432,6 +1433,7 @@ class Game:
             ('offside', 'التسلل', 'شغال' if self.settings.get('offside', True) else 'مقفول'),
             ('keeper_level', 'مستوى حارس الخصم', self.STRICT[self.settings.get('keeper_level', 1)]),
             ('radar', 'نغمة الرادار', 'شغالة' if self.settings.get('radar') else 'مقفولة'),
+            ('pressure', 'نداء الضغط', 'شغال' if self.settings.get('pressure', True) else 'مقفول'),
             ('weak_device', 'جهاز ضعيف', 'شغال' if self.settings.get('weak_device') else 'مقفول'),
             ('comm_voice', 'المعلق يتكلم بصوت مين', self.comm_voice_label()),
             ('comm_test', 'اختبار صوت المعلق', 'إنتر: تسمع جملة بصوت المعلق'),
@@ -1779,6 +1781,9 @@ class Game:
             elif key == 'radar':
                 self.settings['radar'] = not self.settings.get('radar', False)
                 self.say('الرادار ' + ('شغال' if self.settings['radar'] else 'مقفول'))
+            elif key == 'pressure':
+                self.settings['pressure'] = not self.settings.get('pressure', True)
+                self.say('نداء الضغط ' + ('شغال' if self.settings['pressure'] else 'مقفول'))
             elif key == 'comm_voice':
                 self.set_comm_voice(step)
             elif key == 'comm_style':
@@ -2238,6 +2243,24 @@ class Game:
             self.tones.set_ball(m.ball_distance(), pan, 0.85)
         else:
             self.tones.stop_ball()
+        if self.settings.get('pressure', True):
+            # قد إيه أقرب مدافع: بيتسمع في مستوى النداء ومكانه، مش بالكلام
+            self.press_cool = getattr(self, 'press_cool', 0.0) - dt
+            if self.press_cool <= 0.0:
+                me = m.controlled_player()
+                near, nd = None, 1e9
+                for q in m.players[1]:
+                    d = math.hypot(q.x - me.x, q.y - me.y)
+                    if d < nd:
+                        nd, near = d, q
+                if near is not None and nd < PRESSURE_RANGE:
+                    self.press_cool = 0.45
+                    close = 1.0 - nd / PRESSURE_RANGE
+                    pan = max(-1.0, min(1.0, (near.y - me.y) / 12.0)) * self.settings['pan_width']
+                    self.sfx.play('cue_opp', pan, 0.10 + 0.35 * close)
+                    self.press_level = round(0.10 + 0.35 * close, 2)
+                else:
+                    self.press_cool = 0.2
         if self.settings.get('radar'):
             self.radar_cool = getattr(self, 'radar_cool', 0.0) - dt
             if self.radar_cool <= 0.0:
@@ -2468,7 +2491,11 @@ class Game:
             dy = 1 if ay > 0.4 else (-1 if ay < -0.4 else 0)
             if dx or dy:
                 self.match.move(dx, dy, dt)
-            for btn, action in ((0, 'pass'), (1, 'shoot'), (2, 'cross'), (3, 'switch')):
+            # زر ٤ = جري (مضغوط طول ما هو ماسك)، زر ٥ = الحارس يطلع
+            if self.pad.get_numbuttons() > 4 and self.match:
+                self.match.sprint = bool(self.pad.get_button(4))
+            for btn, action in ((0, 'pass'), (1, 'shoot'), (2, 'cross'), (3, 'switch'),
+                                (5, 'keeper')):
                 if self.pad.get_numbuttons() > btn and self.pad.get_button(btn):
                     if not getattr(self, 'pad_was', {}).get(btn):
                         self.key(action)
@@ -3852,6 +3879,8 @@ HELP_TOPICS = [
         'الأسهم بتحرك لاعبك في أربع اتجاهات، والكورة بتتلزق في رجلك.',
         'الأزرار الافتراضية: إكس تمرير، دي عرضية، إيه تسديدة، إي جري أسرع، وكيو بتغيّر اللاعب. وكلها بتتشحن بالضغط. التفاصيل في «التحكم زي بي إي إس».',
         'نغمة الكورة بتعلى لما تقرب وبتتغير مع مكانها يمين وشمال.',
+        'نداء الضغط: نغمة خفيفة بتعلى كل ما مدافع الخصم يقرب منك، ومكانها بيقولك هو فين. تتقفل من الإعدادات.',
+        'يد التحكم: زر ١ تمرير، ٢ تسديدة، ٣ عرضية، ٤ جري، ٥ الحارس يطلع، والزر اللي بعده تغيير اللاعب.',
         'زرار «مكان الكورة» بيقول مكانها ومين شايلها من غير أي كلام زيادة.',
         'زرار «مكاني أنا» بيقول انت فين وبعدك عن مرمى الخصم.',
         'زرار «ساعدني» بيقول مكانك ومكان الكورة وإيه اللي المفروض تعمله دلوقتي.',
@@ -4222,6 +4251,27 @@ def selftest():
     walk = m3.player_speed(pl)
     run = m3.player_speed(pl, sprint=True)
     out['sprint_speed'] = round(run - walk, 2)
+    # نداء الضغط: بيبقى أعلى كل ما المدافع يقرب
+    def press_level(dist):
+        m5 = g.match
+        m5.players[1][3].x = m5.controlled_player().x + dist
+        m5.players[1][3].y = m5.controlled_player().y
+        for q in m5.players[1]:
+            if q is not m5.players[1][3]:
+                q.x, q.y = -50.0, 30.0
+        g.press_cool = 0.0
+        g.press_level = None
+        g.update(1 / 60.0)
+        return g.press_level
+    g.match = None
+    g.start_match(); g.screen = 'match'; g.match.phase = 'play'
+    g.settings['pressure'] = True
+    near_level = press_level(2.0)
+    far_level = press_level(10.0)
+    out['press_near'] = near_level
+    out['press_far'] = far_level
+    out['press_rises_when_close'] = bool(near_level and far_level and near_level > far_level + 0.1)
+    g.match = None; g.go('menu')
     out['sprint_faster'] = bool(run > walk + 1.0)
     # من غير الزرار: الضغط والتسييب هو اللي بينفّذ، والقوة من طول الضغط
     g.match = None
