@@ -171,6 +171,7 @@ class Sfx:
         self.map = {}          # kick -> اسم صوت تاني اللاعب عيّنه
         self.families = {}     # kick -> [kick_1, kick_2, ...]
         self.last_pick = {}
+        self.custom = set()    # أصوات اللاعب من sounds\custom
         self.vol = 0.8
         self.group_vol = {}    # مستوى لكل صوت لوحده، جاي من الإعدادات
 
@@ -195,6 +196,7 @@ class Sfx:
                 key = os.path.splitext(name)[0]
                 try:
                     self.sounds[key] = pygame.mixer.Sound(os.path.join(custom, name))
+                    self.custom.add(key)
                 except Exception as exc:
                     log('custom sound fail %s: %s' % (key, exc))
         # عائلة كل صوت: كل النسخ اللي ليها نفس الاسم الأساسي. النسخ ممكن
@@ -1357,11 +1359,17 @@ class Game:
                 if k in self.sfx.sounds:
                     pool.append(k)
             pool += list(self.sfx.families.get('whistle') or [])
+            pool += [c for c in sorted(getattr(self.sfx, 'custom', ())) if c not in pool]
             if pool:
                 return pool
         fam = list(self.sfx.families.get(base) or [])
         if not fam:
             fam = [base] if base in self.sfx.sounds else []
+        # تسجيلات اللاعب من sounds\custom بتظهر في كل الأنواع، عشان يقدر
+        # يحط صوته هو مكان أي صوت في اللعبة.
+        for c in sorted(getattr(self.sfx, 'custom', ())):
+            if c not in fam:
+                fam.append(c)
         return fam
 
     def open_sfx_pick(self):

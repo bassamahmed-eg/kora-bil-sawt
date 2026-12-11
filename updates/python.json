@@ -1,12 +1,12 @@
 {
- "version": "2.9.34",
+ "version": "2.9.35",
  "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "15441d31b099182f558615cd874af83dcd0f976842d60886e6f0849799d28ef9",
- "size": 71743652,
+ "sha256": "86fbc92860942041928e20677c29bd74e5db8e842d3268817e2ea4741ef41fd0",
+ "size": 71744127,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "2.9.34: زخم للاعب (تسارع، تباطؤ، اللفة بتكلف سرعة)، فيزياء كورة (طيران، ارتداد، دحرجة)، لمسة أولى نضيفة أو تقيلة بصوت مختلف، وجمهور بيرد على الكورنر وضربة المرمى.",
- "notes_ar": "2.9.34: زخم وفيزياء كورة ولمسة أولى",
- "notes_en": "2.9.34: player momentum, ball flight/bounce/roll, first touch, crowd reaction",
+ "notes": "2.9.35: أصوات اللاعب في sounds\\custom بقت تظهر كمرشح لكل نوع صوت وتنفع مكان أي صوت في اللعبة.",
+ "notes_ar": "2.9.35: مكتبة أصواتك الخاصة",
+ "notes_en": "2.9.35: custom sounds folder assignable to any sound",
  "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/kora-patch.zip",
- "patch_sha256": "3c35259d29aaa2921cd47126a6e17562225ca4af10d54295901039a59aafe6af"
+ "patch_sha256": "f79766222138561498b49c27b501677705d2210211b2e404cd6b4fe026e9f0a1"
 }
