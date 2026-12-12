@@ -1070,6 +1070,41 @@ class Match:
         rows.sort(key=lambda r: r['energy'])
         return rows
 
+    def _offside_pos(self, side, t):
+        """هل اللاعب ده متسلل لحظة التمريرة؟ (متقدم عن آخر مدافع بمسافة واضحة)."""
+        goal_x = self.my_goal_x if side == 1 else self.opp_goal_x
+        dirx = 1.0 if goal_x > 0 else -1.0
+        if t.x * dirx <= 0.0:
+            return False          # في نص ملعبه: مفيش تسلل
+        if t.x * dirx <= self.ball['x'] * dirx:
+            return False          # ورا الكورة: مفيش تسلل
+        defs = [o.x * dirx for o in self.players[1 - side] if o.role != 'GK']
+        if not defs:
+            return False
+        last = max(defs)
+        return (t.x * dirx) > last + 1.2
+
+    def _offside_check(self, side, t):
+        if self._offside_pos(side, t):
+            self.offside_watch = (side, t, round(self.clock, 1))
+        else:
+            self.offside_watch = None
+
+    def _offside_whistle(self, player):
+        """الحكم بيصفّر التسلل: كورة للخصم في مكان اللاعب."""
+        w = getattr(self, 'offside_watch', None)
+        if not w or w[1] is not player:
+            return False
+        self.offside_watch = None
+        self.events.append(('offside', w[0], round(self.clock, 1)))
+        self._comm('offside', side=w[0])
+        b = self.ball
+        b['owner'] = None
+        b['vx'] = b['vy'] = 0.0
+        b['x'], b['y'] = player.x, player.y
+        self.last_touch = None
+        return True
+
     def _challenge(self, dt):
         """مدافع قريب من صاحب الكورة بيحاول ياخدها: قطع نضيف، أو خطأ."""
         b = self.ball
@@ -1249,6 +1284,8 @@ class Match:
                 self.pass_ok_events += 1
             self.pass_from = None
             self.last_touch = p
+            if self._offside_whistle(p):
+                break
             break
 
     def _ai_attack(self, side, p, dt, fx):
@@ -1309,6 +1346,7 @@ class Match:
             d = math.hypot(t.x - p.x, t.y - p.y) or 1
             self._comm('pass', who=p.name, to=t.name, side=side,
                        long=(d > 25.0), zone=self._zone_key(p.x))
+            self._offside_check(side, t)
             b['owner'] = None
             # سرعة التمريرة على قد المسافة، ودقتها من مهارة التمرير
             pspeed = max(6.5, min(18.0, 5.5 + d * 0.45))
