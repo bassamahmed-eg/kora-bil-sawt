@@ -485,6 +485,7 @@ class Game:
         self.build_keycodes()
         self.apply_rules()
         self.career = self.load_career()
+        self.kits = self.load_kits()
         self.spk = speechmod.Speech(mode=self.settings.get('voice', 'auto'))
         self.comm = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8),
                                           language=self.settings.get('lang', 'ar'))
@@ -1187,6 +1188,37 @@ class Game:
         after = self.mixer_report()
         after['was'] = rep
         return after
+
+    KITS_FILE = os.path.join(BASE, 'data', 'kits.json')
+
+    def load_kits(self):
+        """ألوان الفرق المؤكدة بس. أي فريق مش هنا، ألوانه مش مؤكدة."""
+        try:
+            with open(self.KITS_FILE, encoding='utf-8') as fh:
+                return (json.load(fh) or {}).get('clubs') or {}
+        except Exception as exc:
+            log('kits load fail: %s' % exc)
+            return {}
+
+    def kit_of(self, team_id):
+        k = (getattr(self, 'kits', None) or {}).get(team_id)
+        if not k or not k.get('verified'):
+            return None
+        return k
+
+    def kit_line(self, team):
+        """جملة ألوان الفريق، أو اعتراف صريح إنها مش مؤكدة."""
+        k = self.kit_of((team or {}).get('id'))
+        if not k:
+            return '%s: ألوانه مش مؤكدة في البيانات.' % (team or {}).get('name', 'الفريق')
+        return '%s: %s، والمصدر صفحة النادي.' % (k.get('name') or (team or {}).get('name', ''),
+                                                 ' و'.join(k.get('home') or []))
+
+    def say_kits(self):
+        team = self.team_obj()
+        opps = [t for i, t in enumerate(self.league_teams()) if i != self.team]
+        opp = opps[min(self.opp, len(opps) - 1)] if opps else {}
+        self.say(self.kit_line(team) + ' ' + self.kit_line(opp))
 
     def weather_label(self):
         return WEATHER_LABEL[int(self.settings.get('weather', 0) or 0) % 3]
@@ -2062,6 +2094,7 @@ class Game:
                 ('saved', 'التشكيلات المحفوظة'),
                 ('show', 'شوف التشكيلة'),
                 ('swap', 'حط لاعب مكان لاعب'),
+                ('kits', 'ألوان الفريقين'),
                 ('opp', 'معلومات الخصم'),
                 ('save', 'احفظ التشكيلة'),
                 ('load', 'رجّع التشكيلة المحفوظة'),
@@ -2876,6 +2909,8 @@ class Game:
                 self.speak_lineup()
             elif key == 'swap':
                 self.open_swap()
+            elif key == 'kits':
+                self.say_kits()
             elif key == 'opp':
                 self.say_opponent_info()
             elif key == 'save':
@@ -5720,6 +5755,7 @@ HELP_TOPICS = [
         'قبل الماتش، بعد ما تختار فريقك، بتوصل لشاشة التشكيل.',
         'التشكيل: شمال ويمين بتلف على التشكيلات الجاهزة: أربعة أربعة اتنين، أربعة تلاتة تلاتة، تلاتة خمسة اتنين، خمسة تلاتة اتنين.',
         'ابني تشكيلتي: بتحدد عدد المدافعين وخط الوسط والمهاجمين بنفسك، والمجموع بيفضل عشرة لاعبين مع الحارس.',
+        'ألوان الفريقين: من التشكيلة، بيقولك لون فريقك ولون الخصم. الألوان المؤكدة بس هي اللي بتتقال، والمصدر صفحة النادي نفسها؛ وأي فريق مش متأكد منه بيقولك إن ألوانه مش مؤكدة بدل ما يخترعها.',
         'مسيرتك: في «إحصائياتك» بتلاقي تاريخ كل موسم خلصته — المركز والنقاط وعدد الماتشات — بيتسجل مرة واحدة ويفضل معاك.',
         'الوقت الإضافي: في الكأس وخروج المغلوب في كأس الأبطال، لو خلص الماتش متعادل بتتسأل: وقت إضافي شوطين ربع ساعة بنفس النتيجة والطاقة زي ما هي، أو ركلات ترجيح على طول. ولو الوقت الإضافي خلص متعادل بتروح للترجيح من غير ما يتسأل تاني.',
         'أرض الملعب: من الإعدادات بتختار ناشفة أو مبلولة أو مطر. الأرض المبلولة الكورة بتزحلق عليها أطول (بعد ثانية واحدة من نفس الضربة الكورة بتعدي 18.59 متر ناشفة، 18.97 مبلولة، 19.35 في المطر)، وده بيفرق في التمرير والتسديد الحقيقي في الماتش.',
@@ -6970,6 +7006,16 @@ def selftest():
         said = nonlocal_holder[0] if nonlocal_holder else ''
         return res, said
 
+    # ألوان الفريقين: المؤكد بس بيتقال، والباقي بيتقال إنه مش مؤكد
+    try:
+        out['kits_loaded'] = sorted((g.kits or {}).keys())
+        out['kit_known'] = g.kit_line({'id': 'ittihad', 'name': 'الاتحاد السكندري'})
+        out['kit_unknown'] = g.kit_line({'id': 'ahly', 'name': 'الأهلي'})
+        out['kit_known_ok'] = 'أخضر' in out['kit_known'] and 'مش مؤكدة' not in out['kit_known']
+        out['kit_unknown_ok'] = 'مش مؤكدة' in out['kit_unknown']
+        out['kit_row_present'] = 'kits' in [r[0] for r in g.lineup_rows()]
+    except Exception as exc:
+        out['kits_error'] = repr(exc)
     # مسيرتك: الموسم اللي يخلص بيتسجل مرة واحدة، والمركز والنقاط بيفضلوا في التاريخ
     try:
         g.career.pop('seasons', None)

@@ -1,0 +1,14 @@
+{
+ "updated": "2026-12-12",
+ "note": "ألوان الفريق الأساسية من صفحة النادي نفسها. اللي مكتوب verified=true اتقرا من كود colours/kit في صفحة النادي على ويكيبيديا النهاردة. أي فريق مش موجود هنا، بياناته مش مؤكدة واللعبة بتقول كده بدل ما تخترع.",
+ "clubs": {
+  "ittihad": {
+   "name": "الاتحاد السكندري",
+   "home": ["أخضر", "أبيض"],
+   "hex": ["#2FB425", "#FFFFFF"],
+   "source": "https://en.wikipedia.org/wiki/Al_Ittihad_Alexandria_Club",
+   "fetched": "2026-12-12",
+   "verified": true
+  }
+ }
+}

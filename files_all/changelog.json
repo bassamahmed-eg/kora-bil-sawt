@@ -1460,6 +1460,16 @@
    "notes_en": [
     "Your career is recorded: every season you finish is saved in the stats screen with your position, points and matches played, once and without duplicates, and it stays with you."
    ]
+  },
+  {
+   "version": "2.10.61",
+   "date": "2026-12-12",
+   "notes": [
+    "ألوان الفريقين في التشكيلة: بيقولك لون فريقك ولون الخصم، بس الألوان المؤكدة اللي اتقرت من صفحة النادي نفسها (دلوقتي الاتحاد السكندري: أخضر وأبيض). أي فريق لسه مش متأكد منه اللعبة بتقول «ألوانه مش مؤكدة في البيانات» بدل ما تخترع."
+   ],
+   "notes_en": [
+    "Kit colours in the lineup screen: it tells you your team's colours and the opponent's, but only the ones confirmed from the club's own page, which today is Al Ittihad Alexandria, green and white. Any club not confirmed gets told plainly that its colours are not confirmed rather than an invented answer."
+   ]
   }
  ]
 }
