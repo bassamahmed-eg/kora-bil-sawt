@@ -1676,10 +1676,16 @@ class Match:
                     self.kick_cool = 0.3
                     return
             # لمسة أولى: كورة سريعة ممكن تتلمس تقيل وتنط قدامه
+            # الكورة الأسرع أصعب في التحكم، مش أسهل: كان الحد بيرجّع العكس
             touch = (p.attr.get('pass', 70) - 60) / 100.0
-            heavy = 0.55 - touch - min(0.35, speed / 90.0)
+            heavy = 0.12 - touch + min(0.30, max(0.0, speed - 6.0) / 30.0)
+            # اللاعب التعبان بيسيطر على الكورة أقل
+            heavy += (1.0 - max(0.0, min(1.0, p.energy))) * 0.25
             if speed > 8.0 and self.rng.random() < max(0.03, heavy):
-                ang = self.rng.uniform(0.0, 2 * math.pi)
+                # اللمسة التقيلة بتمشي في اتجاه الكورة الأصلية مع انحراف،
+                # مش في اتجاه عشوائي خالص: كورة بتفلت قدامه أو على خط التماس
+                base_ang = math.atan2(b['vy'], b['vx'])
+                ang = base_ang + self.rng.uniform(-0.9, 0.9)
                 b['owner'] = None
                 b['vx'] = math.cos(ang) * (3.0 + speed * 0.12)
                 b['vy'] = math.sin(ang) * (3.0 + speed * 0.12)
