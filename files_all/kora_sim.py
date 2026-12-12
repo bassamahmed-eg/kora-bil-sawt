@@ -1522,6 +1522,52 @@ class Match:
             self.kick_cool = 0.3
             return
         self.shot_cool = max(0.0, getattr(self, 'shot_cool', 0.0) - dt)
+        # قرار التمرير من الحالة: تحت ضغط، أو فيه زميل في وضع أحسن بكتير
+        _press = min((math.hypot(o.x - p.x, o.y - p.y)
+                      for o in self.players[1 - side] if o.role != 'GK'), default=99.0)
+        _mates = [q for q in self.players[side]
+                  if q is not p and q.role != 'GK' and not getattr(q, 'sent_off', False)]
+        if _mates:
+            _best = max(_mates, key=lambda q: min(
+                (math.hypot(o.x - q.x, o.y - q.y)
+                 for o in self.players[1 - side] if o.role != 'GK'), default=99.0))
+            _best_space = min((math.hypot(o.x - _best.x, o.y - _best.y)
+                               for o in self.players[1 - side] if o.role != 'GK'), default=99.0)
+        else:
+            _best, _best_space = None, 0.0
+        # قرار التمرير بتقييم الخيارات: قدّام، مساحة، وممر مفتوح
+        _fwd = 1.0 if goal_x > p.x else -1.0
+        _opps = [o for o in self.players[1 - side] if o.role != 'GK']
+
+        def _lane_clear(q):
+            # أقرب خصم لخط التمريرة p -> q
+            vx_, vy_ = q.x - p.x, q.y - p.y
+            ln = math.hypot(vx_, vy_) or 1.0
+            best = 99.0
+            for o in _opps:
+                ox, oy = o.x - p.x, o.y - p.y
+                t_ = max(0.0, min(ln, (ox * vx_ + oy * vy_) / ln))
+                best = min(best, math.hypot(ox - vx_ / ln * t_, oy - vy_ / ln * t_))
+            return best
+
+        _best, _best_score = None, -99.0
+        for q in _mates:
+            prog = (q.x - p.x) * _fwd
+            space = min((math.hypot(o.x - q.x, o.y - q.y) for o in _opps), default=9.0)
+            lane = _lane_clear(q)
+            dist = math.hypot(q.x - p.x, q.y - p.y)
+            sc = (0.45 * max(-10.0, min(25.0, prog)) + 0.9 * min(space, 8.0)
+                  + 1.6 * min(lane, 6.0) - 0.12 * dist)
+            if sc > _best_score:
+                _best, _best_score = q, sc
+        want_pass = False
+        if _best is not None and goal_dist > 16.0:
+            if _press < 2.5:
+                # تحت ضغط: بيمرر لو فيه خيار معقول
+                want_pass = self.hold_time > 0.35 and _best_score > 12.0
+            else:
+                # مش تحت ضغط: بيمرر لو فيه خيار قدّام وممره مفتوح
+                want_pass = (self.hold_time > 0.7 and _best_score > 20.0)
         near = max(0.0, 1.0 - goal_dist / max(1.0, AI_SHOOT_RANGE))
         # مهارة التسديد بتحكم في القرار: الضعيف مابيجربش من بعيد، والنجم بيسدد أكتر
         shoot_skill = max(0.0, min(1.4, (p.attr.get('shoot', 60) - 45.0) / 45.0))
@@ -1551,7 +1597,7 @@ class Match:
             self.shot_cool = 0.35
             self.last_touch = p
             self.kick_cool = 0.35
-        elif self.rng.random() < fx['pass'] * dt * 0.45:
+        elif want_pass:
             if self.rng.random() < (0.25 if side == 0 else 0.12):
                 self.events.append(('call', side, round(self.clock, 1), round(p.y, 1)))
             mates = [q for q in self.players[side] if q is not p and q.role != 'GK']
