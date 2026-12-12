@@ -132,6 +132,8 @@ class Match:
         self.stats = {'shots': [0, 0], 'passes': [0, 0], 'tackles': [0, 0], 'saves': [0, 0],
                       'possession': [0, 0], 'tussles': [0, 0], 'behind': False}
         self.phase = 'play'
+        # البلنتي بيتسابلك انت تضربه لما تكون الواجهة شغالة (الماتش العادي)
+        self.penalty_ui = False
         self.ai_vel = {}
         self.keeper_roll = None
         self.user_keeper = False
@@ -1411,6 +1413,14 @@ class Match:
         self.ball['x'], self.ball['y'] = gx - self.dir * 11.0, 0.0
         self.events.append(('penalty', att, round(self.clock, 1), taker.name))
         self._comm('penalty', who=taker.name, side=att)
+        # بلنتي فريقك انت اللي بتضربه: اللعب بيستنى لحد ما تضربها بنفسك
+        if att == 0 and getattr(self, 'penalty_ui', False) and not self.training \
+                and self.controlled_player() is not None:
+            self.pending_penalty = att
+            self.ball['owner'] = None
+            self.ball['vx'] = self.ball['vy'] = 0.0
+            self.ball['x'], self.ball['y'] = gx - self.dir * 11.0, 0.0
+            return
         if abs(aim) > GOAL_HALF:
             self.events.append(('miss', att, round(self.clock, 1), round(abs(aim), 1)))
             self._comm('miss', who=taker.name, side=att, wide=round(abs(aim), 1))
@@ -1429,6 +1439,51 @@ class Match:
         self.last_goal_scorer = taker.name
         self.events.append(('goal', att, round(self.clock, 1)))
         self._kickoff(dfn)
+
+    def resolve_penalty(self, aim, power):
+        """الضربة اللي انت ضربتها: اتجاهك وقوتك، ضد مهارة الحارس.
+
+        التصويب الجانبي والقوة الزيادة بيزوّدوا الغلط، والحارس بيغطس على قد مهارته.
+        """
+        att = getattr(self, 'pending_penalty', None)
+        if att is None:
+            return None
+        self.pending_penalty = None
+        dfn = 1 - att
+        aim = max(-1.0, min(1.0, float(aim)))
+        power = max(0.0, min(1.0, float(power)))
+        _atk = [p for p in self.players[att] if p.role != 'GK' and not getattr(p, 'sent_off', False)]
+        if not _atk or not self.players[dfn]:
+            return None
+        taker = max(_atk, key=lambda p: p.attr.get('shoot', 60))
+        gk = self.players[dfn][0]
+        acc = max(0.0, min(1.2, (taker.attr.get('shoot', 60) - 55.0) / 45.0))
+        keep = max(0.0, min(1.2, (gk.attr.get('keep', 60) - 55.0) / 45.0))
+        target = aim * GOAL_HALF * 0.95
+        # القوة الزيادة والتصويب على القايم بيزوّدوا الغلط، زي الضربة الحقيقية
+        err = (1.2 - acc) * 1.3 + max(0.0, power - 0.72) * 3.5 + max(0.0, abs(aim) - 0.85) * 1.5
+        aim_y = target + self.rng.gauss(0.0, max(0.05, err))
+        dive = self.rng.uniform(-1.0, 1.0) * GOAL_HALF * 0.95
+        reach = 0.7 + 0.7 * keep
+        if abs(aim_y) > GOAL_HALF:
+            self.events.append(('miss', att, round(self.clock, 1), round(abs(aim_y), 1)))
+            self._comm('miss', who=taker.name, side=att, wide=round(abs(aim_y), 1))
+            self._kickoff(dfn)
+            return 'miss'
+        if abs(aim_y - dive) <= reach:
+            self.stats['saves'][dfn] += 1
+            gk.stat['saves'] = gk.stat.get('saves', 0) + 1
+            self.events.append(('save', dfn, round(self.clock, 1)))
+            self._comm('save', who=gk.name, side=dfn)
+            self.last_touch = gk
+            self._kickoff(dfn)
+            return 'save'
+        self.score[att] += 1
+        taker.stat['goals'] = taker.stat.get('goals', 0) + 1
+        self.last_goal_scorer = taker.name
+        self.events.append(('goal', att, round(self.clock, 1)))
+        self._kickoff(dfn)
+        return 'goal'
 
     def _keeper_claim(self):
         """الحارس بيطلع على اللي شايل الكورة جوّه منطقة الجزاء وياخدها منه."""

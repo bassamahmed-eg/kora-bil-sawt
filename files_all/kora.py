@@ -1967,6 +1967,7 @@ class Game:
     def apply_rules(self):
         """قواعد الماتش من الإعدادات: صرامة الحكم، التسلل، مستوى الحارس."""
         try:
+            self.match.penalty_ui = True
             sim.RULES['strict'] = int(self.settings.get('ref_strict', 1))
             sim.RULES['offside'] = bool(self.settings.get('offside', True))
             sim.RULES['keeper'] = (0.75, 1.0, 1.3)[int(self.settings.get('keeper_level', 1))]
@@ -3638,7 +3639,10 @@ class Game:
             elif kind == 'penalty':
                 if self.screen == 'match' and not getattr(m, 'training', False):
                     if len(e) > 1 and e[1] == 0:
-                        self.say('بلنتي لينا!')
+                        if self.settings.get('setpieces', True) and not getattr(self, 'sp', None):
+                            self.open_setpiece('penalty')
+                        else:
+                            self.say('بلنتي لينا!')
                     else:
                         self.say('بلنتي علينا.')
             elif kind == 'offside':
@@ -5279,6 +5283,9 @@ class Game:
         if kind == 'corner':
             self.say('ركلة ركنية لفريقك. انت اللي بتاخدها: شمال ويمين بيحددوا اتجاه الكورة، '
                      'وفوق وتحت بيرفعوا الكورة أو يوطّوها، ومسافة بتشحن القوة وبتضرب لما تسيبها.')
+        elif kind == 'penalty':
+            self.say('بلنتي! انت اللي بتضربها. شمال ويمين بيحددوا ناحية الكورة، '
+                     'ومسافة بتشحن القوة وبتضرب لما تسيبها. القوة الزيادة بتبوّظ التصويب.')
         else:
             self.say('كورة حرة لفريقك قريبة من المرمى، والحيطة واقفة. شمال ويمين للاتجاه، '
                      'وفوق وتحت للارتفاع، ومسافة بتشحن القوة وبتضرب لما تسيبها.')
@@ -5301,6 +5308,28 @@ class Game:
             return None
         rng = sp['rng']
         aim, height, power = sp['aim'], sp['height'], max(0.0, min(1.0, power))
+        if sp.get('kind') == 'penalty':
+            # البلنتي بيتحسم في المحرك على مهارة الراكل والحارس
+            res = m.resolve_penalty(aim, power)
+            self.sp = None
+            self.screen = 'match'
+            crowd = max(0.15, self.settings.get('crowd', 0.6))
+            if res == 'goal':
+                self.sfx.play('crowd_roar', 0.0, 0.9 * crowd)
+                self.sfx.play('horn_up', 0.0, 0.6 * crowd)
+                self.say_comm('جووول من البلنتي!')
+                self.say('جون! البلنتي في الشبكة.')
+                self.crowd_boost = 8.0
+            elif res == 'save':
+                self.sfx.play('save', 0.0, 0.8)
+                self.sfx.play('crowd_groan', 0.0, 0.4 * crowd)
+                self.say_comm('الحارس صد البلنتي!')
+                self.say('الحارس صدها!')
+            elif res == 'miss':
+                self.sfx.play('crowd_groan', 0.0, 0.5 * crowd)
+                self.say_comm('برة! البلنتي ضاع.')
+                self.say('برة! البلنتي ضاع.')
+            return res
         # أحسن ضربة: نص المرمى تقريباً، وارتفاع متوسط، وقوة معقولة مش أقصى حاجة
         aim_err = abs(aim - 0.1)
         pow_err = abs(power - 0.65)
