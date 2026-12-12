@@ -893,7 +893,7 @@ class Game:
                 'weak_device': False, 'fav_lineup': {}, 'comm_via_reader': True,
                 'stadium': len(STADIUMS), 'night': False, 'score_alert': True, 'pass_assist': True,
                 'gamepad': True, 'captain': 9, 'training_def': 2,
-                'frontback': True, 'comm_rate': 0, 'audio_device': '', 'per_comp': {},
+                'frontback': True, 'comm_rate': 0, 'comm_heat': 1, 'audio_device': '', 'per_comp': {},
                 'league': 'eg'}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
@@ -1757,6 +1757,15 @@ class Game:
         i = self.settings.get('comm_density', 2)
         return self.COMM_DENSITY[i] if 0 <= i < len(self.COMM_DENSITY) else 'غزير'
 
+    HEAT_LABELS = ('هادي', 'عادي', 'متحمس')
+
+    def comm_heat_label(self, v):
+        try:
+            i = max(0, min(2, int(v)))
+        except Exception:
+            i = 1
+        return self.HEAT_LABELS[i]
+
     def comm_rate_label(self, v):
         """اسم سرعة المعلق: القيمة من -٢ لـ ٢، ومفيش خروج عن الجدول."""
         try:
@@ -1922,6 +1931,7 @@ class Game:
             ('gamepad', 'يد التحكم', 'شغالة' if self.settings.get('gamepad', True) else 'مقفولة'),
             ('frontback', 'أمام وخلف', 'شغال' if self.settings.get('frontback', True) else 'مقفول'),
             ('comm_rate', 'سرعة المعلق', self.comm_rate_label(self.settings.get('comm_rate', 0))),
+            ('comm_heat', 'حماس المعلق', self.comm_heat_label(self.settings.get('comm_heat', 1))),
             ('per_comp', 'إعدادات المسابقة الحالية', self.comp_settings_line()),
             ('audio_device', 'جهاز الصوت', self.audio_device_label()),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
@@ -2450,6 +2460,12 @@ class Game:
                     filelog('comm rate failed: %r' % (exc,))
                 self.say('سرعة المعلق: ' + self.comm_rate_label(self.settings['comm_rate']))
                 self.say_comm('الكورة في النص.')
+            elif key == 'comm_heat':
+                self.settings['comm_heat'] = max(0, min(2, int(self.settings.get('comm_heat', 1)) + step))
+                if getattr(self, 'cast', None) is not None:
+                    self.cast.heat = self.settings['comm_heat']
+                self.say('حماس المعلق: ' + self.comm_heat_label(self.settings['comm_heat']))
+                self.say_comm('الكورة في النص، والخصم بيرجع لورا.')
             elif key == 'audio_device':
                 self.cycle_audio_device(step)
             elif key == 'stadium':
@@ -2779,7 +2795,8 @@ class Game:
                      ' و'.join(missing))
         self.half_said = False
         self.comm_gap = 12.0
-        self.cast = kora_comm.Commentator(self.settings.get('comm_density', 2))
+        self.cast = kora_comm.Commentator(self.settings.get('comm_density', 2),
+                                          heat=int(self.settings.get('comm_heat', 1) or 0))
         self.cast_tense_at = 0.0
         self.cast_chance_at = 0.0
         self.cast_time_at = 0.0

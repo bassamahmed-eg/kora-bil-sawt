@@ -40,9 +40,12 @@ ZONE_WORD = {'def': 'في دفاعك', 'mid': 'في نص الملعب', 'att': '
 class Commentator:
     """طابور جُمل: بياخد أحداث، وبيطلّع جملة واحدة كل ما يكون فاضي."""
 
-    def __init__(self, density=2, rng=None):
+    HEAT_TAIL = {0: '', 1: '', 2: '!'}
+
+    def __init__(self, density=2, rng=None, heat=1):
         self.rng = rng or random.Random(7)
         self.density = density
+        self.heat = heat          # ٠ هادي، ١ عادي، ٢ متحمس
         self.queue = []
         self.last_at = -99.0
         self.said = 0
@@ -101,9 +104,24 @@ class Commentator:
             return None
         self.queue.sort(key=lambda q: (-q[0], q[1]))
         pri, ts, text = self.queue.pop(0)
+        text = self.heat_up(text)
         self.last_text = text
         self.last_at = now
         self.said += 1
+        return text
+
+    def heat_up(self, text):
+        """درجة الحماس: نفس الجملة بتتقال بشكل هادي أو متحمس."""
+        heat = int(getattr(self, 'heat', 1) or 0)
+        if not text:
+            return text
+        if heat <= 0:
+            return text.replace('!', '.').replace('جووول', 'جون')
+        if heat >= 2:
+            if text.endswith('.'):
+                text = text[:-1] + '!'
+            if self.rng.random() < 0.35:
+                text = self.rng.choice(['يا سلام! ', 'هو ده الكورة! ', 'الله! ']) + text
         return text
 
     def phrase(self, ev):
