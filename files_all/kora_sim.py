@@ -864,10 +864,12 @@ class Match:
         return False
 
     def _foul(self, side, x, y, offender):
-        if self.foul_cool > 0 or self.foul_count >= 24:
+        # عدد الأخطاء على قد طول الماتش: ١١ خطأ لكل فريق في ٩٠ دقيقة
+        foul_cap = max(3, int(round(self.minutes * 0.14)))
+        if self.foul_cool > 0 or self.foul_count >= foul_cap:
             return 'none'
         strict = RULES.get('strict', 1)
-        self.foul_cool = (26.0, 18.0, 11.0)[strict]
+        self.foul_cool = max(25.0, self.minutes * 1.6) / (1.0 + 0.35 * strict)
         self.foul_count += 1
         card = 'none'
         roll = self.rng.random()
@@ -971,6 +973,7 @@ class Match:
         else:
             b['x'], b['y'] = b['owner'].x, b['owner'].y
             self._keeper_claim()
+            self._challenge(dt)
         # الذكاء البسيط: الفريقين بيتحركوا، والخصم بيلحق ويمرر ويشوط
         self._ai(0, dt)
         self._ai(1, dt)
@@ -1066,6 +1069,41 @@ class Match:
                          'tackles': p.stat['tackles'], 'saves': p.stat['saves']})
         rows.sort(key=lambda r: r['energy'])
         return rows
+
+    def _challenge(self, dt):
+        """مدافع قريب من صاحب الكورة بيحاول ياخدها: قطع نضيف، أو خطأ."""
+        b = self.ball
+        own = b['owner']
+        if own is None or self.kick_cool > 0.0:
+            return
+        for q in self.players[1 - own.side]:
+            if q.role == 'GK':
+                continue
+            d = math.hypot(q.x - own.x, q.y - own.y)
+            if d > 1.15:
+                continue
+            if self.rng.random() > 1.1 * dt:
+                continue
+            tack = max(0.0, min(1.4, (q.attr.get('tackle', 60) - 45.0) / 45.0))
+            drib = max(0.0, min(1.4, (own.attr.get('pace', 60) - 45.0) / 45.0))
+            win = max(0.04, min(0.7, 0.28 + 0.18 * tack - 0.14 * drib))
+            roll = self.rng.random()
+            if roll < win:
+                b['owner'] = q
+                b['vx'] = b['vy'] = 0.0
+                self.stats['tackles'][q.side] += 1
+                q.stat['tackles'] += 1
+                self.last_touch = q
+                self.pass_from = None
+                self.kick_cool = 0.25
+                self._comm('tackle', who=q.name, zone=self._zone_key())
+                self.events.append(('tackle', q.side, round(self.clock, 1),
+                                    round(q.x, 1), round(q.y, 1)))
+                return
+            if roll < win + 0.03:
+                if self._foul(q.side, own.x, own.y, q) != 'none':
+                    self.kick_cool = 0.4
+                return
 
     def _keeper_claim(self):
         """الحارس بيطلع على اللي شايل الكورة جوّه منطقة الجزاء وياخدها منه."""
@@ -1191,6 +1229,13 @@ class Match:
             # تدخل: لاعب من الفريق التاني بياخد الكورة من صاحبها
             prev = b['owner']
             if prev is not None and prev.side != p.side and speed < 18.0:
+                # خطأ؟ القطع مش دايمًا نضيف: مهارة القطع ضد مهارة المراوغة
+                tack_sk = max(0.0, min(1.4, (p.attr.get('tackle', 60) - 45.0) / 45.0))
+                drib_sk = max(0.0, min(1.4, (prev.attr.get('pace', 60) - 45.0) / 45.0))
+                foul_chance = max(0.02, 0.14 - 0.06 * tack_sk + 0.04 * drib_sk)
+                if self.rng.random() < foul_chance:
+                    if self._foul(p.side, prev.x, prev.y, p) != 'none':
+                        return
                 self._comm('tackle', who=p.name, zone=self._zone_key())
                 self.events.append(('tackle', p.side, round(self.clock, 1),
                                     round(p.x, 1), round(p.y, 1)))
