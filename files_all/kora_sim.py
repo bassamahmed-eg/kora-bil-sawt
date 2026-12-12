@@ -1581,11 +1581,15 @@ class Match:
                     if self._offside_whistle(tgt):
                         return
                     return
-        for side in (0, 1):
-            p, d = self.nearest_to_ball(side)
-            # كورة سريعة محتاجة قرب أكتر عشان تتلمس، وإلا كل تسديدة بتتحوّل لاستحواذ
-            if not p:
-                continue
+        # أقرب لاعب من الفريقين هو اللي بياخد الكورة، مش لاعب الناحية 0 الأول.
+        # الترتيب الثابت كان بيدي ناحية 0 أولوية في كل كورة سايبة.
+        _cands = []
+        for _sd in (0, 1):
+            _p, _d = self.nearest_to_ball(_sd)
+            if _p is not None:
+                _cands.append((_d, _sd, _p))
+        _cands.sort(key=lambda t: t[0])
+        for d, side, p in _cands:
             # مهارة القطع بتوسّع مدى اللاعب: اللي بيقطع كويس بيوصل للكورة قبل غير
             tack = (p.attr.get('tackle', 60) - 60.0) * 0.012
             radius = (1.1 + tack) if speed < 18.0 else (PICK_R_FAST + tack * 0.6)
