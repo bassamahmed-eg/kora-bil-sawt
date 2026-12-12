@@ -1266,7 +1266,7 @@ class Match:
                        long=(d > 25.0), zone=self._zone_key(p.x))
             b['owner'] = None
             # سرعة التمريرة على قد المسافة، ودقتها من مهارة التمرير
-            pspeed = max(7.0, min(23.0, 6.0 + d * 0.62))
+            pspeed = max(6.5, min(18.0, 5.5 + d * 0.45))
             pass_skill = max(0.0, min(1.3, (p.attr.get('pass', 60) - 45.0) / 45.0))
             miss = (1.25 - 0.95 * pass_skill) * (0.6 + d / 40.0)
             ang = math.atan2(t.y - p.y, t.x - p.x) + self.rng.uniform(-miss, miss) * 0.14
