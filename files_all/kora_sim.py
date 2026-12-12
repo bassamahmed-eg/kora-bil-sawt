@@ -597,7 +597,8 @@ class Match:
                     return 'loose'
                 # قطع فاشل في نص ملعبك = خطأ محتمل، وبطاقة محتملة
                 if p.x * self.dir < 0 and self.rng.random() < 0.18:
-                    self._foul(0, b['owner'].x, b['owner'].y, p)
+                    self._foul(0, b['owner'].x, b['owner'].y, p,
+                               self._tackle_ctx(p, b['owner']))
         return False
 
     # ---------- تحكم بي إي إس: عرضية، رفعة فوق الحارس، بينية، واحد-اتنين، ضغط، تغيير لاعب ----------
@@ -955,6 +956,28 @@ class Match:
                 return True
         return False
 
+    def _tackle_ctx(self, q, own):
+        """سياق التدخل من حركة اللاعب الحقيقية: سرعة الدخول، من ورا، ومنع فرصة.
+
+        مش من زهر ومن مش من رقم ثابت: نفس المسطرة للمدافع الآلي ولاعبك.
+        """
+        vx = q.stat.get('_vx', 0.0)
+        vy = q.stat.get('_vy', 0.0)
+        cx, cy = own.x - q.x, own.y - q.y
+        cl = math.hypot(cx, cy) or 1.0
+        closing = max(0.0, (vx * cx + vy * cy) / cl)
+        ovx = own.stat.get('_vx', 0.0)
+        ovy = own.stat.get('_vy', 0.0)
+        behind = (cx * ovx + cy * ovy) > 0.0
+        gx = self.opp_goal_x if own.side == 0 else self.my_goal_x
+        denied = False
+        if abs(gx - own.x) < 30.0:
+            blockers = sum(1 for o in self.players[1 - own.side]
+                           if o.role != 'GK' and not getattr(o, 'sent_off', False)
+                           and abs(gx - o.x) < abs(gx - own.x))
+            denied = (blockers == 0)
+        return {'closing': closing, 'behind': behind, 'denied': denied}
+
     def _foul(self, side, x, y, offender, ctx=None):
         # مفيش سقف ولا كوتة: الخطأ بيطلع من اللعب نفسه. المهلة دي بس
         # عشان مايتحسبش خطأين في نفس اللحظة على نفس الكورة.
@@ -969,24 +992,34 @@ class Match:
         closing = float((ctx or {}).get('closing', 0.0) or 0.0)
         behind = bool((ctx or {}).get('behind'))
         denied = bool((ctx or {}).get('denied'))
+        # مش السرعة لوحدها: قد إيه دخل بأقصى سرعته هو. الداخل على نص سرعته
+        # ده التحام عادي مش تهور، والداخل بكل قوته ومكسر هو اللي بياخد كارت.
+        _sp = 1.0
+        if offender is not None:
+            _sp = max(1.0, self.player_speed(offender, sprint=True))
+        # مقاسة على سرعة الجري في المحرك نفسه (p50 للدخول 2.1 م/ث، p90 3.3،
+        # والجري الأقصى 8.4): الداخل بأكتر من تلت سرعته بسرعة عالية داخل بجسمه،
+        # وفوق نص سرعته ده اندفاع متهور. بنقصّ على سرعة الجري عشان أي قفزة
+        # في مكان اللاعب (تبديل، ركلة بداية) ما تتحسبش طرد.
+        rel = min(1.0, max(0.0, closing) / _sp)
         if denied:
             # منع فرصة جون محققة: طرد
             card = 'red'
             self.cards[side]['red'] += 1
             self._send_off(side, offender)
-        elif closing >= 6.0:
-            # دخول متهور بسرعة عالية: طرد
+        elif rel >= 0.55:
+            # داخل بأكتر من نص سرعة جريه: اندفاع متهور
             card = 'red'
             self.cards[side]['red'] += 1
             self._send_off(side, offender)
-        elif closing >= 3.2 or behind:
-            # داخل بسرعة أو من ورا: إنذار
+        elif rel >= 0.35 or (behind and rel >= 0.25):
+            # داخل بسرعة أو من ورا بسرعة: إنذار
             card = 'yellow'
             self.cards[side]['yellow'] += 1
             if offender is not None:
                 # اتحذّر: بيلعب حذر بعد كده، مش بيخاطر بخطأ تاني
                 offender.booked = True
-        if offender is not None and closing >= 4.5:
+        if offender is not None and rel >= 0.5:
             offender.injury = max(offender.injury, self.rng.uniform(0.15, 0.45))
             self.events.append(('injury', side, round(self.clock, 1), offender.name))
             self._comm('injury', who=offender.name, side=side)
@@ -1133,6 +1166,8 @@ class Match:
             b['x'], b['y'] = b['owner'].x, b['owner'].y
             self._keeper_claim()
             self._challenge(dt)
+        # سرعة اللاعبين الحقيقية، قبل أي قرار
+        self._sample_velocities(dt)
         # الذكاء البسيط: الفريقين بيتحركوا، والخصم بيلحق ويمرر ويشوط
         self._ai(0, dt)
         self._ai(1, dt)
@@ -1269,25 +1304,32 @@ class Match:
         self.last_touch = None
         return True
 
+    def _sample_velocities(self, dt):
+        """سرعة كل لاعب من حركته الحقيقية في الفريم اللي فات.
+
+        بتتقاس كل فريم في الماتش، مش بس في الفريمات اللي الالتحام شغال فيها،
+        عشان سرعة الدخول ما تبقاش صفر بعد أي لمسة أو ركلة.
+        """
+        if dt <= 0.0:
+            return
+        for sd in (0, 1):
+            for p in self.players[sd]:
+                px = p.stat.get('_px')
+                py = p.stat.get('_py')
+                if px is None:
+                    p.stat['_vx'] = p.stat['_vy'] = 0.0
+                else:
+                    p.stat['_vx'] = (p.x - px) / dt
+                    p.stat['_vy'] = (p.y - py) / dt
+                p.stat['_px'] = p.x
+                p.stat['_py'] = p.y
+
     def _challenge(self, dt):
         """مدافع قريب من صاحب الكورة بيحاول ياخدها: قطع نضيف، أو خطأ."""
         b = self.ball
         own = b['owner']
         if own is None or self.kick_cool > 0.0:
             return
-        # سرعة كل لاعب من حركته الحقيقية من الفريم اللي فات
-        if dt > 0.0:
-            for _sd in (0, 1):
-                for _p in self.players[_sd]:
-                    _px = _p.stat.get('_px')
-                    _py = _p.stat.get('_py')
-                    if _px is None:
-                        _p.stat['_vx'] = _p.stat['_vy'] = 0.0
-                    else:
-                        _p.stat['_vx'] = (_p.x - _px) / dt
-                        _p.stat['_vy'] = (_p.y - _py) / dt
-                    _p.stat['_px'] = _p.x
-                    _p.stat['_py'] = _p.y
         for q in self.players[1 - own.side]:
             if q.role == 'GK' or getattr(q, 'sent_off', False):
                 continue
@@ -1309,18 +1351,9 @@ class Match:
             tack = max(0.0, min(1.4, (q.attr.get('tackle', 60) - 45.0) / 45.0))
             drib = max(0.0, min(1.4, (own.attr.get('pace', 60) - 45.0) / 45.0))
             # سرعة دخول المدافع ناحية صاحب الكورة: دي اللي بتحدد الخطأ والكارت
-            _closing = _close
-            _ownvx = own.stat.get('_vx', 0.0)
-            _ownvy = own.stat.get('_vy', 0.0)
-            _behind = (_tcx * _ownvx + _tcy * _ownvy) > 0.0
-            _gx = self.opp_goal_x if own.side == 0 else self.my_goal_x
-            _denied = False
-            if abs(_gx - own.x) < 30.0:
-                _blockers = sum(1 for o in self.players[1 - own.side]
-                                if o.role != 'GK' and not getattr(o, 'sent_off', False)
-                                and abs(_gx - o.x) < abs(_gx - own.x))
-                _denied = (_blockers == 0)
-            _ctx = {'closing': _closing, 'behind': _behind, 'denied': _denied}
+            _ctx = self._tackle_ctx(q, own)
+            _closing = _ctx['closing']
+            _behind = _ctx['behind']
             win = max(0.04, min(0.7, 0.28 + 0.18 * tack - 0.14 * drib))
             if _behind:
                 win *= 0.6
@@ -1604,7 +1637,8 @@ class Match:
                 drib_sk = max(0.0, min(1.4, (prev.attr.get('pace', 60) - 45.0) / 45.0))
                 foul_chance = max(0.02, 0.14 - 0.06 * tack_sk + 0.04 * drib_sk)
                 if self.rng.random() < foul_chance:
-                    if self._foul(p.side, prev.x, prev.y, p) != 'none':
+                    if self._foul(p.side, prev.x, prev.y, p,
+                                  self._tackle_ctx(p, prev)) != 'none':
                         return
                 lock = getattr(self, '_duel_lock', None)
                 if lock is None:
