@@ -1275,6 +1275,26 @@ class Match:
                 continue
             if speed > 22.0 and self.rng.random() < PICK_SKIP:
                 continue
+            # رأسية: كورة في الهوا جوّه المنطقة بتتضرب بالراس ناحية المرمى
+            if b.get('z', 0.0) > 0.8 and p.role != 'GK':
+                goal_x = self.opp_goal_x if p.side == 0 else self.my_goal_x
+                if abs(goal_x - p.x) < 20.0:
+                    head_sk = max(0.0, min(1.3, (p.attr.get('shoot', 60) - 45.0) / 45.0))
+                    err = (1.0 - 0.35 * head_sk) * self.rng.uniform(-1.0, 1.0)
+                    gy = p.y * 0.4 + err * 4.0
+                    dx = goal_x - p.x
+                    dy = gy - p.y
+                    d = math.hypot(dx, dy) or 1
+                    b['owner'] = None
+                    b['vx'] = dx / d * 18.0
+                    b['vy'] = dy / d * 18.0
+                    b['z'] = 0.4
+                    b['vz'] = 0.0
+                    self.events.append(('header', p.side, round(self.clock, 1), p.name))
+                    self._comm('shot', who=p.name, side=p.side, zone='att')
+                    self.last_touch = p
+                    self.kick_cool = 0.3
+                    return
             # لمسة أولى: كورة سريعة ممكن تتلمس تقيل وتنط قدامه
             touch = (p.attr.get('pass', 70) - 60) / 100.0
             heavy = 0.55 - touch - min(0.35, speed / 90.0)
@@ -1346,6 +1366,22 @@ class Match:
         p.x += dxg / dg * run_spd * dt
         p.y += dyg / dg * run_spd * dt
         goal_dist = abs(goal_x - p.x)
+        # عرضية من الجنب: كورة عالية جوّه المنطقة، واللي يوصلها بيلعبها بالراس
+        if abs(p.y) > 14.0 and goal_dist < 32.0 and self.rng.random() < 1.1 * dt:
+            self._comm('cross', who=p.name, side=side, zone='att')
+            ty = self.rng.uniform(-7.0, 7.0)
+            tx = goal_x - 7.0 * (1.0 if goal_x > p.x else -1.0)
+            dxc, dyc = tx - p.x, ty - p.y
+            dc = math.hypot(dxc, dyc) or 1
+            b['owner'] = None
+            b['vx'] = dxc / dc * 15.0
+            b['vy'] = dyc / dc * 15.0
+            b['z'] = 0.6
+            b['vz'] = 7.5
+            self.events.append(('cross', side, round(self.clock, 1)))
+            self.last_touch = p
+            self.kick_cool = 0.3
+            return
         self.shot_cool = max(0.0, getattr(self, 'shot_cool', 0.0) - dt)
         near = max(0.0, 1.0 - goal_dist / max(1.0, AI_SHOOT_RANGE))
         # مهارة التسديد بتحكم في القرار: الضعيف مابيجربش من بعيد، والنجم بيسدد أكتر

@@ -3140,6 +3140,13 @@ class Game:
                 y = e[3] if len(e) > 3 else m.ball['y']
                 pan_c = max(-1.0, min(1.0, y / 34.0 * self.settings['pan_width']))
                 self.sfx.play('call_%d' % (1 + (int(abs(y)) % 3)), pan_c, 0.34)
+            elif kind == 'header':
+                # رأسية: صوت ضربة الراس في مكانها
+                y = m.ball['y']
+                pan_h = max(-1.0, min(1.0, y / 34.0 * self.settings['pan_width']))
+                self.sfx.play('kick_2' if 'kick_2' in self.sfx.sounds else 'kick', pan_h, 0.85)
+                if self.settings.get('commentary'):
+                    self.say_comm('رأسية! ' + (e[3] if len(e) > 3 else ''))
             elif kind == 'injury_stop':
                 # الإصابة: صافرة، اللعب واقف، والدكتور بيدخل الملعب
                 self.sfx.play('whistle_2' if 'whistle_2' in self.sfx.sounds else 'whistle', 0.0, 0.8)
