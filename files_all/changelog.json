@@ -1732,6 +1732,16 @@
    "notes_en": [
     "The goal roar was firing twice with the same file: 5 of 8 teams had a crowd goal sound identical to the one the goal itself plays, so the roar doubled within 0.01 s (confirmed by the two call sites in the code). The team fans now take their other sound on a goal, so the stadium roars with two different sounds."
    ]
+  },
+  {
+   "version": "2.10.88",
+   "date": "2026-12-12",
+   "notes": [
+    "تنبيه الضغط وتنبيه «الكورة بعدت عنك» كانوا بيستخدموا نفس النغمة، فكانوا بيتشغلوا مع بعض في نفس اللحظة (٥٩ مرة في ٣ ماتشات) واللاعب مش قادر يفرّق بينهم. دلوقتي تنبيه البعد ليه صوت واطي مختلف، والضغط فضل على نغمته."
+   ],
+   "notes_en": [
+    "The pressure warning and the ball-is-far warning used the same tone, so they fired together at the same instant (59 times in 3 matches) and the player could not tell them apart. The far warning now has its own low tone; pressure keeps its tone."
+   ]
   }
  ]
 }

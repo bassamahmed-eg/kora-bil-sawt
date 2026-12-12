@@ -3516,7 +3516,8 @@ class Game:
             if dist > 30.0 and dist > last + 0.5:
                 self.far_cool = 7.0
                 pan = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
-                self.sfx.play('cue_opp', pan, 0.18)
+                # صوت مختلف عن تنبيه الضغط: الاتنين كانوا بيستخدموا نفس النغمة
+                self.tones.thud(pan, 0.6)
                 self.say('الكورة بعدت عنك.')
             self.far_last = dist
         # النفس لما طاقة لاعبك تقل: بيتسرّع ويعلى كل ما تتعب
