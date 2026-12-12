@@ -2932,6 +2932,16 @@ class Game:
         # هوية صوت لكل فريق: جمهور فريقك ليه صوته هو، وجمهور الخصم ليه صوته
         if self.settings['crowd'] > 0.02 and not weak:
             self._team_fans(dt, m)
+        # وقت بدل ضايع: الحكم بيقول كام دقيقة قبل نهاية كل شوط
+        st = getattr(self, 'added_said', None)
+        if st is None:
+            st = self.added_said = set()
+        if 'h1' not in st and m.clock >= m.minutes * 30 - 1.0:
+            st.add('h1')
+            self.say_ref('وقت بدل ضايع: %s دقايق.' % ar_num(int(round(m.added[0] / 60.0))))
+        if 'h2' not in st and m.clock >= m.minutes * 60 - 1.0:
+            st.add('h2')
+            self.say_ref('وقت بدل ضايع: %s دقايق.' % ar_num(int(round(m.added[1] / 60.0))))
         # وصف تلقائي من غير زرار: اللعبة بتحكي اللي شايفه في لحظات محددة
         if self.settings.get('commentary') and not getattr(self, 'narr_marks_done', None):
             self.narr_marks_done = set()
@@ -2946,7 +2956,7 @@ class Game:
                     except Exception:
                         pass
         # نص الماتش: صافرة وجمهور لكل حد، والكلام على قد إعداداته
-        if not getattr(self, 'half_said', False) and m.clock >= m.minutes * 30:
+        if not getattr(self, 'half_said', False) and m.clock >= m.half_at:
             self.half_said = True
             self.comm_flush('half time')
             self.sfx.play('whistle_8' if 'whistle_8' in self.sfx.sounds else 'whistle', 0.0, 0.75)
@@ -6085,7 +6095,7 @@ def selftest():
     g.settings['score_alert'] = True
     g.settings['crowd'] = 0.8
     g.half_said = False
-    m19.clock = m19.minutes * 30 + 1
+    m19.clock = m19.half_at + 1
     m19.score = [1, 0]
     g.update(1 / 60.0)
     half_sounds = [k for k, v in plays12]
@@ -6458,12 +6468,12 @@ def selftest():
         g.start_match()
         g.screen = 'match'
         mm = g.match
-        mm.clock = lmins * 30 - 1.0
+        mm.clock = mm.half_at - 1.0
         g.update(0.016)
         before_open = g.screen
-        mm.clock = lmins * 30 + 0.5
+        mm.clock = mm.half_at + 0.5
         g.update(0.016)
-        halves[lname] = {'minutes': lmins, 'half_at': lmins * 30,
+        halves[lname] = {'minutes': lmins, 'half_at': round(mm.half_at, 1),
                          'screen_before': before_open, 'screen_at_half': g.screen,
                          'items': g.halftime_items()}
         g.idx = 0
@@ -6474,7 +6484,7 @@ def selftest():
     # تغيير التشكيل من نص الماتش بيحرك اللاعيبة فعلاً
     g.start_match(); g.screen = 'match'
     m2 = g.match
-    m2.clock = m2.minutes * 30 + 0.5
+    m2.clock = m2.half_at + 0.5
     g.update(0.016)
     pos_before = [(round(p.x, 1), round(p.y, 1)) for p in m2.players[0][:5]]
     form_before = g.form

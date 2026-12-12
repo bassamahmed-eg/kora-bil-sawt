@@ -144,6 +144,8 @@ class Match:
         self.assist = True
         self.captain = 9
         self.foul_cool = 0.0
+        # وقت بدل ضايع: دقيقة لـ٤ في كل شوط، زي الحقيقي
+        self.added = [0.0, 0.0]
         self.foul_count = 0
         self.act_cool = {'pass': 0.0, 'shoot': 0.0, 'tackle': 0.0, 'dribble': 0.0,
                          'loft': 0.0, 'cross': 0.0, 'press': 0.0}
@@ -161,7 +163,26 @@ class Match:
         if 0 <= self.captain < len(self.players[0]):
             cap = self.players[0][self.captain]
             cap.attr['stam'] = min(99, cap.attr.get('stam', 70) + 3)
+        self.roll_added()
         self._kickoff(0)
+
+    @property
+    def half_at(self):
+        """نهاية الشوط الأول بالوقت البدل."""
+        return self.minutes * 30.0 + self.added[0]
+
+    @property
+    def full_at(self):
+        """نهاية الماتش بالوقت البدل في الشوطين."""
+        return self.minutes * 60.0 + self.added[0] + self.added[1]
+
+    def roll_added(self):
+        """الحكم بيحدد الوقت البدل: ١ لـ٤ دقايق في كل شوط."""
+        # الوقت البدل على قد طول الشوط: ٤ لـ٩ في المية من نص الماتش، زي الحقيقي
+        def one():
+            sec = self.minutes * 30.0 * self.rng.uniform(0.05, 0.09)
+            return max(15.0, round(sec / 15.0) * 15.0)
+        self.added = [one(), one()]
 
     @property
     def dir(self):
@@ -1023,7 +1044,7 @@ class Match:
             if taker:
                 taker.x, taker.y = b['x'], b['y']
                 self.ball['owner'] = taker
-        if not self.training and self.clock >= self.minutes * 60:
+        if not self.training and self.clock >= self.full_at:
             self.phase = 'end'
             self.events.append(('end', None, round(self.clock, 1)))
             return 'end'
