@@ -3140,6 +3140,16 @@ class Game:
                 y = e[3] if len(e) > 3 else m.ball['y']
                 pan_c = max(-1.0, min(1.0, y / 34.0 * self.settings['pan_width']))
                 self.sfx.play('call_%d' % (1 + (int(abs(y)) % 3)), pan_c, 0.34)
+            elif kind == 'injury_stop':
+                # الإصابة: صافرة، اللعب واقف، والدكتور بيدخل الملعب
+                self.sfx.play('whistle_2' if 'whistle_2' in self.sfx.sounds else 'whistle', 0.0, 0.8)
+                who = e[3] if len(e) > 3 else ''
+                if who:
+                    self.say_ref('الحكم وقف اللعب. %s واقع على الأرض، والدكتور داخل.' % who)
+                else:
+                    self.say_ref('الحكم وقف اللعب. الدكتور داخل الملعب.')
+                if self.settings.get('commentary'):
+                    self.say_comm('اللعب واقف، فيه إصابة.')
             elif kind == 'tackle':
                 # عرقلة حقيقية: صوت جسم حقيقي في مكانها، وجمهور بيفاعل معاها
                 x = e[3] if len(e) > 3 else m.ball['x']

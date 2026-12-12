@@ -902,9 +902,15 @@ class Match:
         elif roll < 0.13 * scale:
             card = 'yellow'
             self.cards[side]['yellow'] += 1
-        if offender is not None and self.rng.random() < 0.12:
+        if offender is not None and self.rng.random() < 0.35:
             offender.injury = max(offender.injury, self.rng.uniform(0.15, 0.45))
             self.events.append(('injury', side, round(self.clock, 1), offender.name))
+            # الإصابة بتوقف اللعب: الحكم بيوقف، والدكتور بيدخل
+            self.events.append(('injury_stop', side, round(self.clock, 1), offender.name))
+            self.kick_cool = 6.0
+            self.injury_pause = 6.0
+            self.ball['owner'] = None
+            self.ball['vx'] = self.ball['vy'] = 0.0
         self.events.append(('foul', side, round(self.clock, 1), card, round(x, 1), round(y, 1)))
         # الكورة بترجع للفريق اللي اتظلم
         victim_side = 1 - side
