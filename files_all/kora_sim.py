@@ -970,6 +970,7 @@ class Match:
             self._pickup()
         else:
             b['x'], b['y'] = b['owner'].x, b['owner'].y
+            self._keeper_claim()
         # الذكاء البسيط: الفريقين بيتحركوا، والخصم بيلحق ويمرر ويشوط
         self._ai(0, dt)
         self._ai(1, dt)
@@ -1065,6 +1066,31 @@ class Match:
                          'tackles': p.stat['tackles'], 'saves': p.stat['saves']})
         rows.sort(key=lambda r: r['energy'])
         return rows
+
+    def _keeper_claim(self):
+        """الحارس بيطلع على اللي شايل الكورة جوّه منطقة الجزاء وياخدها منه."""
+        b = self.ball
+        if b['owner'] is None:
+            return False
+        for side in (0, 1):
+            if not self.players[side]:
+                continue
+            gk = self.players[side][0]
+            goal_x = self.my_goal_x if side == 0 else self.opp_goal_x
+            if b['owner'].side == side:
+                continue
+            if abs(goal_x - b['x']) < 8.5 and abs(gk.y - b['y']) < 3.6 and abs(gk.x - b['x']) < 7.5:
+                if self.rng.random() < 0.5:
+                    b['owner'] = gk
+                    b['vx'] = b['vy'] = 0.0
+                    self.stats['saves'][side] += 1
+                    gk.stat['saves'] += 1
+                    self.events.append(('save', side, round(self.clock, 1)))
+                    self._comm('save', who=gk.name, side=side)
+                    self.last_touch = gk
+                    self.keeper_roll = None
+                    return True
+        return False
 
     def _pickup(self):
         """أي لاعب قريب ياخد الكورة — الحارس مش بيمسك أي حاجة سريعة."""
@@ -1197,7 +1223,7 @@ class Match:
         shoot_chance = fx['shoot'] * dt * 0.10 * (0.25 + 0.75 * near)
         if self.hold_time < 1.2:
             shoot_chance = 0.0
-        must_shoot = goal_dist < 7.5 and self.rng.random() < 2.5 * dt
+        must_shoot = goal_dist < 12.0 and self.rng.random() < 2.0 * dt
         if self.shot_cool <= 0.0 and (must_shoot or (
                 goal_dist < AI_SHOOT_RANGE * 0.85 and self.rng.random() < shoot_chance)):
             self._comm('shot', who=p.name, side=side, zone='att')
