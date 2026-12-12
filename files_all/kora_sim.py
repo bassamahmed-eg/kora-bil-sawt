@@ -82,7 +82,7 @@ def attributes_for(overall, role):
 
 class Player:
     __slots__ = ('i', 'side', 'name', 'num', 'str', 'x', 'y', 'home_x', 'home_y', 'role',
-                 'stat', 'energy', 'injury', 'attr', '_lx', '_ly', 'vx', 'vy')
+                 'stat', 'energy', 'injury', 'attr', '_lx', '_ly', 'vx', 'vy', 'sent_off')
 
     def __init__(self, i, side, name, num, strength, x, y):
         self.i = i
@@ -93,6 +93,7 @@ class Player:
         self.x = x
         self.y = y
         self.home_x = x
+        self.sent_off = False
         self.home_y = y
         self.role = 'GK' if i == 0 else ('DEF' if i <= 4 else ('MID' if i <= 8 else 'ATT'))
         self.stat = {'passes': 0, 'passes_ok': 0, 'shots': 0, 'goals': 0, 'tackles': 0,
@@ -302,6 +303,8 @@ class Match:
         b = self.ball
         best, bd = None, 1e9
         for p in self.players[side]:
+            if getattr(p, 'sent_off', False):
+                continue
             d = (p.x - b['x']) ** 2 + (p.y - b['y']) ** 2
             if d < bd:
                 best, bd = p, d
@@ -385,6 +388,8 @@ class Match:
 
     def player_speed(self, p, sprint=False):
         """السرعة من مهارة الجري، والطاقة، والإصابة، وزرار الجري."""
+        if getattr(p, 'sent_off', False):
+            return 0.0
         base = 5.6 + (p.attr.get('pace', 70) - 60) * 0.055
         base *= 0.82 + 0.18 * max(0.0, p.energy)
         if sprint:
@@ -808,7 +813,7 @@ class Match:
             return None
         best, bd = None, 1e9
         for p in self.players[0]:
-            if p.role == 'GK' or p.i == self.controlled:
+            if p.role == 'GK' or p.i == self.controlled or getattr(p, 'sent_off', False):
                 continue
             d = math.hypot(p.x - b['x'], p.y - b['y'])
             if d < bd:
@@ -823,7 +828,8 @@ class Match:
         b = self.ball
         carrier = b['owner']
         me = self.controlled_player()
-        mine = [p for p in self.players[0] if p is not me and p.role != 'GK']
+        mine = [p for p in self.players[0]
+                if p is not me and p.role != 'GK' and not getattr(p, 'sent_off', False)]
         if not mine:
             return
         gx, gy = self.my_goal_x, 0.0
@@ -930,6 +936,7 @@ class Match:
         if roll < (0.04 if near_goal else 0.015) * scale:
             card = 'red'
             self.cards[side]['red'] += 1
+            self._send_off(side, offender)
         elif roll < 0.13 * scale:
             card = 'yellow'
             self.cards[side]['yellow'] += 1
@@ -954,6 +961,36 @@ class Match:
             taker.x, taker.y = x, y
             self.ball['owner'] = taker
         return card
+
+    def _send_off(self, side, offender):
+        """الطرد: اللاعب بيخرج من الملعب فعلاً، وفريقه بيكمّل بعشرة."""
+        if offender is None:
+            return
+        offender.sent_off = True
+        offender.energy = 0.0
+        # بره خط التماس، بعيد عن أي كورة
+        offender.x = HALF_X + 8.0
+        offender.y = HALF_Y + 8.0
+        if not hasattr(self, 'sent_off_count'):
+            self.sent_off_count = [0, 0]
+        self.sent_off_count[side] += 1
+        # الحارس اتحط: أقرب مدافع بياخد القفاز مكانه
+        if offender.role == 'GK':
+            rest = [q for q in self.players[side]
+                    if q.role != 'GK' and not getattr(q, 'sent_off', False)]
+            if rest:
+                gk = min(rest, key=lambda q: math.hypot(q.x - offender.home_x, q.y - offender.home_y))
+                gk.role = 'GK'
+                gk.home_x, gk.home_y = offender.home_x, offender.home_y
+                # مش حارس حقيقي: تصدياته أقل بكتير
+                gk.attr['keep'] = max(20, int(gk.attr.get('keep', 30)) // 3)
+                self.events.append(('keeper_change', side, round(self.clock, 1), gk.name))
+        # لو اللي خرج هو اللاعب اللي بتتحكم فيه، التحكم بيروح لأقرب زميل
+        if side == 0 and self.controlled_player() is offender:
+            self.controlled = None
+            self.switch_player()
+            if self.controlled is None:
+                self.controlled = 9
 
     def substitute(self, side, slot, bench_idx):
         if self.subs_left[side] <= 0:
@@ -1188,7 +1225,7 @@ class Match:
         if own is None or self.kick_cool > 0.0:
             return
         for q in self.players[1 - own.side]:
-            if q.role == 'GK':
+            if q.role == 'GK' or getattr(q, 'sent_off', False):
                 continue
             d = math.hypot(q.x - own.x, q.y - own.y)
             if d > 1.15:
@@ -1546,7 +1583,7 @@ class Match:
                 # زمايلك بيتحركوا لوحدهم: اللي قريب بيدعم، والباقي بيرجع لمركزه
                 fwd = 1.0 if self.my_goal_x < 0 else -1.0   # اتجاه الهجوم بعد تبديل المرامي
                 for q in self.players[0]:
-                    if q is me:
+                    if q is me or getattr(q, 'sent_off', False):
                         continue
                     if q.role == 'GK':
                         # الحارس بيفضل في مرماه، مش بيطلع مع الهجمة
