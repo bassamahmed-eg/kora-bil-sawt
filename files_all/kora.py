@@ -1140,6 +1140,8 @@ class Game:
         if cache is None:
             cache = self.comm_cache = {}
         if line in cache:
+            # آخر استخدام: الجملة اللي بتتقال كتير تفضل في الكاش
+            cache[line] = cache.pop(line)
             return cache[line]
         try:
             path = self.comm.render_to_wav(line)
@@ -1154,8 +1156,12 @@ class Game:
         except Exception as exc:
             filelog('comm sound load failed: %r' % (exc,))
             return None
-        if len(cache) > 60:
-            cache.clear()
+        if len(cache) >= 600:
+            # مش بنفضّي الكاش في نص الماتش: بنشيل أقدم جملة واحدة بس
+            try:
+                cache.pop(next(iter(cache)))
+            except Exception:
+                cache.clear()
         cache[line] = snd
         info = getattr(self.comm, 'last_render', {}) or {}
         filelog('comm mix ready: %.2fs peak %s rms %s' % (

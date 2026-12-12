@@ -1672,6 +1672,16 @@
    "notes_en": [
     "Tackling is a real duel now: an opponent no longer takes the ball just by getting near the carrier, he has to beat him with tackle skill against dribbling, and the longer the carrier holds under pressure the likelier he loses it. Measured over 6 matches: both sides shoot (10 and 6, 11 and 8), fouls 16, corners present, no broken match."
    ]
+  },
+  {
+   "version": "2.10.82",
+   "date": "2026-12-12",
+   "notes": [
+    "كاش صوت المعلق اتصلح: كل جملة بتتسجل مرة واحدة في الماتش. قبل كده الكاش كان بيتفضّى كل ٦٠ جملة، والماتش فيه ٢٧٥ جملة مختلفة و٦٦٢ جملة إجمالي، يعني كان بيعيد تسجيل الجمل من الأول كل شوية وده بيأخر الكلام. اتقاس: ٧٠٠ جملة متتالية الكاش مسك ٦٠٠ وشال أقدم واحدة واحدة، و٢٧٥ جملة في لفة تانية صفر إعادة تسجيل."
+   ],
+   "notes_en": [
+    "Commentator audio cache fixed: each line is rendered once per match. It used to clear every 60 lines, and a match has 275 distinct lines out of 662, so lines were re-rendered repeatedly and that delays speech. Measured: 700 lines in a row kept 600 with oldest-first eviction, and a second pass over 275 lines re-rendered zero."
+   ]
   }
  ]
 }
