@@ -277,3 +277,10 @@ Two attempts to fix it, both measured over six matches and both reverted:
 - Spreading the formation 28 percent wider so the flanks are covered: throw-ins 103.5, worse, and shots fell to zero.
 So the cause is not the direction the ball is knocked, and it is not the formation's width. It is that a slow loose ball keeps rolling until it leaves, because nothing in the engine treats a ball near the touchline as a ball someone should shield or stop. That is a real mechanic to add, not a parameter to tune, and I would rather leave it open and named than ship another guess.
 For the record on the real figure: the audit compares against twenty throw-ins, which is per team in a real match, so a real match has roughly forty to fifty in total, and the engine runs about eighty-five. That is around twice real, not four times, and I have corrected the comparison in the backlog.
+
+Throw-ins, third attempt, and this one produced the useful fact even though I reverted it. The distance at which a player can collect a slow ball is a single number in the engine, 1.1 metres, and it turns out to control the throw-in count and the pass-completion figure in opposite directions. Six matches at each setting:
+- 1.1 metres (shipped): throw-ins 85, pass completion 45.5
+- 1.35 metres: throw-ins 69, completion 29.5
+- 1.6 metres: throw-ins 49.5, completion 23.9
+At 1.6 the throw-in count lands right on a real match (40 to 50 in total) and corners land on five, but completion collapses to 24 percent, which would feel like every pass being stolen. So the honest answer is that the engine is balancing two things with one dial, and moving it trades one visible flaw for a worse one. Reverted, build unchanged at 2.10.63, self-test clean.
+The way out is not a different number on that dial: it is a real piece of behaviour, a player shielding or stopping a slow ball near the touchline the way a real defender does, so the ball stops going out without making every loose ball instantly collected. That is what I would build next with a clear head and a fresh run rather than at the end of this one.
