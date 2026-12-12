@@ -13,6 +13,7 @@ import random
 import zlib
 import io
 import threading
+import queue
 import platform
 import traceback
 
@@ -396,6 +397,49 @@ class Tones:
         ch = self.sounds[best].play()
         if ch is not None:
             ch.set_volume(gl * vol, gr * vol)
+
+
+class CommRenderer:
+    """تسجيل جمل التعليق في خيط لوحده: اللعب مايقفش مستني صوت المعلق."""
+
+    def __init__(self, comm):
+        self.comm = comm
+        self.q = queue.Queue()
+        self.ready = {}
+        self.pending = set()
+        self.lock = threading.Lock()
+        self.errors = 0
+        self.t = threading.Thread(target=self._run, daemon=True)
+        self.t.start()
+
+    def request(self, line):
+        with self.lock:
+            if line in self.ready or line in self.pending:
+                return
+            self.pending.add(line)
+        self.q.put(line)
+
+    def take(self, line):
+        with self.lock:
+            return self.ready.pop(line, None)
+
+    def _run(self):
+        while True:
+            line = self.q.get()
+            path = None
+            try:
+                path = self.comm.render_to_wav(line)
+            except Exception:
+                self.errors += 1
+            with self.lock:
+                self.pending.discard(line)
+                if path:
+                    self.ready[line] = path
+                    if len(self.ready) > 400:
+                        try:
+                            self.ready.pop(next(iter(self.ready)))
+                        except Exception:
+                            pass
 
 
 # ---------- البيانات ----------
@@ -1143,13 +1187,13 @@ class Game:
             # آخر استخدام: الجملة اللي بتتقال كتير تفضل في الكاش
             cache[line] = cache.pop(line)
             return cache[line]
-        try:
-            path = self.comm.render_to_wav(line)
-        except Exception as exc:
-            filelog('comm render failed: %r' % (exc,))
-            return None
+        rend = getattr(self, 'comm_renderer', None)
+        if rend is None:
+            rend = self.comm_renderer = CommRenderer(self.comm)
+        path = rend.take(line)
         if not path:
-            filelog('comm render produced nothing for: %s' % line[:40])
+            # مش متسجلة لسه: بنطلبها في الخيط ونكمّل اللعب من غير ما نستنى
+            rend.request(line)
             return None
         try:
             snd = pygame.mixer.Sound(path)

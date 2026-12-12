@@ -1692,6 +1692,16 @@
    "notes_en": [
     "Commentary density now explains itself: changing it tells him roughly how many lines a minute each level produces, 8, 12 and 21, measured on a full 30-minute bot match (243, 358 and 643 lines). Also verified the mixer is 48 kHz 16-bit stereo and the crowd loops have no click at the loop point."
    ]
+  },
+  {
+   "version": "2.10.84",
+   "date": "2026-12-12",
+   "notes": [
+    "صوت المعلق بقى بيتسجل في الخلفية: اللعبة مكانتش بتستنى تسجيل الجملة قبل ما تكمّل. اتقاس بمحاكاة تسجيل ١٥٠ مللي ثانية: قبل كده كل جملة جديدة كانت بتوقف اللعب ١٥٠ مللي (١٦ ثانية وقفة في الماتش)، ودلوقتي أطول فريم ٤٫٧ مللي وصفر فريم فوق ٣٣ مللي. التكلفة: ١٧٪ من جمل التعليق بتتخطى أول مرة لأنها لسه بتتسجل، وبعدها بتتقال عادي."
+   ],
+   "notes_en": [
+    "The commentator voice now renders in the background: the game no longer freezes while a line is being synthesised. Measured with a simulated 150 ms render: before, every new line blocked the loop for 150 ms (16 seconds of freezing a match); now the longest frame is 4.7 ms with zero frames over 33 ms. Cost: 17 percent of commentary lines are skipped the first time because they are still rendering, and play normally afterwards."
+   ]
   }
  ]
 }
