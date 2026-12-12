@@ -929,7 +929,8 @@ class Match:
         if self.foul_cool > 0:
             return 'none'
         strict = RULES.get('strict', 1)
-        self.foul_cool = 4.0 + 2.0 * strict
+        # مش سقف على الأخطاء: مهلة صغيرة بس عشان مايتحسبش نفس التدخل مرتين
+        self.foul_cool = 0.6
         self.foul_count += 1
         card = 'none'
         roll = self.rng.random()
@@ -1530,7 +1531,7 @@ class Match:
             b['vx'] = dx / d * 28.0
             b['vy'] = dy / d * 28.0
             self.stats['shots'][side] += 1
-            self.shot_cool = 5.0
+            self.shot_cool = 0.35
             self.last_touch = p
             self.kick_cool = 0.35
         elif self.rng.random() < fx['pass'] * dt * 0.45:
