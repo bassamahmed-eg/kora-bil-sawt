@@ -1370,6 +1370,16 @@
    "notes_en": [
     "The commentator now narrates phases of play, not just events: when the ball moves into a new third he says who is taking it where. A full match now produces 688 lines, 234 of them distinct, one every 2.6 seconds like a real radio commentator, with no silent stretch."
    ]
+  },
+  {
+   "version": "2.10.52",
+   "date": "2026-12-12",
+   "notes": [
+    "حط لاعب مكان لاعب: من شاشة التشكيلة، بتختار لاعب بالاسم، وبعدين تختار مين ياخد مكانه، والاتنين بيتبادلوا المراكز فعلاً. الترتيب بيمشي معاك للماتش وبيتحفظ، ومكتوب في المساعدة."
+   ],
+   "notes_en": [
+    "Player-for-player placement: from the lineup screen you pick a player by name, then pick who takes his place, and the two really swap positions. The order carries into the match and is saved, and it is documented in the in-game help."
+   ]
   }
  ]
 }

@@ -1480,6 +1480,29 @@ class Game:
             return name
         return name + '، التشكيلة مش متأكدة'
 
+    def xi_players(self):
+        """لاعيبة فريقك بترتيبك انت: اللي حطيته مكان اللي بيجي الأول."""
+        team = self.team_obj()
+        players = list(team.get('players') or [])
+        order = self.settings.get('xi_order') or []
+        if order:
+            rank = {n: i for i, n in enumerate(order)}
+            players = sorted(players, key=lambda p: rank.get(p.get('name', ''), 999))
+        return players
+
+    def swap_xi(self, i, j):
+        """تبديل لاعب بلاعب في التشكيلة: الأسماء بتتبدل في ترتيب الحداشر."""
+        players = self.xi_players()
+        if not players or i == j or i >= len(players) or j >= len(players):
+            return None
+        xi = players[:11]
+        if i >= len(xi) or j >= len(xi):
+            return None
+        xi[i], xi[j] = xi[j], xi[i]
+        self.settings['xi_order'] = [p.get('name', '') for p in xi]
+        self.save_settings()
+        return (xi[i].get('name', ''), xi[j].get('name', ''))
+
     def team_obj(self):
         teams = self.league_teams()
         if not teams:
@@ -2003,6 +2026,7 @@ class Game:
                 ('build', 'ابني تشكيلتي'),
                 ('saved', 'التشكيلات المحفوظة'),
                 ('show', 'شوف التشكيلة'),
+                ('swap', 'حط لاعب مكان لاعب'),
                 ('opp', 'معلومات الخصم'),
                 ('save', 'احفظ التشكيلة'),
                 ('load', 'رجّع التشكيلة المحفوظة'),
@@ -2110,6 +2134,58 @@ class Game:
 
     def saved_form_items(self):
         return [label for _, label in self.saved_form_rows()]
+
+    # ---- حط لاعب مكان لاعب: بالاسم، لاعب بلاعب ----
+    def open_swap(self):
+        players = self.xi_players()
+        if len(players) < 2:
+            self.say('مفيش لاعيبة كفاية في التشكيلة.')
+            return
+        self.swap_pick = None
+        self.swap_stage = 0
+        self.screen = 'swap'
+        self.idx = 0
+        self.say('مين اللاعب اللي عايز تحطه في مكان تاني؟')
+        self.announce_row()
+
+    def swap_items(self):
+        players = self.xi_players()[:11]
+        rows = []
+        for i, p in enumerate(players):
+            if self.swap_stage == 1 and i == self.swap_pick:
+                continue
+            rows.append('%s، رقم %s' % (p.get('name', ''), ar_num(p.get('num', 0))))
+        rows.append('رجوع')
+        return rows
+
+    def swap_confirm(self):
+        players = self.xi_players()[:11]
+        rows = [i for i in range(len(players)) if not (self.swap_stage == 1 and i == self.swap_pick)]
+        if self.idx >= len(rows):
+            # رجوع
+            self.screen = 'lineup'
+            self.idx = 0
+            self.announce_row()
+            return
+        pick = rows[self.idx]
+        if self.swap_stage == 0:
+            self.swap_pick = pick
+            self.swap_stage = 1
+            self.idx = 0
+            first = players[pick].get('name', '')
+            self.say('%s. دلوقتي اختار مين ياخد مكانه.' % first)
+            self.announce_row()
+            return
+        res = self.swap_xi(self.swap_pick, pick)
+        self.swap_stage = 0
+        self.swap_pick = None
+        self.screen = 'lineup'
+        self.idx = 0
+        if res:
+            self.say('%s بقى مكان %s.' % (res[0], res[1]))
+        else:
+            self.say('التبديل ما حصلش.')
+        self.announce_row()
 
     def open_build(self):
         self.screen = 'build'
@@ -2327,6 +2403,8 @@ class Game:
             return self.sfx_pick_items()
         if self.screen == 'lineup':
             return self.lineup_items()
+        if self.screen == 'swap':
+            return self.swap_items()
         if self.screen == 'build':
             return self.build_items()
         if self.screen == 'saved_forms':
@@ -2547,6 +2625,8 @@ class Game:
                     self.tick()
                     self.say(self.build_items()[self.idx])
             return
+        if self.screen == 'swap':
+            return
         if self.screen == 'lineup':
             rows = self.lineup_rows()
             key = rows[min(self.idx, len(rows) - 1)][0]
@@ -2708,6 +2788,9 @@ class Game:
             else:
                 self.change(1)
             return
+        if scr == 'swap':
+            self.swap_confirm()
+            return
         if scr == 'lineup':
             rows = self.lineup_rows()
             key = rows[min(self.idx, len(rows) - 1)][0]
@@ -2717,6 +2800,8 @@ class Game:
                 self.open_saved_forms()
             elif key == 'show':
                 self.speak_lineup()
+            elif key == 'swap':
+                self.open_swap()
             elif key == 'opp':
                 self.say_opponent_info()
             elif key == 'save':
@@ -2783,7 +2868,7 @@ class Game:
 
     def speak_lineup(self):
         team = self.team_obj()
-        players = team.get('players', [])
+        players = self.xi_players()
         parts = ['تشكيلة ' + team.get('name', '') + '، تشكيل ' + self.form_label() + '.']
         for p in players[:11]:
             parts.append('%s، رقم %s' % (p.get('name', ''), ar_num(p.get('num', 0))))
@@ -2806,6 +2891,9 @@ class Game:
         self.save_comp_settings()
         if training:
             opp = {'name': 'الدفاع', 'players': list(team.get('players') or [])}
+        # ترتيب اللاعيبة اللي المستخدم حطّه بنفسه: لاعب مكان لاعب
+        team = dict(team)
+        team['players'] = self.xi_players()
         # كل ماتش بعشوائية جديدة، وإلا كل ماتش بيتلعب بنفس الأحداث بالظبط
         self.match = sim.Match(team, opp, minutes=minutes, rng=random.Random(), form=self.form,
                                plan=self.plan, level=level, training=training,
@@ -5177,6 +5265,12 @@ class Game:
                 self.go('league')
             elif self.screen in ('opp',):
                 self.go('team')
+            elif self.screen == 'swap':
+                self.swap_stage = 0
+                self.swap_pick = None
+                self.screen = 'lineup'
+                self.idx = 0
+                self.announce_row()
             elif self.screen == 'lineup':
                 self.go('opp')
             elif self.screen == 'sfx_pick':
@@ -5268,6 +5362,7 @@ HELP_TOPICS = [
         'قبل الماتش، بعد ما تختار فريقك، بتوصل لشاشة التشكيل.',
         'التشكيل: شمال ويمين بتلف على التشكيلات الجاهزة: أربعة أربعة اتنين، أربعة تلاتة تلاتة، تلاتة خمسة اتنين، خمسة تلاتة اتنين.',
         'ابني تشكيلتي: بتحدد عدد المدافعين وخط الوسط والمهاجمين بنفسك، والمجموع بيفضل عشرة لاعبين مع الحارس.',
+        'حط لاعب مكان لاعب: من التشكيلة، بتختار لاعب بالاسم، وبعدين تختار مين ياخد مكانه، والاتنين بيتبادلوا المراكز. الترتيب بيمشي معاك للماتش وبيتحفظ.',
         'احفظ التشكيلة دي واستخدمها: بتتحفظ باسمها، وترجع لها من «التشكيلات المحفوظة» في أي وقت.',
         'الخطة: دفاعي أو متوازن أو هجومي، وبتزحزح الفريق كله لورا أو لقدام في الملعب.',
         '«احفظ التشكيلة» و«رجّع التشكيلة المحفوظة» بيحفظوا التشكيل والخطة مع بعض بزرار واحد.',
@@ -6345,12 +6440,28 @@ def selftest():
     g.key('enter'); out['lineup'] = g.lineup_items()
     g.key('right'); out['form'] = g.form
     g.key('down'); g.key('right'); out['plan'] = g.plan
-    g.screen = 'lineup'; g.idx = g.lineup_rows().index(('opp', g.lineup_rows()[5][1]))
+    def _lrow(k):
+        return [r[0] for r in g.lineup_rows()].index(k)
+    g.screen = 'lineup'; g.idx = _lrow('opp')
     out['lineup_opp_row'] = g.items()[g.idx]
     g.key('enter'); out['opp_info'] = g.spk.last
-    g.idx = g.lineup_rows().index(('save', g.lineup_rows()[6][1])); g.key('enter')
+    g.idx = _lrow('save'); g.key('enter')
     out['fav_saved'] = dict(g.settings.get('fav_lineup') or {})
-    g.idx = g.lineup_rows().index(('play', g.lineup_rows()[8][1]))
+    # حط لاعب مكان لاعب: بالاسم، والترتيب بيمشي مع الماتش
+    g.settings.pop('xi_order', None)
+    g.screen = 'lineup'; g.idx = _lrow('swap'); g.key('enter')
+    out['swap_screen'] = g.screen
+    out['swap_rows'] = g.swap_items()[:3]
+    before = [p.get('name', '') for p in g.xi_players()[:11]]
+    g.idx = 0; g.activate()
+    out['swap_stage_after_pick'] = g.swap_stage
+    g.idx = 0; g.activate()
+    after = [p.get('name', '') for p in g.xi_players()[:11]]
+    out['swap_before'] = before[:3]
+    out['swap_after'] = after[:3]
+    out['swap_changed'] = before != after and sorted(before) == sorted(after)
+    out['swap_screen_back'] = g.screen
+    g.idx = _lrow('play')
     out['lineup_play_row'] = g.items()[g.idx]
     g.key('enter')
     out['prematch_screen'] = g.screen
