@@ -3335,9 +3335,9 @@ class Game:
                 imp = self.goal_importance(m)
                 # نداءات المكان بتكتم ٢٫٥ ثانية، واللي شغال منها بيتوقف،
                 # عشان الزئير يبقى هو الصوت المسموع في لحظة الجون
+                # كتم نداءات المكان بس: وقف كل الأصوات كان بيسيب الملعب ساكت
+                # لما أرضية الجمهور ماترجعش، فاتشال
                 self.cue_mute = 2.5
-                self.stop_pitch_sounds()
-                self.set_bed()          # أرضية الجمهور ترجع بعد ما وقفنا كل حاجة
                 self.sfx.play('crowd_roar', 0.0, (0.55 + 0.45 * imp) * crowd_g)
                 self.sfx.play('crowd_2', 0.0, (0.15 + 0.35 * imp) * crowd_g)
                 if imp >= 0.75:
@@ -3354,8 +3354,6 @@ class Game:
             else:
                 # جون عليك: استهجان وصوافر، زي ما الملعب بيعمل
                 self.cue_mute = 2.5
-                self.stop_pitch_sounds()
-                self.set_bed()
                 self.sfx.play('crowd_boo', 0.0, 0.9 * crowd_g)
                 self.whistle('goal_against', 0.0, 0.55)
                 self.sfx.play('crowd_groan', 0.0, 0.45 * crowd_g)

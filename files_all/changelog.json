@@ -1792,6 +1792,16 @@
    "notes_en": [
     "The goal moment belongs to the crowd now: positional cues are muted for 2.5 seconds after a goal, every sound playing on the pitch is stopped (31 channels), and the crowd bed restarts afterwards. Measured: zero new cues in the two seconds after a goal, and the crowd bed restarts with 8 to 10 loop calls."
    ]
+  },
+  {
+   "version": "2.10.94",
+   "date": "2026-12-12",
+   "notes": [
+    "كتم نداءات المكان وقت الجون فضل، لكن وقف كل أصوات الملعب اتشال: اتقاس إنه في ماتش من تلات جولات أرضية الجمهور مارجعتش بعد الجون، يعني الملعب يفضل ساكت باقي الماتش. دلوقتي النداءات بس هي اللي بتكتم ٢٫٥ ثانية، وأرضية الجمهور شغالة طول الماتش (اتأكد: طبقتين جمهور شغالين لآخر صفارة في ماتشين)."
+   ],
+   "notes_en": [
+    "The cue mute at a goal stays, but stopping every pitch sound was removed: in one match with three goals the crowd bed failed to come back after a goal, which would leave the stadium silent for the rest of the match. Now only the cues are muted for 2.5 seconds and the crowd bed plays throughout (verified: two crowd layers still playing at the final whistle in two matches)."
+   ]
   }
  ]
 }
