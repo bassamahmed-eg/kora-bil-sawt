@@ -999,6 +999,11 @@ class Match:
         self.events.append(('foul', side, round(self.clock, 1), card, round(x, 1), round(y, 1)))
         # الكورة بترجع للفريق اللي اتظلم
         victim_side = 1 - side
+        # الخطأ جوّه منطقة جزاء اللي عمل الخطأ = بلنتي، مش ضربة حرة
+        _def_goal = self.my_goal_x if side == 0 else self.opp_goal_x
+        if abs(_def_goal - x) <= 16.5 and abs(y) <= 20.16:
+            self._take_penalty(victim_side)
+            return card
         self.ball['owner'] = None
         self.ball['vx'] = self.ball['vy'] = 0.0
         self.ball['x'], self.ball['y'] = x, y
@@ -1351,6 +1356,46 @@ class Match:
                 self._knock_loose(q, own)
                 self.kick_cool = 0.25
                 return
+
+    def _take_penalty(self, att):
+        """بلنتي: مهارة تسديد الراكل ضد مهارة تصدي الحارس. مفيش نتيجة مكتوبة."""
+        dfn = 1 - att
+        gx = self.opp_goal_x if att == 0 else self.my_goal_x
+        _atk = [p for p in self.players[att] if p.role != 'GK' and not getattr(p, 'sent_off', False)]
+        if not _atk or not self.players[dfn]:
+            return
+        taker = max(_atk, key=lambda p: p.attr.get('shoot', 60))
+        gk = self.players[dfn][0]
+        acc = max(0.0, min(1.2, (taker.attr.get('shoot', 60) - 55.0) / 45.0))
+        keep = max(0.0, min(1.2, (gk.attr.get('keep', 60) - 55.0) / 45.0))
+        # مكان التصويب من مهارة الراكل، والغلط بيكبر كل ما المهارة تقل
+        _sign = 1.0 if self.rng.random() < 0.5 else -1.0
+        aim = _sign * GOAL_HALF * (0.45 + 0.45 * acc) + self.rng.gauss(0.0, (1.15 - acc) * 1.5)
+        dive = self.rng.uniform(-1.0, 1.0) * GOAL_HALF * 0.95
+        reach = 0.7 + 0.7 * keep
+        self.ball['owner'] = None
+        self.ball['vx'] = self.ball['vy'] = 0.0
+        self.ball['x'], self.ball['y'] = gx - self.dir * 11.0, 0.0
+        self.events.append(('penalty', att, round(self.clock, 1), taker.name))
+        self._comm('penalty', who=taker.name, side=att)
+        if abs(aim) > GOAL_HALF:
+            self.events.append(('miss', att, round(self.clock, 1), round(abs(aim), 1)))
+            self._comm('miss', who=taker.name, side=att, wide=round(abs(aim), 1))
+            self._kickoff(dfn)
+            return
+        if abs(aim - dive) <= reach:
+            self.stats['saves'][dfn] += 1
+            gk.stat['saves'] = gk.stat.get('saves', 0) + 1
+            self.events.append(('save', dfn, round(self.clock, 1)))
+            self._comm('save', who=gk.name, side=dfn)
+            self.last_touch = gk
+            self._kickoff(dfn)
+            return
+        self.score[att] += 1
+        taker.stat['goals'] = taker.stat.get('goals', 0) + 1
+        self.last_goal_scorer = taker.name
+        self.events.append(('goal', att, round(self.clock, 1)))
+        self._kickoff(dfn)
 
     def _keeper_claim(self):
         """الحارس بيطلع على اللي شايل الكورة جوّه منطقة الجزاء وياخدها منه."""
