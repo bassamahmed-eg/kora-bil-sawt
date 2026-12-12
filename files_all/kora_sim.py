@@ -1492,12 +1492,21 @@ class Match:
             pspeed = max(6.5, min(18.0, 5.5 + d * 0.45))
             pass_skill = max(0.0, min(1.3, (p.attr.get('pass', 60) - 45.0) / 45.0))
             miss = (1.25 - 0.95 * pass_skill) * (0.6 + d / 40.0)
-            ang = math.atan2(t.y - p.y, t.x - p.x) + self.rng.uniform(-miss, miss) * 0.06
+            # التمريرة بتتحط قدام الزميل وهو بيتحرك، مش في المكان اللي كان فيه
+            # وقت التمرير. من غير كده الكورة بتوصل وهو بعد عنها أمتار.
+            tvx = (t.x - getattr(t, '_lx', t.x)) * 60.0
+            tvy = (t.y - getattr(t, '_ly', t.y)) * 60.0
+            lead_t = min(0.9, d / max(6.0, pspeed))
+            tx = t.x + tvx * lead_t
+            ty = t.y + tvy * lead_t
+            ang = math.atan2(ty - p.y, tx - p.x) + self.rng.uniform(-miss, miss) * 0.06
             b['vx'] = math.cos(ang) * pspeed
             b['vy'] = math.sin(ang) * pspeed
             self.stats['passes'][side] += 1
             p.stat['passes'] += 1
             self.pass_from = p
+            self.pass_target = t if not through else None
+            self.pass_at = self.clock
             self.last_touch = p
             self.kick_cool = 0.35
 

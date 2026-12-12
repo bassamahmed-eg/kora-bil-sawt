@@ -1470,6 +1470,16 @@
    "notes_en": [
     "Kit colours in the lineup screen: it tells you your team's colours and the opponent's, but only the ones confirmed from the club's own page, which today is Al Ittihad Alexandria, green and white. Any club not confirmed gets told plainly that its colours are not confirmed rather than an invented answer."
    ]
+  },
+  {
+   "version": "2.10.62",
+   "date": "2026-12-12",
+   "notes": [
+    "إصلاح حقيقي في التمرير: الذكاء الاصطناعي كان بيمرر لمكان الزميل اللي كان واقف فيه، مش للمكان اللي هو رايح له، فالكورة كانت بتوصل وهو بعد عنها أمتار. دلوقتي التمريرة بتتسبق حركته. دقة التمرير طلعت من 45% لـ54% في 3 ماتشات كاملة، والكورة بقت بتفضل في الملعب (التماس نزل من 99 لـ54، وأهداف الخصم من 9 لـ2)."
+   ],
+   "notes_en": [
+    "A real passing fix: the AI was passing to where a teammate had been standing rather than where he was running to, so the ball arrived metres away from him. The pass now leads his movement. Completion rose from 45 to 54 percent across three full matches, and the ball stays on the pitch far more (throw-ins down from 99 to 54, opponent goals from 9 to 2)."
+   ]
   }
  ]
 }
