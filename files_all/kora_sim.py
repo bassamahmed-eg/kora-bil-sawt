@@ -1348,11 +1348,19 @@ class Match:
                        long=(d > 25.0), zone=self._zone_key(p.x))
             self._offside_check(side, t)
             b['owner'] = None
+            # كرة بينية: التمريرة بتتسبق الزميل الجاي من ورا، مش على رجله
+            through = False
+            if self.rng.random() < 0.18:
+                lead = (6.0 + 6.0 * self.rng.random()) * (1.0 if goal_x > t.x else -1.0)
+                t = type('_Ahead', (), {'x': t.x + lead, 'y': t.y * 0.7,
+                                        'name': getattr(t, 'name', ''), 'role': 'ATT',
+                                        'side': side})()
+                through = True
             # سرعة التمريرة على قد المسافة، ودقتها من مهارة التمرير
             pspeed = max(6.5, min(18.0, 5.5 + d * 0.45))
             pass_skill = max(0.0, min(1.3, (p.attr.get('pass', 60) - 45.0) / 45.0))
             miss = (1.25 - 0.95 * pass_skill) * (0.6 + d / 40.0)
-            ang = math.atan2(t.y - p.y, t.x - p.x) + self.rng.uniform(-miss, miss) * 0.14
+            ang = math.atan2(t.y - p.y, t.x - p.x) + self.rng.uniform(-miss, miss) * 0.06
             b['vx'] = math.cos(ang) * pspeed
             b['vy'] = math.sin(ang) * pspeed
             self.stats['passes'][side] += 1
