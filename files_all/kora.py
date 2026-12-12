@@ -1193,6 +1193,17 @@ class Game:
             return i
         return getattr(self, 'match_stadium', 0)
 
+    # صافرة لكل موقف: بداية الماتش، نص الماتش، نهاية الماتش، خطأ، تسلل، جون عليك.
+    # كل واحدة تسجيل مختلف، عشان الودن تعرف الموقف من غير كلام.
+    WHISTLE = {'kickoff': 'whistle_1', 'half': 'whistle_3', 'full': 'whistle_8',
+               'foul': 'whistle_2', 'offside': 'whistle_7', 'goal_against': 'whistle_4'}
+
+    def whistle(self, kind, pan=0.0, vol=0.7):
+        key = self.WHISTLE.get(kind, 'whistle')
+        if key not in self.sfx.sounds:
+            key = 'whistle'
+        self.sfx.play(key, pan, vol)
+
     def set_bed(self):
         """أرضية الملعب: صوت ستيريو حقيقي بيلف في الخلفية على قد إعداد الجمهور."""
         if self.bed is not None:
@@ -2232,7 +2243,7 @@ class Game:
         except Exception as exc:
             log('swap_ends fail: %s' % exc)
         self.screen = 'match'
-        self.sfx.play('whistle_8' if 'whistle_8' in self.sfx.sounds else 'whistle', 0.0, 0.7)
+        self.whistle('kickoff', 0.0, 0.7)
         self.say('الشوط التاني بدأ.')
         self.half_started = True
 
@@ -2865,7 +2876,7 @@ class Game:
             else:
                 # جون عليك: استهجان وصوافر، زي ما الملعب بيعمل
                 self.sfx.play('crowd_boo', 0.0, 0.9 * crowd_g)
-                self.sfx.play('whistle_8' if 'whistle_8' in self.sfx.sounds else 'whistle', 0.0, 0.55)
+                self.whistle('goal_against', 0.0, 0.55)
                 self.sfx.play('crowd_groan', 0.0, 0.45 * crowd_g)
             if self.settings['commentary']:
                 scorer = getattr(m, 'last_goal_scorer', '') or ''
@@ -2964,7 +2975,7 @@ class Game:
         if not getattr(self, 'half_said', False) and m.clock >= m.half_at:
             self.half_said = True
             self.comm_flush('half time')
-            self.sfx.play('whistle_8' if 'whistle_8' in self.sfx.sounds else 'whistle', 0.0, 0.75)
+            self.whistle('half', 0.0, 0.75)
             crowd_h = max(0.15, self.settings.get('crowd', 0.6))
             self.sfx.play('crowd_2', 0.0, 0.3 * crowd_h)
             if self.settings.get('commentary'):
@@ -3154,7 +3165,7 @@ class Game:
                     self.say_comm('رأسية! ' + (e[3] if len(e) > 3 else ''))
             elif kind == 'injury_stop':
                 # الإصابة: صافرة، اللعب واقف، والدكتور بيدخل الملعب
-                self.sfx.play('whistle_2' if 'whistle_2' in self.sfx.sounds else 'whistle', 0.0, 0.8)
+                self.whistle('foul', 0.0, 0.8)
                 who = e[3] if len(e) > 3 else ''
                 if who:
                     self.say_ref('الحكم وقف اللعب. %s واقع على الأرض، والدكتور داخل.' % who)
@@ -4299,7 +4310,7 @@ class Game:
             self.go('menu')
             return
         # صافرة النهاية والجمهور، قبل الكلام
-        self.sfx.play('whistle_8' if 'whistle_8' in self.sfx.sounds else 'whistle', 0.0, 0.9)
+        self.whistle('full', 0.0, 0.9)
         crowd_e = max(0.15, self.settings.get('crowd', 0.6))
         if m.score[0] > m.score[1]:
             self.sfx.play('horn_up', 0.0, 0.8)
@@ -5010,7 +5021,7 @@ class Game:
                 return
             if k in ('enter', 'escape', 'space'):
                 self.screen = 'match'
-                self.sfx.play('whistle', 0.0, 0.9)
+                self.whistle('kickoff', 0.0, 0.9)
                 self.say('الماتش بدأ.')
                 if self.settings['commentary']:
                     self.say_comm('إحنا في الملعب، %s بيستقبل %s.' % (self.match.names[0], self.match.names[1]))
@@ -5774,6 +5785,13 @@ def selftest():
     out['corner_candidates'] = g.sfx_candidates('corner')[:4]
     out['has_whistle7'] = 'whistle_7' in g.sfx.sounds
     out['whistle_family'] = g.sfx.families.get('whistle', [])
+    # كل موقف بصافرة مختلفة، وكلهم موجودين فعلاً كتسجيلات
+    roles = dict(Game.WHISTLE)
+    out['whistle_roles'] = roles
+    out['whistle_roles_present'] = sorted(set(roles.values()))
+    main_roles = [roles['kickoff'], roles['half'], roles['full'], roles['foul'], roles['offside']]
+    out['whistles_distinct'] = len(set(main_roles)) == len(main_roles)
+    out['whistles_all_files'] = all(k in g.sfx.sounds for k in roles.values())
     g.open_custom(); out['custom_rows'] = len(g.custom_rows())
     g.idx = 3; g.custom_activate()
     g.naming = True; g.name_buf = ''

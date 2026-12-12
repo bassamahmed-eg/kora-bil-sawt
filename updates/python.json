@@ -1,14 +1,14 @@
 {
- "version": "2.10.45",
- "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.45/KoraBilSawt-2.10.45.zip",
+ "version": "2.10.46",
+ "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.46/KoraBilSawt-2.10.46.zip",
  "url_plain": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "e4f9f7ee1f2dffe7569e929b27e3f7c1e333aab76bac46464d6959d26faca1fe",
- "size": 95902327,
+ "sha256": "e6c20cf001b244219dc663bfd553b36087e35597892d54f7b48c5da647d09dbf",
+ "size": 95902699,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
  "notes": "\u0635\u0648\u062a \u0627\u0644\u0642\u0627\u064a\u0645 \u0628\u0642\u0649 \u062f\u0627\u064a\u0645\u0627\u064b \u0646\u0641\u0633\u0647 (\u0635\u0648\u062a \u0645\u0639\u062f\u0646 \u062d\u0642\u064a\u0642\u064a) \u0628\u0623\u0639\u0644\u0649 \u0645\u0633\u062a\u0648\u0649\u060c \u0639\u0634\u0627\u0646 \u062a\u062a\u0639\u0631\u0641 \u0639\u0644\u064a\u0647 \u0645\u0646 \u0623\u0648\u0644 \u0645\u0631\u0629 \u0645\u0646 \u063a\u064a\u0631 \u0645\u0627 \u062a\u062d\u062a\u0627\u0631 \u0647\u0648 \u0642\u0627\u064a\u0645 \u0648\u0644\u0627 \u062d\u0627\u062c\u0629 \u062a\u0627\u0646\u064a\u0629. \u0627\u062a\u0623\u0643\u062f \u0641\u064a \u0627\u0644\u0641\u062d\u0635: \u0627\u0644\u0642\u0627\u064a\u0645 \u0628\u064a\u0639\u0632\u0641 post_1 \u062f\u0627\u064a\u0645\u0627\u064b. \u0627\u0644\u0641\u062d\u0635 \u0627\u0644\u0630\u0627\u062a\u064a \u0643\u0627\u0645\u0644\u060c \u0648\u0664\u0663 \u0641\u062d\u0635 \u0648\u0638\u064a\u0641\u064a \u0643\u0644\u0647 \u0646\u0627\u062c\u062d.",
- "notes_ar": "\u0627\u062d\u062a\u0643\u0627\u0643 \u062d\u0642\u064a\u0642\u064a \u0639\u0644\u0649 \u0627\u0644\u0643\u0648\u0631\u0629\u060c \u0648\u0627\u0644\u062a\u0639\u0628 \u0628\u064a\u0632\u0648\u0651\u062f \u0627\u0644\u063a\u0644\u0637\u060c \u0648\u0635\u062f\u0649 \u0645\u062e\u062a\u0644\u0641 \u0644\u0643\u0644 \u0645\u0644\u0639\u0628: \u0627\u0644\u062f\u062e\u0644\u0629 \u0627\u0644\u0644\u064a \u0645\u0627 \u0628\u062a\u0627\u062e\u062f\u0634 \u0627\u0644\u0643\u0648\u0631\u0629 \u0628\u0642\u062a \u062a\u0628\u0648\u0651\u0638\u0647\u0627 \u0648\u062a\u0628\u0642\u0649 \u0643\u0648\u0631\u0629 \u0633\u0627\u064a\u0628\u0629 \u0628\u064a\u0646 \u0627\u0644\u0627\u062a\u0646\u064a\u0646 (\u062d\u0648\u0627\u0644\u064a 40 \u0643\u0648\u0631\u0629 \u0633\u0627\u064a\u0628\u0629 \u0641\u064a \u0627\u0644\u0645\u0627\u062a\u0634 \u0645\u0646 \u063a\u064a\u0631 \u0645\u0627 \u062a\u0644\u0645\u0633 \u0632\u0631\u0627\u0631)\u060c \u0648\u062e\u0637\u0623 \u0627\u0644\u062a\u0645\u0631\u064a\u0631 \u0628\u064a\u0643\u0628\u0631 \u0645\u0639 \u0627\u0644\u062a\u0639\u0628 \u0645\u0646 0.53 \u0645\u062a\u0631 \u0644\u06400.97\u060c \u0648\u0643\u0644 \u0645\u0644\u0639\u0628 \u0644\u064a\u0647 \u0627\u062a\u0633\u0627\u0639 \u0635\u0648\u062a \u0639\u0644\u0649 \u0642\u062f \u062d\u062c\u0645\u0647.",
- "notes_en": "Real contact for the ball, tired legs causing more mistakes, and a different echo for each ground: a failed close challenge now knocks the ball loose instead of leaving it with the carrier (about 40 loose balls a match with no key pressed), pass error grows with fatigue from 0.53 m to 0.97 m, and each ground has its own stereo width and crowd swell length.",
- "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.45/kora-patch-2.10.45.zip",
- "patch_sha256": "35e222dd9ed4005693a97ac3e0a5cfca9dcd2bb1300a9912747a920d1413d07e",
- "patch_size": 126617
+ "notes_ar": "\u0635\u0641\u0627\u0631\u0629 \u0644\u0643\u0644 \u0645\u0648\u0642\u0641: \u0628\u062f\u0627\u064a\u0629 \u0627\u0644\u0645\u0627\u062a\u0634\u060c \u0646\u0635 \u0627\u0644\u0645\u0627\u062a\u0634\u060c \u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u0645\u0627\u062a\u0634\u060c \u062e\u0637\u0623\u060c \u062a\u0633\u0644\u0644\u060c \u0648\u062c\u0648\u0646 \u0639\u0644\u064a\u0643 \u2014 \u0643\u0644 \u0648\u0627\u062d\u062f\u0629 \u062a\u0633\u062c\u064a\u0644 \u0645\u062e\u062a\u0644\u0641\u060c \u0639\u0634\u0627\u0646 \u062a\u0639\u0631\u0641 \u0627\u0644\u0645\u0648\u0642\u0641 \u0645\u0646 \u063a\u064a\u0631 \u0643\u0644\u0627\u0645.",
+ "notes_en": "A different whistle for each situation: kick-off, half time, full time, foul, offside and a goal against are now six separate recordings, so the ear knows what happened before any words.",
+ "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.46/kora-patch-2.10.46.zip",
+ "patch_sha256": "3e6eec4fd5a72c7ea4fcfb3dbbcf515f5b1a5fa31734cb66979c283da874a629",
+ "patch_size": 106396
 }
