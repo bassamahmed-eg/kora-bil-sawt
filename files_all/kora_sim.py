@@ -1131,8 +1131,12 @@ class Match:
         for side in (0, 1):
             p, d = self.nearest_to_ball(side)
             # كورة سريعة محتاجة قرب أكتر عشان تتلمس، وإلا كل تسديدة بتتحوّل لاستحواذ
-            radius = 1.1 if speed < 18.0 else PICK_R_FAST
-            if not p or d > radius:
+            if not p:
+                continue
+            # مهارة القطع بتوسّع مدى اللاعب: اللي بيقطع كويس بيوصل للكورة قبل غير
+            tack = (p.attr.get('tackle', 60) - 60.0) * 0.012
+            radius = (1.1 + tack) if speed < 18.0 else (PICK_R_FAST + tack * 0.6)
+            if d > radius:
                 continue
             if p is self.last_touch and self.kick_cool > 0:
                 continue
