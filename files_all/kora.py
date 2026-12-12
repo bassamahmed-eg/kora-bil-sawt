@@ -3330,6 +3330,23 @@ class Game:
             return
         ev = m.step(dt * TEMPOS[self.settings['tempo']][1])
         self.drain_events()
+        # آخر الدقايق: إعلان واحد بس، بقارئ الشاشة، عشان تعرف الوقت والنتيجة
+        # حتى لو التعليق مقفول. مش كلام في اللعب المفتوح: مرة واحدة عند اللحظة دي.
+        if not getattr(self, 'late_said', False) and self.screen == 'match':
+            _left = m.minutes * 60.0 - m.clock
+            _mark = max(120.0, min(600.0, m.minutes * 60.0 * 0.25))
+            if 0.0 < _left <= _mark:
+                self.late_said = True
+                _diff = m.score[0] - m.score[1]
+                if _diff > 0:
+                    _state = 'انت متقدم'
+                elif _diff < 0:
+                    _state = 'انت متأخر'
+                else:
+                    _state = 'متعادلين'
+                self.say('فاضل %s. النتيجة %s مقابل %s، و%s.' % (
+                    'عشر دقايق' if _mark >= 570 else 'شوية صغيرين',
+                    ar_num(m.score[0]), ar_num(m.score[1]), _state))
         if ev in ('goal0', 'goal1'):
             self.comm_flush('goal')
             mine = (ev == 'goal0')
