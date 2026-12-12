@@ -4745,8 +4745,8 @@ class Game:
             self.sfx.play('crowd_groan', 0.0, 0.7 * crowd)
             self.say('الحارس صدّها!')
         elif out == 'woodwork':
-            # الكورة في القايم: صوت معدن حقيقي، وبعده تنهيدة الجمهور
-            self.sfx.play('post_1' if p['rng'].random() < 0.5 else 'post_2', pan, 0.95)
+            # الكورة في القايم: صوت معدن حقيقي، دايماً نفسه عشان يتعرف عليه فورًا
+            self.sfx.play('post_1', pan, 1.0)
             self.sfx.play('crowd_groan_2', 0.0, 0.8 * crowd)
             self.say('في القايم! الكورة رجعت في الملعب.')
         elif out == 'over':
