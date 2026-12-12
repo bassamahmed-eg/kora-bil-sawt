@@ -3871,10 +3871,35 @@ class Game:
     def first_run_items(self):
         return [label + ': ' + value for _, label, value in self.first_run_rows()]
 
+    def opp_squad(self):
+        """تشكيلة الخصم الحقيقية: أسماء وأرقام، من بيانات الفرق."""
+        try:
+            teams = self.league_teams()
+            if not teams:
+                return []
+            opp = teams[min(self.opp, len(teams) - 1)]
+            squad = opp.get('players') or []
+            return [('%s، رقم %s' % (p.get('name', ''), p.get('num', ''))) for p in squad]
+        except Exception as exc:
+            log('opp squad fail: %s' % exc)
+            return []
+
+    def say_opponent_lineup(self):
+        """أسماء لاعيبة الخصم الأساسيين قبل الماتش، واحد واحد بالأسامي والأرقام."""
+        squad = self.opp_squad()
+        if not squad:
+            self.say('مش لاقي تشكيلة الخصم.')
+            return
+        self.say('تشكيلة الخصم، %s لاعب: %s.' % (ar_num(len(squad)), '، '.join(squad)))
+
     def say_opponent_info(self):
-        """آخر نتايج الخصم في الدوري، قبل ما تبدأ."""
+        """آخر نتايج الخصم في الدوري، وتشكيلته، قبل ما تبدأ."""
+        squad = self.opp_squad()
+        if squad:
+            self.say('تشكيلة الخصم، %s لاعب: %s.' % (ar_num(len(squad)), '، '.join(squad)))
         if not self.season:
-            self.say('معلومات الخصم بتظهر في الدوري. في الودية مفيش جدول.')
+            if not squad:
+                self.say('معلومات الخصم بتظهر في الدوري. في الودية مفيش جدول.')
             return
         try:
             opps = [t for i, t in enumerate(self.league_teams()) if i != self.team]

@@ -1,14 +1,14 @@
 {
- "version": "2.10.43",
- "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.43/KoraBilSawt-2.10.43.zip",
+ "version": "2.10.44",
+ "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.44/KoraBilSawt-2.10.44.zip",
  "url_plain": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "996833bf49c17976e4613f1dd113574cc1da638f3bc74fd2ad8a119d2b541158",
- "size": 95901310,
+ "sha256": "521e5ef79fcadc7ee075b0585c46996b37020fae925c624185b71ec8e5dfa3e3",
+ "size": 95901496,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
  "notes": "\u0635\u0648\u062a \u0627\u0644\u0642\u0627\u064a\u0645 \u0628\u0642\u0649 \u062f\u0627\u064a\u0645\u0627\u064b \u0646\u0641\u0633\u0647 (\u0635\u0648\u062a \u0645\u0639\u062f\u0646 \u062d\u0642\u064a\u0642\u064a) \u0628\u0623\u0639\u0644\u0649 \u0645\u0633\u062a\u0648\u0649\u060c \u0639\u0634\u0627\u0646 \u062a\u062a\u0639\u0631\u0641 \u0639\u0644\u064a\u0647 \u0645\u0646 \u0623\u0648\u0644 \u0645\u0631\u0629 \u0645\u0646 \u063a\u064a\u0631 \u0645\u0627 \u062a\u062d\u062a\u0627\u0631 \u0647\u0648 \u0642\u0627\u064a\u0645 \u0648\u0644\u0627 \u062d\u0627\u062c\u0629 \u062a\u0627\u0646\u064a\u0629. \u0627\u062a\u0623\u0643\u062f \u0641\u064a \u0627\u0644\u0641\u062d\u0635: \u0627\u0644\u0642\u0627\u064a\u0645 \u0628\u064a\u0639\u0632\u0641 post_1 \u062f\u0627\u064a\u0645\u0627\u064b. \u0627\u0644\u0641\u062d\u0635 \u0627\u0644\u0630\u0627\u062a\u064a \u0643\u0627\u0645\u0644\u060c \u0648\u0664\u0663 \u0641\u062d\u0635 \u0648\u0638\u064a\u0641\u064a \u0643\u0644\u0647 \u0646\u0627\u062c\u062d.",
- "notes_ar": "\u0635\u0648\u062a \u0627\u0644\u0642\u0627\u064a\u0645 \u0628\u0642\u0649 \u062f\u0627\u064a\u0645\u0627\u064b \u0646\u0641\u0633\u0647 \u0648\u0628\u0623\u0639\u0644\u0649 \u0635\u0648\u062a\u060c \u0639\u0634\u0627\u0646 \u062a\u062a\u0639\u0631\u0641 \u0639\u0644\u064a\u0647 \u0645\u0646 \u0623\u0648\u0644 \u0645\u0631\u0629.",
- "notes_en": "The post sound is now always the same, at full level, so you recognise it the first time.",
- "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.43/kora-patch-2.10.43.zip",
- "patch_sha256": "893001828b0f75a031375a5505a3e90416ae4e6a365781fa654a9df6212262f7",
- "patch_size": 82954
+ "notes_ar": "\u062a\u0634\u0643\u064a\u0644\u0629 \u0627\u0644\u062e\u0635\u0645 \u0628\u0627\u0644\u0627\u0633\u0645 \u0642\u0628\u0644 \u0627\u0644\u0645\u0627\u062a\u0634: \u062a\u0642\u062f\u0631 \u062a\u0633\u0645\u0639 \u0627\u0644\u062d\u062f\u0627\u0634\u0631 \u0644\u0627\u0639\u0628 \u0628\u062a\u0648\u0639 \u0627\u0644\u062e\u0635\u0645 \u0628\u0623\u0633\u0645\u0627\u0626\u0647\u0645 \u0648\u0623\u0631\u0642\u0627\u0645\u0647\u0645 \u0642\u0628\u0644 \u0645\u0627 \u062a\u0628\u062f\u0623\u060c \u0645\u0646 \u00ab\u0645\u0639\u0644\u0648\u0645\u0627\u062a \u0627\u0644\u062e\u0635\u0645\u00bb.",
+ "notes_en": "Opponent XI by name before kick-off: hear all eleven opponent players with their names and shirt numbers from the pre-match info.",
+ "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.44/kora-patch-2.10.44.zip",
+ "patch_sha256": "b887a767db45a8d8372a0f363314797d09d8b55ad04a79f433e5681b958e18bb",
+ "patch_size": 105645
 }
