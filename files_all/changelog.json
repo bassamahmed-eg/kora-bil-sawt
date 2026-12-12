@@ -1512,6 +1512,16 @@
    "notes_en": [
     "Passing now matches a real match: the team was passing every half second, 813 passes a match against a real 480, and now it is 489. Throw-ins fell from 85 a match to 41, corners are 4.5 against a real 5. The team holds the ball and plays instead of passing the instant it arrives."
    ]
+  },
+  {
+   "version": "2.10.66",
+   "date": "2026-12-12",
+   "notes": [
+    "الاستقبال بقى حقيقي: الزميل اللي الكورة اتمررتله بيلاقيها لو جات جنبه (2.5 متر) بدل ما يخسر السباق مع أي خصم قريب، ولمسة أولى ضعيفة ممكن تضيعها. دقة التمرير طلعت من 41% لـ48% في القياس الساكن و55% بلاعب نشيط، وعدد التمريرات 468 في الماتش مقابل 480 حقيقية، والتماس 44 مقابل 40-50 حقيقية."
+   ],
+   "notes_en": [
+    "Reception is real now: the teammate a pass is aimed at collects it when it arrives within two and a half metres instead of losing a race to any nearby opponent, and a poor first touch can still lose it. Pass completion rose from 41 percent to 48 on the passive harness and 55 with an active player, with 468 passes a match against a real 480 and 44 throw-ins against a real 40 to 50."
+   ]
   }
  ]
 }

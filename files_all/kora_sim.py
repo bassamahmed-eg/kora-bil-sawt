@@ -1283,6 +1283,27 @@ class Match:
                     self.last_touch = gk
                     self.keeper_roll = None
                     return
+        # الاستقبال: الزميل اللي اتمررتله الكورة بيلاقيها لو قريبة منه،
+        # زي الكورة الحقيقية، بدل ما يخسر السباق مع أي خصم قريب
+        tgt = getattr(self, 'pass_target', None)
+        if tgt is not None and self.pass_from is not None and tgt.side == self.pass_from.side:
+            if math.hypot(tgt.x - b['x'], tgt.y - b['y']) < 2.5:
+                touch = (tgt.attr.get('pass', 70) - 60) / 100.0
+                hold = 0.75 + touch * 0.45 - (1.0 - max(0.0, tgt.energy)) * 0.25
+                if self.rng.random() < max(0.3, min(0.96, hold)):
+                    b['owner'] = tgt
+                    b['vx'] = b['vy'] = 0.0
+                    b['z'] = 0.0
+                    b['vz'] = 0.0
+                    self.keeper_roll = None
+                    self.pass_from.stat['passes_ok'] += 1
+                    self.pass_ok_events += 1
+                    self.pass_from = None
+                    self.pass_target = None
+                    self.last_touch = tgt
+                    if self._offside_whistle(tgt):
+                        return
+                    return
         for side in (0, 1):
             p, d = self.nearest_to_ball(side)
             # كورة سريعة محتاجة قرب أكتر عشان تتلمس، وإلا كل تسديدة بتتحوّل لاستحواذ
