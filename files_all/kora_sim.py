@@ -131,6 +131,7 @@ class Match:
         self.phase = 'play'
         self.ai_vel = {}
         self.keeper_roll = None
+        self.user_keeper = False
         self.ai_chaser = {}
         self.kick_cool = 0.0
         self.bench = [[], []]
@@ -861,6 +862,9 @@ class Match:
     def _keeper_react(self, dt):
         """الحارس بيغطي المكان اللي الكورة هتعدي منه المرمى، بسرعة غطسة."""
         if not KEEPER_DIVE:
+            return
+        # لو انت ماسك الحارس بنفسك، هو مش بيتحرك لوحده: مكانك هو اللي بيحدد التصدي
+        if getattr(self, 'user_keeper', False):
             return
         b = self.ball
         if b['owner'] is not None:

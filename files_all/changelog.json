@@ -1400,6 +1400,16 @@
    "notes_en": [
     "Free kicks in shooting range are yours too: a foul by the opponent near their goal opens a free kick with the wall up, and you take it yourself with direction, height and power. A well-struck one scores 9 times out of 200, a poor one once."
    ]
+  },
+  {
+   "version": "2.10.55",
+   "date": "2026-12-12",
+   "notes": [
+    "امسك الحارس بنفسك: لما الكورة تيجي في تلتك والخصم معاه الكورة، دبليو بيمسّكك الحارس. الأسهم بتحركه، ومكانك هو اللي بيحدد التصدي (40 تصدي من 40 وانت في مكانك، 30 من 40 وانت بعيد 6 وحدات)، وسويتش بيرجعك لاعب من الملعب."
+   ],
+   "notes_en": [
+    "Play as the goalkeeper: when the ball comes into your third with an opponent on it, the keeper key puts you in the gloves. The arrows move him, and where you stand decides the save: 40 saves out of 40 when you are in position against 30 out of 40 when you are six units off. The switch key puts you back on an outfield player."
+   ]
   }
  ]
 }

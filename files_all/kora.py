@@ -3071,6 +3071,11 @@ class Game:
                 else:
                     if vol_opp > 0.02:
                         self.sfx.play('cue_opp_%d' % (1 + (item.get('i', 0) % 5)), pan, 0.34 * vol_opp)
+        # الكورة بعدت عن مرماك: بترجع لاعب من الملعب تلقائياً
+        if getattr(m, 'user_keeper', False) and abs(m.ball['x'] - m.my_goal_x) > 46.0:
+            m.user_keeper = False
+            m.switch_player()
+            self.say('الكورة بعدت عن مرماك، رجعتلك لاعب من الملعب.')
         self.crowd_cool = max(0.0, getattr(self, 'crowd_cool', 0.0) - dt)
         self.crowd_boost = max(0.0, getattr(self, 'crowd_boost', 0.0) - dt)
         if self.settings['crowd'] > 0.02 and self.crowd_cool <= 0.0 and not weak:
@@ -5008,6 +5013,37 @@ class Game:
         self.ev_seen = len(m.events)
         return out
 
+    def can_take_keeper(self):
+        """الكورة في تلتك الدفاعي والخصم معاه الكورة: تقدر تمسك الحارس."""
+        m = self.match
+        if not m or m.phase != 'play':
+            return False
+        if getattr(m, 'user_keeper', False):
+            return False
+        b = m.ball
+        own = b.get('owner')
+        if own is not None and own.side == 0:
+            return False
+        # قرب مرماك: تلت الملعب الأخير
+        return abs(b['x'] - m.my_goal_x) < 35.0
+
+    def take_keeper(self):
+        m = self.match
+        if not m:
+            return
+        m.user_keeper = True
+        m.controlled = 0
+        self.tick()
+        self.say('انت ماسك الحارس دلوقتي. الأسهم بتحركه، وسويتش بيرجعك لاعب من الملعب.')
+
+    def release_keeper(self):
+        m = self.match
+        if not m:
+            return
+        m.user_keeper = False
+        m.switch_player()
+        self.say('رجعت للاعيبة الملعب.')
+
     def sp_update(self, dt):
         sp = getattr(self, 'sp', None)
         if not sp:
@@ -5293,6 +5329,10 @@ class Game:
                 self.sfx.play('kick', 0.0, 0.6 + 0.3 * power)
             return
         if k == 'keeper':
+            if not own and self.can_take_keeper():
+                # الكورة في تلتك: دبليو بيمسّكك الحارس نفسه
+                self.take_keeper()
+                return
             if own:
                 # كيو + دبليو = بينية عالية، مش خروج الحارس
                 if combo == 'through':
@@ -5307,6 +5347,9 @@ class Game:
         """كيو لوحدها: بتغيّر اللاعب اللي بتتحكم فيه."""
         m = self.match
         if not m:
+            return
+        if getattr(m, 'user_keeper', False):
+            self.release_keeper()
             return
         p = m.switch_player()
         if p is None:
@@ -5400,6 +5443,8 @@ class Game:
                 m.do_pass()
                 self.sfx.play('kick', 0.0, 0.7)
             elif k == 'keeper':
+                if getattr(m, 'user_keeper', False):
+                    return
                 if m.keeper_rush(0.5):
                     self.sfx.play('kick', 0.0, 0.45)
             elif k == 'shoot':
@@ -5554,6 +5599,7 @@ HELP_TOPICS = [
         'قبل الماتش، بعد ما تختار فريقك، بتوصل لشاشة التشكيل.',
         'التشكيل: شمال ويمين بتلف على التشكيلات الجاهزة: أربعة أربعة اتنين، أربعة تلاتة تلاتة، تلاتة خمسة اتنين، خمسة تلاتة اتنين.',
         'ابني تشكيلتي: بتحدد عدد المدافعين وخط الوسط والمهاجمين بنفسك، والمجموع بيفضل عشرة لاعبين مع الحارس.',
+        'امسك الحارس بنفسك: لما الكورة تيجي في تلتك والخصم معاه الكورة، دبليو بيمسّكك الحارس. الأسهم بتحركه على خط المرمى، ومكانك هو اللي بيحدد التصدي، وسويتش بيرجعك لاعب من الملعب. لو الكورة بعدت عن مرماك بترجع تلقائي.',
         'الكورة الحرة بتاعتك: خطأ من الخصم قريب من مرماه بيفتح كورة حرة بتاخدها بنفسك، والحيطة واقفة قصادك. نفس التحكم: اتجاه وارتفاع وقوة، والجون منها أصعب من الركنية زي الكورة الحقيقية.',
         'الركنية بتاعتك: لما يبقى ليك كورنر، الملعب بيستنى وانت اللي بتضربها. شمال ويمين بيحددوا اتجاه الكورة، وفوق وتحت بيرفعوها أو يوطّوها، ومسافة بتشحن القوة وبتضرب لما تسيبها. الضربة المظبوطة بتجيب جون بنسبة حقيقية، والملعب بياخدها لوحده لو سبتها 12 ثانية.',
         'حط لاعب مكان لاعب: من التشكيلة، بتختار لاعب بالاسم، وبعدين تختار مين ياخد مكانه، والاتنين بيتبادلوا المراكز. الترتيب بيمشي معاك للماتش وبيتحفظ.',
@@ -6800,6 +6846,48 @@ def selftest():
         said = nonlocal_holder[0] if nonlocal_holder else ''
         return res, said
 
+    # الحارس: تمسكه بنفسك لما الكورة تيجي في تلتك
+    try:
+        g.start_match(); g.screen = 'match'
+        mm = g.match
+        mm.ball['x'] = mm.my_goal_x + mm.dir * 18.0
+        mm.ball['owner'] = mm.players[1][9]
+        out['keeper_can_take'] = g.can_take_keeper()
+        g.key_down('keeper'); g.key_up('keeper')
+        out['keeper_taken'] = bool(mm.user_keeper) and mm.controlled == 0
+        gk = mm.players[0][0]
+        y0 = gk.y
+        mm._keeper_react(0.2)
+        out['keeper_ai_hands_off'] = abs(gk.y - y0) < 0.01
+        g.do_switch()
+        out['keeper_released'] = not mm.user_keeper
+        # مكان الحارس بيفرق: بعيد عن مسار الكورة = تصديات أقل
+        def _save(off):
+            g.start_match(); mm2 = g.match
+            mm2.user_keeper = True
+            k2 = mm2.players[0][0]
+            mm2.ball['owner'] = None
+            mm2.ball['x'] = mm2.my_goal_x + mm2.dir * 12.0
+            mm2.ball['y'] = 0.0
+            mm2.ball['z'] = 0.3
+            mm2.ball['vx'] = -mm2.dir * 28.0
+            mm2.ball['vy'] = 0.0
+            k2.x = mm2.my_goal_x + mm2.dir * 0.5
+            k2.y = off
+            s0 = mm2.stats['saves'][0]
+            for _i in range(120):
+                mm2.step(1 / 60.0)
+                if mm2.ball['owner'] is not None:
+                    break
+            return 1 if mm2.stats['saves'][0] > s0 else 0
+        on_line = sum(_save(0.3) for _i in range(40))
+        far = sum(_save(6.0) for _i in range(40))
+        out['keeper_saves_on_line'] = on_line
+        out['keeper_saves_far'] = far
+        out['keeper_position_matters'] = on_line > far
+        g.start_match(); g.screen = 'match'
+    except Exception as exc:
+        out['keeper_mode_error'] = repr(exc)
     # الكورنر: انت اللي بتاخدها، والنتيجة بتترجم في الملعب
     try:
         g.start_match(); g.screen = 'match'
