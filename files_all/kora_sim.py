@@ -1376,6 +1376,15 @@ class Match:
             # مهارة القطع بتوسّع مدى اللاعب: اللي بيقطع كويس بيوصل للكورة قبل غير
             tack = (p.attr.get('tackle', 60) - 60.0) * 0.012
             radius = (1.1 + tack) if speed < 18.0 else (PICK_R_FAST + tack * 0.6)
+            # كورة في الهوا من تمريرة: الخصم بيعترضها لو بيتحرك ناحية مسارها
+            if self.pass_from is not None and p.side != self.pass_from.side:
+                radius *= 0.55
+                _pvx = (p.x - getattr(p, '_lx', p.x)) * 60.0
+                _pvy = (p.y - getattr(p, '_ly', p.y)) * 60.0
+                _bl = math.hypot(b['vx'], b['vy']) or 1.0
+                _along = (_pvx * b['vx'] + _pvy * b['vy']) / _bl
+                if _along < -0.5 and d > 0.45:
+                    continue
             if d > radius:
                 continue
             if p is self.last_touch and self.kick_cool > 0:
