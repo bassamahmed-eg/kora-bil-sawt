@@ -1652,6 +1652,16 @@
    "notes_en": [
     "Free team and opponent choice: every club in every league in one list, 43 teams across 7 leagues, pick your team and your opponent from any league, saved by team and kept between sessions."
    ]
+  },
+  {
+   "version": "2.10.80",
+   "date": "2026-12-12",
+   "notes": [
+    "الكورنرات بقت موجودة: المدافع بقت الكورة السريعة تتنطط من جسمه بدل ما يمسكها نضيف، فبقت تطلع ركنية زي الحقيقة. اتقاس: ٢٫٥ كورنر في الماتش بعد ما كانت صفر."
+   ],
+   "notes_en": [
+    "Corners exist now: a fast ball into a defender bounces off him instead of sticking, so it goes out for a corner. Measured 2.5 corners a match, up from zero."
+   ]
   }
  ]
 }

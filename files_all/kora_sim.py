@@ -1429,6 +1429,21 @@ class Match:
                 # الحارس مابيمسكش كورة سريعة غير من رمية التصدي فوق
                 continue
             # مفيش زهر: اللي يقدر يوصل للكورة السريعة بيلعبها، والمسافة هي الحكم
+            # كورة سريعة جاية على مرماه: المدافع بيصدها بجسمه، وممكن تطلع ركنية
+            own_goal = self.my_goal_x if p.side == 0 else self.opp_goal_x
+            if speed >= 14.0 and (own_goal - b['x']) * b['vx'] > 0 and self.rng.random() < 0.45:
+                ang = math.atan2(b['vy'], b['vx']) + self.rng.uniform(-1.1, 1.1)
+                spd = speed * self.rng.uniform(0.25, 0.55)
+                b['owner'] = None
+                b['x'], b['y'] = p.x, p.y
+                b['vx'] = math.cos(ang) * spd
+                b['vy'] = math.sin(ang) * spd
+                b['z'] = 0.0
+                b['vz'] = 0.0
+                self.last_touch = p
+                self.events.append(('deflect', p.side, round(self.clock, 1)))
+                self.kick_cool = 0.2
+                return
             # رأسية: كورة في الهوا جوّه المنطقة بتتضرب بالراس ناحية المرمى
             if b.get('z', 0.0) > 0.8 and p.role != 'GK':
                 goal_x = self.opp_goal_x if p.side == 0 else self.my_goal_x
