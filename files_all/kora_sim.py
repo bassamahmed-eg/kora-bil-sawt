@@ -888,13 +888,28 @@ class Match:
         cross_y = b['y'] + b['vy'] * t
         if abs(cross_y) > GOAL_HALF + 6.0:
             return
-        gk = self.players[0][0]
-        ty = max(-GOAL_HALF - 1.5, min(GOAL_HALF + 1.5, cross_y))
-        d = ty - gk.y
-        if abs(d) < 0.05:
+        # الحارس بيدفع بالعرض بغطسة، مش بيجري زي لاعب: أبطأ، وله لحظة رد فعل
+        if t < 0.15:
             return
-        step = min(abs(d), self.player_speed(gk, sprint=True) * 0.95 * dt)
-        gk.y += math.copysign(step, d)
+        for _sd in (0, 1):
+            if not self.players[_sd]:
+                continue
+            gk = self.players[_sd][0]
+            if _sd == 1:
+                # مرمى الخصم: نفس الحساب بس بمرآة
+                _gx = self.opp_goal_x
+                _tt = (_gx - b['x']) / b['vx'] if b['vx'] else 0.0
+                if not (0.0 < _tt < 1.3):
+                    continue
+                _cy = b['y'] + b['vy'] * _tt
+            else:
+                _cy = cross_y
+            ty = max(-GOAL_HALF - 1.5, min(GOAL_HALF + 1.5, _cy))
+            d = ty - gk.y
+            if abs(d) < 0.05:
+                continue
+            step = min(abs(d), self.player_speed(gk, sprint=True) * 0.55 * dt)
+            gk.y += math.copysign(step, d)
 
     def keeper_rush(self, power=0.5):
         """الحارس بيطلع من مرماه ناحية الكورة. كل ما تمسك أطول، بيطلع أبعد."""
@@ -1312,6 +1327,9 @@ class Match:
                 tt = (goal_x - b['x']) / b['vx']
                 if not (0.0 < tt < 1.5):
                     continue
+                # التصدي بيحصل قدام المرمى، مش من نص الملعب
+                if abs(goal_x - b['x']) > 4.5:
+                    continue
                 cross_y = b['y'] + b['vy'] * tt
                 if abs(cross_y) > GOAL_HALF + 1.2:
                     continue
@@ -1554,6 +1572,7 @@ class Match:
             b['owner'] = None
             # كرة بينية: التمريرة بتتسبق الزميل الجاي من ورا، مش على رجله
             through = False
+            real_t = t
             if self.rng.random() < 0.18:
                 lead = (6.0 + 6.0 * self.rng.random()) * (1.0 if goal_x > t.x else -1.0)
                 t = type('_Ahead', (), {'x': t.x + lead, 'y': t.y * 0.7,
@@ -1578,7 +1597,8 @@ class Match:
             self.stats['passes'][side] += 1
             p.stat['passes'] += 1
             self.pass_from = p
-            self.pass_target = t if not through else None
+            # الكرة البينية بتتلعب لزميل حقيقي بيجري وراها، مش لنقطة في الهوا
+            self.pass_target = real_t if through else t
             self.pass_at = self.clock
             self.last_touch = p
             self.kick_cool = 0.35
