@@ -1390,6 +1390,16 @@
    "notes_en": [
     "Corners are yours to take: when you win one the match waits and you set the direction, the height and the power with the space key. A well-struck corner goes in 13 times out of 200, a poor one 2 out of 200, and the rest are cleared or claimed by the keeper. Leave it 12 seconds and the match takes it for you, so a match can never hang."
    ]
+  },
+  {
+   "version": "2.10.54",
+   "date": "2026-12-12",
+   "notes": [
+    "الكورة الحرة بقت في إيدك كمان: أي خطأ من الخصم قريب من مرماه بيفتح كورة حرة والحيطة واقفة، وتاخدها بنفسك بالاتجاه والارتفاع والقوة. الضربة المظبوطة بتجيب جون 9 مرات من 200، والغلط مرة من 200."
+   ],
+   "notes_en": [
+    "Free kicks in shooting range are yours too: a foul by the opponent near their goal opens a free kick with the wall up, and you take it yourself with direction, height and power. A well-struck one scores 9 times out of 200, a poor one once."
+   ]
   }
  ]
 }

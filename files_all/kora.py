@@ -3381,7 +3381,15 @@ class Game:
                     self.say_ref('إنذار، بطاقة صفراء.')
                 elif self.settings['commentary']:
                     self.say_comm('خطأ.')
-
+                # خطأ من الخصم قريب من مرماه: كورة حرة بتاخدها بنفسك
+                if (len(e) >= 6 and e[1] == 1 and self.settings.get('setpieces', True)
+                        and self.screen == 'match' and not getattr(self, 'sp', None)):
+                    try:
+                        near = abs(e[4] - m.opp_goal_x)
+                    except Exception:
+                        near = 99.0
+                    if near < 26.0:
+                        self.open_setpiece('free_kick', spot=(e[4], e[5]))
 
     # ---------- التدريب واختبار التمرير والطاقة ----------
 
@@ -4885,16 +4893,19 @@ class Game:
     SP_GOAL_W = 3.2          # عرض المرمى بالوحدات اللي بنصوّب بيها
     SP_GOAL_H = 2.1
 
-    def open_setpiece(self, kind='corner'):
+    def open_setpiece(self, kind='corner', spot=None):
         """كورنر أو كورة حرة لفريقك: الملعب بيستنى وانت اللي بتضرب."""
         self.sp = {'kind': kind, 'aim': 0.0, 'height': 0.5, 'phase': 'aim',
                    'flight_t': 0.0, 'last': None, 'rng': random.Random(),
-                   'crowd_cool': 0.0}
+                   'crowd_cool': 0.0, 'spot': spot}
         self.screen = 'setpiece'
         self.idx = 0
-        name = 'ركلة ركنية' if kind == 'corner' else 'كورة حرة'
-        self.say('%s لفريقك. انت اللي بتاخدها: شمال ويمين بيحددوا اتجاه الكورة، وفوق وتحت '
-                 'بيرفعوا الكورة أو يوطّوها، ومسافة بتشحن القوة وبتضرب لما تسيبها.' % name)
+        if kind == 'corner':
+            self.say('ركلة ركنية لفريقك. انت اللي بتاخدها: شمال ويمين بيحددوا اتجاه الكورة، '
+                     'وفوق وتحت بيرفعوا الكورة أو يوطّوها، ومسافة بتشحن القوة وبتضرب لما تسيبها.')
+        else:
+            self.say('كورة حرة لفريقك قريبة من المرمى، والحيطة واقفة. شمال ويمين للاتجاه، '
+                     'وفوق وتحت للارتفاع، ومسافة بتشحن القوة وبتضرب لما تسيبها.')
 
     def sp_aim(self, dx=0.0, dh=0.0):
         sp = getattr(self, 'sp', None)
@@ -4922,7 +4933,11 @@ class Game:
         # دفاع الخصم بيحاول يبعدها: كل ما جودتك أعلى، فرصته أقل
         block = rng.random() < (0.55 - 0.45 * quality)
         # فرصة الجون من الركنية: حتى أحسن ضربة بتفضل صعبة، زي الكورة الحقيقية
-        conv = 0.03 + 0.22 * max(0.0, quality - 0.40)
+        if sp.get('kind') == 'free_kick':
+            # كورة حرة قريبة من المرمى: فرصة أقل من الركنية المظبوطة، وعليها حيطة
+            conv = 0.02 + 0.14 * max(0.0, quality - 0.45)
+        else:
+            conv = 0.03 + 0.22 * max(0.0, quality - 0.40)
         pan = aim * 0.8
         self.sfx.play('kick', pan, 0.5 + 0.45 * power)
         if not block and rng.random() < conv:
@@ -4978,7 +4993,10 @@ class Game:
             b['owner'] = m.nearest_to_ball(1)[0]
         else:
             self.sfx.play('crowd_groan', 0.0, 0.35 * crowd)
-            self.say_comm('الرأسية عدّت جنب القايم.')
+            if sp.get('kind') == 'free_kick':
+                self.say_comm('الكورة عدّت فوق الحيطة وجنب القايم.')
+            else:
+                self.say_comm('الرأسية عدّت جنب القايم.')
             b['x'] = m.opp_goal_x - m.dir * 2.0
             b['y'] = sp.get('aim', 0.0) * 10.0
             b['z'] = 0.0
@@ -5536,6 +5554,7 @@ HELP_TOPICS = [
         'قبل الماتش، بعد ما تختار فريقك، بتوصل لشاشة التشكيل.',
         'التشكيل: شمال ويمين بتلف على التشكيلات الجاهزة: أربعة أربعة اتنين، أربعة تلاتة تلاتة، تلاتة خمسة اتنين، خمسة تلاتة اتنين.',
         'ابني تشكيلتي: بتحدد عدد المدافعين وخط الوسط والمهاجمين بنفسك، والمجموع بيفضل عشرة لاعبين مع الحارس.',
+        'الكورة الحرة بتاعتك: خطأ من الخصم قريب من مرماه بيفتح كورة حرة بتاخدها بنفسك، والحيطة واقفة قصادك. نفس التحكم: اتجاه وارتفاع وقوة، والجون منها أصعب من الركنية زي الكورة الحقيقية.',
         'الركنية بتاعتك: لما يبقى ليك كورنر، الملعب بيستنى وانت اللي بتضربها. شمال ويمين بيحددوا اتجاه الكورة، وفوق وتحت بيرفعوها أو يوطّوها، ومسافة بتشحن القوة وبتضرب لما تسيبها. الضربة المظبوطة بتجيب جون بنسبة حقيقية، والملعب بياخدها لوحده لو سبتها 12 ثانية.',
         'حط لاعب مكان لاعب: من التشكيلة، بتختار لاعب بالاسم، وبعدين تختار مين ياخد مكانه، والاتنين بيتبادلوا المراكز. الترتيب بيمشي معاك للماتش وبيتحفظ.',
         'احفظ التشكيلة دي واستخدمها: بتتحفظ باسمها، وترجع لها من «التشكيلات المحفوظة» في أي وقت.',
@@ -6816,6 +6835,28 @@ def selftest():
         for _ in range(int(13 * 60)):
             g.sp_update(1 / 60.0)
         out['sp_auto_taken'] = g.sp is None and g.screen == 'match'
+        # كورة حرة من خطأ الخصم قريب من مرماه: بتتفتح لوحدها
+        g.start_match(); g.screen = 'match'
+        mm = g.match
+        fx = mm.opp_goal_x - mm.dir * 18.0
+        mm.events.append(('foul', 1, round(mm.clock, 1), 'none', round(fx, 1), 4.0))
+        g.ev_seen = len(mm.events) - 1
+        g.drain_events()
+        out['fk_screen'] = g.screen
+        out['fk_kind'] = (g.sp or {}).get('kind')
+        fk_good = fk_bad = 0
+        for _i in range(200):
+            g.sp = {'kind': 'free_kick', 'aim': 0.1, 'height': 0.5, 'phase': 'aim',
+                    'flight_t': 0.0, 'last': None, 'rng': random.Random(_i), 'crowd_cool': 0.0}
+            if g.sp_shoot(0.6) == 'goal':
+                fk_good += 1
+            g.sp = {'kind': 'free_kick', 'aim': 0.95, 'height': 0.05, 'phase': 'aim',
+                    'flight_t': 0.0, 'last': None, 'rng': random.Random(_i), 'crowd_cool': 0.0}
+            if g.sp_shoot(0.1) == 'goal':
+                fk_bad += 1
+        out['fk_goals_good'] = fk_good
+        out['fk_goals_bad'] = fk_bad
+        g.sp = None; g.screen = 'match'
     except Exception as exc:
         out['sp_error'] = repr(exc)
     out['pen_outcomes'] = {}
