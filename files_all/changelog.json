@@ -1782,6 +1782,16 @@
    "notes_en": [
     "The possession line used to repeat word for word 34 times a match. It now has five phrasings per side. Measured over a full match: distinct lines rose from 271 to 443, and the most repeated line dropped from 34 to 17."
    ]
+  },
+  {
+   "version": "2.10.93",
+   "date": "2026-12-12",
+   "notes": [
+    "لحظة الجون بقت للجمهور: نداءات المكان بتكتم ٢٫٥ ثانية بعد الجون، وكل الأصوات الشغالة على الملعب بتتوقف (٣١ قناة)، وأرضية الجمهور بترجع تاني بعدها. اتقاس: صفر نداء جديد في أول ثانيتين بعد الجون، والجمهور بيرجع في ٨-١٠ لفّات."
+   ],
+   "notes_en": [
+    "The goal moment belongs to the crowd now: positional cues are muted for 2.5 seconds after a goal, every sound playing on the pitch is stopped (31 channels), and the crowd bed restarts afterwards. Measured: zero new cues in the two seconds after a goal, and the crowd bed restarts with 8 to 10 loop calls."
+   ]
   }
  ]
 }

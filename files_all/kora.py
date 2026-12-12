@@ -1284,6 +1284,23 @@ class Game:
             return
         self.spk.say(L.tr(text))
 
+    def stop_pitch_sounds(self):
+        """وقفة الجون: بنسكّت أصوات الملعب الشغالة عشان الزئير يبان لوحده."""
+        try:
+            n = pygame.mixer.get_num_channels()
+        except Exception:
+            return 0
+        stopped = 0
+        for i in range(1, n):          # القناة صفر محجوزة للمعلق
+            try:
+                ch = pygame.mixer.Channel(i)
+                if ch.get_busy():
+                    ch.stop()
+                    stopped += 1
+            except Exception:
+                continue
+        return stopped
+
     def mixer_report(self):
         """المكسر فتح ستيريو ولا مونو؟ الرقم ده هو اللي بيحدد لو الصوت ستيريو أصلاً."""
         try:
@@ -3227,6 +3244,7 @@ class Game:
         self.match_stadium = self.match.rng.randrange(len(STADIUMS))
         self.skill_said = False
         self.cue_timer = 0.0
+        self.cue_mute = 0.0
         self.ev_seen = 0
         self.reader_gap = 1.5
         self.reader_last = ''
@@ -3315,6 +3333,11 @@ class Game:
                 # جونك: زئير جمهور حقيقي، وقوته على قد أهمية الجون.
                 # جون التعديل أو الفوز في آخر الماتش بيفرّق عن جون وانت كسبان بثلاثة.
                 imp = self.goal_importance(m)
+                # نداءات المكان بتكتم ٢٫٥ ثانية، واللي شغال منها بيتوقف،
+                # عشان الزئير يبقى هو الصوت المسموع في لحظة الجون
+                self.cue_mute = 2.5
+                self.stop_pitch_sounds()
+                self.set_bed()          # أرضية الجمهور ترجع بعد ما وقفنا كل حاجة
                 self.sfx.play('crowd_roar', 0.0, (0.55 + 0.45 * imp) * crowd_g)
                 self.sfx.play('crowd_2', 0.0, (0.15 + 0.35 * imp) * crowd_g)
                 if imp >= 0.75:
@@ -3330,6 +3353,9 @@ class Game:
                     self.crowd_boost = 4.0
             else:
                 # جون عليك: استهجان وصوافر، زي ما الملعب بيعمل
+                self.cue_mute = 2.5
+                self.stop_pitch_sounds()
+                self.set_bed()
                 self.sfx.play('crowd_boo', 0.0, 0.9 * crowd_g)
                 self.whistle('goal_against', 0.0, 0.55)
                 self.sfx.play('crowd_groan', 0.0, 0.45 * crowd_g)
@@ -3352,7 +3378,8 @@ class Game:
         # نداءات المكان: أقرب اللاعيبة والكورة، كل واحد باتجاهه
         weak = bool(self.settings.get('weak_device'))
         self.cue_timer -= dt
-        if self.cue_timer <= 0 and not weak:
+        self.cue_mute = max(0.0, getattr(self, 'cue_mute', 0.0) - dt)
+        if self.cue_timer <= 0 and not weak and self.cue_mute <= 0.0:
             self.cue_timer = 0.24
             vol_my = self.settings.get('vol_my', 0.7)
             vol_opp = self.settings.get('vol_opp', 0.7)
