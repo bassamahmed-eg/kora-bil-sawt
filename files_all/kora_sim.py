@@ -13,7 +13,7 @@ DECEL = 17.0        # تباطؤ لما تسيب الأسهم
 TURN_KEEP = 0.55    # نسبة السرعة اللي بتفضل بعد لفة حادة
 GRAVITY = 9.81
 BOUNCE = 0.55       # معامل ارتداد الكورة على النجيلة
-ROLL_FRICTION = 0.9975   # دحرجة على النجيلة (كل إطار ٦٠)
+ROLL_FRICTION = 0.9975  # دحرجة على النجيلة (كل إطار ٦٠)   # دحرجة على النجيلة (كل إطار ٦٠)
 AIR_DRAG = 0.996        # مقاومة الهوا في الطيران
 
 PITCH_X = 105.0
@@ -1563,8 +1563,9 @@ class Match:
         want_pass = False
         if _best is not None and goal_dist > 16.0:
             if _press < 2.5:
-                # تحت ضغط: بيمرر لو فيه خيار معقول
-                want_pass = self.hold_time > 0.35 and _best_score > 12.0
+                # تحت ضغط: بيمرر لو فيه خيار معقول وممره مش مسدود بخصم
+                want_pass = (self.hold_time > 0.35 and _best_score > 12.0
+                             and _lane_clear(_best) > 1.6)
             else:
                 # مش تحت ضغط: بيمرر لو فيه خيار قدّام وممره مفتوح
                 want_pass = (self.hold_time > 0.7 and _best_score > 20.0)
