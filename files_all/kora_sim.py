@@ -82,7 +82,8 @@ def attributes_for(overall, role):
 
 class Player:
     __slots__ = ('i', 'side', 'name', 'num', 'str', 'x', 'y', 'home_x', 'home_y', 'role',
-                 'stat', 'energy', 'injury', 'attr', '_lx', '_ly', 'vx', 'vy', 'sent_off')
+                 'stat', 'energy', 'injury', 'attr', '_lx', '_ly', 'vx', 'vy', 'sent_off',
+                 'booked')
 
     def __init__(self, i, side, name, num, strength, x, y):
         self.i = i
@@ -94,6 +95,7 @@ class Player:
         self.y = y
         self.home_x = x
         self.sent_off = False
+        self.booked = False
         self.home_y = y
         self.role = 'GK' if i == 0 else ('DEF' if i <= 4 else ('MID' if i <= 8 else 'ATT'))
         self.stat = {'passes': 0, 'passes_ok': 0, 'shots': 0, 'goals': 0, 'tackles': 0,
@@ -940,6 +942,9 @@ class Match:
         elif roll < 0.13 * scale:
             card = 'yellow'
             self.cards[side]['yellow'] += 1
+            if offender is not None:
+                # اتحذّر: بيلعب حذر بعد كده، مش بيخاطر بخطأ تاني
+                offender.booked = True
         if offender is not None and self.rng.random() < 0.35:
             offender.injury = max(offender.injury, self.rng.uniform(0.15, 0.45))
             self.events.append(('injury', side, round(self.clock, 1), offender.name))
@@ -1230,8 +1235,11 @@ class Match:
             d = math.hypot(q.x - own.x, q.y - own.y)
             if d > 1.15:
                 continue
-            if self.rng.random() > 1.1 * dt:
+            booked = getattr(q, 'booked', False)
+            # اللاعب اللي معاه كارت أصفر بيدخل في الالتحام أقل من نص المرات
+            if self.rng.random() > (0.45 if booked else 1.1) * dt:
                 continue
+            q.stat['ch_att'] = q.stat.get('ch_att', 0) + 1
             tack = max(0.0, min(1.4, (q.attr.get('tackle', 60) - 45.0) / 45.0))
             drib = max(0.0, min(1.4, (own.attr.get('pace', 60) - 45.0) / 45.0))
             win = max(0.04, min(0.7, 0.28 + 0.18 * tack - 0.14 * drib))
@@ -1248,7 +1256,7 @@ class Match:
                 self.events.append(('tackle', q.side, round(self.clock, 1),
                                     round(q.x, 1), round(q.y, 1)))
                 return
-            if roll < win + 0.008:
+            if roll < win + (0.003 if booked else 0.008):
                 if self._foul(q.side, own.x, own.y, q) != 'none':
                     self.kick_cool = 0.4
                 return

@@ -1,14 +1,14 @@
 {
- "version": "2.10.67",
- "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.67/KoraBilSawt-2.10.67.zip",
+ "version": "2.10.68",
+ "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.68/KoraBilSawt-2.10.68.zip",
  "url_plain": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "c9fbfe17132cbb174bcb45366294f8678c44514813e02374a845e748417e5ef8",
- "size": 95921058,
+ "sha256": "2ad58781d6413369044107c1b2cb21b1ce75317abdce7e5480b4c6d7e61910cd",
+ "size": 95921439,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
  "notes": "\u062a\u0635\u062d\u064a\u062d \u0641\u064a \u0633\u062c\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a: \u0631\u0642\u0645 \u062f\u0642\u0629 \u0627\u0644\u062a\u0645\u0631\u064a\u0631 \u0627\u0644\u0644\u064a \u0643\u062a\u0628\u062a\u0647 \u0641\u064a 2.10.62 \u0643\u0627\u0646 \u0645\u0646 \u0639\u064a\u0646\u0629 \u0635\u063a\u064a\u0631\u0629. \u0627\u0644\u0642\u064a\u0627\u0633 \u0639\u0644\u0649 6 \u0645\u0627\u062a\u0634\u0627\u062a \u0643\u0627\u0645\u0644\u0629 \u0628\u064a\u062f\u064a 45.5% \u0628\u0639\u062f \u0627\u0644\u0625\u0635\u0644\u0627\u062d \u0645\u0642\u0627\u0628\u0644 43.8% \u0645\u0646 \u063a\u064a\u0631\u0647\u060c \u0648\u0623\u0647\u062f\u0627\u0641 \u0627\u0644\u062e\u0635\u0645 \u0646\u0632\u0644\u062a \u0645\u0646 3 \u0644\u06401. \u0627\u0644\u0625\u0635\u0644\u0627\u062d \u0646\u0641\u0633\u0647 \u0635\u062d \u0648\u0645\u062d\u062a\u0641\u0638 \u0628\u064a\u0647\u060c \u0644\u0643\u0646 \u0627\u0644\u0631\u0642\u0645 \u0627\u062a\u0643\u062a\u0628 \u0635\u062d \u062f\u0644\u0648\u0642\u062a\u064a \u0641\u064a \u0627\u0644\u0633\u062c\u0644.",
- "notes_ar": "\u0627\u0644\u0637\u0631\u062f \u0628\u0642\u0649 \u062d\u0642\u064a\u0642\u064a: \u0627\u0644\u0644\u0627\u0639\u0628 \u0627\u0644\u0644\u064a \u0628\u064a\u0627\u062e\u062f \u0643\u0627\u0631\u062a \u0623\u062d\u0645\u0631 \u0628\u064a\u062e\u0631\u062c \u0645\u0646 \u0627\u0644\u0645\u0644\u0639\u0628 \u0641\u0639\u0644\u0627\u064b \u0648\u0641\u0631\u064a\u0642\u0647 \u0628\u064a\u0643\u0645\u0651\u0644 \u0628\u0639\u0634\u0631\u0629 \u0644\u0627\u0639\u0628\u064a\u0646\u060c \u0648\u0644\u0648 \u0627\u0644\u062d\u0627\u0631\u0633 \u0646\u0641\u0633\u0647 \u0627\u062a\u062d\u0637 \u0623\u0642\u0631\u0628 \u0645\u062f\u0627\u0641\u0639 \u0628\u064a\u0627\u062e\u062f \u0627\u0644\u0642\u0641\u0627\u0632 \u0645\u0643\u0627\u0646\u0647.",
- "notes_en": "A red card now sends the player off for real: his team plays on with ten men, and if the keeper is sent off the nearest defender takes the gloves.",
- "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.67/kora-patch-2.10.67.zip",
- "patch_sha256": "83125eb02a6c774cd6bca692c73d32b971178c30e827f977b8b80d399e9e60d2",
- "patch_size": 22073
+ "notes_ar": "\u0627\u0644\u0644\u0627\u0639\u0628 \u0627\u0644\u0644\u064a \u0628\u064a\u0627\u062e\u062f \u0643\u0627\u0631\u062a \u0623\u0635\u0641\u0631 \u0628\u0642\u0649 \u0628\u064a\u0644\u0639\u0628 \u062d\u0630\u0631: \u0628\u064a\u062f\u062e\u0644 \u0641\u064a \u0627\u0644\u0627\u0644\u062a\u062d\u0627\u0645 \u0623\u0642\u0644 \u0645\u0646 \u0646\u0635 \u0627\u0644\u0645\u0631\u0627\u062a (15 \u0645\u062d\u0627\u0648\u0644\u0629 \u0645\u0642\u0627\u0628\u0644 34 \u0641\u064a \u0646\u0641\u0633 \u0627\u0644\u0645\u062f\u0629) \u0648\u0628\u064a\u0631\u062a\u0643\u0628 \u0623\u062e\u0637\u0627\u0621 \u0623\u0642\u0644\u060c \u0632\u064a \u0627\u0644\u0643\u0648\u0631\u0629 \u0627\u0644\u062d\u0642\u064a\u0642\u064a\u0629.",
+ "notes_en": "A booked player now plays cautiously: he commits fewer than half the challenges he did before the card (15 attempts against 34 over the same period) and commits fewer fouls, as in real football.",
+ "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.68/kora-patch-2.10.68.zip",
+ "patch_sha256": "ea1d2cb816334bd4ce76b10d7f70949ee486fdc3fa780de5aa39aa2bfbd3872e",
+ "patch_size": 22260
 }
