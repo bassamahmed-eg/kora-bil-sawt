@@ -1754,6 +1754,15 @@ class Match:
                                         'name': getattr(t, 'name', ''), 'role': 'ATT',
                                         'side': side})()
                 through = True
+            # كورة بينية للمهاجم اللي عامل رِكض ورا الخط: لو اتعملت متأخر، الحكم بيصفّر
+            _beyond = [q for q in self.players[side]
+                       if q is not p and q.role != 'GK' and not getattr(q, 'sent_off', False)
+                       and self._is_offside(p, q)]
+            if _beyond and self.rng.random() < 0.45:
+                _r = max(_beyond, key=lambda q: abs(q.x - p.x))
+                t = _r
+                real_t = _r
+                through = False
             _chk = real_t if through else t
             if RULES.get('offside', True) and self._is_offside(p, _chk):
                 self._award_offside(side, _chk.x, _chk.y)
@@ -1804,6 +1813,20 @@ class Match:
             if side in (0, 1):
                 # زمايلك بيتحركوا لوحدهم: اللي قريب بيدعم، والباقي بيرجع لمركزه
                 fwd = 1.0 if (self.my_goal_x if side == 1 else self.opp_goal_x) > 0 else -1.0
+                _own_goal = self.my_goal_x if side == 0 else self.opp_goal_x
+                # مهاجم بيجرى ورا آخر مدافع: الرِكض اللي بيخلق الكورة البينية والتسلل.
+                # بيبدأ يجري لما صاحب الكورة يعدّي نص الملعب، مش واقف متسلل طول الوقت.
+                _runner = None
+                _line_x = None
+                if (p.x - _own_goal) * fwd > PITCH_X * 0.08:
+                    _cands = [q for q in self.players[side]
+                              if q is not p and q is not me and q.role != 'GK'
+                              and not getattr(q, 'sent_off', False)]
+                    _defs = [(d.x - _own_goal) * fwd for d in self.players[1 - side]
+                             if d.role != 'GK' and not getattr(d, 'sent_off', False)]
+                    if _cands and _defs:
+                        _runner = max(_cands, key=lambda q: (q.x - _own_goal) * fwd)
+                        _line_x = _own_goal + fwd * (max(_defs) - 0.4)
                 for q in self.players[side]:
                     if q is me or getattr(q, 'sent_off', False):
                         continue
@@ -1816,6 +1839,15 @@ class Match:
                     tx = q.home_x + fwd * 9.0 * self.mood(side)['push']
                     if q is not p and abs(q.x - p.x) < 12.0 and abs(q.y - p.y) < 12.0:
                         tx = p.x
+                    if q is _runner and _line_x is not None:
+                        # بيسرّع ورا الخط، والكورة لو جتله متأخرة يبقى متسلل
+                        tx = _line_x
+                        _sp = self.player_speed(q, sprint=True)
+                        _dx = tx - q.x
+                        q.x += math.copysign(min(abs(_dx), _sp * dt), _dx)
+                        _ty = max(-GOAL_HALF * 2.0, min(GOAL_HALF * 2.0, -q.y * 0.4))
+                        q.y += _ty * 0.6 * dt
+                        continue
                     q.x += (tx - q.x) * 0.5 * dt
                     q.y += (q.home_y - q.y) * 0.5 * dt
                 # الزميل اللي شايل الكورة بيلعب هو كمان: بيمرر ويسدد، مش بيمشي ورا الكورة
