@@ -1475,10 +1475,22 @@
    "version": "2.10.62",
    "date": "2026-12-12",
    "notes": [
-    "إصلاح حقيقي في التمرير: الذكاء الاصطناعي كان بيمرر لمكان الزميل اللي كان واقف فيه، مش للمكان اللي هو رايح له، فالكورة كانت بتوصل وهو بعد عنها أمتار. دلوقتي التمريرة بتتسبق حركته. دقة التمرير طلعت من 45% لـ54% في 3 ماتشات كاملة، والكورة بقت بتفضل في الملعب (التماس نزل من 99 لـ54، وأهداف الخصم من 9 لـ2)."
+    "إصلاح حقيقي في التمرير: الذكاء الاصطناعي كان بيمرر لمكان الزميل اللي كان واقف فيه، مش للمكان اللي هو رايح له، فالكورة كانت بتوصل وهو بعد عنها أمتار. دلوقتي التمريرة بتتسبق حركته.",
+    "القياس على 6 ماتشات كاملة: دقة التمرير 45.5% بعد الإصلاح مقابل 43.8% من غيره، وأهداف الخصم نزلت من 3 لـ1 في الماتش. الفرق في الدقة صغير وممكن يكون فرق عينة، لكن الإصلاح نفسه صح: الكورة بقت بتروح للمكان اللي الزميل رايح له."
    ],
    "notes_en": [
-    "A real passing fix: the AI was passing to where a teammate had been standing rather than where he was running to, so the ball arrived metres away from him. The pass now leads his movement. Completion rose from 45 to 54 percent across three full matches, and the ball stays on the pitch far more (throw-ins down from 99 to 54, opponent goals from 9 to 2)."
+    "Real passing fix: the AI was passing to where a teammate had been standing rather than where he was running to.",
+    "Over six full matches: completion 45.5 percent with the fix against 43.8 without, and opponent goals down from 3 a match to 1. The completion difference is small and may be sample noise, but the fix itself is right: the ball now goes where the man is going."
+   ]
+  },
+  {
+   "version": "2.10.63",
+   "date": "2026-12-12",
+   "notes": [
+    "تصحيح في سجل التحديثات: رقم دقة التمرير اللي كتبته في 2.10.62 كان من عينة صغيرة. القياس على 6 ماتشات كاملة بيدي 45.5% بعد الإصلاح مقابل 43.8% من غيره، وأهداف الخصم نزلت من 3 لـ1. الإصلاح نفسه صح ومحتفظ بيه، لكن الرقم اتكتب صح دلوقتي في السجل."
+   ],
+   "notes_en": [
+    "Changelog correction: the pass-completion figure I wrote for 2.10.62 came from a small sample. Six full matches give 45.5 percent with the fix against 43.8 without, and opponent goals down from 3 a match to 1. The fix itself is right and stays; the number in the changelog is now the accurate one."
    ]
   }
  ]
