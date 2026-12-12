@@ -1410,6 +1410,16 @@
    "notes_en": [
     "Play as the goalkeeper: when the ball comes into your third with an opponent on it, the keeper key puts you in the gloves. The arrows move him, and where you stand decides the save: 40 saves out of 40 when you are in position against 30 out of 40 when you are six units off. The switch key puts you back on an outfield player."
    ]
+  },
+  {
+   "version": "2.10.56",
+   "date": "2026-12-12",
+   "notes": [
+    "امسك الحارس بنفسك: لما الخصم يبقى معاه الكورة في تلتك، دبليو بيمسّكك الحارس. الأسهم بتحركه، ومكانك هو اللي بيحدد التصدي (40 تصدي من 40 وانت في مكانك، 30 من 40 وانت بعيد 6 وحدات)، وسويتش بيرجعك لاعب من الملعب. الكورة البعيدة أو السايبة من غير خطر بترجعك تلقائي."
+   ],
+   "notes_en": [
+    "Play as the goalkeeper: when an opponent has the ball in your third, the keeper key puts you in the gloves. The arrows move him and where you stand decides the save: 40 saves out of 40 in position against 30 out of 40 six units off. The switch key puts you back on an outfield player, and the gloves come off automatically once the danger passes."
+   ]
   }
  ]
 }

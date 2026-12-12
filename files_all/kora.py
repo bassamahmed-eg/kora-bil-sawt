@@ -5024,8 +5024,14 @@ class Game:
         own = b.get('owner')
         if own is not None and own.side == 0:
             return False
-        # قرب مرماك: تلت الملعب الأخير
-        return abs(b['x'] - m.my_goal_x) < 35.0
+        # قرب مرماك: تلت الملعب الأخير، ولازم يبقى فيه خطر حقيقي
+        if abs(b['x'] - m.my_goal_x) >= 35.0:
+            return False
+        if own is not None:
+            return own.side == 1
+        # كورة سايبة: بنمسك الحارس لو الكورة جاية على مرماك بسرعة
+        speed_toward = -b['vx'] * m.dir
+        return speed_toward > 12.0
 
     def take_keeper(self):
         m = self.match
