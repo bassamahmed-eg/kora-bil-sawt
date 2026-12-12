@@ -938,30 +938,38 @@ class Match:
                 return True
         return False
 
-    def _foul(self, side, x, y, offender):
+    def _foul(self, side, x, y, offender, ctx=None):
         # مفيش سقف ولا كوتة: الخطأ بيطلع من اللعب نفسه. المهلة دي بس
         # عشان مايتحسبش خطأين في نفس اللحظة على نفس الكورة.
         if self.foul_cool > 0:
             return 'none'
-        strict = RULES.get('strict', 1)
         # مش سقف على الأخطاء: مهلة صغيرة بس عشان مايتحسبش نفس التدخل مرتين
         self.foul_cool = 0.6
         self.foul_count += 1
         card = 'none'
-        roll = self.rng.random()
-        near_goal = abs(x - (self.my_goal_x if side == 0 else self.opp_goal_x)) < 30
-        scale = (0.45, 1.0, 1.7)[strict]
-        if roll < (0.04 if near_goal else 0.015) * scale:
+        # الكارت نتيجة طبيعة التدخل نفسها، مش زهر:
+        # سرعة الدخول، هل كان من ورا، وهل كان بيمنع فرصة جون محققة
+        closing = float((ctx or {}).get('closing', 0.0) or 0.0)
+        behind = bool((ctx or {}).get('behind'))
+        denied = bool((ctx or {}).get('denied'))
+        if denied:
+            # منع فرصة جون محققة: طرد
             card = 'red'
             self.cards[side]['red'] += 1
             self._send_off(side, offender)
-        elif roll < 0.13 * scale:
+        elif closing >= 6.0:
+            # دخول متهور بسرعة عالية: طرد
+            card = 'red'
+            self.cards[side]['red'] += 1
+            self._send_off(side, offender)
+        elif closing >= 3.2 or behind:
+            # داخل بسرعة أو من ورا: إنذار
             card = 'yellow'
             self.cards[side]['yellow'] += 1
             if offender is not None:
                 # اتحذّر: بيلعب حذر بعد كده، مش بيخاطر بخطأ تاني
                 offender.booked = True
-        if offender is not None and self.rng.random() < 0.35:
+        if offender is not None and closing >= 4.5:
             offender.injury = max(offender.injury, self.rng.uniform(0.15, 0.45))
             self.events.append(('injury', side, round(self.clock, 1), offender.name))
             self._comm('injury', who=offender.name, side=side)
@@ -1245,11 +1253,31 @@ class Match:
         own = b['owner']
         if own is None or self.kick_cool > 0.0:
             return
+        # سرعة كل لاعب من حركته الحقيقية من الفريم اللي فات
+        if dt > 0.0:
+            for _sd in (0, 1):
+                for _p in self.players[_sd]:
+                    _px = _p.stat.get('_px')
+                    _py = _p.stat.get('_py')
+                    if _px is None:
+                        _p.stat['_vx'] = _p.stat['_vy'] = 0.0
+                    else:
+                        _p.stat['_vx'] = (_p.x - _px) / dt
+                        _p.stat['_vy'] = (_p.y - _py) / dt
+                    _p.stat['_px'] = _p.x
+                    _p.stat['_py'] = _p.y
         for q in self.players[1 - own.side]:
             if q.role == 'GK' or getattr(q, 'sent_off', False):
                 continue
             d = math.hypot(q.x - own.x, q.y - own.y)
-            if d > 1.15:
+            _qvx = q.stat.get('_vx', 0.0)
+            _qvy = q.stat.get('_vy', 0.0)
+            _tcx, _tcy = own.x - q.x, own.y - q.y
+            _tcl = d or 1.0
+            _close = max(0.0, (_qvx * _tcx + _qvy * _tcy) / _tcl)
+            # مسافة الوصول: واقف = 1.15 م، جاي بسرعة = اندفاع أطول
+            _reach = 1.15 + min(0.9, _close * 0.16)
+            if d > _reach:
                 continue
             booked = getattr(q, 'booked', False)
             # اللاعب اللي معاه كارت أصفر بيدخل في الالتحام أقل من نص المرات
@@ -1258,7 +1286,22 @@ class Match:
             q.stat['ch_att'] = q.stat.get('ch_att', 0) + 1
             tack = max(0.0, min(1.4, (q.attr.get('tackle', 60) - 45.0) / 45.0))
             drib = max(0.0, min(1.4, (own.attr.get('pace', 60) - 45.0) / 45.0))
+            # سرعة دخول المدافع ناحية صاحب الكورة: دي اللي بتحدد الخطأ والكارت
+            _closing = _close
+            _ownvx = own.stat.get('_vx', 0.0)
+            _ownvy = own.stat.get('_vy', 0.0)
+            _behind = (_tcx * _ownvx + _tcy * _ownvy) > 0.0
+            _gx = self.opp_goal_x if own.side == 0 else self.my_goal_x
+            _denied = False
+            if abs(_gx - own.x) < 30.0:
+                _blockers = sum(1 for o in self.players[1 - own.side]
+                                if o.role != 'GK' and not getattr(o, 'sent_off', False)
+                                and abs(_gx - o.x) < abs(_gx - own.x))
+                _denied = (_blockers == 0)
+            _ctx = {'closing': _closing, 'behind': _behind, 'denied': _denied}
             win = max(0.04, min(0.7, 0.28 + 0.18 * tack - 0.14 * drib))
+            if _behind:
+                win *= 0.6
             roll = self.rng.random()
             if roll < win:
                 b['owner'] = q
@@ -1273,18 +1316,21 @@ class Match:
                                     round(q.x, 1), round(q.y, 1)))
                 return
             # الخطأ بيجي من تدخل متسرع: المدافع اللي داخل بسرعة بيكسر أكتر
-            _dv = math.hypot((q.x - getattr(q, '_lx', q.x)) * 60.0,
-                             (q.y - getattr(q, '_ly', q.y)) * 60.0)
-            _foul_p = 0.03 + 0.06 * min(1.0, max(0.0, (_dv - 2.0) / 6.0))
+            _dv = math.hypot(q.stat.get('_vx', 0.0), q.stat.get('_vy', 0.0))
+            _foul_p = 0.02 + 0.09 * min(1.0, max(0.0, (_closing - 2.0) / 7.0))
+            if _behind:
+                _foul_p += 0.05
             if booked:
                 _foul_p *= 0.4
             if roll < win + _foul_p:
-                if self._foul(q.side, own.x, own.y, q) != 'none':
+                if self._foul(q.side, own.x, own.y, q, _ctx) != 'none':
                     self.kick_cool = 0.4
                 return
             # احتكاك حقيقي: الدخلة ما خدتش الكورة، فالكورة بتفلت بين الاتنين
             # بدل ما اللاعب يفضل شايلها كأن مفيش حد لمسه
-            if self.rng.random() < 0.035:
+            _contact = 1.0 if d < 0.9 else 0.6
+            _loose_p = (0.10 + 0.05 * min(1.0, _closing / 6.0)) * _contact
+            if self.rng.random() < _loose_p:
                 self._knock_loose(q, own)
                 self.kick_cool = 0.25
                 return
