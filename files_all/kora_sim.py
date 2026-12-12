@@ -1463,7 +1463,7 @@ class Match:
             self.shot_cool = 5.0
             self.last_touch = p
             self.kick_cool = 0.35
-        elif self.rng.random() < fx['pass'] * dt * 0.9:
+        elif self.rng.random() < fx['pass'] * dt * 0.45:
             if self.rng.random() < (0.25 if side == 0 else 0.12):
                 self.events.append(('call', side, round(self.clock, 1), round(p.y, 1)))
             mates = [q for q in self.players[side] if q is not p and q.role != 'GK']
@@ -1499,6 +1499,7 @@ class Match:
             lead_t = min(0.9, d / max(6.0, pspeed))
             tx = t.x + tvx * lead_t
             ty = t.y + tvy * lead_t
+
             ang = math.atan2(ty - p.y, tx - p.x) + self.rng.uniform(-miss, miss) * 0.06
             b['vx'] = math.cos(ang) * pspeed
             b['vy'] = math.sin(ang) * pspeed

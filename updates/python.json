@@ -1,14 +1,14 @@
 {
- "version": "2.10.64",
- "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.64/KoraBilSawt-2.10.64.zip",
+ "version": "2.10.65",
+ "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.65/KoraBilSawt-2.10.65.zip",
  "url_plain": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "fc03b8c154fd3eb30c50ac38d46b590f8a4b354de6fc15f24752bfe6bf4531da",
- "size": 95919514,
+ "sha256": "2bea5b3b4bf90a171266adf315c62ae07e30757fb523d0380983e1b4440124eb",
+ "size": 95919805,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
  "notes": "\u062a\u0635\u062d\u064a\u062d \u0641\u064a \u0633\u062c\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a: \u0631\u0642\u0645 \u062f\u0642\u0629 \u0627\u0644\u062a\u0645\u0631\u064a\u0631 \u0627\u0644\u0644\u064a \u0643\u062a\u0628\u062a\u0647 \u0641\u064a 2.10.62 \u0643\u0627\u0646 \u0645\u0646 \u0639\u064a\u0646\u0629 \u0635\u063a\u064a\u0631\u0629. \u0627\u0644\u0642\u064a\u0627\u0633 \u0639\u0644\u0649 6 \u0645\u0627\u062a\u0634\u0627\u062a \u0643\u0627\u0645\u0644\u0629 \u0628\u064a\u062f\u064a 45.5% \u0628\u0639\u062f \u0627\u0644\u0625\u0635\u0644\u0627\u062d \u0645\u0642\u0627\u0628\u0644 43.8% \u0645\u0646 \u063a\u064a\u0631\u0647\u060c \u0648\u0623\u0647\u062f\u0627\u0641 \u0627\u0644\u062e\u0635\u0645 \u0646\u0632\u0644\u062a \u0645\u0646 3 \u0644\u06401. \u0627\u0644\u0625\u0635\u0644\u0627\u062d \u0646\u0641\u0633\u0647 \u0635\u062d \u0648\u0645\u062d\u062a\u0641\u0638 \u0628\u064a\u0647\u060c \u0644\u0643\u0646 \u0627\u0644\u0631\u0642\u0645 \u0627\u062a\u0643\u062a\u0628 \u0635\u062d \u062f\u0644\u0648\u0642\u062a\u064a \u0641\u064a \u0627\u0644\u0633\u062c\u0644.",
- "notes_ar": "\u0633\u062c\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u062c\u0648\u0647 \u0627\u0644\u0644\u0639\u0628\u0629 \u0628\u0642\u0649 \u0645\u0631\u062a\u0628 \u0628\u0627\u0644\u0646\u0633\u062e\u0629 \u0645\u0646 \u0627\u0644\u0623\u062d\u062f\u062b \u0644\u0644\u0623\u0642\u062f\u0645\u060c \u0645\u0646 \u063a\u064a\u0631 \u0645\u0627 \u0627\u0644\u0646\u0633\u062e \u0627\u0644\u062c\u062f\u064a\u062f\u0629 \u062a\u0637\u0644\u0639 \u0641\u064a \u0627\u0644\u0622\u062e\u0631 \u0628\u0639\u062f \u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0642\u062f\u064a\u0645\u0629.",
- "notes_en": "The in-game update log is now ordered newest to oldest, instead of the recent versions appearing at the bottom after much older ones.",
- "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.64/kora-patch-2.10.64.zip",
- "patch_sha256": "b3b324efe42462f63697ce7845ced6f0e5d9cfd6409176e395470379d0b80c24",
- "patch_size": 27469
+ "notes_ar": "\u0627\u0644\u062a\u0645\u0631\u064a\u0631 \u0628\u0642\u0649 \u0632\u064a \u0627\u0644\u0643\u0648\u0631\u0629 \u0627\u0644\u062d\u0642\u064a\u0642\u064a\u0629: \u0627\u0644\u0641\u0631\u064a\u0642 \u0643\u0627\u0646 \u0628\u064a\u0645\u0631\u0631 \u0643\u0644 \u0646\u0635 \u062b\u0627\u0646\u064a\u0629 (813 \u062a\u0645\u0631\u064a\u0631\u0629 \u0641\u064a \u0627\u0644\u0645\u0627\u062a\u0634 \u0645\u0642\u0627\u0628\u0644 480 \u062d\u0642\u064a\u0642\u064a\u0629)\u060c \u0648\u062f\u0644\u0648\u0642\u062a\u064a 489. \u0648\u0631\u0645\u064a\u0627\u062a \u0627\u0644\u062a\u0645\u0627\u0633 \u0646\u0632\u0644\u062a \u0645\u0646 85 \u0644\u064041 \u0641\u064a \u0627\u0644\u0645\u0627\u062a\u0634\u060c \u0648\u0627\u0644\u0643\u0648\u0631\u0646\u0627\u062a 4.5 \u0645\u0642\u0627\u0628\u0644 5 \u062d\u0642\u064a\u0642\u064a\u0629. \u0627\u0644\u0641\u0631\u064a\u0642 \u0628\u064a\u0645\u0633\u0643 \u0627\u0644\u0643\u0648\u0631\u0629 \u0634\u0648\u064a\u0629 \u0648\u064a\u0644\u0639\u0628\u060c \u0645\u0634 \u0628\u064a\u0645\u0631\u0631 \u0639\u0644\u0649 \u0637\u0648\u0644.",
+ "notes_en": "Passing now matches a real match: the team was passing every half second, 813 passes a match against a real 480, and now it is 489. Throw-ins fell from 85 a match to 41, corners are 4.5 against a real 5. The team holds the ball and plays instead of passing the instant it arrives.",
+ "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.65/kora-patch-2.10.65.zip",
+ "patch_sha256": "5ed59604a54ce283f9ccc78f49fea97de0bb3cceca0745e22f344edeeadd6d9d",
+ "patch_size": 48965
 }

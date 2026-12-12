@@ -1502,6 +1502,16 @@
    "notes_en": [
     "The in-game update log is now ordered newest to oldest, instead of the recent versions appearing at the bottom after much older ones."
    ]
+  },
+  {
+   "version": "2.10.65",
+   "date": "2026-12-12",
+   "notes": [
+    "التمرير بقى زي الكورة الحقيقية: الفريق كان بيمرر كل نص ثانية (813 تمريرة في الماتش مقابل 480 حقيقية)، ودلوقتي 489. ورميات التماس نزلت من 85 لـ41 في الماتش، والكورنات 4.5 مقابل 5 حقيقية. الفريق بيمسك الكورة شوية ويلعب، مش بيمرر على طول."
+   ],
+   "notes_en": [
+    "Passing now matches a real match: the team was passing every half second, 813 passes a match against a real 480, and now it is 489. Throw-ins fell from 85 a match to 41, corners are 4.5 against a real 5. The team holds the ball and plays instead of passing the instant it arrives."
+   ]
   }
  ]
 }
