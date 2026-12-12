@@ -3623,8 +3623,24 @@ class Game:
                             self.open_setpiece('corner')
                     elif kind == 'goalkick':
                         self.sfx.play('crowd_2', pan, 0.18 * crowd)
+                    # كورة واقفة لفريقك: لازم تعرف إنها بتاعتك وإيه اللي تقدر تعمله
+                    if self.screen == 'match' and not getattr(m, 'training', False):
+                        if kind == 'throwin' and len(e) > 1 and e[1] == 0:
+                            own = m.ball.get('owner')
+                            if own is not None and own is m.controlled_player():
+                                self.say('تماس لينا، والكورة عندك. مرّر أو اشوط زي العادي.')
+                            else:
+                                self.say('تماس لينا.')
+                        elif kind == 'goalkick' and len(e) > 1 and e[1] == 1:
+                            self.say('ضربة مرمى لينا، والحارس بيطلّعها.')
                 if self.settings['commentary']:
                     self.say_comm(self.REF_WORDS[kind])
+            elif kind == 'penalty':
+                if self.screen == 'match' and not getattr(m, 'training', False):
+                    if len(e) > 1 and e[1] == 0:
+                        self.say('بلنتي لينا!')
+                    else:
+                        self.say('بلنتي علينا.')
             elif kind == 'offside':
                 key, vol = self.EVENT_SFX['offside']
                 self.sfx.play('offside' if ('offside' in self.sfx.map or 'offside' in self.sfx.sounds) else key, 0.0, vol)
