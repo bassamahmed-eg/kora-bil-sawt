@@ -1844,13 +1844,17 @@ class Match:
         near = max(0.0, 1.0 - goal_dist / max(1.0, AI_SHOOT_RANGE))
         # مهارة التسديد بتحكم في القرار: الضعيف مابيجربش من بعيد، والنجم بيسدد أكتر
         shoot_skill = max(0.0, min(1.4, (p.attr.get('shoot', 60) - 45.0) / 45.0))
-        shoot_chance = (fx['shoot'] * dt * 0.5
-                        * (0.25 + 0.75 * near) * (0.35 + 1.25 * shoot_skill) * mood['shoot'])
-        if self.hold_time < 1.2:
-            shoot_chance = 0.0
+        # قرار التسديد من بعيد بيتاخد مرة واحدة مع كل استلام، مش زهر كل فريم:
+        # الاحتمال كل فريم كان بيخلي كل هجمة تخلص بتسديدة من ١٦-٢٠ متر
+        if getattr(self, '_shot_who', None) is not p:
+            self._shot_who = p
+            self._shot_fired = False
+            _p_shot = (0.55 - goal_dist / 55.0) * (0.45 + 0.85 * shoot_skill) * mood['shoot']
+            self._shot_roll = self.rng.random() < max(0.03, min(0.75, _p_shot))
+        _long_shot = bool(getattr(self, '_shot_roll', False)) and not getattr(self, '_shot_fired', False)
         must_shoot = goal_dist < 9.0 and self.rng.random() < 3.0 * dt
         if self.shot_cool <= 0.0 and (_box_shot or must_shoot or (
-                goal_dist < AI_SHOOT_RANGE * 0.85 and self.rng.random() < shoot_chance)):
+                _long_shot and goal_dist < AI_SHOOT_RANGE * 0.85 and self.hold_time >= 0.6)):
             self._comm('shot', who=p.name, side=side, zone='att')
             # اللي تسديده ضعيف بيبعد عن المرمى، والنجم بيلزقها في الزاوية
             err = (1.45 - 0.45 * shoot_skill) + (1.15 - 0.35 * shoot_skill) * (
@@ -1868,6 +1872,7 @@ class Match:
             b['vy'] = dy / d * 28.0
             if _box_shot:
                 self._box_fired = True
+            self._shot_fired = True
             self.stats['shots'][side] += 1
             self.shot_cool = 0.35
             self.last_touch = p
