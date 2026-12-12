@@ -925,7 +925,9 @@ class Match:
             d = ty - gk.y
             if abs(d) < 0.05:
                 continue
-            step = min(abs(d), self.player_speed(gk, sprint=True) * 0.55 * dt)
+            # الغطسة مش جري: الحارس بيوصل 2.5 متر في ثانية، مش المرمى كله.
+            # سرعة 0.55 من الجري كانت بتخليه يغطي القايمين كلهم، فمكانش حد بيسجل.
+            step = min(abs(d), self.player_speed(gk, sprint=True) * 0.30 * dt)
             gk.y += math.copysign(step, d)
 
     def keeper_rush(self, power=0.5):
