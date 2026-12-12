@@ -25,6 +25,14 @@ PRIORITY = {
     'pass': 20,
     'build': 30,
     'flow': 25,
+    'throwin': 30,
+    'goalkick': 30,
+    'header': 65,
+    'injury': 80,
+    'tussle': 38,
+    'sub': 45,
+    'kickoff': 60,
+    'third': 40,
 }
 
 # كثافة التعليق: أقصى حد بين الجُمل، وأقل نوع بيتقال
@@ -123,6 +131,12 @@ class Commentator:
             if self.rng.random() < 0.35:
                 text = self.rng.choice(['يا سلام! ', 'هو ده الكورة! ', 'الله! ']) + text
         return text
+
+    # كل نوع حدث لازم يبقى ليه جملة: مفيش لحظة سكوت في الملعب
+    KINDS = ('goal', 'chance', 'time', 'tension', 'warn', 'shot', 'save', 'miss',
+             'foul', 'corner', 'cross', 'tackle', 'long', 'pass', 'flow',
+             'throwin', 'goalkick', 'header', 'injury', 'tussle', 'sub', 'kickoff',
+             'third', 'offside')
 
     def phrase(self, ev):
         k = ev.get('kind')
@@ -231,4 +245,60 @@ class Commentator:
             return self.rng.choice(['ركنية.', 'الكورة خرجت ركنية.'])
         if k == 'foul':
             return self.rng.choice(['الحكم بيوقف اللعب، خطأ.', 'خطأ، والحكم بيعدّ.'])
+        if k == 'throwin':
+            return self.rng.choice([
+                'الكورة خرجت، رميه تماس.',
+                'تماس، والكورة بترجع للملعب.',
+                'الخط الجانبي وقّف الهجمة، رميه تماس.'])
+        if k == 'goalkick':
+            return self.rng.choice([
+                'ضربة مرمى، الحارس بيبدأ من ورا.',
+                'الكورة عدّت خط المرمى، ضربة مرمى.',
+                'ضربة مرمى، والفرقة بتطلع من دفاعها.'])
+        if k == 'header':
+            return self.rng.choice([
+                'رأسية من %s!' % who,
+                '%s بيضربها براسه!' % who,
+                'كورة عالية و%s بيطلع لها براسه!' % who])
+        if k == 'injury':
+            return self.rng.choice([
+                '%s واقع على الأرض، والدكتور داخل.' % who,
+                '%s بيمسك في رجله، اللعب واقف.' % who,
+                'إصابة لـ%s، والحكم بيوقف اللعب.' % who])
+        if k == 'tussle':
+            return self.rng.choice([
+                'خناقة على الكورة بين الاتنين، والكورة سايبة!',
+                '%s بيتخانق على الكورة، ومحدش خدها.' % who,
+                'احتكاك قوي، والكورة بتفلت منهم.' ])
+        if k == 'sub':
+            who_in = ev.get('in') or ''
+            who_out = ev.get('out') or who
+            if who_in:
+                return 'تبديل: %s داخل مكان %s.' % (who_in, who_out)
+            return 'تبديل في صفوف %s.' % (ev.get('team') or 'الفريق')
+        if k == 'kickoff':
+            return self.rng.choice([
+                'الحكم بيصفر، والماتش بدأ.',
+                'الكورة بتتحرك، بداية الماتش.',
+                'أول لمسة في الماتش، يلا بينا.'])
+        if k == 'third':
+            team = ev.get('team') or ('فريقك' if ev.get('side') == 0 else 'الخصم')
+            return self.rng.choice([
+                '%s بيدخل التلت الأخير.' % team,
+                'الكورة وصلت التلت الأخير مع %s.' % team,
+                '%s بيبني هجمة في التلت الأخير.' % team])
+        if k == 'long':
+            return self.rng.choice([
+                'كورة طويلة من %s ناحية %s.' % (who, to),
+                '%s بيرفعها طويلة على %s.' % (who, to)])
+        if k == 'offside':
+            return self.rng.choice([
+                'تسلل! الراية اترفعت.',
+                'الحكم المساعد بيرفع الراية، تسلل.',
+                'تسلل، والهجمة اتلغت.'])
+        if k == 'goal':
+            scorer = ev.get('who') or ''
+            if scorer:
+                return 'جووول! %s بيسجل!' % scorer
+            return 'جووول!'
         return None

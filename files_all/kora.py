@@ -4046,6 +4046,9 @@ class Game:
         else:
             tail = 'فاضل لك %s تبديلات.' % ar_num(left)
         self.say('تبديل سريع: دخل %s مكان %s. %s' % (res['in'], res['out'], tail))
+        if self.settings.get('commentary') and self.match:
+            self.cast.feed({'kind': 'sub', 'in': res['in'], 'out': res['out'],
+                            'team': self.match.names[0]}, self.match.clock)
 
     def say_help(self):
         """زرار «ساعدني»: يقول هو فين، وإيه اللي المفروض يعمله دلوقتي."""
@@ -4511,6 +4514,9 @@ class Game:
             self.say(res.get('msg', 'مش عارف أبدّل.'))
             return
         self.say('دخل %s مكان %s. فاضل لك %s تبديلات.' % (res['in'], res['out'], ar_num(res['left'])))
+        if self.settings.get('commentary') and self.match:
+            self.cast.feed({'kind': 'sub', 'in': res['in'], 'out': res['out'],
+                            'team': self.match.names[0]}, self.match.clock)
         self.sub_stage = 0
         self.screen = 'pause'
         self.idx = 1
@@ -5076,6 +5082,8 @@ class Game:
                 self.screen = 'match'
                 self.whistle('kickoff', 0.0, 0.9)
                 self.say('الماتش بدأ.')
+                if self.settings.get('commentary'):
+                    self.cast.feed({'kind': 'kickoff'}, 0.0)
                 if self.settings['commentary']:
                     self.say_comm('إحنا في الملعب، %s بيستقبل %s.' % (self.match.names[0], self.match.names[1]))
             return
@@ -6821,6 +6829,17 @@ def selftest():
     g.cast.feed({'kind': 'shot', 'who': 'ج'}, gm.clock)
     before_q = len(g.cast.queue)
     g.comm_flush('test')
+    # مفيش لحظة سكوت: كل نوع حدث لازم يطلع جملة
+    try:
+        _c = kora_comm.Commentator(density=2)
+        _missing = [k for k in _c.KINDS
+                    if not _c.phrase({'kind': k, 'who': 'محمد صلاح', 'to': 'إمام عاشور',
+                                      'zone': 'mid', 'side': 0, 'in': 'أ', 'out': 'ب'})]
+        out['comm_kinds'] = len(_c.KINDS)
+        out['comm_kinds_silent'] = _missing
+        out['comm_covers_all'] = not _missing
+    except Exception as exc:
+        out['comm_covers_error'] = repr(exc)
     out['comm_flush'] = {'before': before_q, 'after': len(g.cast.queue),
                          'pending': g.comm_pending}
     out['commentary_thread'] = {'worker': bool(getattr(g, 'comm_thread', None)),

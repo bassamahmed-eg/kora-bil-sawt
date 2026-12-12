@@ -544,6 +544,7 @@ class Match:
         self.stats['tussles'][0 if p.side == 0 else 1] += 1
         p.stat['tussles'] = p.stat.get('tussles', 0) + 1
         self.events.append(('tussle', p.side, round(self.clock, 1)))
+        self._comm('tussle', who=p.name, side=p.side, zone=self._zone_key(p.x))
 
     def do_tackle(self, power=0.5):
         """عرقلة بقوة من الضغط: كل ما تمسك أطول، الدخلة أقوى وأنجح."""
@@ -929,6 +930,7 @@ class Match:
         if offender is not None and self.rng.random() < 0.35:
             offender.injury = max(offender.injury, self.rng.uniform(0.15, 0.45))
             self.events.append(('injury', side, round(self.clock, 1), offender.name))
+            self._comm('injury', who=offender.name, side=side)
             # الإصابة بتوقف اللعب: الحكم بيوقف، والدكتور بيدخل
             self.events.append(('injury_stop', side, round(self.clock, 1), offender.name))
             self.kick_cool = 6.0
@@ -1059,6 +1061,11 @@ class Match:
                                side=last, wide=round(abs(b['y']), 1))
             else:
                 kind = 'throwin'
+            # المعلق بيحكي التوقف ده كمان، مش الحكم بس
+            if kind == 'throwin':
+                self._comm('throwin', side=last, zone=self._zone_key(b['x']))
+            elif kind == 'goalkick':
+                self._comm('goalkick', side=defending)
             self.events.append((kind, last, round(self.clock, 1)))
             self.ball['owner'] = None
             self.ball['vx'] = self.ball['vy'] = 0.0
@@ -1321,7 +1328,7 @@ class Match:
                     b['z'] = 0.4
                     b['vz'] = 0.0
                     self.events.append(('header', p.side, round(self.clock, 1), p.name))
-                    self._comm('shot', who=p.name, side=p.side, zone='att')
+                    self._comm('header', who=p.name, side=p.side, zone='att')
                     self.last_touch = p
                     self.kick_cool = 0.3
                     return
