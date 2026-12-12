@@ -1477,16 +1477,26 @@ class Match:
                 self.events.append(('touch_heavy', p.side, round(self.clock, 1),
                                     round(speed, 1)))
                 return
-            # تدخل: لاعب من الفريق التاني بياخد الكورة من صاحبها
+            # تدخل: مبارزة — القرب لوحده مش بياخد الكورة، والخطأ بيتحسب مع كل احتكاك
             prev = b['owner']
             if prev is not None and prev.side != p.side and speed < 18.0:
-                # خطأ؟ القطع مش دايمًا نضيف: مهارة القطع ضد مهارة المراوغة
                 tack_sk = max(0.0, min(1.4, (p.attr.get('tackle', 60) - 45.0) / 45.0))
                 drib_sk = max(0.0, min(1.4, (prev.attr.get('pace', 60) - 45.0) / 45.0))
                 foul_chance = max(0.02, 0.14 - 0.06 * tack_sk + 0.04 * drib_sk)
                 if self.rng.random() < foul_chance:
                     if self._foul(p.side, prev.x, prev.y, p) != 'none':
                         return
+                lock = getattr(self, '_duel_lock', None)
+                if lock is None:
+                    lock = self._duel_lock = {}
+                if self.clock < lock.get(id(p), 0.0):
+                    continue
+                # الضغط بيزيد مع الوقت اللي شايل فيه الكورة قدام مدافعين
+                pressure = min(1.5, max(0.0, getattr(self, 'hold_time', 0.0)))
+                win = max(0.20, min(0.80, 0.42 + 0.20 * (tack_sk - drib_sk) + 0.20 * pressure))
+                if self.rng.random() > win:
+                    lock[id(p)] = self.clock + 0.35
+                    continue
                 self._comm('tackle', who=p.name, zone=self._zone_key())
                 self.events.append(('tackle', p.side, round(self.clock, 1),
                                     round(p.x, 1), round(p.y, 1)))

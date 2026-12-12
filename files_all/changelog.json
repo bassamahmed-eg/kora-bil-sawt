@@ -1662,6 +1662,16 @@
    "notes_en": [
     "Corners exist now: a fast ball into a defender bounces off him instead of sticking, so it goes out for a corner. Measured 2.5 corners a match, up from zero."
    ]
+  },
+  {
+   "version": "2.10.81",
+   "date": "2026-12-12",
+   "notes": [
+    "القطع بقى مبارزة حقيقية: المدافع مش بياخد الكورة لمجرد إنه قرب من صاحبها، لازم يكسبها بمهارة القطع ضد مهارة المراوغة، وكل ما صاحب الكورة يشيلها أطول تحت الضغط احتمال خسارتها بيزيد. اتقاس على ٦ ماتشات: الفريقين بيسددوا (١٠ و٦، ١١ و٨)، الأخطاء ١٦، الكورنرات موجودة، ومفيش ماتش مكسور."
+   ],
+   "notes_en": [
+    "Tackling is a real duel now: an opponent no longer takes the ball just by getting near the carrier, he has to beat him with tackle skill against dribbling, and the longer the carrier holds under pressure the likelier he loses it. Measured over 6 matches: both sides shoot (10 and 6, 11 and 8), fouls 16, corners present, no broken match."
+   ]
   }
  ]
 }
