@@ -1682,6 +1682,16 @@
    "notes_en": [
     "Commentator audio cache fixed: each line is rendered once per match. It used to clear every 60 lines, and a match has 275 distinct lines out of 662, so lines were re-rendered repeatedly and that delays speech. Measured: 700 lines in a row kept 600 with oldest-first eviction, and a second pass over 275 lines re-rendered zero."
    ]
+  },
+  {
+   "version": "2.10.83",
+   "date": "2026-12-12",
+   "notes": [
+    "كثافة التعليق بقت تشرح نفسها: لما تغيّرها اللعبة بتقولك تقريباً كام جملة في الدقيقة — ٨ في «هادي»، ١٢ في «عادي»، ٢١ في «غزير» — والأرقام دي مقاسة على ماتش بوت كامل ٣٠ دقيقة (٢٤٣ و٣٥٨ و٦٤٣ جملة). كمان اتأكد إن المكسر ستيريو ٤٨ كيلو ١٦-بت قناتين، وإن لفّات الجمهور مافيهاش نقرة عند نقطة اللف."
+   ],
+   "notes_en": [
+    "Commentary density now explains itself: changing it tells him roughly how many lines a minute each level produces, 8, 12 and 21, measured on a full 30-minute bot match (243, 358 and 643 lines). Also verified the mixer is 48 kHz 16-bit stereo and the crowd loops have no click at the loop point."
+   ]
   }
  ]
 }

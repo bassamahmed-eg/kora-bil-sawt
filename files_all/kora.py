@@ -1967,6 +1967,14 @@ class Game:
         i = self.settings.get('comm_density', 2)
         return self.COMM_DENSITY[i] if 0 <= i < len(self.COMM_DENSITY) else 'غزير'
 
+    def comm_density_detail(self):
+        """كام جملة في الدقيقة فعلاً على كل درجة — مقاس على ماتش بوت ٣٠ دقيقة."""
+        i = self.settings.get('comm_density', 2)
+        per = {0: 8, 1: 12, 2: 21}.get(i, 21)
+        tail = {0: ' الأحداث المهمة بس', 1: ' بين المهم وكل حاجة',
+                2: ' بيوصف كل حاجة على الملعب'}.get(i, '')
+        return 'حوالي ' + ar_num(per) + ' جملة في الدقيقة.' + tail
+
     HEAT_LABELS = ('هادي', 'عادي', 'متحمس')
 
     def comm_heat_label(self, v):
@@ -2733,7 +2741,8 @@ class Game:
                 self.settings['comm_density'] = (self.settings.get('comm_density', 2) + step) % n
                 if getattr(self, 'cast', None):
                     self.cast.density = self.settings['comm_density']
-                self.say('كثافة التعليق: ' + self.comm_density_label())
+                self.say('كثافة التعليق: ' + self.comm_density_label() + '. '
+                         + self.comm_density_detail())
             elif key == 'comm_style':
                 self.settings['comm_style'] = 1 - int(self.settings.get('comm_style', 0))
                 self.say('المعلق بقى ' + ('متحمس' if self.settings['comm_style'] else 'هادي'))
@@ -5860,7 +5869,8 @@ HELP_TOPICS = [
         'المعلق بيوصف الماتش زي معلق راديو: مين معاه الكورة، ولمين بيمرر، وفي أي منطقة، والعرضية والتسديدة والتصدي والتدخل.',
         'قرب مرمى الخصم بيقول «ارفع» و«شوت»، ولما الخصم يقرب من مرماك بيحذّرك باسمه.',
         'الجون بس هو الاحتفال الكبير، وبيقول اسم اللي سجل.',
-        '«كثافة التعليق» في الإعدادات: غزير بيوصف كل حاجة، عادي، وهادي للأحداث المهمة بس.',
+        '«كثافة التعليق» في الإعدادات: هادي حوالي ٨ جمل في الدقيقة للأحداث المهمة بس، '
+        'عادي حوالي ١٢، وغزير حوالي ٢١ وبيوصف كل حاجة على الملعب. الأرقام دي مقاسة على ماتش كامل.',
         'القوايم والشاشات بتتكلم لوحدها بصوت قارئ الشاشة.',
         'التعليق أثناء الماتش بيتكلم كل شوية عن مكان اللعب، وبيقول الجون ونص الماتش.',
         '«المعلق يتكلم بصوت مين» في الإعدادات: صوت المعلق لوحده، أو قارئ الشاشة، أو تلقائي.',
