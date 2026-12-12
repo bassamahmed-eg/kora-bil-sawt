@@ -1702,6 +1702,16 @@
    "notes_en": [
     "The commentator voice now renders in the background: the game no longer freezes while a line is being synthesised. Measured with a simulated 150 ms render: before, every new line blocked the loop for 150 ms (16 seconds of freezing a match); now the longest frame is 4.7 ms with zero frames over 33 ms. Cost: 17 percent of commentary lines are skipped the first time because they are still rendering, and play normally afterwards."
    ]
+  },
+  {
+   "version": "2.10.85",
+   "date": "2026-12-12",
+   "notes": [
+    "اللعبة بقت بتكتب تقرير تعليق في اللوج بعد كل ماتش: كام جملة اتطلبت، كام اتقالت، كام اتخطفت، وكام جملة اتسجلت وكام ثانية أخد التسجيل، والمكسر ستيريو ولا لأ. ده اللي هيقول على جهازك بالظبط لو صوت المعلق شغال ولا لأ، بدل التخمين."
+   ],
+   "notes_en": [
+    "The game now writes a commentary report to the log after every match: how many lines were requested, how many played, how many were skipped, how many were rendered and how many seconds rendering took, and whether the mixer is stereo. That is what will show on your machine whether the commentator voice is actually working."
+   ]
   }
  ]
 }

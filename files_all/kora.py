@@ -409,6 +409,8 @@ class CommRenderer:
         self.pending = set()
         self.lock = threading.Lock()
         self.errors = 0
+        self.renders = 0
+        self.seconds = 0.0
         self.t = threading.Thread(target=self._run, daemon=True)
         self.t.start()
 
@@ -427,10 +429,13 @@ class CommRenderer:
         while True:
             line = self.q.get()
             path = None
+            t0 = time.perf_counter()
             try:
                 path = self.comm.render_to_wav(line)
             except Exception:
                 self.errors += 1
+            self.seconds += max(0.0, time.perf_counter() - t0)
+            self.renders += 1
             with self.lock:
                 self.pending.discard(line)
                 if path:
@@ -1178,14 +1183,32 @@ class Game:
             filelog('commentator say failed: %r' % (exc,))
             return False
 
+    def comm_stats_line(self):
+        """سطر واحد في اللوج بيقول التعليق اشتغل قد إيه في الماتش ده."""
+        st = getattr(self, 'comm_stat', None) or {}
+        r = getattr(self, 'comm_renderer', None)
+        mix = self.mixer_report()
+        return ('comm stats: requested %d, played %d, skipped %d, renders %d, '
+                'render seconds %.1f, errors %d, mixer %s' % (
+                    st.get('req', 0), st.get('play', 0),
+                    st.get('skip', 0), getattr(r, 'renders', 0),
+                    getattr(r, 'seconds', 0.0), getattr(r, 'errors', 0),
+                    '%dHz/%dch' % (mix.get('freq', 0), mix.get('channels', 0))
+                    if mix.get('ok') else 'mono or missing'))
+
     def comm_mix_sound(self, line):
         """نسجّل الجملة مرة واحدة ونحفظها كصوت في المكسر."""
+        st = getattr(self, 'comm_stat', None)
+        if st is None:
+            st = self.comm_stat = {'req': 0, 'skip': 0, 'play': 0}
+        st['req'] = st.get('req', 0) + 1
         cache = getattr(self, 'comm_cache', None)
         if cache is None:
             cache = self.comm_cache = {}
         if line in cache:
             # آخر استخدام: الجملة اللي بتتقال كتير تفضل في الكاش
             cache[line] = cache.pop(line)
+            st['play'] = st.get('play', 0) + 1
             return cache[line]
         rend = getattr(self, 'comm_renderer', None)
         if rend is None:
@@ -1194,6 +1217,7 @@ class Game:
         if not path:
             # مش متسجلة لسه: بنطلبها في الخيط ونكمّل اللعب من غير ما نستنى
             rend.request(line)
+            st['skip'] = st.get('skip', 0) + 1
             return None
         try:
             snd = pygame.mixer.Sound(path)
@@ -1207,6 +1231,7 @@ class Game:
             except Exception:
                 cache.clear()
         cache[line] = snd
+        st['play'] = st.get('play', 0) + 1
         info = getattr(self.comm, 'last_render', {}) or {}
         filelog('comm mix ready: %.2fs peak %s rms %s' % (
             float(info.get('seconds') or 0), info.get('peak'), info.get('rms')))
@@ -3182,6 +3207,8 @@ class Game:
         self.cast_tense_at = 0.0
         self.cast_chance_at = 0.0
         self.cast_time_at = 0.0
+        self.comm_stat = {'req': 0, 'skip': 0, 'play': 0}
+        self.comm_lines_played = 0
         self.set_bed()
 
     def update(self, dt):
@@ -4718,6 +4745,10 @@ class Game:
             log('match report fail: %s' % exc)
 
     def end_match(self):
+        try:
+            filelog(self.comm_stats_line())
+        except Exception as exc:
+            filelog('comm stats fail: %r' % (exc,))
         self.clear_live()
         self.tones.stop_ball()
         self.stop_bed()
