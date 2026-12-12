@@ -2022,7 +2022,9 @@ class Match:
             tx, ty = b['x'], b['y']
         dx, dy = tx - chaser.x, ty - chaser.y
         dist = math.hypot(dx, dy) or 1
-        sp = (fx['sp'] * (0.85 + (chaser.attr.get('pace', 70) - 60) * 0.004)) if side == 1 else self.player_speed(chaser)
+        # سرعة اللحاق من سرعة اللاعب نفسه، للفريقين. قبل كده ناحية 1 كانت بتاخد
+        # رقم ثابت من إعداد الصعوبة، فمهارة الجري بتاعتها مكانتش بتتحسب أصلاً.
+        sp = self.player_speed(chaser)
         # الإغلاق بقى له تعجيل حقيقي ووزن: التقيل بياخد وقت أطول يطلع سرعته،
         # ولما يقرب بيهدي عشان مايعديش الكورة.
         vel = self.ai_vel.get((side, chaser.i))
