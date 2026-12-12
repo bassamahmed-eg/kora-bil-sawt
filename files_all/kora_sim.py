@@ -1079,13 +1079,11 @@ class Match:
             goal_x = self.my_goal_x if side == 0 else self.opp_goal_x
             if b['owner'].side == side:
                 continue
-            if abs(goal_x - b['x']) < 8.5 and abs(gk.y - b['y']) < 3.6 and abs(gk.x - b['x']) < 7.5:
-                if self.rng.random() < 0.5:
+            if abs(goal_x - b['x']) < 6.5 and abs(gk.y - b['y']) < 3.0 and abs(gk.x - b['x']) < 6.0:
+                if self.rng.random() < 0.15:
                     b['owner'] = gk
                     b['vx'] = b['vy'] = 0.0
-                    self.stats['saves'][side] += 1
-                    gk.stat['saves'] += 1
-                    self.events.append(('save', side, round(self.clock, 1)))
+                    self.events.append(('claim', side, round(self.clock, 1)))
                     self._comm('save', who=gk.name, side=side)
                     self.last_touch = gk
                     self.keeper_roll = None
@@ -1118,7 +1116,8 @@ class Match:
                     continue
                 gap = abs(cross_y - gk.y)
                 keep = (gk.attr.get('keep', 60) - 60) / 140.0
-                chance = max(0.0, 1.0 - gap / 2.4) * (1.0 - min(0.35, (speed - 12.0) / 80.0)) + keep * 0.25
+                # الحارس بيغطي المرمى كله بغطسة: المسافة بينه وبين مكان عبور الكورة
+                chance = max(0.0, 1.0 - (gap / 2.6) ** 1.4) * (1.0 - min(0.35, (speed - 12.0) / 90.0)) + keep * 0.15
                 if self.rng.random() < max(0.05, min(0.85, chance)):
                     b['owner'] = gk
                     b['vx'] = b['vy'] = 0.0
@@ -1220,10 +1219,10 @@ class Match:
         goal_dist = abs(goal_x - p.x)
         self.shot_cool = max(0.0, getattr(self, 'shot_cool', 0.0) - dt)
         near = max(0.0, 1.0 - goal_dist / max(1.0, AI_SHOOT_RANGE))
-        shoot_chance = fx['shoot'] * dt * 0.10 * (0.25 + 0.75 * near)
+        shoot_chance = fx['shoot'] * dt * 0.06 * (0.25 + 0.75 * near)
         if self.hold_time < 1.2:
             shoot_chance = 0.0
-        must_shoot = goal_dist < 12.0 and self.rng.random() < 2.0 * dt
+        must_shoot = goal_dist < 9.0 and self.rng.random() < 1.5 * dt
         if self.shot_cool <= 0.0 and (must_shoot or (
                 goal_dist < AI_SHOOT_RANGE * 0.85 and self.rng.random() < shoot_chance)):
             self._comm('shot', who=p.name, side=side, zone='att')
@@ -1236,7 +1235,7 @@ class Match:
             b['vx'] = dx / d * 28.0
             b['vy'] = dy / d * 28.0
             self.stats['shots'][side] += 1
-            self.shot_cool = 3.2
+            self.shot_cool = 5.0
             self.last_touch = p
             self.kick_cool = 0.35
         elif self.rng.random() < fx['pass'] * dt * 0.9:
@@ -1277,11 +1276,17 @@ class Match:
             p = b['owner']
             if side == 0:
                 # زمايلك بيتحركوا لوحدهم: اللي قريب بيدعم، والباقي بيرجع لمركزه
+                fwd = 1.0 if self.my_goal_x < 0 else -1.0   # اتجاه الهجوم بعد تبديل المرامي
                 for q in self.players[0]:
                     if q is me:
                         continue
+                    if q.role == 'GK':
+                        # الحارس بيفضل في مرماه، مش بيطلع مع الهجمة
+                        q.x += (q.home_x - q.x) * 0.6 * dt
+                        q.y += (q.home_y - q.y) * 0.6 * dt
+                        continue
                     # الزمايل بتطلع قدام عشان يبقى فيه حد تتمرر له
-                    tx = q.home_x + 9.0
+                    tx = q.home_x + fwd * 9.0
                     if q is not p and abs(q.x - p.x) < 12.0 and abs(q.y - p.y) < 12.0:
                         tx = p.x
                     q.x += (tx - q.x) * 0.5 * dt
