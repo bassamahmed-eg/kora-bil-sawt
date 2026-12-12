@@ -980,6 +980,16 @@ class Match:
         if self.phase != 'play':
             return None
         self.clock += dt
+        # تغيّر التلت: المعلق بيحكي مرحلة اللعب، مش بس الأحداث
+        _z = self._zone_key()
+        if _z != getattr(self, 'last_third', None):
+            self.last_third = _z
+            if self.clock - getattr(self, 'last_third_at', -99.0) >= 12.0:
+                self.last_third_at = self.clock
+                _own = self.ball['owner']
+                self._comm('third', side=(_own.side if _own is not None else None),
+                           zone=_z,
+                           team=(self.names[_own.side] if _own is not None else None))
         if self.kick_cool > 0:
             self.kick_cool = max(0.0, self.kick_cool - dt)
         if self.foul_cool > 0:

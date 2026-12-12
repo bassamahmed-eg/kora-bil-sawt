@@ -1360,6 +1360,16 @@
    "notes_en": [
     "Commentary now covers everything on the pitch: throw-ins, goal kicks, headers, tussles, injuries, substitutions and kick-off, which used to pass in silence. A full match now produces 105 commentary lines, 55 distinct, across 15 event kinds. The version and in-game changelog are now stamped automatically on every publish, so they can no longer drift from the feed."
    ]
+  },
+  {
+   "version": "2.10.51",
+   "date": "2026-12-12",
+   "notes": [
+    "المعلق بقى بيحكي مراحل اللعب كمان، مش الأحداث بس: لما الكورة تدخل تلت جديد الملعب بيقول مين اللي بيدخل بالكورة فين. في ماتش كامل بقى بيتكلم 688 جملة، 234 منهم مختلفة — يعني كلام كل 2.6 ثانية زي معلق راديو حقيقي، ومفيش لحظة سكوت."
+   ],
+   "notes_en": [
+    "The commentator now narrates phases of play, not just events: when the ball moves into a new third he says who is taking it where. A full match now produces 688 lines, 234 of them distinct, one every 2.6 seconds like a real radio commentator, with no silent stretch."
+   ]
   }
  ]
 }
