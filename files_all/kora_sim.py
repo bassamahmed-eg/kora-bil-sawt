@@ -1309,6 +1309,19 @@ class Match:
                 break
             break
 
+    def mood(self, side):
+        """حالة الفريق حسب النتيجة: اللي خسران بيهجم أكتر، واللي كسبان بيدافع."""
+        diff = self.score[side] - self.score[1 - side]
+        left = max(0.0, self.minutes * 60.0 - self.clock)
+        late = 1.0 if left < self.minutes * 60.0 * 0.25 else 0.0
+        if diff <= -1:
+            return {'attack': 1.30 + 0.20 * late, 'push': 1.12, 'shoot': 1.35}
+        if diff >= 2:
+            return {'attack': 0.80, 'push': 0.92, 'shoot': 0.75}
+        if diff == 1:
+            return {'attack': 1.05, 'push': 1.02, 'shoot': 1.0}
+        return {'attack': 1.0, 'push': 1.0, 'shoot': 1.0}
+
     def _ai_attack(self, side, p, dt, fx):
         """هجوم الفريق بالكورة: جري ناحية المرمى، تمرير لقدام، وتسديد لما يقرّب."""
         b = self.ball
@@ -1322,7 +1335,8 @@ class Match:
         dyg = -p.y * 0.35
         dg = math.hypot(dxg, dyg) or 1
         # سرعة الجري بالكورة من مهارات اللاعب نفسه: السريع بيعدّي، البطيء بيتلحق
-        run_spd = self.player_speed(p) * (fx['dribble'] / 4.4) * 0.92
+        mood = self.mood(side)
+        run_spd = self.player_speed(p) * (fx['dribble'] / 4.4) * 0.92 * mood['attack']
         p.x += dxg / dg * run_spd * dt
         p.y += dyg / dg * run_spd * dt
         goal_dist = abs(goal_x - p.x)
@@ -1331,7 +1345,7 @@ class Match:
         # مهارة التسديد بتحكم في القرار: الضعيف مابيجربش من بعيد، والنجم بيسدد أكتر
         shoot_skill = max(0.0, min(1.4, (p.attr.get('shoot', 60) - 45.0) / 45.0))
         shoot_chance = (fx['shoot'] * dt * (0.15 if side == 0 else 0.06)
-                        * (0.25 + 0.75 * near) * (0.35 + 1.25 * shoot_skill))
+                        * (0.25 + 0.75 * near) * (0.35 + 1.25 * shoot_skill) * mood['shoot'])
         if self.hold_time < 1.2:
             shoot_chance = 0.0
         must_shoot = goal_dist < 9.0 and self.rng.random() < 1.5 * dt
@@ -1412,7 +1426,7 @@ class Match:
                         q.y += (q.home_y - q.y) * 0.6 * dt
                         continue
                     # الزمايل بتطلع قدام عشان يبقى فيه حد تتمرر له
-                    tx = q.home_x + fwd * 9.0
+                    tx = q.home_x + fwd * 9.0 * self.mood(0)['push']
                     if q is not p and abs(q.x - p.x) < 12.0 and abs(q.y - p.y) < 12.0:
                         tx = p.x
                     q.x += (tx - q.x) * 0.5 * dt
