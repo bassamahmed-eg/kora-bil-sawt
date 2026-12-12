@@ -952,7 +952,7 @@ class Match:
             self._comm('injury', who=offender.name, side=side)
             # الإصابة بتوقف اللعب: الحكم بيوقف، والدكتور بيدخل
             self.events.append(('injury_stop', side, round(self.clock, 1), offender.name))
-            self.kick_cool = 6.0
+            # اللعب واقف بسبب الإصابة (injury_pause) — مش محتاجين قفل على الركل
             self.injury_pause = 6.0
             self.ball['owner'] = None
             self.ball['vx'] = self.ball['vy'] = 0.0

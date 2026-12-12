@@ -1,14 +1,14 @@
 {
- "version": "2.10.72",
- "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.72/KoraBilSawt-2.10.72.zip",
+ "version": "2.10.73",
+ "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.73/KoraBilSawt-2.10.73.zip",
  "url_plain": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "66c9db744dc94e87dbb16f676abe5268a963dfef2c245d808c4dd2e5c2fd6f88",
- "size": 95922648,
+ "sha256": "7443ff023c8d20b97432dc93775c7a140bcf0465c91c73564636f0032af86e5c",
+ "size": 95922861,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
  "notes": "\u062a\u0635\u062d\u064a\u062d \u0641\u064a \u0633\u062c\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a: \u0631\u0642\u0645 \u062f\u0642\u0629 \u0627\u0644\u062a\u0645\u0631\u064a\u0631 \u0627\u0644\u0644\u064a \u0643\u062a\u0628\u062a\u0647 \u0641\u064a 2.10.62 \u0643\u0627\u0646 \u0645\u0646 \u0639\u064a\u0646\u0629 \u0635\u063a\u064a\u0631\u0629. \u0627\u0644\u0642\u064a\u0627\u0633 \u0639\u0644\u0649 6 \u0645\u0627\u062a\u0634\u0627\u062a \u0643\u0627\u0645\u0644\u0629 \u0628\u064a\u062f\u064a 45.5% \u0628\u0639\u062f \u0627\u0644\u0625\u0635\u0644\u0627\u062d \u0645\u0642\u0627\u0628\u0644 43.8% \u0645\u0646 \u063a\u064a\u0631\u0647\u060c \u0648\u0623\u0647\u062f\u0627\u0641 \u0627\u0644\u062e\u0635\u0645 \u0646\u0632\u0644\u062a \u0645\u0646 3 \u0644\u06401. \u0627\u0644\u0625\u0635\u0644\u0627\u062d \u0646\u0641\u0633\u0647 \u0635\u062d \u0648\u0645\u062d\u062a\u0641\u0638 \u0628\u064a\u0647\u060c \u0644\u0643\u0646 \u0627\u0644\u0631\u0642\u0645 \u0627\u062a\u0643\u062a\u0628 \u0635\u062d \u062f\u0644\u0648\u0642\u062a\u064a \u0641\u064a \u0627\u0644\u0633\u062c\u0644.",
- "notes_ar": "\u0645\u0641\u064a\u0634 \u0632\u0647\u0631 \u0641\u064a \u0627\u0644\u0643\u0648\u0631\u0629 \u0627\u0644\u0633\u0631\u064a\u0639\u0629: \u0627\u0644\u0644\u0627\u0639\u0628 \u0627\u0644\u0644\u064a \u064a\u0642\u062f\u0631 \u064a\u0648\u0635\u0644\u0647\u0627 \u0628\u064a\u0644\u0639\u0628\u0647\u0627\u060c \u0648\u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0648\u0627\u0644\u0633\u0631\u0639\u0629 \u0647\u0645\u0627 \u0627\u0644\u0644\u064a \u0628\u064a\u062d\u0643\u0645\u0648\u0627\u060c \u0645\u0634 \u0627\u062d\u062a\u0645\u0627\u0644 \u062b\u0627\u0628\u062a 35% \u0643\u0627\u0646 \u0628\u064a\u062e\u0644\u064a \u0627\u0644\u0644\u0627\u0639\u0628 \u064a\u062a\u062e\u0637\u0649 \u0627\u0644\u0643\u0648\u0631\u0629 \u062d\u062a\u0649 \u0644\u0648 \u0643\u0627\u0646 \u062c\u0646\u0628\u0647\u0627.",
- "notes_en": "No dice on a fast ball: a player who can reach it plays it, and distance and speed decide, instead of a fixed 35% chance that made a player ignore a ball right beside him.",
- "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.72/kora-patch-2.10.72.zip",
- "patch_sha256": "d4ade71d27fadbb0f4ef3665ec9a7f9b94c3ab77d8f3d83823245a588f3f068f",
- "patch_size": 22554
+ "notes_ar": "\u0642\u0641\u0644 \u0627\u0644\u0631\u0643\u0644 6 \u062b\u0648\u0627\u0646\u064a \u0628\u0639\u062f \u062a\u0648\u0642\u0641 \u0627\u0644\u0625\u0635\u0627\u0628\u0629 \u0627\u062a\u0634\u0627\u0644: \u0627\u0644\u0644\u0639\u0628 \u0628\u064a\u0642\u0641 \u0628\u0633\u0628\u0628 \u0627\u0644\u0625\u0635\u0627\u0628\u0629 \u0646\u0641\u0633\u0647\u0627 (injury_pause)\u060c \u0645\u0634 \u0628\u0642\u0641\u0644 \u0639\u0644\u0649 \u0643\u0644 \u0631\u0643\u0644\u0629. \u0622\u062e\u0631 \u0633\u0642\u0641 \u0645\u0635\u0637\u0646\u0639 \u0641\u064a \u0627\u0644\u0645\u062d\u0631\u0643 \u0627\u062a\u0634\u0627\u0644.",
+ "notes_en": "The six-second kick lock after an injury stoppage is gone: play stops because of the injury itself, not because of a lock on every kick. That was the last artificial cap in the engine.",
+ "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.73/kora-patch-2.10.73.zip",
+ "patch_sha256": "62c70e4c5e5e3efe29b178943272bbbe7b7ff3664340ed0feef0e28863638251",
+ "patch_size": 22597
 }
