@@ -428,9 +428,7 @@ class Match:
         target = mates[idx]
         d = math.hypot(target.x - src.x, target.y - src.y)
         if RULES.get('offside', True) and self._is_offside(src, target):
-            self.events.append(('offside', 0, round(self.clock, 1)))
-            self.ball['owner'] = None
-            self.ball['vx'] = self.ball['vy'] = 0.0
+            self._award_offside(0, target.x, target.y)
             return 'offside'
         # دقة التمرير: مفيش تمريرة مثالية، والخطأ بيكبر مع المسافة والقوة
         acc = (src.attr.get('pass', 70) - 60) / 100.0
@@ -463,17 +461,36 @@ class Match:
         return target
 
     def _is_offside(self, src, target):
-        """تسلل مبسّط: تمريرة لقدام لزميل ورا آخر مدافع، وهو في نص ملعب الخصم."""
-        ahead = (target.x - src.x) * self.dir
+        """تسلل مبسّط: تمريرة لقدام لزميل ورا آخر مدافع، وهو في نص ملعب الخصم.
+
+        الحساب بيتعمل بناحية الفريق اللي بيمرر نفسه، عشان الاتنين يتقاسوا بنفس المسطرة.
+        """
+        _side = getattr(src, 'side', 0)
+        _dir = self.dir if _side == 0 else -self.dir
+        _own = self.my_goal_x if _side == 0 else self.opp_goal_x
+        ahead = (target.x - src.x) * _dir
         if ahead <= 0:
             return False
-        if (target.x - self.my_goal_x) * self.dir < PITCH_X / 2:
+        if (target.x - _own) * _dir < PITCH_X / 2:
             return False
-        defenders = [(p.x - self.my_goal_x) * self.dir for p in self.players[1] if p.role != 'GK']
+        defenders = [(p.x - _own) * _dir for p in self.players[1 - _side] if p.role != 'GK']
         if not defenders:
             return False
         last = max(defenders)
-        return (target.x - self.my_goal_x) * self.dir > last + 0.6
+        return (target.x - _own) * _dir > last + 0.6
+
+    def _award_offside(self, side, x, y):
+        """تسلل: الحكم بيصفّر، والكورة بترجع للفريق المدافع في مكان الوقفة."""
+        self.events.append(('offside', side, round(self.clock, 1), round(x, 1), round(y, 1)))
+        self._comm('offside', side=1 - side)
+        self.ball['owner'] = None
+        self.ball['vx'] = self.ball['vy'] = 0.0
+        self.ball['x'], self.ball['y'] = x, y
+        taker = self.nearest_to_ball(1 - side)[0]
+        if taker:
+            taker.x, taker.y = x, y
+            self.ball['owner'] = taker
+        self.offside_watch = None
 
     def do_shoot(self, high=False, power=0.5):
         """تسديدة بقوة من مدة الضغط: كل ما تشحن أكتر، الكورة أسرع وبتحتاج دقة أكتر."""
@@ -1737,6 +1754,10 @@ class Match:
                                         'name': getattr(t, 'name', ''), 'role': 'ATT',
                                         'side': side})()
                 through = True
+            _chk = real_t if through else t
+            if RULES.get('offside', True) and self._is_offside(p, _chk):
+                self._award_offside(side, _chk.x, _chk.y)
+                return
             # سرعة التمريرة على قد المسافة، ودقتها من مهارة التمرير
             pspeed = max(6.5, min(18.0, 5.5 + d * 0.45))
             pass_skill = max(0.0, min(1.3, (p.attr.get('pass', 60) - 45.0) / 45.0))
