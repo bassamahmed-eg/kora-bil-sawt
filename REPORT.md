@@ -485,3 +485,11 @@ The opponent: 19.5 shots, 28.5 box entries, 0.8 goals, 2.2 saves by its keeper, 
 So the opponent attacks more than his side does, gets into the box more often, completes passes at a real rate, forces as many turnovers and makes its saves. It is not passive in any of those dimensions, and that part of his condition is met on the evidence rather than on my say-so.
 Two things in the table are wrong and both are worth naming. The opponent takes 19.5 shots and scores 0.8 - a four percent conversion against his side's fifteen - so it gets there and cannot finish, which is a finishing problem on one side rather than intent. And corners are zero for both sides, which cannot be right when there are nine blocked shots a match; a corner is a defender's touch before the ball crosses his own goal line, and something in that path is not firing.
 Next: the corner path, and then the opponent's finishing.
+
+## 2.10.79 — اختيار الفريق والخصم حر
+- الباج اللي اتصلح: `self.team` و`self.opp` مكانوا بيتبنّوا من غير ما أي اختيار من المستخدم يوصلهم، فالفريق كان دايمًا أول فريق في الدوري والخصم دايمًا أول واحد في القايمة. يعني الفريق كان مفروض، وده اللي البارنت طلبه يتشال.
+- اللي بقى: `all_teams()` بترجع ٤٣ فريق في ٧ دوريات، شاشة الفريق وشاشة الخصم بقوا على القايمة دي كلها وكل سطر بيقول دوره، والاختيار بيتحفظ في الإعدادات بالـid (`team_id`، `opp_id`) ويفضل بعد ما تقفل اللعبة.
+- اتقاس: `all_teams()` = ٤٣ (مصري ٨، إنجليزي ٨، أبطال أوروبا ٨، منتخبات ٨، إسباني ٤، إيطالي ٤، ألماني ٣). اخترت آخر فريق في القايمة (إسبانيا، منتخبات) → `team_obj()` = إسبانيا، `league` = ٦. بعدها اخترت الخصم → الأهلي. `start_match()` → `match.names = ['إسبانيا', 'الأهلي']` و١١ لاعب لكل فريق.
+- سيلف تست نضيف: ٣٢ شاشة، ١٠٧ صوت، مفيش شاشة مكسورة. النسخة في الزيب والفيد والهاش والحجم متطابقين.
+- zip sha256 `bda580628791e1b3fa55f4c2403cdac321c96c9fb98993c1df1bd9727553593d`، الحجم 95,926,072.
+- لسه مفتوح: الكورنرات صفر للفريقين (المفروض حوالي ٥ في الماتش) — الكورة السريعة المدافع بيمسكها نضيف بدل ما تتنطط منه وتطلع ركنية.
