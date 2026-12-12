@@ -2506,6 +2506,10 @@ class Game:
             for side in (0, 1):
                 if m.score[side] > st['scores'][side]:
                     snd = self.fans_sound(m, side, 'goal')
+                    if snd == 'crowd_roar':
+                        # نفس الزئير اللي بيتشغل في نص الملعب: بنستخدم صوت تاني
+                        # عشان مايتشغّلوش الاتنين في نفس اللحظة ويبقى صوت مكرر
+                        snd = self.fans_sound(m, side, 'chant')
                     self.sfx.play(snd, self._fans_side_pan(side), 0.55 * crowd)
                     st['events'].append(('goal', side, snd))
             st['scores'] = list(m.score)

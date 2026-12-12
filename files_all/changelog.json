@@ -1722,6 +1722,16 @@
    "notes_en": [
     "The mixer now has 32 channels instead of 8, with one reserved for the commentator so pitch sounds cannot cut him off. A match asks for about 38 sounds a second from the positional cues, which sat right at the old 8-channel ceiling."
    ]
+  },
+  {
+   "version": "2.10.87",
+   "date": "2026-12-12",
+   "notes": [
+    "زئير الجون مكانش بيتشغل مرتين بنفس الملف: ٥ فرق من ٨ كان صوت جمهورها في الجون هو نفسه اللي بيتشغل في نص الملعب، فالزئير كان بيتشغل مرتين في ٠٫٠١ ثانية (اتأكد بمكان النداء في الكود). دلوقتي جمهور الفريق بياخد صوته التاني في الجون، فالملعب بيزأر بصوتين مختلفين زي الحقيقة."
+   ],
+   "notes_en": [
+    "The goal roar was firing twice with the same file: 5 of 8 teams had a crowd goal sound identical to the one the goal itself plays, so the roar doubled within 0.01 s (confirmed by the two call sites in the code). The team fans now take their other sound on a goal, so the stadium roars with two different sounds."
+   ]
   }
  ]
 }
