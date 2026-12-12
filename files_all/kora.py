@@ -5327,6 +5327,8 @@ class Game:
         rng = sp['rng']
         aim, height, power = sp['aim'], sp['height'], max(0.0, min(1.0, power))
         if sp.get('kind') == 'penalty':
+            # صوت الضربة نفسها، زي أي كورة بتتضرب في اللعبة
+            self.sfx.play('kick', aim * 0.6, 0.55 + 0.4 * power)
             # البلنتي بيتحسم في المحرك على مهارة الراكل والحارس
             res = m.resolve_penalty(aim, power)
             self.sp = None
