@@ -51,8 +51,8 @@
   },
   {
    "path": "kora.py",
-   "size": 340107,
-   "sha256": "9f66b588e230dce7157a73e63285fa55a42454582dab748f431437d4b84fe819",
+   "size": 341436,
+   "sha256": "82ea0a0d2cbcc9ed9612bd1d80fc153904746827f27821c9dcd82f0d148d68eb",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora.py"
   },
   {
@@ -63,8 +63,8 @@
   },
   {
    "path": "kora_sim.py",
-   "size": 80641,
-   "sha256": "b9e7c45a13896e78b53257d03124e5bc4a7614756a8efe8ddc58fcb3ced64bec",
+   "size": 82415,
+   "sha256": "be1251632868974c7e09547fc1f315f65e11af3ae76faaaf97d04539c4f9ce5b",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora_sim.py"
   },
   {

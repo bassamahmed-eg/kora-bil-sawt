@@ -127,7 +127,7 @@ class Match:
         self.last_touch = None
         self.events = []
         self.stats = {'shots': [0, 0], 'passes': [0, 0], 'tackles': [0, 0], 'saves': [0, 0],
-                      'possession': [0, 0], 'behind': False}
+                      'possession': [0, 0], 'tussles': [0, 0], 'behind': False}
         self.phase = 'play'
         self.ai_vel = {}
         self.keeper_roll = None
@@ -425,6 +425,8 @@ class Match:
         # دقة التمرير: مفيش تمريرة مثالية، والخطأ بيكبر مع المسافة والقوة
         acc = (src.attr.get('pass', 70) - 60) / 100.0
         err = max(0.0, (1.05 - acc)) * (0.35 + 0.5 * power) * min(2.5, d / 18.0)
+        # التعب: الغلط بيكتر في آخر الماتش لما الطاقة تقل
+        err *= 1.0 + 1.1 * (1.0 - max(0.0, min(1.0, src.energy)))
         # ضغط: أقرب خصم جنبك بيقلل دقة التمريرة (0.9 على الصفر متر، صفر على 6 متر)
         near_opp = 99.0
         for q in self.players[1 - src.side]:
@@ -530,6 +532,19 @@ class Match:
         self.kick_cool = 0.4
         return target
 
+    def _knock_loose(self, p, owner):
+        """الكورة بتفلت بين اتنين بيتخانقوا عليها، في اتجاه عشوائي."""
+        b = self.ball
+        b['owner'] = None
+        ang = self.rng.uniform(0.0, 2.0 * math.pi)
+        spd = 4.0 + 5.0 * self.rng.random()
+        b['vx'] = math.cos(ang) * spd
+        b['vy'] = math.sin(ang) * spd
+        self.stats.setdefault('tussles', [0, 0])
+        self.stats['tussles'][0 if p.side == 0 else 1] += 1
+        p.stat['tussles'] = p.stat.get('tussles', 0) + 1
+        self.events.append(('tussle', p.side, round(self.clock, 1)))
+
     def do_tackle(self, power=0.5):
         """عرقلة بقوة من الضغط: كل ما تمسك أطول، الدخلة أقوى وأنجح."""
         if self.phase != 'play' or not self._ready('tackle', 0.5):
@@ -547,6 +562,11 @@ class Match:
                     self.stats['tackles'][0] += 1
                     p.stat['tackles'] += 1
                     return True
+                # احتكاك: دخلة قريبة ما خدتش الكورة بتبوّظها وتبقى كورة سايبة
+                # بين الاتنين، مش الكورة تفضل مع اللي شايلها زي ما مفيش حاجة حصلت
+                if d < 1.9 and self.rng.random() < 0.5:
+                    self._knock_loose(p, b['owner'])
+                    return 'loose'
                 # قطع فاشل في نص ملعبك = خطأ محتمل، وبطاقة محتملة
                 if p.x * self.dir < 0 and self.rng.random() < 0.18:
                     self._foul(0, b['owner'].x, b['owner'].y, p)
@@ -769,6 +789,10 @@ class Match:
                 self.last_touch = p
                 self.kick_cool = 0.2
                 return True
+            # احتكاك من الخصم: كورة سايبة بين الاتنين
+            if d < 1.9 and self.rng.random() < 0.5:
+                self._knock_loose(p, owner)
+                return 'loose'
         return False
 
     def switch_player(self):
@@ -1165,6 +1189,12 @@ class Match:
             if roll < win + 0.008:
                 if self._foul(q.side, own.x, own.y, q) != 'none':
                     self.kick_cool = 0.4
+                return
+            # احتكاك حقيقي: الدخلة ما خدتش الكورة، فالكورة بتفلت بين الاتنين
+            # بدل ما اللاعب يفضل شايلها كأن مفيش حد لمسه
+            if self.rng.random() < 0.035:
+                self._knock_loose(q, own)
+                self.kick_cool = 0.25
                 return
 
     def _keeper_claim(self):

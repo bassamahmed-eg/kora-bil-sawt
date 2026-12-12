@@ -458,7 +458,9 @@ TEMPOS = [('هادي', 0.55), ('عادي', 0.7), ('سريع', 0.85)]
 PRESSURE_RANGE = 12.0   # مسافة الضغط بالمتر: أقرب من كده النداء بيعلى
 
 
-STADIUMS = [('ملعب كبير', 1.0, 1.0), ('ملعب صغير', 0.78, 0.9), ('ملعب مفتوح', 1.15, 1.1)]
+# (الاسم، علو الجمهور، علو الأجواء، صدى/اتساع الصوت)
+STADIUMS = [('ملعب كبير', 1.0, 1.0, 1.0), ('ملعب صغير', 0.78, 0.9, 0.55),
+            ('ملعب مفتوح', 1.15, 1.1, 1.45)]
 TRAIN_ROWS = ['من غير مدافعين', 'مدافع واحد', 'مدافعين', 'تلات مدافعين',
               'أربع مدافعين', 'خمس مدافعين']
 
@@ -1209,7 +1211,10 @@ class Game:
         # وده اللي بيدي إحساس الملعب الواسع بدل صوت واحد في النص.
         second = next((k for k in ('crowd_3', 'crowd_4', 'crowd_2', 'crowd_5', 'crowd_1')
                        if k in self.sfx.sounds and k != 'crowd_wide'), None)
-        pairs = (('crowd_wide', -0.55), (second, 0.55)) if second else (('crowd_wide', 0.0),)
+        # صدى الملعب: الملعب الكبير بيفرش الصوت على الجنبين، والصغير بيلمّه في النص
+        spread = 0.30 + 0.30 * st[3] if len(st) > 3 else 0.55
+        spread = max(0.0, min(0.95, spread))
+        pairs = (('crowd_wide', -spread), (second, spread)) if second else (('crowd_wide', 0.0),)
         self.bed_layers = []
         for key, pan in pairs:
             ch = self.sfx.loop(key, vol * (0.75 if len(pairs) > 1 else 1.0), pan)
@@ -3157,6 +3162,13 @@ class Game:
                     self.say_ref('الحكم وقف اللعب. الدكتور داخل الملعب.')
                 if self.settings.get('commentary'):
                     self.say_comm('اللعب واقف، فيه إصابة.')
+            elif kind == 'tussle':
+                # خناقة على الكورة: جسمين لمسوا بعض والكورة فلتت، الصوت حقيقي وفي مكانه
+                pan = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
+                self.sfx.play('tackle_1', pan, 0.45)
+                self.tones.thud(pan, 0.30)
+                if self.settings.get('commentary'):
+                    self.say_comm('خناقة على الكورة، والكورة سايبة!')
             elif kind == 'tackle':
                 # عرقلة حقيقية: صوت جسم حقيقي في مكانها، وجمهور بيفاعل معاها
                 x = e[3] if len(e) > 3 else m.ball['x']
@@ -4901,8 +4913,11 @@ class Game:
                 return
             if m.do_shoot(power=power):
                 self.sfx.play('kick', 0.0, 0.45 + 0.5 * power)
-                # الجمهور بيتنفس لما الكورة تتشاط ناحية المرمى
-                self.crowd_boost = max(getattr(self, 'crowd_boost', 0.0), 3.0)
+                # الجمهور بيتنفس لما الكورة تتشاط ناحية المرمى، والصوت بيفضل
+                # مرفوع مدة أطول في الملعب المفتوح اللي فيه صدى
+                _st = STADIUMS[self.stadium_of_match() % len(STADIUMS)]
+                self.crowd_boost = max(getattr(self, 'crowd_boost', 0.0),
+                                       3.0 * (_st[3] if len(_st) > 3 else 1.0))
             return
         if k == 'pass':
             if not own:
@@ -5667,7 +5682,9 @@ def selftest():
     g.key_down('pass')
     g.charge['pass']['t'] -= 0.9
     g.key_up('pass')
-    out['x_without_ball_presses'] = bool(m4.ball['owner'].side == 0 or m4.act_cool['press'] > 0)
+    _own = m4.ball['owner']
+    # كورة سايبة بعد احتكاك = الضغط نجح برضه
+    out['x_without_ball_presses'] = bool(_own is None or _own.side == 0 or m4.act_cool['press'] > 0)
     m4.ball['owner'] = m4.players[1][7]
     m4.players[0][9].x = m4.players[1][7].x + 1.0
     m4.players[0][9].y = m4.players[1][7].y
@@ -5675,7 +5692,8 @@ def selftest():
     g.key_down('cross')
     g.charge['cross']['t'] -= 0.9
     g.key_up('cross')
-    out['d_without_ball_tackles'] = bool(m4.act_cool['tackle'] > 0 or m4.ball['owner'].side == 0)
+    _own2 = m4.ball['owner']
+    out['d_without_ball_tackles'] = bool(m4.act_cool['tackle'] > 0 or _own2 is None or _own2.side == 0)
     # الجري: الزرار بيسرّع الحركة فعلاً في التحديث
     m4.controlled = 9
     m4.ball['owner'] = m4.players[0][9]
