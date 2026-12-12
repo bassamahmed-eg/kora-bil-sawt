@@ -3648,14 +3648,11 @@ class Game:
                     self.say_ref('بلنتي!')
                 else:
                     self.say_ref('بلنتي على مرماك.')
-                if self.screen == 'match' and not getattr(m, 'training', False):
-                    if len(e) > 1 and e[1] == 0:
-                        if self.settings.get('setpieces', True) and not getattr(self, 'sp', None):
-                            self.open_setpiece('penalty')
-                        else:
-                            self.say('بلنتي لينا!')
-                    else:
-                        self.say('بلنتي علينا.')
+                # الحكم بيقول البلنتي فوق؛ مفيش داعي قارئ الشاشة يعيدها
+                if (self.screen == 'match' and not getattr(m, 'training', False)
+                        and len(e) > 1 and e[1] == 0):
+                    if self.settings.get('setpieces', True) and not getattr(self, 'sp', None):
+                        self.open_setpiece('penalty')
             elif kind == 'offside':
                 key, vol = self.EVENT_SFX['offside']
                 pan_o = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 *
