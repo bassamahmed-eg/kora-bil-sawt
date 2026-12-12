@@ -130,3 +130,21 @@ His three new picks are in the backlog as well: weather and pitch condition affe
 His two new picks are in the backlog. Set pieces he takes himself is the bigger job of the two and I have written the design for it in the backlog rather than starting it in the last minutes of a run: he stands at the corner or the free kick, aims by ear with the arrows, and the delivery goes in with the defenders and attackers reacting, built the same way as the penalties rather than as a menu.
 
 Also added to the backlog: through-balls for the AI so offside appears naturally, which is the missing half of the refereeing picture.
+
+2.10.36 — the AI now plays through-balls, so offside can actually happen; pass accuracy moved from 44% to 46% and the audit shows the real cause of the losses is defenders cutting the ball out in flight, not misplaced passes, which is the next thing to fix. Measured per 90 minutes with real squads: 12 fouls, 4.5 saves, 4.5 corners, 76 throw-ins. Self-test full, 43 feature checks, 0 failures. Zip sha256 b37bbeab9530e86ecc706b5f5cf66e173a78a686fab95ec075b5d38540d8e86d, patch 42c9522f2fdee94081354ad6798ef88ee8e23a65d08ebdbf6fca53f309e27d22.
+
+On tying the commentator to Gemini or another AI model, here is the decision and the reasoning.
+
+Decision: no live model call during play. The commentator becomes a phrase library plus a local state machine. That is the architecture I am building.
+
+Why not a live call. Three reasons, in order of weight. Latency: a model call is one to two seconds, and commentary that arrives two seconds after the shot describes the past, which is exactly the thing that breaks the feel of a match. Money: free tiers have per-minute limits and can stop answering in the middle of a match, and he has no budget for a paid tier, so a live call would make the commentator fail unpredictably on the one machine that matters. Offline: the game must keep working with no connection, and a commentator that dies when the wifi drops is worse than one that never needed it.
+
+How it works instead. One offline pass builds a library: for each event the match can produce (shot, goal, save, near miss, tackle, foul, card, corner, offside, substitution, half time, full time, late pressure, possession spell) there are many phrasings in Egyptian Arabic, each with slots for the player name, the team, the zone and the minute, and each written at several intensity levels. At runtime a small state machine in the game picks the phrasing from the actual match state (who, where, the score, the minute, how tense it is), fills the slots, and speaks it through the offline Windows voices already on his machine. No connection, no key, no cost, and the timing is under a third of a second so the line lands while the thing is still happening.
+
+Voices and excitement. The library is text, so the voice comes from the speech engine: the settings will list the Arabic-capable offline voices actually installed on his machine, and he picks one. Excitement is a delivery profile plus wording, so "calm", "normal" and "excited" change both how the line is written and how fast and loud it is spoken. Two or three voices are realistic from what Windows ships; more than that would need recorded human audio, which is a licensing cost and not something I can do for free.
+
+Cost: zero. The library ships inside the zip as a small data file, and the speech is the same offline path the game already uses.
+
+What the first shipped version will sound like: he hears the commentator name the player and the team as the move happens, with the score and minute in the goal and half-time lines, short lines when nothing is happening and longer ones when a chance is building, and the same events spoken differently in the last ten minutes of a close match. Then the same library with a second voice and a different excitement level, which is a setting change rather than a rebuild.
+
+The honest limit: it assembles from written phrasings, it does not improvise. Free-form improvisation needs a paid model and a connection, which is exactly what his constraints rule out. If he ever wants that, the same library stays as the fallback so the game never goes silent.
