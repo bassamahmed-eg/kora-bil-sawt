@@ -1661,6 +1661,24 @@ class Game:
         self.save_career()
         return res
 
+    def record_season(self, season):
+        """موسم خلص: النتيجة والمركز بيتسجلوا في تاريخ مسيرتك مرة واحدة بس."""
+        row = season.my_position() or {}
+        name = getattr(season, 'name', 'الدوري')
+        tag = '%s|%s' % (name, row.get('played'))
+        hist = self.career.setdefault('seasons', [])
+        if any(h.get('tag') == tag for h in hist):
+            return None
+        rec = {'tag': tag, 'league': name,
+               'position': row.get('pos'), 'points': row.get('points'),
+               'played': row.get('played'), 'won': row.get('won'),
+               'drawn': row.get('drawn'), 'lost': row.get('lost'),
+               'gf': row.get('gf'), 'ga': row.get('ga')}
+        hist.append(rec)
+        self.career['seasons'] = hist[-20:]
+        self.save_career()
+        return rec
+
     def career_items(self):
         c = self.career
         rows = ['ماتشات: ' + ar_num(c['matches']),
@@ -1673,6 +1691,11 @@ class Game:
                         L.num(round(c['goals_for'] / float(c['matches']), 1)))
         for line in reversed(c['last'][-5:]):
             rows.append('آخر ماتش: ' + line)
+        # تاريخ المواسم: مركزك ونقاطك كل موسم
+        for h in (c.get('seasons') or [])[-5:]:
+            rows.append('موسم %s: المركز %s بـ%s نقطة في %s ماتشات' % (
+                h.get('league') or 'الدوري', ar_num(h.get('position') or 0),
+                ar_num(h.get('points') or 0), ar_num(h.get('played') or 0)))
         if not c['last']:
             rows.append('لسه مفيش ماتشات مسجلة. العب ماتش وبعدها هتلاقي حكايتك هنا.')
         rows.append('رجوع')
@@ -4580,6 +4603,12 @@ class Game:
             if out.get('ok'):
                 self.say('بقيت في المركز ' + ar_num(out['position']) + ' بـ' +
                          ar_num(out['points']) + ' نقطة بعد ' + ar_num(out['played']) + ' ماتشات.')
+            # الموسم خلص: بيتسجل في مسيرتك
+            try:
+                if self.season.finished():
+                    self.record_season(self.season)
+            except Exception as exc:
+                log('season history fail: %s' % exc)
         elif mode == 'champ' and self.champ:
             out = self.champ.record(m.score[0], m.score[1])
             self.save_progress()
@@ -5691,6 +5720,7 @@ HELP_TOPICS = [
         'قبل الماتش، بعد ما تختار فريقك، بتوصل لشاشة التشكيل.',
         'التشكيل: شمال ويمين بتلف على التشكيلات الجاهزة: أربعة أربعة اتنين، أربعة تلاتة تلاتة، تلاتة خمسة اتنين، خمسة تلاتة اتنين.',
         'ابني تشكيلتي: بتحدد عدد المدافعين وخط الوسط والمهاجمين بنفسك، والمجموع بيفضل عشرة لاعبين مع الحارس.',
+        'مسيرتك: في «إحصائياتك» بتلاقي تاريخ كل موسم خلصته — المركز والنقاط وعدد الماتشات — بيتسجل مرة واحدة ويفضل معاك.',
         'الوقت الإضافي: في الكأس وخروج المغلوب في كأس الأبطال، لو خلص الماتش متعادل بتتسأل: وقت إضافي شوطين ربع ساعة بنفس النتيجة والطاقة زي ما هي، أو ركلات ترجيح على طول. ولو الوقت الإضافي خلص متعادل بتروح للترجيح من غير ما يتسأل تاني.',
         'أرض الملعب: من الإعدادات بتختار ناشفة أو مبلولة أو مطر. الأرض المبلولة الكورة بتزحلق عليها أطول (بعد ثانية واحدة من نفس الضربة الكورة بتعدي 18.59 متر ناشفة، 18.97 مبلولة، 19.35 في المطر)، وده بيفرق في التمرير والتسديد الحقيقي في الماتش.',
         'امسك الحارس بنفسك: لما الكورة تيجي في تلتك والخصم معاه الكورة، دبليو بيمسّكك الحارس. الأسهم بتحركه على خط المرمى، ومكانك هو اللي بيحدد التصدي، وسويتش بيرجعك لاعب من الملعب. لو الكورة بعدت عن مرماك بترجع تلقائي.',
@@ -6940,6 +6970,27 @@ def selftest():
         said = nonlocal_holder[0] if nonlocal_holder else ''
         return res, said
 
+    # مسيرتك: الموسم اللي يخلص بيتسجل مرة واحدة، والمركز والنقاط بيفضلوا في التاريخ
+    try:
+        g.career.pop('seasons', None)
+        g.open_season()
+        _s = g.season
+        for _i in range(40):
+            if _s.finished():
+                break
+            g.match_mode = 'season'
+            g.start_match(); g.screen = 'match'
+            g.match.score = [2, 1]
+            g.end_match()
+        out['career_seasons'] = len(g.career.get('seasons') or [])
+        g.record_season(_s)
+        out['career_no_dupes'] = len(g.career.get('seasons') or []) == out['career_seasons']
+        out['career_row'] = [r for r in g.career_items() if r.startswith('موسم')][:1]
+        out['career_row_has_points'] = bool(out['career_row'])
+        g.career.pop('seasons', None)
+        g.save_career()
+    except Exception as exc:
+        out['career_error'] = repr(exc)
     # وقت إضافي في خروج المغلوب: تعادل -> وقت إضافي -> ترجيح لو فضلت متعادلة
     try:
         g.open_cup()

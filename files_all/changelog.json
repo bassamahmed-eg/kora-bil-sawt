@@ -1450,6 +1450,16 @@
    "notes_en": [
     "More commentator lines: a second pool of phrases for every event kind, so a full match now produces 286 distinct lines instead of 234, which means less repetition and a commentary that sounds closer to a real one."
    ]
+  },
+  {
+   "version": "2.10.60",
+   "date": "2026-12-12",
+   "notes": [
+    "مسيرتك بقت بتتسجل: كل موسم تخلصه بيتحفظ في «إحصائياتك» بالمركز والنقاط وعدد الماتشات، مرة واحدة بس من غير تكرار، ويفضل معاك على طول."
+   ],
+   "notes_en": [
+    "Your career is recorded: every season you finish is saved in the stats screen with your position, points and matches played, once and without duplicates, and it stays with you."
+   ]
   }
  ]
 }
