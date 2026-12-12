@@ -1536,10 +1536,12 @@ class Match:
             pick = [mates[self.rng.randrange(len(mates))] for _ in range(4)] if mates else []
             opps = self.players[1 - side]
             def _space(q):
-                # اللاعب الحر: أبعد مسافة عن أقرب خصم، وبعيد عن الكورة شوية
+                # اللاعب الحر: أبعد مسافة عن أقرب خصم، وبعيد عن الكورة شوية،
+                # ومش لازق في خط التماس (التمريرة هناك بتخرج من الملعب)
                 near = min((math.hypot(o.x - q.x, o.y - q.y) for o in opps), default=9.0)
                 prog = (q.x - p.x) * (1.0 if goal_x > p.x else -1.0)
-                return near + 0.12 * max(-6.0, min(12.0, prog))
+                edge = max(0.0, abs(q.y) - (HALF_Y - 6.0)) * 1.5
+                return near + 0.12 * max(-6.0, min(12.0, prog)) - edge
             t = max(pick, key=_space) if pick else p
             d = math.hypot(t.x - p.x, t.y - p.y) or 1
             self._comm('pass', who=p.name, to=t.name, side=side,
@@ -1584,6 +1586,15 @@ class Match:
             return
         fx = LEVEL_FX.get(self.level, LEVEL_FX['normal'])
         me = self.controlled_player() if side == 0 else None
+        # المستقبل بيتحرك ناحية الكورة الجاية له، زي أي لاعب حقيقي
+        if b['owner'] is None and getattr(self, 'pass_target', None) is not None:
+            t = self.pass_target
+            if t.side == side and t is not me and not getattr(t, 'sent_off', False):
+                dd = math.hypot(b['x'] - t.x, b['y'] - t.y)
+                if dd > 0.6:
+                    st = min(dd, self.player_speed(t, sprint=True) * dt)
+                    t.x += (b['x'] - t.x) / dd * st
+                    t.y += (b['y'] - t.y) / dd * st
         # صاحب الكورة
         if b['owner'] is not None and b['owner'].side == side:
             p = b['owner']
