@@ -890,41 +890,38 @@ class Match:
             q.y += (ty - q.y) / d * step
 
     def _keeper_react(self, dt):
-        """الحارس بيغطي المكان اللي الكورة هتعدي منه المرمى، بسرعة غطسة."""
+        """الحارس بيغطي المكان اللي الكورة هتعدي منه المرمى، بسرعة غطسة.
+
+        الاتنين بيتحركوا بنفس المسطرة: كل حارس بيتحرك لما الكورة تبقى جاية
+        على مرماه هو. قبل كده كان حارس ناحية واحدة بس هو اللي بيتحرك.
+        """
         if not KEEPER_DIVE:
             return
-        # لو انت ماسك الحارس بنفسك، هو مش بيتحرك لوحده: مكانك هو اللي بيحدد التصدي
-        if getattr(self, 'user_keeper', False):
-            return
         b = self.ball
-        if b['owner'] is not None:
+        if b['owner'] is not None or not b['vx']:
             return
         sp = math.hypot(b['vx'], b['vy'])
-        if sp < 8.0 or b['vx'] * self.dir >= 0:
+        if sp < 8.0:
             return
-        t = (self.my_goal_x - b['x']) / b['vx']
-        if not (0.0 < t < 1.3):
-            return
-        cross_y = b['y'] + b['vy'] * t
-        if abs(cross_y) > GOAL_HALF + 6.0:
-            return
-        # الحارس بيدفع بالعرض بغطسة، مش بيجري زي لاعب: أبطأ، وله لحظة رد فعل
-        if t < 0.15:
-            return
-        for _sd in (0, 1):
-            if not self.players[_sd]:
+        for side in (0, 1):
+            if not self.players[side]:
                 continue
-            gk = self.players[_sd][0]
-            if _sd == 1:
-                # مرمى الخصم: نفس الحساب بس بمرآة
-                _gx = self.opp_goal_x
-                _tt = (_gx - b['x']) / b['vx'] if b['vx'] else 0.0
-                if not (0.0 < _tt < 1.3):
-                    continue
-                _cy = b['y'] + b['vy'] * _tt
-            else:
-                _cy = cross_y
-            ty = max(-GOAL_HALF - 1.5, min(GOAL_HALF + 1.5, _cy))
+            # لو انت ماسك الحارس بنفسك، هو مش بيتحرك لوحده
+            if side == 0 and getattr(self, 'user_keeper', False):
+                continue
+            gk = self.players[side][0]
+            goal_x = self.my_goal_x if side == 0 else self.opp_goal_x
+            if (goal_x - b['x']) * b['vx'] <= 0:
+                continue
+            t = (goal_x - b['x']) / b['vx']
+            if not (0.0 < t < 1.3):
+                continue
+            if t < 0.15:
+                continue
+            cross_y = b['y'] + b['vy'] * t
+            if abs(cross_y) > GOAL_HALF + 6.0:
+                continue
+            ty = max(-GOAL_HALF - 1.5, min(GOAL_HALF + 1.5, cross_y))
             d = ty - gk.y
             if abs(d) < 0.05:
                 continue
