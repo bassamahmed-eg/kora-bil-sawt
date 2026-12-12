@@ -3637,6 +3637,17 @@ class Game:
                 if self.settings['commentary']:
                     self.say_comm(self.REF_WORDS[kind])
             elif kind == 'penalty':
+                # الصافرة بتاعت الخطأ صفّرت خلاص: هنا صوت الجمهور والحكم بس
+                crowd_p = self.settings.get('crowd', 0.6)
+                pan_p = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 *
+                                      self.settings['pan_width']))
+                if crowd_p > 0.02:
+                    self.sfx.play('crowd_cheer' if (len(e) > 1 and e[1] == 0) else 'crowd_groan',
+                                  pan_p, 0.55 * crowd_p)
+                if len(e) > 1 and e[1] == 0:
+                    self.say_ref('بلنتي!')
+                else:
+                    self.say_ref('بلنتي على مرماك.')
                 if self.screen == 'match' and not getattr(m, 'training', False):
                     if len(e) > 1 and e[1] == 0:
                         if self.settings.get('setpieces', True) and not getattr(self, 'sp', None):
@@ -3647,7 +3658,12 @@ class Game:
                         self.say('بلنتي علينا.')
             elif kind == 'offside':
                 key, vol = self.EVENT_SFX['offside']
-                self.sfx.play('offside' if ('offside' in self.sfx.map or 'offside' in self.sfx.sounds) else key, 0.0, vol)
+                pan_o = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 *
+                                      self.settings['pan_width']))
+                self.sfx.play('offside' if ('offside' in self.sfx.map or 'offside' in self.sfx.sounds) else key, pan_o, vol)
+                crowd_o = self.settings.get('crowd', 0.6)
+                if crowd_o > 0.02:
+                    self.sfx.play('crowd_groan', pan_o, 0.30 * crowd_o)
                 self.say_ref('تسلل!')
             elif kind == 'touch_heavy':
                 # لمسة تقيلة: صوت دوسة مش نظيفة على الكورة
@@ -3742,9 +3758,11 @@ class Game:
                         and self.screen == 'match' and not getattr(self, 'sp', None)):
                     try:
                         near = abs(e[4] - m.opp_goal_x)
+                        in_box = (near <= 16.5 and abs(e[5]) <= 20.16)
                     except Exception:
-                        near = 99.0
-                    if near < 26.0:
+                        near, in_box = 99.0, False
+                    # خطأ جوّه المنطقة بلنتي، مش كورة حرة: البلنتي ليه شاشته لوحده
+                    if near < 26.0 and not in_box:
                         self.open_setpiece('free_kick', spot=(e[4], e[5]))
 
     # ---------- التدريب واختبار التمرير والطاقة ----------
