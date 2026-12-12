@@ -1953,6 +1953,15 @@ class Match:
                 _own_goal = self.my_goal_x if side == 0 else self.opp_goal_x
                 # مهاجم بيجرى ورا آخر مدافع: الرِكض اللي بيخلق الكورة البينية والتسلل.
                 # بيبدأ يجري لما صاحب الكورة يعدّي نص الملعب، مش واقف متسلل طول الوقت.
+                # أقرب اتنين لصاحب الكورة هما اللي بيدعموا قدام وعلى الجنب؛
+                # الباقي بيفضل في مراكزه عشان الفريق مايتفلشش ويفضل متماسك.
+                _near_two = []
+                if len(self.players[side]) > 1:
+                    _sorted_mates = sorted(
+                        (q for q in self.players[side]
+                         if q is not p and q.role != 'GK' and not getattr(q, 'sent_off', False)),
+                        key=lambda q: math.hypot(q.x - p.x, q.y - p.y))
+                    _near_two = _sorted_mates[:2]
                 _runner = None
                 _line_x = None
                 if (p.x - _own_goal) * fwd > PITCH_X * 0.08:
@@ -1974,8 +1983,23 @@ class Match:
                         continue
                     # الزمايل بتطلع قدام عشان يبقى فيه حد تتمرر له
                     tx = q.home_x + fwd * 9.0 * self.mood(side)['push']
-                    if q is not p and abs(q.x - p.x) < 12.0 and abs(q.y - p.y) < 12.0:
-                        tx = p.x
+                    ty = q.home_y
+                    if q in _near_two:
+                        # دعم حقيقي: واحد قدام الكورة وواحد على الجنب،
+                        # بدل ما الزمايل كلهم يزاحموا على نفس المكان
+                        _lat = 9.0 if (q.i % 2) else -9.0
+                        tx = p.x + fwd * 9.0
+                        ty = p.y + _lat
+                    # طلب الكورة في مساحة: الزميل بيبعد عن اللي بيراقبه عشان
+                    # يبقى فيه خيار تمرير حقيقي، مش واقف ورا ظهر المدافع
+                    if self.players[1 - side]:
+                        _no = min(self.players[1 - side],
+                                  key=lambda o: math.hypot(o.x - q.x, o.y - q.y))
+                        _nd = math.hypot(_no.x - q.x, _no.y - q.y)
+                        if 0.1 < _nd < 6.0:
+                            _push = (6.0 - _nd) * 1.2
+                            tx -= (_no.x - q.x) / _nd * _push
+                            ty -= (_no.y - q.y) / _nd * _push
                     if q is _runner and _line_x is not None:
                         # بيسرّع ورا الخط، والكورة لو جتله متأخرة يبقى متسلل
                         tx = _line_x
@@ -1986,7 +2010,7 @@ class Match:
                         q.y += _ty * 0.6 * dt
                         continue
                     q.x += (tx - q.x) * 0.5 * dt
-                    q.y += (q.home_y - q.y) * 0.5 * dt
+                    q.y += (ty - q.y) * 0.5 * dt
                 # الزميل اللي شايل الكورة بيلعب هو كمان: بيمرر ويسدد، مش بيمشي ورا الكورة
                 if p is not me:
                     self._ai_attack(side, p, dt, fx)
