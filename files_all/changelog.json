@@ -1420,6 +1420,16 @@
    "notes_en": [
     "Play as the goalkeeper: when an opponent has the ball in your third, the keeper key puts you in the gloves. The arrows move him and where you stand decides the save: 40 saves out of 40 in position against 30 out of 40 six units off. The switch key puts you back on an outfield player, and the gloves come off automatically once the danger passes."
    ]
+  },
+  {
+   "version": "2.10.57",
+   "date": "2026-12-12",
+   "notes": [
+    "أرض الملعب بقت في إعداداتك: ناشفة أو مبلولة أو مطر، وبتفرق في اللعب فعلاً. بعد ثانية واحدة من نفس الضربة الكورة بتعدي 18.59 متر على النجيلة الناشفة، 18.97 مبلولة، 19.35 في المطر — يعني التمرير والتسديد بيتغيروا مع الأرض."
+   ],
+   "notes_en": [
+    "Pitch condition is now a setting: dry, damp or rain, and it really changes play. One second after the same strike the ball has travelled 18.59 metres on a dry pitch, 18.97 damp and 19.35 in rain, so passing and shooting change with the ground."
+   ]
   }
  ]
 }

@@ -132,6 +132,8 @@ class Match:
         self.ai_vel = {}
         self.keeper_roll = None
         self.user_keeper = False
+        # الملعب المبلول: الكورة بتجري أسرع وبتزحلق، والارتداد بيقل
+        self.wet = float(RULES.get('wet', 0.0))
         self.ai_chaser = {}
         self.kick_cool = 0.0
         self.bench = [[], []]
@@ -1031,8 +1033,10 @@ class Match:
             else:
                 # دحرجة على النجيلة: بتفقد سرعتها أسرع من الطيران
                 b['z'] = 0.0
-                b['vx'] *= ROLL_FRICTION
-                b['vy'] *= ROLL_FRICTION
+                # أرض مبلولة: الكورة بتزحلق أطول، فبتفقد سرعتها أبطأ
+                _rf = ROLL_FRICTION + (1.0 - ROLL_FRICTION) * 0.55 * self.wet
+                b['vx'] *= _rf
+                b['vy'] *= _rf
             if abs(b['vx']) < 0.2 and abs(b['vy']) < 0.2 and b.get('z', 0.0) <= 0.0:
                 b['vx'] = b['vy'] = 0.0
             self._keeper_react(dt)

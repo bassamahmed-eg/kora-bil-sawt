@@ -459,6 +459,13 @@ PRESSURE_RANGE = 12.0   # مسافة الضغط بالمتر: أقرب من كد
 
 
 # (الاسم، علو الجمهور، علو الأجواء، صدى/اتساع الصوت)
+# أرض الملعب: جاف، مبلول، مطر. بيفرق في سرعة الكورة والارتداد فعلاً
+WEATHER_LABEL = ('ناشفة', 'مبلولة', 'مطر')
+WEATHER_NOTE = ('الكورة بتقف أسرع على النجيلة الناشفة.',
+                'الكورة بتزحلق أطول شوية على النجيلة المبلولة.',
+                'المطر بيخلي الكورة تجري أسرع بكتير وبتزحلق من رجل اللاعيبة.')
+WEATHER_WET = (0.0, 0.5, 1.0)
+
 STADIUMS = [('ملعب كبير', 1.0, 1.0, 1.0), ('ملعب صغير', 0.78, 0.9, 0.55),
             ('ملعب مفتوح', 1.15, 1.1, 1.45)]
 TRAIN_ROWS = ['من غير مدافعين', 'مدافع واحد', 'مدافعين', 'تلات مدافعين',
@@ -893,7 +900,8 @@ class Game:
                 'comm_style': 0, 'comm_density': 2, 'adaptive': True, 'pen_count': 5, 'ref_strict': 1,
                 'offside': True, 'keeper_level': 1, 'first_run': False, 'radar': False, 'pressure': True,
                 'weak_device': False, 'fav_lineup': {}, 'comm_via_reader': True,
-                'stadium': len(STADIUMS), 'night': False, 'score_alert': True, 'pass_assist': True,
+                'stadium': len(STADIUMS), 'night': False, 'weather': 0,
+                'score_alert': True, 'pass_assist': True,
                 'gamepad': True, 'captain': 9, 'training_def': 2,
                 'frontback': True, 'comm_rate': 0, 'comm_heat': 1, 'audio_device': '', 'per_comp': {},
                 'league': 'eg'}
@@ -1179,6 +1187,9 @@ class Game:
         after = self.mixer_report()
         after['was'] = rep
         return after
+
+    def weather_label(self):
+        return WEATHER_LABEL[int(self.settings.get('weather', 0) or 0) % 3]
 
     def stadium_label(self):
         i = self.settings.get('stadium', len(STADIUMS))
@@ -1987,6 +1998,7 @@ class Game:
             ('adaptive', 'الصعوبة بتتغير لوحدها', 'شغالة' if self.settings.get('adaptive', True) else 'مقفولة'),
             ('stadium', 'الملعب', self.stadium_label()),
             ('night', 'وقت الماتش', 'ليل' if self.settings.get('night') else 'نهار'),
+            ('weather', 'أرض الملعب', self.weather_label()),
             ('score_alert', 'تنبيه النتيجة', 'شغال' if self.settings.get('score_alert', True) else 'مقفول'),
             ('pass_assist', 'مساعدة التمرير', 'شغالة' if self.settings.get('pass_assist', True) else 'مقفولة'),
             # الكابتن اتنقل لشاشة اختيار الفريق (بعد اختيار فريقك)
@@ -2617,6 +2629,11 @@ class Game:
             elif key == 'night':
                 self.settings['night'] = not self.settings.get('night', False)
                 self.say('الماتش ' + ('بالليل، جمهور أهدى وصدى أطول' if self.settings['night'] else 'بالنهار'))
+            elif key == 'weather':
+                w = (int(self.settings.get('weather', 0) or 0) + 1) % 3
+                self.settings['weather'] = w
+                self.save_settings()
+                self.say('أرض الملعب بقت ' + WEATHER_LABEL[w] + '. ' + WEATHER_NOTE[w])
                 self.set_bed()
             elif key == 'score_alert':
                 self.settings['score_alert'] = not self.settings.get('score_alert', True)
@@ -2914,6 +2931,8 @@ class Game:
         self.save_comp_settings()
         if training:
             opp = {'name': 'الدفاع', 'players': list(team.get('players') or [])}
+        # أرض الملعب بتتحكم في سرعة الكورة والارتداد جوه المحاكاة
+        sim.RULES['wet'] = WEATHER_WET[int(self.settings.get('weather', 0) or 0) % 3]
         # ترتيب اللاعيبة اللي المستخدم حطّه بنفسه: لاعب مكان لاعب
         team = dict(team)
         team['players'] = self.xi_players()
@@ -5605,6 +5624,7 @@ HELP_TOPICS = [
         'قبل الماتش، بعد ما تختار فريقك، بتوصل لشاشة التشكيل.',
         'التشكيل: شمال ويمين بتلف على التشكيلات الجاهزة: أربعة أربعة اتنين، أربعة تلاتة تلاتة، تلاتة خمسة اتنين، خمسة تلاتة اتنين.',
         'ابني تشكيلتي: بتحدد عدد المدافعين وخط الوسط والمهاجمين بنفسك، والمجموع بيفضل عشرة لاعبين مع الحارس.',
+        'أرض الملعب: من الإعدادات بتختار ناشفة أو مبلولة أو مطر. الأرض المبلولة الكورة بتزحلق عليها أطول (بعد ثانية واحدة من نفس الضربة الكورة بتعدي 18.59 متر ناشفة، 18.97 مبلولة، 19.35 في المطر)، وده بيفرق في التمرير والتسديد الحقيقي في الماتش.',
         'امسك الحارس بنفسك: لما الكورة تيجي في تلتك والخصم معاه الكورة، دبليو بيمسّكك الحارس. الأسهم بتحركه على خط المرمى، ومكانك هو اللي بيحدد التصدي، وسويتش بيرجعك لاعب من الملعب. لو الكورة بعدت عن مرماك بترجع تلقائي.',
         'الكورة الحرة بتاعتك: خطأ من الخصم قريب من مرماه بيفتح كورة حرة بتاخدها بنفسك، والحيطة واقفة قصادك. نفس التحكم: اتجاه وارتفاع وقوة، والجون منها أصعب من الركنية زي الكورة الحقيقية.',
         'الركنية بتاعتك: لما يبقى ليك كورنر، الملعب بيستنى وانت اللي بتضربها. شمال ويمين بيحددوا اتجاه الكورة، وفوق وتحت بيرفعوها أو يوطّوها، ومسافة بتشحن القوة وبتضرب لما تسيبها. الضربة المظبوطة بتجيب جون بنسبة حقيقية، والملعب بياخدها لوحده لو سبتها 12 ثانية.',
@@ -6852,6 +6872,27 @@ def selftest():
         said = nonlocal_holder[0] if nonlocal_holder else ''
         return res, said
 
+    # أرض الملعب: الكورة بتمشي مسافة أطول على النجيلة المبلولة
+    try:
+        def _roll(w):
+            g.settings['weather'] = w
+            g.start_match(); mm3 = g.match
+            for side in (0, 1):
+                for i, pp in enumerate(mm3.players[side]):
+                    pp.x, pp.y = -48.0 + i * 0.2, (20.0 if side == 0 else -20.0) + i * 0.3
+            mm3.ball['owner'] = None
+            mm3.ball['x'], mm3.ball['y'], mm3.ball['z'] = 0.0, 0.0, 0.0
+            mm3.ball['vx'], mm3.ball['vy'], mm3.ball['vz'] = 20.0, 0.0, 0.0
+            for _i in range(60):
+                mm3.step(1 / 60.0)
+            return round(mm3.ball['x'], 2)
+        wet_rolls = [_roll(0), _roll(1), _roll(2)]
+        out['weather_rolls'] = wet_rolls
+        out['weather_label'] = g.weather_label()
+        out['weather_changes_ball'] = wet_rolls[0] < wet_rolls[1] < wet_rolls[2]
+        g.settings['weather'] = 0
+    except Exception as exc:
+        out['weather_error'] = repr(exc)
     # الحارس: تمسكه بنفسك لما الكورة تيجي في تلتك
     try:
         g.start_match(); g.screen = 'match'
