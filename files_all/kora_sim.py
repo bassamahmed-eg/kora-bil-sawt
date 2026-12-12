@@ -1390,14 +1390,26 @@ class Match:
                 # الحارس بيغطي المرمى كله بغطسة: المسافة بينه وبين مكان عبور الكورة
                 chance = max(0.0, 1.0 - (gap / 2.6) ** 1.4) * (1.0 - min(0.35, (speed - 12.0) / 90.0)) + keep * 0.15
                 if self.rng.random() < max(0.05, min(0.85, chance)):
-                    b['owner'] = gk
-                    b['vx'] = b['vy'] = 0.0
                     self.stats['saves'][side] += 1
                     gk.stat['saves'] += 1
                     self.events.append(('save', side, round(self.clock, 1)))
                     self._comm('save', who=gk.name, side=side)
                     self.last_touch = gk
                     self.keeper_roll = None
+                    # تصدية بعيدة أو تسديدة قوية: الحارس بيبعدها برة القائم مش بيمسكها،
+                    # ودي اللي بتطلّع ركنية زي ما بتحصل في الملعب
+                    if speed > 20.0 or gap > 1.6:
+                        _ty = (GOAL_HALF + 1.4) * (1.0 if cross_y >= 0.0 else -1.0)
+                        _dx, _dy = goal_x - b['x'], _ty - b['y']
+                        _dd = math.hypot(_dx, _dy) or 1.0
+                        b['owner'] = None
+                        b['vx'] = _dx / _dd * 15.0
+                        b['vy'] = _dy / _dd * 15.0
+                        b['z'] = 0.6
+                        b['vz'] = 1.2
+                    else:
+                        b['owner'] = gk
+                        b['vx'] = b['vy'] = 0.0
                     return
         # الاستقبال: الزميل اللي اتمررتله الكورة بيلاقيها لو قريبة منه،
         # زي الكورة الحقيقية، بدل ما يخسر السباق مع أي خصم قريب

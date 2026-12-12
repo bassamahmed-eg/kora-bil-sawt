@@ -1,14 +1,14 @@
 {
- "version": "2.10.96",
- "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.96/KoraBilSawt-2.10.96.zip",
+ "version": "2.10.97",
+ "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.97/KoraBilSawt-2.10.97.zip",
  "url_plain": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "92c8f6237a27d5fb25e2c8b3a294c99d49050727df9e57621b0e4d8d8d779500",
- "size": 95934055,
+ "sha256": "13ad7672936922e75d80cc850d3ca81c8743c81fc4433dee8f0323c6388462a7",
+ "size": 95934460,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "الالتحام بقى ليه نتيجة دايمًا: يا المدافع ياخد الكورة، يا خطأ، يا الكورة تفلت بين الاتنين. والكارت بقى من طبيعة الدخلة نفسها: داخل بسرعة أو من ورا = إنذار، اندفاع متهور أو منع فرصة جون محققة = طرد. مفيش زهر.",
- "notes_ar": "الالتحام بقى ليه نتيجة دايمًا: يا المدافع ياخد الكورة، يا خطأ، يا الكورة تفلت بين الاتنين. والكارت بقى من طبيعة الدخلة نفسها: داخل بسرعة أو من ورا = إنذار، اندفاع متهور أو منع فرصة جون محققة = طرد. مفيش زهر.",
- "notes_en": "A challenge now always resolves: the defender wins the ball, commits a foul, or the ball is knocked loose. Cards come from the challenge itself: arriving fast or from behind is a booking, a reckless lunge or denying a clear chance is a red. No dice.",
- "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.96/kora-patch-2.10.96.zip",
- "patch_sha256": "461a2618e99ed1c6906e258329df84d2a7a8c5ed3455fcff95fd5ce4589e512a",
- "patch_size": 24687
+ "notes": "\u0627\u0644\u062d\u0627\u0631\u0633 \u0628\u0642\u0649 \u064a\u0628\u0639\u062f \u0627\u0644\u062a\u0633\u062f\u064a\u062f\u0627\u062a \u0627\u0644\u0642\u0648\u064a\u0629 \u0648\u0627\u0644\u0628\u0639\u064a\u062f\u0629 \u0639\u0646 \u0645\u0631\u0645\u0627\u0647 \u0628\u0631\u0629 \u0627\u0644\u0642\u0627\u0626\u0645 \u0628\u062f\u0644 \u0645\u0627 \u064a\u0645\u0633\u0643\u0647\u0627 \u0643\u0644\u0647\u0627. \u0645\u0646 \u0647\u0646\u0627 \u0628\u0642\u062a \u0627\u0644\u0631\u0643\u0646\u064a\u0629 \u062a\u0637\u0644\u0639 \u0645\u0646 \u0627\u0644\u0644\u0639\u0628: \u0643\u0648\u0631\u0629 \u0635\u062f\u0651\u0647\u0627 \u0627\u0644\u062d\u0627\u0631\u0633 \u0648\u0639\u062f\u0651\u062a \u062e\u0637 \u0627\u0644\u0645\u0631\u0645\u0649 \u062c\u0646\u0628 \u0627\u0644\u0642\u0627\u0626\u0645. \u0642\u0628\u0644 \u0643\u062f\u0647 \u0643\u0627\u0646 \u0628\u064a\u0645\u0633\u0643 \u0643\u0644 \u062d\u0627\u062c\u0629\u060c \u0641\u0627\u0644\u0643\u0648\u0631\u0629 \u0645\u0643\u0627\u0646\u062a\u0634 \u0628\u062a\u0639\u062f\u064a \u0627\u0644\u062e\u0637 \u0623\u0635\u0644\u0627\u064b \u0648\u0627\u0644\u0631\u0643\u0646\u064a\u0629 \u0643\u0627\u0646\u062a \u0635\u0641\u0631.",
+ "notes_ar": "\u0627\u0644\u062d\u0627\u0631\u0633 \u0628\u0642\u0649 \u064a\u0628\u0639\u062f \u0627\u0644\u062a\u0633\u062f\u064a\u062f\u0627\u062a \u0627\u0644\u0642\u0648\u064a\u0629 \u0648\u0627\u0644\u0628\u0639\u064a\u062f\u0629 \u0639\u0646 \u0645\u0631\u0645\u0627\u0647 \u0628\u0631\u0629 \u0627\u0644\u0642\u0627\u0626\u0645 \u0628\u062f\u0644 \u0645\u0627 \u064a\u0645\u0633\u0643\u0647\u0627 \u0643\u0644\u0647\u0627. \u0645\u0646 \u0647\u0646\u0627 \u0628\u0642\u062a \u0627\u0644\u0631\u0643\u0646\u064a\u0629 \u062a\u0637\u0644\u0639 \u0645\u0646 \u0627\u0644\u0644\u0639\u0628: \u0643\u0648\u0631\u0629 \u0635\u062f\u0651\u0647\u0627 \u0627\u0644\u062d\u0627\u0631\u0633 \u0648\u0639\u062f\u0651\u062a \u062e\u0637 \u0627\u0644\u0645\u0631\u0645\u0649 \u062c\u0646\u0628 \u0627\u0644\u0642\u0627\u0626\u0645. \u0642\u0628\u0644 \u0643\u062f\u0647 \u0643\u0627\u0646 \u0628\u064a\u0645\u0633\u0643 \u0643\u0644 \u062d\u0627\u062c\u0629\u060c \u0641\u0627\u0644\u0643\u0648\u0631\u0629 \u0645\u0643\u0627\u0646\u062a\u0634 \u0628\u062a\u0639\u062f\u064a \u0627\u0644\u062e\u0637 \u0623\u0635\u0644\u0627\u064b \u0648\u0627\u0644\u0631\u0643\u0646\u064a\u0629 \u0643\u0627\u0646\u062a \u0635\u0641\u0631.",
+ "notes_en": "The keeper now pushes hard or full-stretch saves round the post instead of catching everything. Corners now come out of play that way: a save that crosses the goal line beside the post. Before, he caught everything, so the ball never crossed the line and corners were zero.",
+ "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.97/kora-patch-2.10.97.zip",
+ "patch_sha256": "f3df1f0b3c8b64fb7da55133d8daa4be7f1efb6fa5bd7fd14c636c7f52de5981",
+ "patch_size": 24864
 }
