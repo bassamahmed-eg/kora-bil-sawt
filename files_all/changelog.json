@@ -1772,6 +1772,16 @@
    "notes_en": [
     "Your own sounds in sounds\\custom are now at the same loudness as the game's sounds: they used to load as-is (a test tone measured -27.3 dB against -20 for the game's sounds) and are now levelled like the rest. Every audio setting was also verified to actually change the audio: crowd, your player's cues, opponent cues, commentary volume and pan width."
    ]
+  },
+  {
+   "version": "2.10.92",
+   "date": "2026-12-12",
+   "notes": [
+    "جملة «فريقك ماسك الكورة» كانت بتتقال بنفس الكلمات ٣٤ مرة في الماتش. دلوقتي ليها ٥ صيغ لكل فريق. اتقاس على ماتش كامل: الجمل المختلفة طلعت من ٢٧١ لـ٤٤٣ (+٦٣٪)، وأكتر جملة متكررة نزلت من ٣٤ مرة لـ١٧."
+   ],
+   "notes_en": [
+    "The possession line used to repeat word for word 34 times a match. It now has five phrasings per side. Measured over a full match: distinct lines rose from 271 to 443, and the most repeated line dropped from 34 to 17."
+   ]
   }
  ]
 }
