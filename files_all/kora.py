@@ -2405,6 +2405,8 @@ class Game:
             return self.lineup_items()
         if self.screen == 'swap':
             return self.swap_items()
+        if self.screen == 'setpiece':
+            return ['اضرب بالمسافة، وسيبها لما تبقى عايز القوة دي']
         if self.screen == 'build':
             return self.build_items()
         if self.screen == 'saved_forms':
@@ -2434,6 +2436,27 @@ class Game:
             return EX.achievement_rows(self.ach) + ['رجوع']
         if self.screen == 'report':
             return ['رجوع']
+        if self.screen == 'setpiece':
+            sp = getattr(self, 'sp', None)
+            if sp and sp.get('phase') == 'aim':
+                if k == 'left':
+                    self.sp_aim(dx=-0.12)
+                    self.tick()
+                    self.sfx.play('step', -0.4, 0.25)
+                elif k == 'right':
+                    self.sp_aim(dx=0.12)
+                    self.tick()
+                    self.sfx.play('step', 0.4, 0.25)
+                elif k == 'up':
+                    self.sp_aim(dh=0.10)
+                    self.sfx.play('step', 0.0, 0.22)
+                elif k == 'down':
+                    self.sp_aim(dh=-0.10)
+                    self.sfx.play('step', 0.0, 0.18)
+                elif k in ('space', 'enter', 'shoot'):
+                    self.sp_t = time.time()
+                    self.say('قوة.')
+            return
         if self.screen == 'pens':
             return self.pen_items()
         if self.screen == 'update':
@@ -2934,6 +2957,9 @@ class Game:
         if self.screen == 'pens':
             self.pen_update(dt)
             return
+        if self.screen == 'setpiece':
+            self.sp_update(dt)
+            return
         if self.screen != 'match' or not self.match:
             return
         m = self.match
@@ -3255,6 +3281,10 @@ class Game:
                     if kind == 'corner':
                         self.sfx.play('crowd_groan', pan, (0.25 + 0.25 * max(0.0, 1.0 - near / 40.0)) * crowd)
                         self.crowd_boost = 5.0
+                        # الكورنر بتاعك: بتاخده بنفسك بدل ما الملعب يكمل لوحده
+                        if (len(e) > 1 and e[1] == 0 and self.settings.get('setpieces', True)
+                                and self.screen == 'match' and not getattr(self, 'sp', None)):
+                            self.open_setpiece('corner')
                     elif kind == 'goalkick':
                         self.sfx.play('crowd_2', pan, 0.18 * crowd)
                 if self.settings['commentary']:
@@ -4851,6 +4881,138 @@ class Game:
             self.say('عالية' if p['high'] else 'واطية')
         return p['aim_x'], p['aim_h']
 
+    # ---- الكورنر والكورة الحرة: انت اللي بتاخدها بنفسك ----
+    SP_GOAL_W = 3.2          # عرض المرمى بالوحدات اللي بنصوّب بيها
+    SP_GOAL_H = 2.1
+
+    def open_setpiece(self, kind='corner'):
+        """كورنر أو كورة حرة لفريقك: الملعب بيستنى وانت اللي بتضرب."""
+        self.sp = {'kind': kind, 'aim': 0.0, 'height': 0.5, 'phase': 'aim',
+                   'flight_t': 0.0, 'last': None, 'rng': random.Random(),
+                   'crowd_cool': 0.0}
+        self.screen = 'setpiece'
+        self.idx = 0
+        name = 'ركلة ركنية' if kind == 'corner' else 'كورة حرة'
+        self.say('%s لفريقك. انت اللي بتاخدها: شمال ويمين بيحددوا اتجاه الكورة، وفوق وتحت '
+                 'بيرفعوا الكورة أو يوطّوها، ومسافة بتشحن القوة وبتضرب لما تسيبها.' % name)
+
+    def sp_aim(self, dx=0.0, dh=0.0):
+        sp = getattr(self, 'sp', None)
+        if not sp or sp.get('phase') != 'aim':
+            return
+        sp['aim'] = max(-1.0, min(1.0, sp['aim'] + dx))
+        sp['height'] = max(0.0, min(1.0, sp['height'] + dh))
+
+    def sp_shoot(self, power=0.6):
+        """الضربة: اتجاهك وارتفاعك وقوتك بيحددوا النتيجة."""
+        sp = getattr(self, 'sp', None)
+        if not sp or sp.get('phase') != 'aim':
+            return None
+        m = self.match
+        if not m:
+            self.screen = 'match'
+            return None
+        rng = sp['rng']
+        aim, height, power = sp['aim'], sp['height'], max(0.0, min(1.0, power))
+        # أحسن ضربة: نص المرمى تقريباً، وارتفاع متوسط، وقوة معقولة مش أقصى حاجة
+        aim_err = abs(aim - 0.1)
+        pow_err = abs(power - 0.65)
+        quality = 1.0 - (aim_err * 1.1 + pow_err * 0.9 + abs(height - 0.55) * 0.5)
+        quality = max(0.0, min(1.0, quality))
+        # دفاع الخصم بيحاول يبعدها: كل ما جودتك أعلى، فرصته أقل
+        block = rng.random() < (0.55 - 0.45 * quality)
+        # فرصة الجون من الركنية: حتى أحسن ضربة بتفضل صعبة، زي الكورة الحقيقية
+        conv = 0.03 + 0.22 * max(0.0, quality - 0.40)
+        pan = aim * 0.8
+        self.sfx.play('kick', pan, 0.5 + 0.45 * power)
+        if not block and rng.random() < conv:
+            outcome = 'goal'
+        elif block and rng.random() < 0.5:
+            outcome = 'cleared'
+        elif rng.random() < 0.5:
+            outcome = 'header_wide'
+        else:
+            outcome = 'keeper'
+        sp['last'] = outcome
+        sp['phase'] = 'flight'
+        sp['flight_t'] = 0.0
+        sp['quality'] = round(quality, 2)
+        return outcome
+
+    def sp_resolve(self):
+        """نتيجة الكورنر بترجع للملعب: جون، أو كورة سايبة، أو الخصم بيبدأ."""
+        sp = getattr(self, 'sp', None)
+        m = self.match
+        if not sp or not m:
+            self.screen = 'match'
+            return None
+        out = sp.get('last')
+        crowd = max(0.15, self.settings.get('crowd', 0.6))
+        b = m.ball
+        if out == 'goal':
+            m.score[0] += 1
+            self.sfx.play('crowd_roar', 0.0, 0.9 * crowd)
+            self.sfx.play('horn_up', 0.0, 0.6 * crowd)
+            self.say_comm('جووول من الركنية!')
+            self.say('جون! الكورة في الشبكة من الركنية.')
+            b['x'], b['y'], b['z'] = 0.0, 0.0, 0.0
+            b['vx'] = b['vy'] = b['vz'] = 0.0
+            b['owner'] = m.nearest_to_ball(1)[0]
+            self.crowd_boost = 8.0
+        elif out == 'cleared':
+            self.sfx.play('kick', 0.0, 0.7)
+            self.sfx.play('crowd_groan', 0.0, 0.3 * crowd)
+            self.say_comm('الدفاع بيبعدها.')
+            b['x'] = m.opp_goal_x - m.dir * 30.0
+            b['y'] = sp.get('aim', 0.0) * 12.0
+            b['z'] = 0.0
+            b['vx'] = b['vy'] = b['vz'] = 0.0
+            b['owner'] = m.nearest_to_ball(1)[0]
+        elif out == 'keeper':
+            self.sfx.play('save', 0.0, 0.7)
+            self.say_comm('الحارس بيطلع ويلمّها.')
+            b['x'] = m.opp_goal_x - m.dir * 6.0
+            b['y'] = 0.0
+            b['z'] = 0.0
+            b['vx'] = b['vy'] = b['vz'] = 0.0
+            b['owner'] = m.nearest_to_ball(1)[0]
+        else:
+            self.sfx.play('crowd_groan', 0.0, 0.35 * crowd)
+            self.say_comm('الرأسية عدّت جنب القايم.')
+            b['x'] = m.opp_goal_x - m.dir * 2.0
+            b['y'] = sp.get('aim', 0.0) * 10.0
+            b['z'] = 0.0
+            b['vx'] = b['vy'] = b['vz'] = 0.0
+            b['owner'] = None
+        m.kick_cool = 0.4
+        self.sp = None
+        self.screen = 'match'
+        self.ev_seen = len(m.events)
+        return out
+
+    def sp_update(self, dt):
+        sp = getattr(self, 'sp', None)
+        if not sp:
+            return
+        crowd = self.settings.get('crowd', 0.6)
+        sp['crowd_cool'] = max(0.0, sp.get('crowd_cool', 0.0) - dt)
+        if crowd > 0.02 and sp['crowd_cool'] <= 0.0:
+            sp['crowd_cool'] = 1.8
+            self.sfx.play('crowd_2_wide', 0.0, 0.18 * crowd)
+        if sp.get('phase') == 'aim':
+            # لو سابها، الملعب بياخدها لوحده: الماتش عمره ما بيعلق
+            sp['wait'] = sp.get('wait', 0.0) + dt
+            if sp['wait'] >= 8.0 and not sp.get('warned'):
+                sp['warned'] = True
+                self.say('لو مش عايز تاخدها، الملعب هياخدها بعد شوية.')
+            if sp['wait'] >= 12.0:
+                self.sp_shoot(0.6)
+            return
+        if sp.get('phase') == 'flight':
+            sp['flight_t'] += dt
+            if sp['flight_t'] >= 0.5:
+                self.sp_resolve()
+
     def pen_update(self, dt):
         """الحارس بيتحرك على الخط بصوت خطوات، والكورة بتمشي بعد التصويب."""
         p = self.pen
@@ -5022,6 +5184,13 @@ class Game:
 
     def key_up(self, k):
         """زرار اتساب: هنا بتنفّذ الحركة بقوتها."""
+        if self.screen == 'setpiece':
+            sp = getattr(self, 'sp', None)
+            if sp and sp.get('phase') == 'aim' and k in ('space', 'enter', 'shoot'):
+                held = max(0.0, time.time() - getattr(self, 'sp_t', time.time()))
+                power = max(0.15, min(1.0, held / 1.1))
+                self.sp_shoot(power)
+            return
         if getattr(self, 'pen_hold', (0, 0)) != (0, 0) and k in ('up', 'down', 'left', 'right'):
             self.pen_hold = (0, 0)
             if self.screen == 'pens':
@@ -5265,6 +5434,11 @@ class Game:
                 self.go('league')
             elif self.screen in ('opp',):
                 self.go('team')
+            elif self.screen == 'setpiece':
+                # إسكيب: الملعب ياخدها لوحده، عشان الماتش ما يعلقش أبداً
+                sp = getattr(self, 'sp', None)
+                if sp and sp.get('phase') == 'aim':
+                    self.sp_shoot(0.6)
             elif self.screen == 'swap':
                 self.swap_stage = 0
                 self.swap_pick = None
@@ -5362,6 +5536,7 @@ HELP_TOPICS = [
         'قبل الماتش، بعد ما تختار فريقك، بتوصل لشاشة التشكيل.',
         'التشكيل: شمال ويمين بتلف على التشكيلات الجاهزة: أربعة أربعة اتنين، أربعة تلاتة تلاتة، تلاتة خمسة اتنين، خمسة تلاتة اتنين.',
         'ابني تشكيلتي: بتحدد عدد المدافعين وخط الوسط والمهاجمين بنفسك، والمجموع بيفضل عشرة لاعبين مع الحارس.',
+        'الركنية بتاعتك: لما يبقى ليك كورنر، الملعب بيستنى وانت اللي بتضربها. شمال ويمين بيحددوا اتجاه الكورة، وفوق وتحت بيرفعوها أو يوطّوها، ومسافة بتشحن القوة وبتضرب لما تسيبها. الضربة المظبوطة بتجيب جون بنسبة حقيقية، والملعب بياخدها لوحده لو سبتها 12 ثانية.',
         'حط لاعب مكان لاعب: من التشكيلة، بتختار لاعب بالاسم، وبعدين تختار مين ياخد مكانه، والاتنين بيتبادلوا المراكز. الترتيب بيمشي معاك للماتش وبيتحفظ.',
         'احفظ التشكيلة دي واستخدمها: بتتحفظ باسمها، وترجع لها من «التشكيلات المحفوظة» في أي وقت.',
         'الخطة: دفاعي أو متوازن أو هجومي، وبتزحزح الفريق كله لورا أو لقدام في الملعب.',
@@ -6606,6 +6781,43 @@ def selftest():
         said = nonlocal_holder[0] if nonlocal_holder else ''
         return res, said
 
+    # الكورنر: انت اللي بتاخدها، والنتيجة بتترجم في الملعب
+    try:
+        g.start_match(); g.screen = 'match'
+        g.open_setpiece('corner')
+        out['sp_screen'] = g.screen
+        out['sp_said'] = (g.spk.last or '')[:80]
+        g.sp_aim(dx=0.4)
+        out['sp_aim'] = round(g.sp['aim'], 2)
+        g.sp_shoot(0.9)
+        out['sp_outcome'] = g.sp.get('last')
+        out['sp_quality'] = g.sp.get('quality')
+        for _ in range(60):
+            g.update(1 / 60.0)
+        out['sp_back_to_match'] = g.screen == 'match'
+        # ضربة مثالية قصاد ضربة عشوائية: المثالية لازم تكسب أكتر
+        good = bad = 0
+        for _ in range(200):
+            g.sp = {'kind': 'corner', 'aim': 0.1, 'height': 0.55, 'phase': 'aim',
+                    'flight_t': 0.0, 'last': None, 'rng': random.Random(_), 'crowd_cool': 0.0}
+            if g.sp_shoot(0.65) == 'goal':
+                good += 1
+            g.sp = {'kind': 'corner', 'aim': 0.95, 'height': 0.05, 'phase': 'aim',
+                    'flight_t': 0.0, 'last': None, 'rng': random.Random(_), 'crowd_cool': 0.0}
+            if g.sp_shoot(0.05) == 'goal':
+                bad += 1
+        out['sp_goals_good'] = good
+        out['sp_goals_bad'] = bad
+        out['sp_aim_matters'] = good > bad * 3
+        # الملعب بياخدها لوحده لو سبتها: الماتش ما يعلقش
+        g.sp = {'kind': 'corner', 'aim': 0.0, 'height': 0.5, 'phase': 'aim',
+                'flight_t': 0.0, 'last': None, 'rng': random.Random(1), 'crowd_cool': 0.0}
+        g.screen = 'setpiece'
+        for _ in range(int(13 * 60)):
+            g.sp_update(1 / 60.0)
+        out['sp_auto_taken'] = g.sp is None and g.screen == 'match'
+    except Exception as exc:
+        out['sp_error'] = repr(exc)
     out['pen_outcomes'] = {}
     for label, r, ax, ah in (('goal', 0.9, 2.6, 0.6), ('save', 0.0, 0.0, 0.6),
                              ('wide', 0.9, 5.0, 0.6), ('woodwork', 0.9, 3.8, 0.6),

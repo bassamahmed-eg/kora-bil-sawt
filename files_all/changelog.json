@@ -1380,6 +1380,16 @@
    "notes_en": [
     "Player-for-player placement: from the lineup screen you pick a player by name, then pick who takes his place, and the two really swap positions. The order carries into the match and is saved, and it is documented in the in-game help."
    ]
+  },
+  {
+   "version": "2.10.53",
+   "date": "2026-12-12",
+   "notes": [
+    "الركنية بقت في إيدك: لما يبقى ليك كورنر الملعب بيستنى، وانت اللي بتحدد اتجاه الكورة وارتفاعها وقوتها بالمسافة. الضربة المظبوطة بتجيب جون 13 مرة من 200، والضربة الغلط 2 من 200، والدفاع بيبعدها أو الحارس بيلمّها في الباقي. ولو سبتها 12 ثانية الملعب بياخدها لوحده عشان الماتش ما يعلقش أبداً."
+   ],
+   "notes_en": [
+    "Corners are yours to take: when you win one the match waits and you set the direction, the height and the power with the space key. A well-struck corner goes in 13 times out of 200, a poor one 2 out of 200, and the rest are cleared or claimed by the keeper. Leave it 12 seconds and the match takes it for you, so a match can never hang."
+   ]
   }
  ]
 }
