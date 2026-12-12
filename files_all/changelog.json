@@ -1294,6 +1294,62 @@
     "«بلّغ عن مشكلة» بيكتب ملف فيه النسخة والإعدادات وحالة الصوت وآخر السجلات.",
     "إصلاح إسكيب في شاشات المساعدة والتحديث والمسيرة."
    ]
+  },
+  {
+   "version": "2.10.44",
+   "date": "2026-12-12",
+   "notes": [
+    "تشكيلة الخصم بالاسم قبل الماتش: تقدر تسمع الحداشر لاعب بتوع الخصم بأسمائهم وأرقامهم من «معلومات الخصم»."
+   ],
+   "notes_en": [
+    "Opponent XI by name before kick-off, with shirt numbers."
+   ]
+  },
+  {
+   "version": "2.10.45",
+   "date": "2026-12-12",
+   "notes": [
+    "احتكاك حقيقي على الكورة: الدخلة اللي ما بتاخدش الكورة بتبوّظها وتبقى كورة سايبة بين الاتنين (حوالي 40 كورة سايبة في الماتش).",
+    "التعب بيزوّد الغلط في التمرير: متوسط الخطأ من 0.53 متر وانت فريش لـ0.97 متر وانت تعبان.",
+    "كل ملعب ليه اتساع صوت على قد حجمه، والجمهور بيفضل عالي مدة أطول في الملعب المفتوح."
+   ],
+   "notes_en": [
+    "Real contact: a failed close challenge knocks the ball loose (about 40 loose balls a match).",
+    "Pass error grows with fatigue, 0.53 m to 0.97 m.",
+    "Each ground has its own stereo width and crowd swell length."
+   ]
+  },
+  {
+   "version": "2.10.46",
+   "date": "2026-12-12",
+   "notes": [
+    "صفارة لكل موقف: بداية الماتش، نص الماتش، نهاية الماتش، خطأ، تسلل، وجون عليك — كل واحدة تسجيل مختلف."
+   ],
+   "notes_en": [
+    "A separate whistle for kick-off, half time, full time, foul, offside and a goal against."
+   ]
+  },
+  {
+   "version": "2.10.47",
+   "date": "2026-12-12",
+   "notes": [
+    "الاحتفال بقى على قد أهمية الجون: التعديل أو الفوز المتأخر بزئير وأبواق، وجون وانت كسبان بفارق كبير أهدى.",
+    "الجمهور بيفضى لما النتيجة تتحسم: أرضية صوت الجمهور بتخف لـ45% في آخر ربع ساعة لو الفارق تلاتة أو أكتر."
+   ],
+   "notes_en": [
+    "Celebration matches goal importance: equaliser or late winner gets the roar and horns.",
+    "The ground empties when the result is settled: crowd bed drops to 45 percent."
+   ]
+  },
+  {
+   "version": "2.10.48",
+   "date": "2026-12-12",
+   "notes": [
+    "النسخة اللي جوه اللعبة وسجل التحديثات بقوا متطابقين مع النسخة اللي بتتنزل."
+   ],
+   "notes_en": [
+    "The version inside the game and its changelog now match the published build."
+   ]
   }
  ]
 }
