@@ -1609,6 +1609,17 @@ class Match:
             else:
                 # مش تحت ضغط: بيمرر لو فيه خيار قدّام وممره مفتوح
                 want_pass = (self.hold_time > 0.7 and _best_score > 20.0)
+        # قرار واحد عند الاستلام جوّه المنطقة: ٦٠٪ بيسدد، والباقي بيكمّل لعب
+        if getattr(self, '_box_owner', None) is not p:
+            self._box_owner = p
+            self._box_who = None
+        _box_shot = False
+        if goal_dist < 16.0 and self.shot_cool <= 0.0:
+            if getattr(self, '_box_who', None) is not p:
+                self._box_who = p
+                self._box_roll = self.rng.random() < 0.60
+                self._box_fired = False
+            _box_shot = bool(getattr(self, '_box_roll', False)) and not getattr(self, '_box_fired', False)
         near = max(0.0, 1.0 - goal_dist / max(1.0, AI_SHOOT_RANGE))
         # مهارة التسديد بتحكم في القرار: الضعيف مابيجربش من بعيد، والنجم بيسدد أكتر
         shoot_skill = max(0.0, min(1.4, (p.attr.get('shoot', 60) - 45.0) / 45.0))
@@ -1617,7 +1628,7 @@ class Match:
         if self.hold_time < 1.2:
             shoot_chance = 0.0
         must_shoot = goal_dist < 9.0 and self.rng.random() < 3.0 * dt
-        if self.shot_cool <= 0.0 and (must_shoot or (
+        if self.shot_cool <= 0.0 and (_box_shot or must_shoot or (
                 goal_dist < AI_SHOOT_RANGE * 0.85 and self.rng.random() < shoot_chance)):
             self._comm('shot', who=p.name, side=side, zone='att')
             # اللي تسديده ضعيف بيبعد عن المرمى، والنجم بيلزقها في الزاوية
@@ -1634,6 +1645,8 @@ class Match:
             b['owner'] = None
             b['vx'] = dx / d * 28.0
             b['vy'] = dy / d * 28.0
+            if _box_shot:
+                self._box_fired = True
             self.stats['shots'][side] += 1
             self.shot_cool = 0.35
             self.last_touch = p

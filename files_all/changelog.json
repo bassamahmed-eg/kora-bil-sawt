@@ -1802,6 +1802,16 @@
    "notes_en": [
     "The cue mute at a goal stays, but stopping every pitch sound was removed: in one match with three goals the crowd bed failed to come back after a goal, which would leave the stadium silent for the rest of the match. Now only the cues are muted for 2.5 seconds and the crowd bed plays throughout (verified: two crowd layers still playing at the final whistle in two matches)."
    ]
+  },
+  {
+   "version": "2.10.95",
+   "date": "2026-12-12",
+   "notes": [
+    "التسديد بقى من جوّه المنطقة: القرار بقى قرار واحد عند الاستلام جوّه ١٦ متر (٦٠٪ بيسدد) بدل احتمال صغير كل فريم. اتقاس: ٦ تسديدات من جوّه ١٦ متر في ٦ ماتشات بعد ما كانت صفر، وتحويل ٢٠٪ من ٦-١١ متر. التكلفة: إجمالي التسديدات قلّ (من ١٤ لـ٦ في نفس الماتشات) لأن الهجمة بقت تخلص بتسديدة قريبة بدل تسديدة بعيدة."
+   ],
+   "notes_en": [
+    "Shots now come from inside the box: the decision is one roll when a player receives the ball inside 16 m (60 percent shoot) instead of a tiny per-frame chance. Measured: 6 shots from inside 16 m in 6 matches, up from zero, with 20 percent conversion from 6-11 m. The cost: total shots fell from 14 to 6 in the same matches, because attacks now end with a close shot instead of a long one."
+   ]
   }
  ]
 }
