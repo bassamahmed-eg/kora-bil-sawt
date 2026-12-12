@@ -1742,6 +1742,16 @@
    "notes_en": [
     "The pressure warning and the ball-is-far warning used the same tone, so they fired together at the same instant (59 times in 3 matches) and the player could not tell them apart. The far warning now has its own low tone; pressure keeps its tone."
    ]
+  },
+  {
+   "version": "2.10.89",
+   "date": "2026-12-12",
+   "notes": [
+    "كل الأصوات بقت على نفس الجهارة: قبل كده كان فيه فرق ٣٦ ديسيبل بين أهدى صوت وأعلى صوت (صوت التصدي كان -٤٦ وأعلى صوت جمهور -١٠)، يعني التصدي كان مش مسموع تقريباً. دلوقتي كل ملف بيتظبط على نفس المستوى المقاس، واللي مش بيتظبط أكتر من كده بيتقفل عند حد التشويش عشان مايكسرش."
+   ],
+   "notes_en": [
+    "Every sound is now at the same loudness: there was a 36 dB spread between the quietest and loudest file (a save at -46, a crowd call at -10), so a save was almost inaudible. Each file is now levelled to the same measured loudness, and anything that would clip is capped instead."
+   ]
   }
  ]
 }

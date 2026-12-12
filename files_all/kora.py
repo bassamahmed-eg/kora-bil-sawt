@@ -189,6 +189,34 @@ class Sfx:
         self.vol = 0.8
         self.group_vol = {}    # مستوى لكل صوت لوحده، جاي من الإعدادات
 
+    TARGET_RMS_DB = -20.0
+    MAX_PEAK = 0.89
+
+    def _normalise(self, snd):
+        """توحيد الجهارة: كل ملف بيتظبط على نفس المستوى، من غير ما يعلى فوق الحد."""
+        try:
+            import pygame.sndarray as sndarray
+            arr = sndarray.array(snd)
+            if arr is None or arr.size == 0:
+                return snd
+            a = arr.astype('float32')
+            peak = float(abs(a).max()) or 1.0
+            rms = float(((a.astype('float64')) ** 2).mean() ** 0.5) or 1.0
+            full = 32768.0 if arr.dtype.kind == 'i' else 1.0
+            target = (10 ** (self.TARGET_RMS_DB / 20.0)) * full
+            gain = target / rms
+            gain = min(gain, (self.MAX_PEAK * full) / peak)
+            if abs(gain - 1.0) < 0.03:
+                return snd
+            if arr.dtype.kind == 'i':
+                out = (a * gain).clip(-full, full - 1).astype(arr.dtype)
+            else:
+                out = (a * gain).clip(-1.0, 1.0).astype(arr.dtype)
+            return pygame.mixer.Sound(buffer=out.tobytes())
+        except Exception as exc:
+            log('normalise fail: %s' % exc)
+            return snd
+
     def load(self):
         if not os.path.isdir(SOUNDS):
             return
@@ -197,7 +225,8 @@ class Sfx:
                 continue
             key = os.path.splitext(name)[0]
             try:
-                self.sounds[key] = pygame.mixer.Sound(os.path.join(SOUNDS, name))
+                self.sounds[key] = self._normalise(
+                    pygame.mixer.Sound(os.path.join(SOUNDS, name)))
             except Exception as exc:
                 log('sound fail %s: %s' % (key, exc))
         # مكتبة اللاعب: أي ملف WAV يحطه في sounds\custom بيبقى متاح في
