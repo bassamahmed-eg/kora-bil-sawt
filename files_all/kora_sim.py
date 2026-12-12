@@ -1731,13 +1731,16 @@ class Match:
         diff = self.score[side] - self.score[1 - side]
         left = max(0.0, self.minutes * 60.0 - self.clock)
         late = 1.0 if left < self.minutes * 60.0 * 0.25 else 0.0
+        # line: الفريق بيقدّم أو يأخّر خطه بالمتر حسب النتيجة والوقت.
+        # اللي خسران بيدفع خطه لقدام عشان يلحق، واللي كسبان بينزّل خطه.
         if diff <= -1:
-            return {'attack': 1.30 + 0.20 * late, 'push': 1.12, 'shoot': 1.35}
+            return {'attack': 1.30 + 0.20 * late, 'push': 1.12, 'shoot': 1.35,
+                    'line': 9.0 + 5.0 * late}
         if diff >= 2:
-            return {'attack': 0.80, 'push': 0.92, 'shoot': 0.75}
+            return {'attack': 0.80, 'push': 0.92, 'shoot': 0.75, 'line': -7.0}
         if diff == 1:
-            return {'attack': 1.05, 'push': 1.02, 'shoot': 1.0}
-        return {'attack': 1.0, 'push': 1.0, 'shoot': 1.0}
+            return {'attack': 1.05, 'push': 1.02, 'shoot': 1.0, 'line': 3.0}
+        return {'attack': 1.0, 'push': 1.0, 'shoot': 1.0, 'line': 0.0}
 
     def _ai_attack(self, side, p, dt, fx):
         """هجوم الفريق بالكورة: جري ناحية المرمى، تمرير لقدام، وتسديد لما يقرّب."""
@@ -1982,7 +1985,8 @@ class Match:
                         q.y += (q.home_y - q.y) * 0.6 * dt
                         continue
                     # الزمايل بتطلع قدام عشان يبقى فيه حد تتمرر له
-                    tx = q.home_x + fwd * 9.0 * self.mood(side)['push']
+                    _md = self.mood(side)
+                    tx = q.home_x + fwd * (9.0 * _md['push'] + _md.get('line', 0.0))
                     ty = q.home_y
                     if q in _near_two:
                         # دعم حقيقي: واحد قدام الكورة وواحد على الجنب،
