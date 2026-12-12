@@ -1256,7 +1256,7 @@ class Match:
                 self.events.append(('tackle', q.side, round(self.clock, 1),
                                     round(q.x, 1), round(q.y, 1)))
                 return
-            if roll < win + (0.003 if booked else 0.008):
+            if roll < win + (0.03 if booked else 0.055):
                 if self._foul(q.side, own.x, own.y, q) != 'none':
                     self.kick_cool = 0.4
                 return
@@ -1507,18 +1507,22 @@ class Match:
         near = max(0.0, 1.0 - goal_dist / max(1.0, AI_SHOOT_RANGE))
         # مهارة التسديد بتحكم في القرار: الضعيف مابيجربش من بعيد، والنجم بيسدد أكتر
         shoot_skill = max(0.0, min(1.4, (p.attr.get('shoot', 60) - 45.0) / 45.0))
-        shoot_chance = (fx['shoot'] * dt * (0.15 if side == 0 else 0.06)
+        shoot_chance = (fx['shoot'] * dt * 0.5
                         * (0.25 + 0.75 * near) * (0.35 + 1.25 * shoot_skill) * mood['shoot'])
         if self.hold_time < 1.2:
             shoot_chance = 0.0
-        must_shoot = goal_dist < 9.0 and self.rng.random() < 1.5 * dt
+        must_shoot = goal_dist < 9.0 and self.rng.random() < 3.0 * dt
         if self.shot_cool <= 0.0 and (must_shoot or (
                 goal_dist < AI_SHOOT_RANGE * 0.85 and self.rng.random() < shoot_chance)):
             self._comm('shot', who=p.name, side=side, zone='att')
             # اللي تسديده ضعيف بيبعد عن المرمى، والنجم بيلزقها في الزاوية
             err = (1.45 - 0.45 * shoot_skill) + (1.15 - 0.35 * shoot_skill) * (
                 goal_dist / max(1.0, AI_SHOOT_RANGE))
-            gy = self.rng.uniform(-GOAL_HALF * err, GOAL_HALF * err)
+            # بيصوّب على جنب المرمى، مش في نصه: الحارس واقف في النص
+            aim_sign = 1.0 if self.rng.random() < 0.5 else -1.0
+            aim = GOAL_HALF * (0.55 + 0.45 * self.rng.random())
+            spread = GOAL_HALF * 0.30 * max(0.2, err - 0.8)
+            gy = aim_sign * aim + self.rng.uniform(-spread, spread)
             dx = goal_x - p.x
             dy = gy - p.y
             d = math.hypot(dx, dy) or 1
@@ -1598,10 +1602,10 @@ class Match:
         # صاحب الكورة
         if b['owner'] is not None and b['owner'].side == side:
             p = b['owner']
-            if side == 0:
+            if side in (0, 1):
                 # زمايلك بيتحركوا لوحدهم: اللي قريب بيدعم، والباقي بيرجع لمركزه
-                fwd = 1.0 if self.my_goal_x < 0 else -1.0   # اتجاه الهجوم بعد تبديل المرامي
-                for q in self.players[0]:
+                fwd = 1.0 if (self.my_goal_x if side == 1 else self.opp_goal_x) > 0 else -1.0
+                for q in self.players[side]:
                     if q is me or getattr(q, 'sent_off', False):
                         continue
                     if q.role == 'GK':
@@ -1610,14 +1614,14 @@ class Match:
                         q.y += (q.home_y - q.y) * 0.6 * dt
                         continue
                     # الزمايل بتطلع قدام عشان يبقى فيه حد تتمرر له
-                    tx = q.home_x + fwd * 9.0 * self.mood(0)['push']
+                    tx = q.home_x + fwd * 9.0 * self.mood(side)['push']
                     if q is not p and abs(q.x - p.x) < 12.0 and abs(q.y - p.y) < 12.0:
                         tx = p.x
                     q.x += (tx - q.x) * 0.5 * dt
                     q.y += (q.home_y - q.y) * 0.5 * dt
                 # الزميل اللي شايل الكورة بيلعب هو كمان: بيمرر ويسدد، مش بيمشي ورا الكورة
                 if p is not me:
-                    self._ai_attack(0, p, dt, fx)
+                    self._ai_attack(side, p, dt, fx)
                 return
             if side in (0, 1):
                 self._ai_attack(side, p, dt, fx)
@@ -1625,9 +1629,7 @@ class Match:
             return
         # دفاع الفريق كوحدة: لما الخصم شايل الكورة، اللاعيبة بتقفل المساحة
         # بين الكورة ومرماك، وأقرب اتنين بيضغطوا صاحب الكورة.
-        if side == 0 and b['owner'] is not None and b['owner'].side == 1:
-            self._team_defend(dt)
-            return
+        # مفيش بلوك منفصل: الفريقين بيدافعوا بنفس الطريقة (أقرب واحد بيضغط)
         # من غير كورة: أقرب واحد يلحق (اللاعب اللي بتتحكم فيه مش بيتحرك لوحده)
         chaser, d = self.nearest_to_ball(side)
         # اللي بدأ يلحق بيفضل يلحق: من غير كده أقرب واحد بيتغيّر كل فريم
