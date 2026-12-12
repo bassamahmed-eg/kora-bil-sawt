@@ -478,3 +478,10 @@ Verified: self-test clean on all 32 screens with 107 sounds at 48 kHz stereo, 43
 It settled the last wildly varying number. Fouls were 12 to 63 a match; they are now 0 to 15, with a real match at 11. In the same runs pass completion held at 73 to 79 percent for both sides against a real 70 to 80, throw-ins were 12 to 21 against a real 20, and shots 12 to 42.
 Also checked this cycle and found not to be a fault: the long unclaimed balls. Of 197 spells over two seconds in two matches, 182 end with the same side - they are long passes travelling, which is what a long pass does, not balls nobody can reach.
 Verified: self-test clean on all 32 screens with 107 sounds at 48 kHz stereo, 43 of 43 feature checks, version triple confirmed, feed sha256 and size match the actual zip.
+
+The opponent-intent table he asked for, measured on the live build 2.10.78, four matches, per side per ninety minutes.
+His side: 14.2 shots, 20.2 box entries, 2.2 goals, 10.5 saves by his keeper, 337 passes at 78.9 percent, 1045 turnovers forced.
+The opponent: 19.5 shots, 28.5 box entries, 0.8 goals, 2.2 saves by its keeper, 278 passes at 74.0 percent, 1048 turnovers forced.
+So the opponent attacks more than his side does, gets into the box more often, completes passes at a real rate, forces as many turnovers and makes its saves. It is not passive in any of those dimensions, and that part of his condition is met on the evidence rather than on my say-so.
+Two things in the table are wrong and both are worth naming. The opponent takes 19.5 shots and scores 0.8 - a four percent conversion against his side's fifteen - so it gets there and cannot finish, which is a finishing problem on one side rather than intent. And corners are zero for both sides, which cannot be right when there are nine blocked shots a match; a corner is a defender's touch before the ball crosses his own goal line, and something in that path is not firing.
+Next: the corner path, and then the opponent's finishing.
