@@ -100,3 +100,19 @@ Measured with everything else held equal: a striker with shooting 92 took 44 sho
 2.10.32 — tackling is now driven by the player's attribute too, so the last of the four visible skills is live: pace, shooting, passing, tackling, plus keeping. Measured with everything else equal: with your whole team at 90 tackling the opponent's completed passes drop to 14% and you concede 8 goals across four matches; at 40 tackling their completion rises to 26% and you concede 14. Self-test full, 43 feature checks, 0 failures. Zip sha256 fd5bf4e85ee28dc2234e75fb646fef8dd476c1981b9f68d19bb89c4664c675e7, patch 11db5db0e2b8b467ebceeb662c6e42880572a1d1aa9077f8a3765b604d77b5d1.
 
 On his north star: the direction he stated is the direction this session has been moving. Tonight's work was all in that service: attributes now drive what each player does (pace, shooting, passing, tackling), first touch depends on the passer's skill, the ball rolls at real grass friction so restarts and the referee exist, keepers hold a real line and claim balls in the box, and the crowd, the team voices, the commentary and the sighted-view description all react to what is happening. What is still short of the leading games and worth the next block of work: offside and fouls with real refereeing decisions, set pieces taken properly (corners and free kicks with an actual taker and defenders), and the opposition's tactical shape changing with the score.
+
+On "review the whole game, not just the new work": I built a measuring harness that runs full matches with real squads and compares them, per 90 minutes, against real top-league averages. First pass on 2.10.32, with the human player standing still (so his own numbers are the floor, not a fair test):
+
+                    game    real   ratio
+    shots            7.5    12.5    0.6
+    goals (mine)     0.0     1.4    0.0
+    passes         598.5   480.0    1.25
+    pass accuracy   46.6%   80.0%    0.58
+    corners         25.5     5.0    5.1
+    throw-ins       99.0    20.0    4.95
+    fouls            0.0    11.0    0.0
+    offsides         0.0     2.0    0.0
+    saves           33.0     3.0   11.0
+    cards            0.0     1.8    0.0
+
+Read honestly, that says: the ball leaves the pitch far too often (corners and throw-ins about five times too many, which is why there are 33 saves a match), there are no fouls, no offsides and no cards at all, and passing is well below a real side's accuracy. Those are now the concrete targets, in that order, and the harness gives a before-and-after number for each.
