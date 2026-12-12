@@ -1272,7 +1272,13 @@ class Match:
                 self.events.append(('tackle', q.side, round(self.clock, 1),
                                     round(q.x, 1), round(q.y, 1)))
                 return
-            if roll < win + (0.03 if booked else 0.055):
+            # الخطأ بيجي من تدخل متسرع: المدافع اللي داخل بسرعة بيكسر أكتر
+            _dv = math.hypot((q.x - getattr(q, '_lx', q.x)) * 60.0,
+                             (q.y - getattr(q, '_ly', q.y)) * 60.0)
+            _foul_p = 0.03 + 0.06 * min(1.0, max(0.0, (_dv - 2.0) / 6.0))
+            if booked:
+                _foul_p *= 0.4
+            if roll < win + _foul_p:
                 if self._foul(q.side, own.x, own.y, q) != 'none':
                     self.kick_cool = 0.4
                 return
