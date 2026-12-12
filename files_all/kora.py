@@ -162,6 +162,16 @@ def equal_power(pan):
     return math.cos(ang), math.sin(ang)
 
 
+def _widen_mixer(channels=32):
+    """الماتش بيطلع أصوات كتير في اللحظة: بنوسّع المكسر ونحجز قناة للمعلق."""
+    try:
+        pygame.mixer.set_num_channels(channels)
+        pygame.mixer.set_reserved(1)
+        return True
+    except Exception:
+        return False
+
+
 class Sfx:
     """أصوات اللعبة.
 
@@ -1168,7 +1178,8 @@ class Game:
         snd = self.comm_mix_sound(line)
         if snd is not None:
             try:
-                ch = snd.play()
+                # القناة صفر محجوزة للمعلق: أصوات الملعب ماتقطعوش
+                ch = pygame.mixer.Channel(0).play(snd)
                 if ch is not None:
                     v = max(0.0, min(1.0, self.settings.get('vol_comm', 0.8) * self.sfx.vol))
                     ch.set_volume(v, v)
@@ -1263,6 +1274,7 @@ class Game:
         try:
             pygame.mixer.quit()
             pygame.mixer.init(SR, -16, 2, 512)
+            _widen_mixer()
         except Exception as exc:
             filelog('stereo reopen failed %r' % (exc,))
         after = self.mixer_report()
@@ -6138,6 +6150,7 @@ def selftest():
     pygame.mixer.pre_init(SR, -16, CHANNELS, 512)
     pygame.init()
     pygame.mixer.init(SR, -16, CHANNELS, 512)
+    _widen_mixer()
     # الفحص بيكتب JSON على المخرج، فلوجّات التحديث بتتسكّت هنا بس
     try:
         up.log = lambda msg: None

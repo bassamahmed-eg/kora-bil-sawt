@@ -1712,6 +1712,16 @@
    "notes_en": [
     "The game now writes a commentary report to the log after every match: how many lines were requested, how many played, how many were skipped, how many were rendered and how many seconds rendering took, and whether the mixer is stereo. That is what will show on your machine whether the commentator voice is actually working."
    ]
+  },
+  {
+   "version": "2.10.86",
+   "date": "2026-12-12",
+   "notes": [
+    "المكسر بقى ٣٢ قناة بدل ٨، وقناة واحدة محجوزة للمعلق عشان أصوات الملعب ماتقطعوش. الماتش بيطلب حوالي ٣٨ صوت في الثانية (نداءات المكان ٤ مرات في الثانية لكل لاعيبة قريبة)، وده كان على حد ٨ قنوات."
+   ],
+   "notes_en": [
+    "The mixer now has 32 channels instead of 8, with one reserved for the commentator so pitch sounds cannot cut him off. A match asks for about 38 sounds a second from the positional cues, which sat right at the old 8-channel ceiling."
+   ]
   }
  ]
 }
