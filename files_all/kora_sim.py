@@ -1395,8 +1395,7 @@ class Match:
             if p.role == 'GK' and speed > 6.0:
                 # الحارس مابيمسكش كورة سريعة غير من رمية التصدي فوق
                 continue
-            if speed > 22.0 and self.rng.random() < PICK_SKIP:
-                continue
+            # مفيش زهر: اللي يقدر يوصل للكورة السريعة بيلعبها، والمسافة هي الحكم
             # رأسية: كورة في الهوا جوّه المنطقة بتتضرب بالراس ناحية المرمى
             if b.get('z', 0.0) > 0.8 and p.role != 'GK':
                 goal_x = self.opp_goal_x if p.side == 0 else self.my_goal_x
