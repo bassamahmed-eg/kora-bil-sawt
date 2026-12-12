@@ -1440,6 +1440,16 @@
    "notes_en": [
     "Extra time in knockout ties: if a cup or knockout match ends level you are asked whether to play two fifteen-minute halves at the same score with energy carried over, or go straight to penalties. If extra time ends level the shootout decides it without asking again."
    ]
+  },
+  {
+   "version": "2.10.59",
+   "date": "2026-12-12",
+   "notes": [
+    "جُمل المعلق بقت أكتر: زودت مخزون تاني لكل نوع حدث، فالماتش الكامل بقى فيه 286 جملة مختلفة بدل 234 — كلام أقل تكراراً وأقرب لمعلق حقيقي."
+   ],
+   "notes_en": [
+    "More commentator lines: a second pool of phrases for every event kind, so a full match now produces 286 distinct lines instead of 234, which means less repetition and a commentary that sounds closer to a real one."
+   ]
   }
  ]
 }
