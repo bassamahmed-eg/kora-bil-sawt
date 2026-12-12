@@ -3365,9 +3365,10 @@ class Game:
                     # صوت دحرجة الكورة الحقيقي، مش صوت رفسة في كل مرة
                     if 'ball_1' in self.sfx.sounds:
                         name_b = 'ball_1' if (item.get('i', 0) % 2 == 0) else 'ball_2'
-                        self.sfx.play(name_b, pan, 0.26)
+                        # الكورة هي أهم صوت مكاني في اللعبة: تفضل أعلى من نداءات اللاعيبة
+                        self.sfx.play(name_b, pan, 0.36)
                     else:
-                        self.sfx.play('ball' if 'ball' in self.sfx.sounds or 'ball' in self.sfx.map else 'kick', pan, 0.30)
+                        self.sfx.play('ball' if 'ball' in self.sfx.sounds or 'ball' in self.sfx.map else 'kick', pan, 0.40)
                 elif item['side'] == 0:
                     if vol_my > 0.02:
                         self.sfx.play('cue_my_%d' % (1 + (item.get('i', 0) % 5)), pan, 0.34 * vol_my)

@@ -1752,6 +1752,16 @@
    "notes_en": [
     "Every sound is now at the same loudness: there was a 36 dB spread between the quietest and loudest file (a save at -46, a crowd call at -10), so a save was almost inaudible. Each file is now levelled to the same measured loudness, and anything that would clip is capped instead."
    ]
+  },
+  {
+   "version": "2.10.90",
+   "date": "2026-12-12",
+   "notes": [
+    "صوت الكورة بقى أعلى بـ٢٫٨ ديسيبل: الكورة هي أهم صوت مكاني في اللعبة، وكانت أهدى من نداءات اللاعيبة. اتقاس المستوى الفعلي لكل دور بعد توحيد الجهارة: الكورة -٣٤٫١ ديسيبل، النداءات -٣٢٫٣، الحكم -٢٣، الجمهور -٤٤٫٨. دلوقتي الكورة -٣١٫٢، يعني بقت في مستوى النداءات بدل ما تكون تحتها."
+   ],
+   "notes_en": [
+    "The ball sound is 2.8 dB louder: the ball is the most important positional sound in the game and it was quieter than the player cues. Measured effective level per role after levelling: ball -34.1 dB, cues -32.3, whistle -23, crowd bed -44.8. The ball now sits at -31.2, level with the cues instead of below them."
+   ]
   }
  ]
 }
