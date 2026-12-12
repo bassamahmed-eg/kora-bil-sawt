@@ -885,12 +885,12 @@ class Match:
         return False
 
     def _foul(self, side, x, y, offender):
-        # عدد الأخطاء على قد طول الماتش: ١١ خطأ لكل فريق في ٩٠ دقيقة
-        foul_cap = max(3, int(round(self.minutes * 0.14)))
-        if self.foul_cool > 0 or self.foul_count >= foul_cap:
+        # مفيش سقف ولا كوتة: الخطأ بيطلع من اللعب نفسه. المهلة دي بس
+        # عشان مايتحسبش خطأين في نفس اللحظة على نفس الكورة.
+        if self.foul_cool > 0:
             return 'none'
         strict = RULES.get('strict', 1)
-        self.foul_cool = max(25.0, self.minutes * 1.6) / (1.0 + 0.35 * strict)
+        self.foul_cool = 4.0 + 2.0 * strict
         self.foul_count += 1
         card = 'none'
         roll = self.rng.random()
@@ -1162,7 +1162,7 @@ class Match:
                 self.events.append(('tackle', q.side, round(self.clock, 1),
                                     round(q.x, 1), round(q.y, 1)))
                 return
-            if roll < win + 0.03:
+            if roll < win + 0.008:
                 if self._foul(q.side, own.x, own.y, q) != 'none':
                     self.kick_cool = 0.4
                 return
