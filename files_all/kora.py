@@ -1041,6 +1041,10 @@ class Game:
         return base
 
     def save_settings(self):
+        # الفحص الذاتي (--selftest) بيلف على الشاشات وبيغيّر إعدادات: مش مسموح
+        # إنه يكتب على إعدادات اللاعب الحقيقية.
+        if '--selftest' in sys.argv:
+            return
         try:
             self.settings['settings_version'] = 288
             with open(os.path.join(BASE, 'settings.json'), 'w', encoding='utf-8') as fh:
