@@ -1762,6 +1762,16 @@
    "notes_en": [
     "The ball sound is 2.8 dB louder: the ball is the most important positional sound in the game and it was quieter than the player cues. Measured effective level per role after levelling: ball -34.1 dB, cues -32.3, whistle -23, crowd bed -44.8. The ball now sits at -31.2, level with the cues instead of below them."
    ]
+  },
+  {
+   "version": "2.10.91",
+   "date": "2026-12-12",
+   "notes": [
+    "أصواتك اللي بتحطها بنفسك في sounds\\custom بقت على نفس جهارة أصوات اللعبة: كانت بتتحمّل زي ما هي (اتقاس: نغمة تجربة كانت -٢٧٫٣ ديسيبل مقابل -٢٠ لكل أصوات اللعبة)، ودلوقتي بتتظبط زي الباقي. وكل إعدادات الصوت اتأكد إنها بتغيّر الصوت فعلاً: الجمهور، صوت لاعيبتك، صوت الخصم، صوت المعلق، وعرض الصوت."
+   ],
+   "notes_en": [
+    "Your own sounds in sounds\\custom are now at the same loudness as the game's sounds: they used to load as-is (a test tone measured -27.3 dB against -20 for the game's sounds) and are now levelled like the rest. Every audio setting was also verified to actually change the audio: crowd, your player's cues, opponent cues, commentary volume and pan width."
+   ]
   }
  ]
 }

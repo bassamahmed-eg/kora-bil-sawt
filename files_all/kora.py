@@ -238,7 +238,8 @@ class Sfx:
                     continue
                 key = os.path.splitext(name)[0]
                 try:
-                    self.sounds[key] = pygame.mixer.Sound(os.path.join(custom, name))
+                    self.sounds[key] = self._normalise(
+                        pygame.mixer.Sound(os.path.join(custom, name)))
                     self.custom.add(key)
                 except Exception as exc:
                     log('custom sound fail %s: %s' % (key, exc))
