@@ -1198,6 +1198,26 @@ class Game:
     WHISTLE = {'kickoff': 'whistle_1', 'half': 'whistle_3', 'full': 'whistle_8',
                'foul': 'whistle_2', 'offside': 'whistle_7', 'goal_against': 'whistle_4'}
 
+    def goal_importance(self, m):
+        """قد إيه الجون مهم من 0 لـ1: التعديل والفوز المتأخر أعلى من جون وانت كسبان بفارق كبير."""
+        diff_now = m.score[0] - m.score[1]
+        before = diff_now - 1                      # الفارق قبل الجون
+        left = max(0.0, m.minutes * 60 - m.clock)
+        imp = 0.35
+        if before < 0:
+            imp = 0.90                             # قلّص الفارق
+        elif before == 0:
+            imp = 0.80                             # تقدم أو تعادل
+        elif before > 0:
+            imp = 0.30
+        if left <= 300:
+            imp = min(1.0, imp + 0.25)             # آخر خمس دقايق: أي جون بيفرق
+        elif left <= 900:
+            imp = min(1.0, imp + 0.10)
+        if before >= 2:
+            imp = min(imp, 0.22)                   # كسبان بفارق كبير: عادي
+        return round(max(0.0, min(1.0, imp)), 2)
+
     def whistle(self, kind, pan=0.0, vol=0.7):
         key = self.WHISTLE.get(kind, 'whistle')
         if key not in self.sfx.sounds:
@@ -1227,8 +1247,12 @@ class Game:
         spread = max(0.0, min(0.95, spread))
         pairs = (('crowd_wide', -spread), (second, spread)) if second else (('crowd_wide', 0.0),)
         self.bed_layers = []
+        self.bed_vols = []
         for key, pan in pairs:
-            ch = self.sfx.loop(key, vol * (0.75 if len(pairs) > 1 else 1.0), pan)
+            layer_vol = vol * (0.75 if len(pairs) > 1 else 1.0)
+            ch = self.sfx.loop(key, layer_vol, pan)
+            if ch is not None:
+                self.bed_vols.append(layer_vol)
             if ch is not None:
                 self.bed_layers.append(ch)
         self.bed = self.bed_layers[0] if self.bed_layers else None
@@ -2870,9 +2894,22 @@ class Game:
             mine = (ev == 'goal0')
             crowd_g = max(0.15, self.settings['crowd'])
             if mine:
-                # جونك: زئير جمهور حقيقي، من غير أبواق ولا موسيقى
-                self.sfx.play('crowd_roar', 0.0, 0.95 * crowd_g)
-                self.sfx.play('crowd_2', 0.0, 0.35 * crowd_g)
+                # جونك: زئير جمهور حقيقي، وقوته على قد أهمية الجون.
+                # جون التعديل أو الفوز في آخر الماتش بيفرّق عن جون وانت كسبان بثلاثة.
+                imp = self.goal_importance(m)
+                self.sfx.play('crowd_roar', 0.0, (0.55 + 0.45 * imp) * crowd_g)
+                self.sfx.play('crowd_2', 0.0, (0.15 + 0.35 * imp) * crowd_g)
+                if imp >= 0.75:
+                    # جون مهم: الملعب كله بيقوم، والأبواق بتضرب معاه
+                    self.sfx.play('horn_up', 0.0, 0.7 * crowd_g)
+                    self.sfx.play('crowd_1', -0.5, 0.45 * crowd_g)
+                    self.sfx.play('crowd_3', 0.5, 0.45 * crowd_g)
+                    self.crowd_boost = 8.0
+                elif imp >= 0.45:
+                    self.sfx.play('crowd_1', -0.4, 0.3 * crowd_g)
+                    self.crowd_boost = 6.0
+                else:
+                    self.crowd_boost = 4.0
             else:
                 # جون عليك: استهجان وصوافر، زي ما الملعب بيعمل
                 self.sfx.play('crowd_boo', 0.0, 0.9 * crowd_g)
@@ -2937,8 +2974,24 @@ class Game:
                 boost *= 0.78
             elif diff >= 2:
                 boost *= 1.12
+            # النتيجة اتحسمت والناس بتبدأ تسيب الملعب: الجمهور بيخف ومش بيرد بنفس القوة
+            if abs(diff) >= 3 and left <= 900:
+                boost *= 0.55
             self.sfx.play('crowd_2_wide', m.ball['y'] * self.pan_sign() / 34.0 * 0.35,
                           0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox) * boost)
+        # النتيجة اتحسمت: أرضية الجمهور نفسها بتخف، زي ملعب بيفضى في آخر الماتش
+        _left = m.minutes * 60 - m.clock
+        thin = bool(abs(m.score[0] - m.score[1]) >= 3 and _left <= 900)
+        if thin != getattr(self, 'bed_thin', None):
+            self.bed_thin = thin
+            _vols = getattr(self, 'bed_vols', None) or []
+            for i, ch in enumerate(getattr(self, 'bed_layers', None) or []):
+                try:
+                    base = _vols[i] if i < len(_vols) else None
+                    if base:
+                        ch.set_volume(base * (0.45 if thin else 1.0))
+                except Exception as exc:
+                    log('bed thin fail: %s' % exc)
         # سلسلة تمريرات: الجمهور بيعلى لما فريقه بيفضل ماسك الكورة
         if not weak:
             self._pass_chain(dt, m)
@@ -7043,6 +7096,25 @@ def selftest():
         out['fans_pan_opposite'] = out['fans_pan'][0] == -out['fans_pan'][1]
     except Exception as exc:
         out['fans_error'] = repr(exc)
+    # أهمية الجون: التعديل في آخر الماتش أهم بكتير من جون وانت كسبان برباعية
+    try:
+        class _Stub(object):
+            pass
+        imp = {}
+        for tag, sc, clk in (('late_equaliser', [2, 2], 30 * 60 - 120),
+                             ('equaliser_early', [2, 2], 600.0),
+                             ('big_lead', [4, 0], 30 * 60 - 120),
+                             ('trailing_by_one', [1, 2], 30 * 60 - 120)):
+            st = _Stub()
+            st.score = list(sc)
+            st.minutes = 30
+            st.clock = clk
+            imp[tag] = g.goal_importance(st)
+        out['goal_importance'] = imp
+        out['goal_importance_ordered'] = imp['late_equaliser'] > imp['big_lead']
+        out['goal_importance_late_gt_early'] = imp['late_equaliser'] > imp['equaliser_early']
+    except Exception as exc:
+        out['goal_importance_error'] = repr(exc)
     print(json.dumps(out, ensure_ascii=False))
 
 
