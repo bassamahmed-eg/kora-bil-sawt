@@ -1522,6 +1522,136 @@
    "notes_en": [
     "Reception is real now: the teammate a pass is aimed at collects it when it arrives within two and a half metres instead of losing a race to any nearby opponent, and a poor first touch can still lose it. Pass completion rose from 41 percent to 48 on the passive harness and 55 with an active player, with 468 passes a match against a real 480 and 44 throw-ins against a real 40 to 50."
    ]
+  },
+  {
+   "version": "2.10.67",
+   "date": "2026-12-12",
+   "notes": [
+    "الطرد بقى حقيقي: اللاعب اللي بياخد كارت أحمر بيخرج من الملعب فعلاً وفريقه بيكمّل بعشرة لاعبين، ولو الحارس نفسه اتحط أقرب مدافع بياخد القفاز مكانه."
+   ],
+   "notes_en": [
+    "A red card now sends the player off for real: his team plays on with ten men, and if the keeper is sent off the nearest defender takes the gloves."
+   ]
+  },
+  {
+   "version": "2.10.68",
+   "date": "2026-12-12",
+   "notes": [
+    "اللاعب اللي بياخد كارت أصفر بقى بيلعب حذر: بيدخل في الالتحام أقل من نص المرات (15 محاولة مقابل 34 في نفس المدة) وبيرتكب أخطاء أقل، زي الكورة الحقيقية."
+   ],
+   "notes_en": [
+    "A booked player now plays cautiously: he commits fewer than half the challenges he did before the card (15 attempts against 34 over the same period) and commits fewer fouls, as in real football."
+   ]
+  },
+  {
+   "version": "2.10.69",
+   "date": "2026-12-12",
+   "notes": [
+    "رميات التماس نزلت من 48-81 في الماتش لـ9-39 (الحقيقي 20): التمريرة مابقتش تروح لزميل واقف على خط التماس، واللي بتمررله بيتحرك ناحية الكورة زي أي لاعب حقيقي."
+   ],
+   "notes_en": [
+    "Throw-ins down from 48-81 a match to 9-39 against a real 20: a pass is no longer aimed at a teammate standing on the touchline, and the man it is aimed at moves to meet it as a real player does."
+   ]
+  },
+  {
+   "version": "2.10.70",
+   "date": "2026-12-12",
+   "notes": [
+    "الماتش بقى متوازن وحقيقي في النتيجة: الفريقين بيهجموا بنفس الطريقة، والتسديدات بقت 16 و17 في المتوسط (الحقيقي 12.5)، والأهداف 0-3 لكل فريق في الماتش، ورميات التماس 18 مقابل 20، والركنيات 4.5 مقابل 5. لسه ناقص: دقة التمرير 40% مقابل 75، والأخطاء 21 مقابل 11."
+   ],
+   "notes_en": [
+    "Matches are balanced and realistic in score now: both sides attack the same way, shots average 16 and 17 against a real 12.5, goals 0 to 3 per side per match, throw-ins 18 against 20, corners 4.5 against 5. Still short: pass completion 40% against 75 and fouls 21 against 11."
+   ]
+  },
+  {
+   "version": "2.10.71",
+   "date": "2026-12-12",
+   "notes": [
+    "القيود المصطنعة اتشالت: مفيش سقف على عدد الأخطاء في الماتش، ومفيش سقف على التسديد. الأخطاء والتسديدات بقت تطلع من اللعب نفسه زي ما بيحصل في الكورة الحقيقية. عشر ماتشات: أخطاء من 3 لـ66، تسديدات من 3 لـ60، وأهداف من 0 لـ6 — اللعبة مابتكرش ومابتتحولش لأرقام ثابتة."
+   ],
+   "notes_en": [
+    "The artificial caps are gone: no ceiling on how many fouls a match can have, and no ceiling on shooting. Fouls and shots now come out of the play itself, as they do in real football. Ten matches: fouls 3 to 66, shots 3 to 60, goals 0 to 6 - the game does not crash and no longer produces fixed numbers."
+   ]
+  },
+  {
+   "version": "2.10.72",
+   "date": "2026-12-12",
+   "notes": [
+    "مفيش زهر في الكورة السريعة: اللاعب اللي يقدر يوصلها بيلعبها، والمسافة والسرعة هما اللي بيحكموا، مش احتمال ثابت 35% كان بيخلي اللاعب يتخطى الكورة حتى لو كان جنبها."
+   ],
+   "notes_en": [
+    "No dice on a fast ball: a player who can reach it plays it, and distance and speed decide, instead of a fixed 35% chance that made a player ignore a ball right beside him."
+   ]
+  },
+  {
+   "version": "2.10.73",
+   "date": "2026-12-12",
+   "notes": [
+    "قفل الركل 6 ثواني بعد توقف الإصابة اتشال: اللعب بيقف بسبب الإصابة نفسها (injury_pause)، مش بقفل على كل ركلة. آخر سقف مصطنع في المحرك اتشال."
+   ],
+   "notes_en": [
+    "The six-second kick lock after an injury stoppage is gone: play stops because of the injury itself, not because of a lock on every kick. That was the last artificial cap in the engine."
+   ]
+  },
+  {
+   "version": "2.10.74",
+   "date": "2026-12-12",
+   "notes": [
+    "ثلاث ميكانيكا اتصحّت: الكورة البينية بقى لها زميل حقيقي بيجري وراها (رميات التماس نزلت من 21-45 لـ3-18)، والحارس بقى يصد بغطسة على جنب بسرعة أبطأ وبعد لحظة رد فعل، ومابقاش يصد كورة لسه على بعد 11 متر من مرماه — التصدي بيحصل قدام المرمى. النتيجة: الأهداف رجعت تتحسب (0-6 للفريق)، ودقة التمرير 40-64% للفريقين، والأخطاء 3-18."
+   ],
+   "notes_en": [
+    "Three mechanics fixed: a through ball now has a real teammate chasing it (throw-ins fell from 21-45 a match to 3-18), the keeper saves with a sideways dive at a slower speed and after a reaction delay, and he can no longer save a ball that is still eleven metres from his goal - a save happens at the goal. Result: goals count again (0-6 a side), pass completion 40-64% for both sides, fouls 3-18."
+   ]
+  },
+  {
+   "version": "2.10.75",
+   "date": "2026-12-12",
+   "notes": [
+    "آخر سقف في المحرك اتشال: اللاعب بقى بيقرر التمرير بتقييم الخيارات (قدّام، مساحة، وممر مفتوح للزميل) بدل احتمال ثابت كل فريم. النتيجة في 6 ماتشات: أهداف 0-6، دقة تمرير 35-56% و47-59%، أخطاء 6-15، تماس 6-21 — كله طالع من اللعب."
+   ],
+   "notes_en": [
+    "The last cap in the engine is gone: a player now decides to pass by weighing real options - how far forward the teammate is, how much space he has, and whether the lane to him is clear - instead of a fixed per-frame probability. Six matches: goals 0-6, pass completion 35-56% and 47-59%, fouls 6-15, throw-ins 6-21, all of it coming out of the play."
+   ]
+  },
+  {
+   "version": "2.10.76",
+   "date": "2026-12-12",
+   "notes": [
+    "التمريرة تحت الضغط بقت محتاجة ممر مفتوح: اللاعب مابيمررش في اتجاه خصم واقف في الطريق. النتيجة: الكورة بقت بتتغير 608 مرة في ماتشين بدل 817، والخصم بياخد كورة سايبة 203 بدل 310، ودقة التمرير 52-60% للفريقين."
+   ],
+   "notes_en": [
+    "A pass under pressure now needs a clear lane: a player no longer passes straight into a standing opponent. Result: possession changes 608 times in two matches instead of 817, the opponent takes 203 loose balls instead of 310, and pass completion is 52-60% for both sides."
+   ]
+  },
+  {
+   "version": "2.10.77",
+   "date": "2026-12-12",
+   "notes": [
+    "الاعتراض بقى زي الكورة الحقيقية: الخصم ماياخدش كورة في الهوا لمجرد إنه قريب منها — لازم يكون بيتحرك ناحية مسارها. النتيجة: دقة التمرير بقت 70-79% للفريقين (الحقيقي 70-80)، والزميل بياخد تمريرته 338 مرة بدل 180، والخصم 129 بدل 167."
+   ],
+   "notes_en": [
+    "An interception now works like real football: an opponent no longer takes a ball in flight just by being near it - he has to be moving toward its path. Result: pass completion is 70-79% for both sides (a real match is 70-80), the intended receiver takes his own pass 338 times instead of 180, and opponents take 129 instead of 167."
+   ]
+  },
+  {
+   "version": "2.10.78",
+   "date": "2026-12-12",
+   "notes": [
+    "الخطأ بقى جاي من التدخل المتسرع: احتمال الخطأ بيعتمد على سرعة المدافع وهو داخل، مش رقم ثابت. النتيجة: الأخطاء بقت 0-15 بدل 12-63 (الحقيقي 11)، ودقة التمرير 73-79% للفريقين، ورميات التماس 12-21 (الحقيقي 20)."
+   ],
+   "notes_en": [
+    "A foul now comes from a mistimed challenge: the chance depends on how fast the defender arrives, not on a flat number. Result: fouls are 0-15 instead of 12-63 (a real match has 11), pass completion is 73-79% for both sides, throw-ins 12-21 against a real 20."
+   ]
+  },
+  {
+   "version": "2.10.79",
+   "date": "2026-12-12",
+   "notes": [
+    "اختيار الفريق والخصم بقى حر: كل فرق كل الدوريات في قايمة واحدة، ٤٣ فريق في ٧ دوريات، بتختار فريقك وبتختار الخصم بنفسك من أي دوري، والاختيار بيتحفظ باسم الفريق ويفضل بعد ما تقفل اللعبة."
+   ],
+   "notes_en": [
+    "Free team and opponent choice: every club in every league in one list, 43 teams across 7 leagues, pick your team and your opponent from any league, saved by team and kept between sessions."
+   ]
   }
  ]
 }

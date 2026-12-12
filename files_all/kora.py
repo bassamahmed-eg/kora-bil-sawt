@@ -586,6 +586,9 @@ class Game:
         for t in self.league_teams():
             if t['id'] == tid:
                 return t['name']
+        x = self.find_team(tid)
+        if x is not None:
+            return x['team'].get('name', tid)
         return tid
 
     def open_captain(self):
@@ -630,6 +633,8 @@ class Game:
         self.league = idx
         self.team = 0
         self.opp = 0
+        self.settings['team_id'] = None
+        self.settings['opp_id'] = None
         self.season = None
         self.cup = None
         self.champ = None
@@ -1216,9 +1221,7 @@ class Game:
 
     def say_kits(self):
         team = self.team_obj()
-        opps = [t for i, t in enumerate(self.league_teams()) if i != self.team]
-        opp = opps[min(self.opp, len(opps) - 1)] if opps else {}
-        self.say(self.kit_line(team) + ' ' + self.kit_line(opp))
+        self.say(self.kit_line(team) + ' ' + self.kit_line(self.opp_obj()))
 
     def weather_label(self):
         return WEATHER_LABEL[int(self.settings.get('weather', 0) or 0) % 3]
@@ -1547,10 +1550,82 @@ class Game:
         return (xi[i].get('name', ''), xi[j].get('name', ''))
 
     def team_obj(self):
+        tid = self.settings.get('team_id')
+        if tid:
+            x = self.find_team(tid)
+            if x is not None:
+                return x['team']
         teams = self.league_teams()
         if not teams:
             return {'name': 'فريق', 'players': []}
         return teams[min(self.team, len(teams) - 1)]
+
+    def opp_obj(self):
+        """الخصم اللي انت اخترته بنفسك، من أي دوري، ومفيش خصم مفروض."""
+        mine = (self.team_obj() or {}).get('id')
+        oid = self.settings.get('opp_id')
+        if oid and oid != mine:
+            x = self.find_team(oid)
+            if x is not None:
+                return x['team']
+        teams = [t for t in self.league_teams() if t.get('id') != mine]
+        return teams[min(self.opp, len(teams) - 1)] if teams else {}
+
+    def all_teams(self):
+        """كل فرق كل الدوريات، وكل فريق معاه دوره. مفيش دوري إجباري ولا فرق محجوزة."""
+        out = []
+        try:
+            for lid, lname in self.leagues():
+                for t in self.league_teams(lid):
+                    out.append({'league': lid, 'league_name': lname, 'team': t})
+        except Exception as exc:
+            log('all teams fail: %s' % exc)
+        return out
+
+    def pool_label(self, item):
+        return '%s، %s' % (self.team_label(item['team']), item['league_name'])
+
+    def find_team(self, tid):
+        for x in self.all_teams():
+            if x['team'].get('id') == tid:
+                return x
+        return None
+
+    def choose_team(self, idx):
+        """اختيار فريقك من أي دوري: بيتحفظ بالاسم، وبيتفتكر بعد ما تقفل اللعبة."""
+        pool = self.all_teams()
+        if not pool:
+            self.say('مفيش فرق محمّلة.')
+            return
+        x = pool[min(idx, len(pool) - 1)]
+        tid = x['team'].get('id')
+        if self.settings.get('opp_id') == tid:
+            self.settings['opp_id'] = None
+        self.settings['team_id'] = tid
+        self.settings['xi_order'] = []
+        for i, (lid, _n) in enumerate(self.leagues()):
+            if lid == x['league']:
+                self.league = i
+                self.settings['league'] = lid
+                break
+        teams = self.league_teams()
+        self.team = next((i for i, t in enumerate(teams) if t.get('id') == tid), 0)
+        self.save_settings()
+        self.say('فريقك بقى ' + self.team_label(x['team']) + '، من ' + x['league_name'] + '.')
+        self.open_captain()
+
+    def choose_opp(self, idx):
+        """اختيار الخصم بنفسك، من أي دوري، من غير ما يكون مفروض عليك."""
+        mine = (self.team_obj() or {}).get('id')
+        pool = [x for x in self.all_teams() if x['team'].get('id') != mine]
+        if not pool:
+            self.say('مفيش فريق تاني تختاره.')
+            return
+        x = pool[min(idx, len(pool) - 1)]
+        self.settings['opp_id'] = x['team'].get('id')
+        self.save_settings()
+        self.say('الخصم بقى ' + self.team_label(x['team']) + '، من ' + x['league_name'] + '.')
+        self.go('lineup')
 
     # -- المينيو --
 
@@ -2441,10 +2516,11 @@ class Game:
         if self.screen == 'league':
             return [n for _, n in self.leagues()]
         if self.screen == 'team':
-            return [self.team_label(t) for t in self.league_teams()]
+            return [self.pool_label(x) for x in self.all_teams()]
         if self.screen == 'opp':
-            names = [self.team_label(t) for t in self.league_teams()]
-            return [n for i, n in enumerate(names) if i != self.team]
+            mine = (self.team_obj() or {}).get('id')
+            return [self.pool_label(x) for x in self.all_teams()
+                    if x['team'].get('id') != mine]
         if self.screen == 'settings':
             return self.settings_items()
         if self.screen == 'sfx':
@@ -2541,6 +2617,15 @@ class Game:
         self.say(its[self.idx])
 
     def go(self, screen):
+        if screen in ('team', 'opp'):
+            try:
+                total = len(self.all_teams())
+                if screen == 'team':
+                    self.say('اختار فريقك من أي دوري: ' + ar_num(total) + ' فريق.')
+                else:
+                    self.say('اختار الخصم بنفسك من أي دوري: ' + ar_num(max(0, total - 1)) + ' فريق.')
+            except Exception:
+                pass
         self.screen = screen
         self.idx = 0
         self.announce_row()
@@ -2789,10 +2874,10 @@ class Game:
             self.go('team')
             return
         if scr == 'team':
-            self.open_captain()
+            self.choose_team(self.idx)
             return
         if scr == 'opp':
-            self.go('lineup')
+            self.choose_opp(self.idx)
             return
         if scr in ('career', 'report', 'archive', 'ach'):
             self.go('menu')
@@ -2988,13 +3073,11 @@ class Game:
     def start_match(self, opp_id=None, training=0, skill=False):
         self.subbed_in = set()
         team = self.team_obj()
-        opps = [t for i, t in enumerate(self.league_teams()) if i != self.team]
-        opp = opps[min(self.opp, len(opps) - 1)] if opps else {'name': 'الخصم', 'players': []}
-        if opp_id:
-            for t in self.league_teams():
-                if t['id'] == opp_id:
-                    opp = t
-                    break
+        opp = self.opp_obj() if not opp_id else (self.find_team(opp_id) or {}).get('team')
+        if not opp:
+            opp = {'name': 'الخصم', 'players': []}
+        if opp.get('id') and opp.get('id') == team.get('id'):
+            opp = {'name': 'الخصم', 'players': []}
         minutes = LENGTHS[self.settings['length']][1]
         level = ['easy', 'normal', 'hard'][self.settings['level']]
         self.save_comp_settings()
@@ -4170,10 +4253,9 @@ class Game:
     def opp_squad(self):
         """تشكيلة الخصم الحقيقية: أسماء وأرقام، من بيانات الفرق."""
         try:
-            teams = self.league_teams()
-            if not teams:
+            opp = self.opp_obj()
+            if not opp:
                 return []
-            opp = teams[min(self.opp, len(teams) - 1)]
             squad = opp.get('players') or []
             return [('%s، رقم %s' % (p.get('name', ''), p.get('num', ''))) for p in squad]
         except Exception as exc:
@@ -4198,8 +4280,7 @@ class Game:
                 self.say('معلومات الخصم بتظهر في الدوري. في الودية مفيش جدول.')
             return
         try:
-            opps = [t for i, t in enumerate(self.league_teams()) if i != self.team]
-            opp = opps[min(self.opp, len(opps) - 1)]
+            opp = self.opp_obj()
             for line in EX.opponent_preview(self.season, opp['id'], self.name_of):
                 self.say(line)
         except Exception as exc:
