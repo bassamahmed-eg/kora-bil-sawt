@@ -1214,19 +1214,26 @@ class Match:
         dxg = goal_x - p.x
         dyg = -p.y * 0.35
         dg = math.hypot(dxg, dyg) or 1
-        p.x += dxg / dg * fx['dribble'] * dt
-        p.y += dyg / dg * fx['dribble'] * dt
+        # سرعة الجري بالكورة من مهارات اللاعب نفسه: السريع بيعدّي، البطيء بيتلحق
+        run_spd = self.player_speed(p) * (fx['dribble'] / 4.4) * 0.92
+        p.x += dxg / dg * run_spd * dt
+        p.y += dyg / dg * run_spd * dt
         goal_dist = abs(goal_x - p.x)
         self.shot_cool = max(0.0, getattr(self, 'shot_cool', 0.0) - dt)
         near = max(0.0, 1.0 - goal_dist / max(1.0, AI_SHOOT_RANGE))
-        shoot_chance = fx['shoot'] * dt * 0.06 * (0.25 + 0.75 * near)
+        # مهارة التسديد بتحكم في القرار: الضعيف مابيجربش من بعيد، والنجم بيسدد أكتر
+        shoot_skill = max(0.0, min(1.4, (p.attr.get('shoot', 60) - 45.0) / 45.0))
+        shoot_chance = (fx['shoot'] * dt * (0.15 if side == 0 else 0.06)
+                        * (0.25 + 0.75 * near) * (0.35 + 1.25 * shoot_skill))
         if self.hold_time < 1.2:
             shoot_chance = 0.0
         must_shoot = goal_dist < 9.0 and self.rng.random() < 1.5 * dt
         if self.shot_cool <= 0.0 and (must_shoot or (
                 goal_dist < AI_SHOOT_RANGE * 0.85 and self.rng.random() < shoot_chance)):
             self._comm('shot', who=p.name, side=side, zone='att')
-            err = 1.25 + 1.1 * (goal_dist / max(1.0, AI_SHOOT_RANGE))
+            # اللي تسديده ضعيف بيبعد عن المرمى، والنجم بيلزقها في الزاوية
+            err = (1.45 - 0.45 * shoot_skill) + (1.15 - 0.35 * shoot_skill) * (
+                goal_dist / max(1.0, AI_SHOOT_RANGE))
             gy = self.rng.uniform(-GOAL_HALF * err, GOAL_HALF * err)
             dx = goal_x - p.x
             dy = gy - p.y
@@ -1254,10 +1261,13 @@ class Match:
             self._comm('pass', who=p.name, to=t.name, side=side,
                        long=(d > 25.0), zone=self._zone_key(p.x))
             b['owner'] = None
-            # سرعة التمريرة على قد المسافة: التمريرة القصيرة هادية والطويلة أسرع
+            # سرعة التمريرة على قد المسافة، ودقتها من مهارة التمرير
             pspeed = max(7.0, min(23.0, 6.0 + d * 0.62))
-            b['vx'] = (t.x - p.x) / d * pspeed
-            b['vy'] = (t.y - p.y) / d * pspeed
+            pass_skill = max(0.0, min(1.3, (p.attr.get('pass', 60) - 45.0) / 45.0))
+            miss = (1.25 - 0.95 * pass_skill) * (0.6 + d / 40.0)
+            ang = math.atan2(t.y - p.y, t.x - p.x) + self.rng.uniform(-miss, miss) * 0.14
+            b['vx'] = math.cos(ang) * pspeed
+            b['vy'] = math.sin(ang) * pspeed
             self.stats['passes'][side] += 1
             p.stat['passes'] += 1
             self.pass_from = p
