@@ -2419,6 +2419,8 @@ class Game:
             return self.swap_items()
         if self.screen == 'setpiece':
             return ['اضرب بالمسافة، وسيبها لما تبقى عايز القوة دي']
+        if self.screen == 'extratime':
+            return self.extratime_items()
         if self.screen == 'build':
             return self.build_items()
         if self.screen == 'saved_forms':
@@ -2828,6 +2830,15 @@ class Game:
             else:
                 self.change(1)
             return
+        if scr == 'extratime':
+            if self.idx == 0:
+                self.play_extra_time()
+            else:
+                # ترجيح على طول: بنكمل تسجيل النتيجة، والكأس بيحسمها بركلات الترجيح
+                self.screen = 'match'
+                self.extra_done = True
+                self.end_match()
+            return
         if scr == 'swap':
             self.swap_confirm()
             return
@@ -2933,6 +2944,7 @@ class Game:
             opp = {'name': 'الدفاع', 'players': list(team.get('players') or [])}
         # أرض الملعب بتتحكم في سرعة الكورة والارتداد جوه المحاكاة
         sim.RULES['wet'] = WEATHER_WET[int(self.settings.get('weather', 0) or 0) % 3]
+        self.extra_done = False
         # ترتيب اللاعيبة اللي المستخدم حطّه بنفسه: لاعب مكان لاعب
         team = dict(team)
         team['players'] = self.xi_players()
@@ -4515,6 +4527,10 @@ class Game:
         if not m:
             self.go('menu')
             return
+        # خروج المغلوب والنتيجة متعادلة: وقت إضافي الأول، وبعدين ترجيح لو فضلت متعادلة
+        if self.needs_extra_time(m):
+            self.open_extra_time()
+            return
         # صافرة النهاية والجمهور، قبل الكلام
         self.whistle('full', 0.0, 0.9)
         crowd_e = max(0.15, self.settings.get('crowd', 0.6))
@@ -5031,6 +5047,57 @@ class Game:
         self.screen = 'match'
         self.ev_seen = len(m.events)
         return out
+
+    # ---- وقت إضافي في خروج المغلوب ----
+    def is_knockout(self):
+        if self.match_mode == 'cup' and self.cup:
+            return True
+        if self.match_mode == 'champ' and self.champ:
+            return getattr(self.champ, 'stage', 'group') == 'ko'
+        return False
+
+    def needs_extra_time(self, m):
+        if not m or not self.is_knockout():
+            return False
+        if getattr(self, 'extra_done', False):
+            return False
+        return m.score[0] == m.score[1]
+
+    def open_extra_time(self):
+        self.screen = 'extratime'
+        self.idx = 0
+        self.say('النتيجة متعادلة، والماتش خروج مغلوب. وقت إضافي شوطين، ولو فضلت متعادلة '
+                 'نروح لركلات الترجيح.')
+        self.announce_row()
+
+    def extratime_items(self):
+        return ['العب وقت إضافي', 'روح على ركلات الترجيح']
+
+    def play_extra_time(self):
+        """شوطين إضافيين من نفس النتيجة، والطاقة بتكمل زي ما هي."""
+        old = self.match
+        if not old:
+            self.go('menu')
+            return
+        score = list(old.score)
+        e0 = {p.name: p.energy for p in old.players[0]}
+        e1 = {p.name: p.energy for p in old.players[1]}
+        opp = getattr(old, 'opp', None) or {}
+        self.start_match(opp_id=opp.get('id'))
+        m2 = self.match
+        if not m2:
+            return
+        # بعد ما الماتش الجديد اتعمل، عشان مايتصفرش: ده امتداد للماتش اللي فات
+        self.extra_done = True
+        m2.score = list(score)
+        m2.minutes = 30          # شوطين، كل واحد ربع ساعة
+        for p in m2.players[0]:
+            p.energy = e0.get(p.name, p.energy)
+        for p in m2.players[1]:
+            p.energy = e1.get(p.name, p.energy)
+        self.screen = 'match'
+        self.say('وقت إضافي. شوطين ربع ساعة، والنتيجة ' + ar_num(score[0]) + ' مقابل ' +
+                 ar_num(score[1]) + '.')
 
     def can_take_keeper(self):
         """الكورة في تلتك الدفاعي والخصم معاه الكورة: تقدر تمسك الحارس."""
@@ -5624,6 +5691,7 @@ HELP_TOPICS = [
         'قبل الماتش، بعد ما تختار فريقك، بتوصل لشاشة التشكيل.',
         'التشكيل: شمال ويمين بتلف على التشكيلات الجاهزة: أربعة أربعة اتنين، أربعة تلاتة تلاتة، تلاتة خمسة اتنين، خمسة تلاتة اتنين.',
         'ابني تشكيلتي: بتحدد عدد المدافعين وخط الوسط والمهاجمين بنفسك، والمجموع بيفضل عشرة لاعبين مع الحارس.',
+        'الوقت الإضافي: في الكأس وخروج المغلوب في كأس الأبطال، لو خلص الماتش متعادل بتتسأل: وقت إضافي شوطين ربع ساعة بنفس النتيجة والطاقة زي ما هي، أو ركلات ترجيح على طول. ولو الوقت الإضافي خلص متعادل بتروح للترجيح من غير ما يتسأل تاني.',
         'أرض الملعب: من الإعدادات بتختار ناشفة أو مبلولة أو مطر. الأرض المبلولة الكورة بتزحلق عليها أطول (بعد ثانية واحدة من نفس الضربة الكورة بتعدي 18.59 متر ناشفة، 18.97 مبلولة، 19.35 في المطر)، وده بيفرق في التمرير والتسديد الحقيقي في الماتش.',
         'امسك الحارس بنفسك: لما الكورة تيجي في تلتك والخصم معاه الكورة، دبليو بيمسّكك الحارس. الأسهم بتحركه على خط المرمى، ومكانك هو اللي بيحدد التصدي، وسويتش بيرجعك لاعب من الملعب. لو الكورة بعدت عن مرماك بترجع تلقائي.',
         'الكورة الحرة بتاعتك: خطأ من الخصم قريب من مرماه بيفتح كورة حرة بتاخدها بنفسك، والحيطة واقفة قصادك. نفس التحكم: اتجاه وارتفاع وقوة، والجون منها أصعب من الركنية زي الكورة الحقيقية.',
@@ -6872,6 +6940,27 @@ def selftest():
         said = nonlocal_holder[0] if nonlocal_holder else ''
         return res, said
 
+    # وقت إضافي في خروج المغلوب: تعادل -> وقت إضافي -> ترجيح لو فضلت متعادلة
+    try:
+        g.open_cup()
+        g.match_mode = 'cup'
+        g.start_match(); g.screen = 'match'
+        g.match.score = [0, 0]
+        g.end_match()
+        out['et_screen'] = g.screen
+        out['et_rows'] = g.items() if g.screen == 'extratime' else []
+        g.idx = 0
+        g.activate()
+        out['et_started'] = (g.screen == 'match' and g.match.minutes == 30)
+        out['et_keeps_score'] = list(g.match.score) == [0, 0]
+        # بعد الوقت الإضافي ولسه متعادل: بيكمل للترجيح من غير ما يسأل تاني
+        g.match.score = [1, 1]
+        g.end_match()
+        out['et_no_second_ask'] = g.screen != 'extratime'
+        g.match_mode = None
+        g.screen = 'menu'
+    except Exception as exc:
+        out['et_error'] = repr(exc)
     # أرض الملعب: الكورة بتمشي مسافة أطول على النجيلة المبلولة
     try:
         def _roll(w):

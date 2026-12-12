@@ -1430,6 +1430,16 @@
    "notes_en": [
     "Pitch condition is now a setting: dry, damp or rain, and it really changes play. One second after the same strike the ball has travelled 18.59 metres on a dry pitch, 18.97 damp and 19.35 in rain, so passing and shooting change with the ground."
    ]
+  },
+  {
+   "version": "2.10.58",
+   "date": "2026-12-12",
+   "notes": [
+    "الوقت الإضافي في خروج المغلوب: لو خلص الماتش متعادل في الكأس أو في خروج المغلوب، بتتسأل تختار وقت إضافي شوطين ربع ساعة بنفس النتيجة والطاقة زي ما هي، أو ركلات ترجيح على طول. ولو الوقت الإضافي خلص متعادل، الترجيح بيحسم من غير ما يتسأل تاني."
+   ],
+   "notes_en": [
+    "Extra time in knockout ties: if a cup or knockout match ends level you are asked whether to play two fifteen-minute halves at the same score with energy carried over, or go straight to penalties. If extra time ends level the shootout decides it without asking again."
+   ]
   }
  ]
 }
