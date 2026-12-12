@@ -1350,6 +1350,16 @@
    "notes_en": [
     "The version inside the game and its changelog now match the published build."
    ]
+  },
+  {
+   "version": "2.10.50",
+   "date": "2026-12-12",
+   "notes": [
+    "التعليق بقى على كل حاجة في الملعب: رميات التماس، ضربات المرمى، الرأسيات، الخناقة على الكورة، الإصابات، التبديلات، وبداية الماتش — كان المعلق ساكت على دول قبل كده. في ماتش كامل بقى بيتكلم 105 جملة، 55 منهم مختلفة، و15 نوع حدث كلهم ليهم كلام. وكمان النسخة اللي جوه اللعبة وسجل تحديثاتها بقوا بيتكتبوا أوتوماتيك مع كل تنزيل، فمستحيل يتأخروا عن الفيد."
+   ],
+   "notes_en": [
+    "Commentary now covers everything on the pitch: throw-ins, goal kicks, headers, tussles, injuries, substitutions and kick-off, which used to pass in silence. A full match now produces 105 commentary lines, 55 distinct, across 15 event kinds. The version and in-game changelog are now stamped automatically on every publish, so they can no longer drift from the feed."
+   ]
   }
  ]
 }
