@@ -174,3 +174,13 @@ Saving a match: «احفظ الماتش» in the pause menu writes the live matc
 2.10.43 — the post sound is now always the same recording at full level instead of alternating between two, so he learns it once and recognises it instantly, which is what he asked for. Zip sha256 printed in the feed for this build; the change is one line in the penalty resolver.
 
 His two lineup picks are in the backlog. Honest state of what exists today so he knows the gap: the lineup screen lets him pick a formation, change the plan, build and save his own formation, view the XI, and substitute player for player during the match, and the opponent's team is shown as a club with its players searchable by name. What does not exist is naming a player and placing him into a specific slot before kick-off, and seeing the opponent's full XI listed before the match. Those are the two things to build, both spoken through the screen reader.
+
+2.10.45 — zip sha256 e4f9f7ee1f2dffe7569e929b27e3f7c1e333aab76bac46464d6959d26faca1fe, 95,902,327 bytes; patch sha256 35e222dd9ed4005693a97ac3e0a5cfca9dcd2bb1300a9912747a920d1413d07e, 126,617 bytes.
+
+Three of his realism items landed in this one. A failed close challenge now knocks the ball loose instead of leaving it with the carrier, so contact exists as a mechanic and not just as a sound: 40 loose balls per 90 minutes across three full matches on real squads with no key pressed (was 0). Pass error now grows with fatigue: average miss 0.53 m at full energy, 0.97 m at 30 percent energy, measured over 300 passes each way from the same spot. Each ground now carries its own width and its own crowd swell length: pan spread 0.47 for the small ground, 0.60 for the big one, 0.74 for the open one, and the crowd stays up 1.45 times longer after a shot in the open ground. I computed those from the live setting rather than capturing them, because this machine has no sound card.
+
+Two of his items on that list already existed and I checked them rather than rebuilding: the referee already announces stoppage time out loud (since 2.10.38), and the strike sound already follows how long he holds the key (volume 0.45 plus 0.5 times the charge).
+
+The self-test caught one real thing while I did this: two of its own assertions assumed the ball always has an owner, which is no longer true once a tussle can leave it loose. Fixed the checks, not the game. Self-test now reports no broken screens, 107 sounds; feature check 43 of 43.
+
+I also fixed a mistake of mine before it shipped: my first edit to the crowd boost landed in the counter-attack check and overwrote its state variable, which crashed a full match. Caught it in a match run, fixed it, and the audit runs clean again.
