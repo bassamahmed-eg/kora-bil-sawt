@@ -116,3 +116,7 @@ On "review the whole game, not just the new work": I built a measuring harness t
     cards            0.0     1.8    0.0
 
 Read honestly, that says: the ball leaves the pitch far too often (corners and throw-ins about five times too many, which is why there are 33 saves a match), there are no fouls, no offsides and no cards at all, and passing is well below a real side's accuracy. Those are now the concrete targets, in that order, and the harness gives a before-and-after number for each.
+
+2.10.33 — first fix out of the audit: passes were being hit far too hard for their distance, which is why the ball kept running out. Pass speed is now weighted like a real pass and the ball stays on the pitch. Measured per 90 minutes with real squads: corners down from 25.5 to 7.5 (real 5), throw-ins from 99 to 36 (real 20), passes 537 (real 480). Still missing entirely and now the top of the list: fouls, offside and cards, and pass accuracy at 45% against a real 80%. Self-test full, 43 feature checks, 0 failures. Zip sha256 9574a430865cbc0ff6c2ff2940f4a5374ec1fca7affc532f43238a00a3b28082, patch 601ae8dc48d558d8ab892ad0eb797c5ba5cb710208b744622cca2f85db701acf.
+
+Both of his new choices are in the backlog: more than one commentator voice with a choice of how excited he sounds (free voices only, so it will be built on what Windows already has plus the existing offline voice path, not a paid service), and a full season career with fixtures, injuries, transfers and a league table.
