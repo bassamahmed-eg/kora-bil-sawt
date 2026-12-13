@@ -3503,8 +3503,19 @@ class Game:
             # النتيجة اتحسمت والناس بتبدأ تسيب الملعب: الجمهور بيخف ومش بيرد بنفس القوة
             if abs(diff) >= 3 and left <= 900:
                 boost *= 0.55
+            # الجمهور بيتنفس مع صاحب الكورة: بيحبس نفسه لما فريقي يهجم
+            # (وترقب)، ويزعق لما الخصم يهجم على مرماك. قبل كده كان مستواه
+            # بيتحسب من مكان الكورة بس، فماكانش بيفرّق مين بيهجم.
+            _own = m.ball['owner']
+            _prog = (m.ball['x'] - m.my_goal_x) * m.dir
+            if _own is not None:
+                if _own.side == 0 and _prog > sim.PITCH_X * 0.55:
+                    boost *= 0.72
+                elif _own.side == 1 and _prog < sim.PITCH_X * 0.45:
+                    boost *= 1.25
+            self.crowd_level_last = 0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox) * boost
             self.sfx.play('crowd_2_wide', m.ball['y'] * self.pan_sign() / 34.0 * 0.35,
-                          0.05 * self.settings['crowd'] * (1.0 + 1.4 * prox) * boost)
+                          self.crowd_level_last)
         # النتيجة اتحسمت: أرضية الجمهور نفسها بتخف، زي ملعب بيفضى في آخر الماتش
         _left = m.minutes * 60 - m.clock
         thin = bool(abs(m.score[0] - m.score[1]) >= 3 and _left <= 900)

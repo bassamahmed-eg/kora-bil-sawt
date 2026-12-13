@@ -2112,6 +2112,16 @@
    "notes_en": [
     "Pitch lines are audible: a short tick when the ball crosses the halfway line and a higher one at the box edge, one tick per crossing. A new setting turns it off."
    ]
+  },
+  {
+   "version": "2.10.126",
+   "date": "2026-12-13",
+   "notes": [
+    "الجمهور بقى بيفرّق مين بيهجم: بيهدى لما فريقك يهجم في التلت الأخير (بيحبس نفسه) ويزعق أعلى لما الخصم يهجم على مرماك. القياس: صوت الجمهور في هجمة الخصم بقى 1.6 ضعف هجمتك (كان 1.2 بالفرق الطبيعي في المكان)."
+   ],
+   "notes_en": [
+    "The crowd now reacts to who is attacking: quieter when your team attacks in the final third, louder when the opponent attacks your goal. Measured 1.6x versus 1.2x before."
+   ]
   }
  ]
 }
