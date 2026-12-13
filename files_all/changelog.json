@@ -2232,6 +2232,16 @@
    "notes_en": [
     "Night/day now takes effect immediately: it used to promise a longer echo that did not exist, and the crowd only changed on the next match. Now the crowd bed drops 20% the moment you pick night, and the words match what actually happens."
    ]
+  },
+  {
+   "version": "2.10.138",
+   "date": "2026-12-13",
+   "notes": [
+    "تحديث اللعبة بقى بيشوف آخر نسخة على طول: كاش جيت هب كان ممكن يرجّع ملف نسخة قديمة دقايق بعد النشر (حصل فعلاً مع 2.10.137 — كل اللينكات كانت بتقول 2.10.136 والمستودع فيه 2.10.137). بقى فيه لينك رابع لواجهة جيت هب اللي بتقرا الملف المسجل مباشرة، واللعبة بتاخد أعلى نسخة من الأربعة."
+   ],
+   "notes_en": [
+    "Game updates now see the newest version immediately: GitHub's cache could serve an old feed for minutes after a release (it did with 2.10.137 — every mirror said 2.10.136 while the repo held 2.10.137). A fourth source now reads the committed file through GitHub's API, and the game takes the highest version of the four."
+   ]
   }
  ]
 }

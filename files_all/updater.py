@@ -61,7 +61,11 @@ def feed_urls(url=None):
     repo = 'bassamahmed-eg/kora-bil-sawt'
     tail = '/main/updates/python.json'
     for cand in ('https://github.com/%s/raw%s' % (repo, tail),
-                 'https://cdn.jsdelivr.net/gh/%s@main/updates/python.json' % repo):
+                 'https://cdn.jsdelivr.net/gh/%s@main/updates/python.json' % repo,
+                 # واجهة جيت هب نفسها: بتقرا الملف اللي متسجل في المستودع مباشرة،
+                 # من غير كاش الصفحات. الكاش بتاع raw وjsdelivr ممكن يخلي اللعبة
+                 # تشوف نسخة قديمة دقايق بعد النشر (حصل فعلاً مع 2.10.137).
+                 'https://api.github.com/repos/%s/contents/updates/python.json?ref=main' % repo):
         if cand not in out:
             out.append(cand)
     return out
@@ -73,6 +77,10 @@ def _fetch_one(url, timeout=20):
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         raw = resp.read()
     data = json.loads(raw.decode('utf-8'))
+    # واجهة جيت هب بترجّع الملف متلفلف في base64 جوه content
+    if isinstance(data, dict) and 'version' not in data and data.get('content'):
+        import base64
+        data = json.loads(base64.b64decode(data['content']).decode('utf-8'))
     if not isinstance(data, dict) or 'version' not in data or 'url' not in data:
         raise ValueError('feed is not shaped like an update file')
     return data
