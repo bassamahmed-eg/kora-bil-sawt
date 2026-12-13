@@ -1840,6 +1840,11 @@ class Match:
         """هجوم الفريق بالكورة: جري ناحية المرمى، تمرير لقدام، وتسديد لما يقرّب."""
         b = self.ball
         goal_x = self.my_goal_x if side == 1 else self.opp_goal_x
+        if p.role == 'GK':
+            # الحارس مش بيسوق الكورة زي أي لاعب: بيمسكها وبطلّعها بسرعة على أول
+            # زميل عنده مساحة، ودي اللي بتعمل الهجمة المرتدة.
+            self._keeper_distribute(side, p, goal_x)
+            return
         if getattr(self, 'hold_owner', None) is p:
             self.hold_time = getattr(self, 'hold_time', 0.0) + dt
         else:
@@ -2045,6 +2050,59 @@ class Match:
             self.pass_at = self.clock
             self.last_touch = p
             self.kick_cool = 0.35
+
+    def _keeper_distribute(self, side, gk, goal_x):
+        """الحارس بطلّع الكورة بسرعة: أوسع زميل لقدام، وإلا يشتها بعيد.
+
+        الاختيار من المساحة اللي حوالين الزميل والتقدم بتاعه، مش رقم ثابت:
+        كل ما الزميل أبعد عن أقرب خصم وأقرب لمرمى الخصم، هو الأولى.
+        """
+        b = self.ball
+        # الحارس بيمسك الكورة الأول لحظة قبل ما يطلّعها: مش رمية في نفس فريم
+        # التصدي، عشان اللي بيسمع يفرّق بين الصوتين.
+        _h = getattr(self, '_gk_hold', None)
+        if _h is None or _h[0] is not gk:
+            self._gk_hold = (gk, self.clock)
+            return
+        if self.clock - _h[1] < 0.4:
+            return
+        atk = 1.0 if goal_x > gk.x else -1.0
+        mates = [q for q in self.players[side]
+                 if q is not gk and q.role != 'GK' and not getattr(q, 'sent_off', False)]
+        # الرمية بتروح لزميل في مدى الرمي (٣٥ متر أقصى للرمية الطويلة) —
+        # قبل كده كان بيختار أبعد زميل حتى لو على ٧٣ متر، ودي مش رمية، دي
+        # كورة طويلة بتضيع.
+        best, best_score = None, -1e9
+        for q in mates:
+            dq = math.hypot(q.x - gk.x, q.y - gk.y)
+            if dq > 35.0:
+                continue
+            prog = (q.x - gk.x) * atk
+            if prog < 5.0:
+                continue          # الرمية لقدام بس، مش لف teammate واقف ورا
+            space = min((math.hypot(o.x - q.x, o.y - q.y)
+                         for o in self.players[1 - side] if o.role != 'GK'), default=99.0)
+            score = space + 0.6 * prog
+            if score > best_score:
+                best_score, best = score, q
+        if best is None:
+            return
+        dx, dy = best.x - gk.x, best.y - gk.y
+        d = math.hypot(dx, dy) or 1.0
+        _air = d > 18.0
+        b['owner'] = None
+        b['x'], b['y'] = gk.x, gk.y
+        b['z'] = 0.5 if _air else 0.2
+        b['vz'] = 3.2 if _air else 0.0
+        # الرمية على قد المسافة: القريبة أرضية هادية، والبعيدة أسرع وبقوس
+        spd = min(26.0, 9.0 + 0.55 * d)
+        b['vx'] = dx / d * spd
+        b['vy'] = dy / d * spd
+        self.events.append(('keeper_throw', side, round(self.clock, 1),
+                            round(d, 1), best.name))
+        self._comm('keeper_throw', who=gk.name, side=side, to=best.name)
+        self.last_touch = gk
+        self.kick_cool = 0.4
 
     def _ai(self, side, dt):
         b = self.ball

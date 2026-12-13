@@ -3806,6 +3806,14 @@ class Game:
                     self.sfx.play('crowd_groan' if e[1] == 1 else 'crowd_cheer', pan, 0.30 * crowd)
                 if self.settings['commentary']:
                     self.say_comm('تصدي!')
+            elif kind == 'keeper_throw':
+                # الحارس بيطلّعها: صوت كورة حقيقي بيتلمس، أخف من الضربة
+                _y = m.players[0][0].y if m.players[0] else m.ball['y']
+                _pan = max(-1.0, min(1.0, _y * self.pan_sign() / 34.0 * self.settings['pan_width']))
+                _d = float(e[3]) if len(e) > 3 else 15.0
+                self.sfx.play('ball_1', _pan, max(0.25, min(0.6, 0.30 + _d / 120.0)))
+                if self.settings['commentary']:
+                    self.say_comm('الحارس بيطلّعها بسرعة!')
             elif kind == 'contact':
                 # الاحتكاك: جسمين خبطوا في بعض. tackle_1 هو "body_hit" الحقيقي
                 _pw = float(e[3]) if len(e) > 3 else 4.0
