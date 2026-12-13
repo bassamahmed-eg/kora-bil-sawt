@@ -2352,6 +2352,22 @@
    "notes_en": [
     "Arabic player names: 372 player rows (300 names) now carry the published Arabic name from Arabic Wikipedia, and they are spoken in Arabic in the match and the menus. 545 Latin names have no Arabic article and stay in Latin script; I will not invent names. Measured: in a full match in Arabic, 27 of 130 spoken lines contain a Latin name, all of them players with no published Arabic name."
    ]
+  },
+  {
+   "version": "2.10.150",
+   "date": "2026-12-13",
+   "notes": [
+    "أسماء اللاعيبة اللي اسمهم عربي بقى ليهم اسم إنجليزي منشور (اتأكد من ويكي‑داتا إنهم لاعيبة كورة)، وسجل التحديثات بقى بيتكلم بلغة اللعبة، والإنجازات وسطر البلنتي والكورة الحرة اتترجموا. القياس: النصوص العربية اللي بتفضل عربي في en/it/es نزلت من 22 لـ8، والـ8 دول 4 صفوف ماتشات قديمة محفوظة بالعربي + لاعبين مالهمش اسم إنجليزي متأكد."
+   ],
+   "notes_en": [
+    "Players whose stored name is Arabic now have a published English name (verified as footballers through Wikidata), the what's-new log speaks the game language, and the achievements plus the penalty and free-kick instructions are translated. Measured: Arabic strings left in en/it/es dropped from 22 to 8, and those 8 are four old saved match rows plus players with no verified English name."
+   ],
+   "notes_it": [
+    "Le liste e il registro aggiornamenti parlano la lingua del gioco, e i giocatori con nome arabo hanno ora il nome inglese pubblicato (verificato come calciatori su Wikidata). Misura: le stringhe arabe rimaste in inglese/italiano/spagnolo scendono da 22 a 8."
+   ],
+   "notes_es": [
+    "Las listas y el registro de novedades hablan el idioma del juego, y los jugadores con nombre árabe tienen ahora su nombre inglés publicado (verificado como futbolistas en Wikidata). Medición: las cadenas árabes que quedan en inglés/italiano/español bajan de 22 a 8."
+   ]
   }
  ]
 }

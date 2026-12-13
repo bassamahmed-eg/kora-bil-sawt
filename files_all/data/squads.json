@@ -12,27 +12,32 @@
       {
        "name": "محمد الشناوي",
        "str": 82,
-       "num": 1
+       "num": 1,
+       "name_en": "Mohamed El Shenawy"
       },
       {
        "name": "محمد هاني",
        "str": 76,
-       "num": 30
+       "num": 30,
+       "name_en": "Mohamed Hany"
       },
       {
        "name": "أشرف داري",
        "str": 79,
-       "num": 3
+       "num": 3,
+       "name_en": "Achraf Dari"
       },
       {
        "name": "ياسر إبراهيم",
        "str": 77,
-       "num": 6
+       "num": 6,
+       "name_en": "Yasser Ibrahim"
       },
       {
        "name": "كريم الدبيس",
        "str": 76,
-       "num": 11
+       "num": 11,
+       "name_en": "Karim El Debes"
       },
       {
        "name": "زيزو",
@@ -42,17 +47,20 @@
       {
        "name": "مروان عطية",
        "str": 79,
-       "num": 13
+       "num": 13,
+       "name_en": "Marwan Attia"
       },
       {
        "name": "إمام عاشور",
        "str": 82,
-       "num": 22
+       "num": 22,
+       "name_en": "Emam Ashour"
       },
       {
        "name": "حسين الشحات",
        "str": 78,
-       "num": 14
+       "num": 14,
+       "name_en": "Hussein El Shahat"
       },
       {
        "name": "منصف بكرار",
@@ -62,7 +70,8 @@
       {
        "name": "سفيان بنجديدة",
        "str": 76,
-       "num": 9
+       "num": 9,
+       "name_en": "Soufiane Benjdida"
       }
      ],
      "bench": [
@@ -70,7 +79,8 @@
        "name": "مصطفى شوبير",
        "str": 74,
        "num": 31,
-       "pos": "GK"
+       "pos": "GK",
+       "name_en": "Mostafa Shobeir"
       },
       {
        "name": "هادي رياض",
@@ -82,7 +92,8 @@
        "name": "ياسين مرعي",
        "str": 74,
        "num": 2,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_en": "Yassin Marei"
       },
       {
        "name": "أحمد رضا",
@@ -106,7 +117,8 @@
        "name": "رضا سليم",
        "str": 75,
        "num": 29,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_en": "Reda Slim"
       }
      ],
      "names": {
@@ -135,7 +147,8 @@
       {
        "name": "محمود حمدي الونش",
        "str": 78,
-       "num": 28
+       "num": 28,
+       "name_en": "Mahmoud Hamdy"
       },
       {
        "name": "أحمد حسام",
@@ -150,12 +163,14 @@
       {
        "name": "عدي الدباغ",
        "str": 80,
-       "num": 98
+       "num": 98,
+       "name_en": "Oday Dabbagh"
       },
       {
        "name": "عبد الله السعيد",
        "str": 79,
-       "num": 19
+       "num": 19,
+       "name_en": "Abdallah El Said"
       },
       {
        "name": "محمد شحاتة",
@@ -170,7 +185,8 @@
       {
        "name": "ناصر منسي",
        "str": 76,
-       "num": 9
+       "num": 9,
+       "name_en": "Nasser Mansi"
       },
       {
        "name": "أحمد شريف",
@@ -201,13 +217,15 @@
        "name": "أحمد ربيع",
        "str": 74,
        "num": 12,
-       "pos": "MID"
+       "pos": "MID",
+       "name_en": "Ahmed Rabee"
       },
       {
        "name": "سيف فاروق جعفر",
        "str": 75,
        "num": 14,
-       "pos": "MID"
+       "pos": "MID",
+       "name_en": "Seif Gaafar"
       },
       {
        "name": "شيكو بانزا",

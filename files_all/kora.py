@@ -4504,7 +4504,13 @@ class Game:
             return
         v = vers[self.idx]
         self.say('نسخة ' + str(v.get('version', '?')) + '.')
-        notes = v.get('notes') or []
+        # سجل التحديثات بلغة الواجهة: الترجمة لو موجودة، وبعدها الإنجليزي، وبعدها العربي
+        lang = L.get_lang()
+        notes = v.get('notes_' + lang) if lang != 'ar' else None
+        if not notes and lang not in ('ar', 'en'):
+            notes = v.get('notes_en')
+        if not notes:
+            notes = v.get('notes') or []
         if isinstance(notes, str):
             notes = [notes]
         for line in notes[:8]:
