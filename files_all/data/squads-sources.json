@@ -1160,5 +1160,121 @@
    "corrected": 0,
    "unconfirmed": 16
   }
+ },
+ "ucl_shirt_numbers": {
+  "checked": {
+   "real": {
+    "matched": 17,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/Real_Madrid_CF"
+   },
+   "bayern": {
+    "matched": 14,
+    "corrected": 0,
+    "unconfirmed": 4,
+    "source": "https://en.wikipedia.org/wiki/FC_Bayern_Munich"
+   },
+   "mancity": {
+    "matched": 18,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/Manchester_City_F.C."
+   },
+   "liverpool": {
+    "matched": 18,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/Liverpool_F.C."
+   },
+   "psg": {
+    "matched": 18,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/Paris_Saint-Germain_FC"
+   },
+   "inter": {
+    "matched": 15,
+    "corrected": 0,
+    "unconfirmed": 3,
+    "source": "https://en.wikipedia.org/wiki/Inter_Milan"
+   },
+   "barca": {
+    "matched": 14,
+    "corrected": 0,
+    "unconfirmed": 3,
+    "source": "https://en.wikipedia.org/wiki/FC_Barcelona"
+   },
+   "arsenal": {
+    "matched": 17,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/Arsenal_F.C."
+   }
+  },
+  "method": "أرقام القمصان من قالب fs player في صفحة كل نادي على ويكيبيديا الإنجليزية (مع تتبع التحويلات للأسماء الرسمية)، واتقارنت بلاعبينا بالاسم",
+  "totals": {
+   "matched": 131,
+   "corrected": 0,
+   "unconfirmed": 12
+  }
+ },
+ "nt_shirt_numbers": {
+  "checked": {
+   "argentina": {
+    "matched": 18,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/Argentina_national_football_team"
+   },
+   "brazil": {
+    "matched": 12,
+    "corrected": 0,
+    "unconfirmed": 6,
+    "source": "https://en.wikipedia.org/wiki/Brazil_national_football_team"
+   },
+   "egypt": {
+    "matched": 15,
+    "corrected": 0,
+    "unconfirmed": 3,
+    "source": "https://en.wikipedia.org/wiki/Egypt_national_football_team"
+   },
+   "england": {
+    "matched": 12,
+    "corrected": 0,
+    "unconfirmed": 6,
+    "source": "https://en.wikipedia.org/wiki/England_national_football_team"
+   },
+   "france": {
+    "matched": 18,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/France_national_football_team"
+   },
+   "morocco": {
+    "matched": 15,
+    "corrected": 0,
+    "unconfirmed": 3,
+    "source": "https://en.wikipedia.org/wiki/Morocco_national_football_team"
+   },
+   "senegal": {
+    "matched": 18,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/Senegal_national_football_team"
+   },
+   "spain": {
+    "matched": 15,
+    "corrected": 0,
+    "unconfirmed": 3,
+    "source": "https://en.wikipedia.org/wiki/Spain_national_football_team"
+   }
+  },
+  "method": "أرقام القمصان من قالب fs player في صفحة كل نادي على ويكيبيديا الإنجليزية (مع تتبع التحويلات للأسماء الرسمية)، واتقارنت بلاعبينا بالاسم",
+  "totals": {
+   "matched": 123,
+   "corrected": 0,
+   "unconfirmed": 21
+  }
  }
 }
