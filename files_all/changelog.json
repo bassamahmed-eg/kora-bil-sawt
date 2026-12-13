@@ -2576,6 +2576,16 @@
    "notes_en": [
     "The reader no longer cuts in at the start of a commentary sentence. I measured every cut-in: 39% landed in the first second of a commentary line, so the sentence started and was buried immediately. Now, while a commentary line is running, the reader waits for it to finish (ceiling 15 seconds instead of 9); between lines it is still 9 seconds. Same seed: reader lines 326 to 237, cut-ins in the first second 110 to 79, commentary lines 1,045 unchanged."
    ]
+  },
+  {
+   "version": "2.10.170",
+   "date": "2026-12-13",
+   "notes": [
+    "مكان الكورة بقى بسرعة زي ما طلبت. كان في 2.10.169 القارئ بيستنى جملة المعلق تخلص (سقف ١٥ ثانية)، وده كان أطول من اللي انت عايزه. بقى سقف واحد: ٩ ثواني من غير مكان كورة، وبعدها القارئ بيقول مكانها حتى لو المعلق لسه بيتكلم. مقاس على نفس البذرة: جمل القارئ ٢٣٧ ← ٣٢٦ (مكان الكورة كل ١٦ ثانية بدل ٢٣ في المتوسط)، والقطع في أول ثانية من جملة المعلق ٧٩ ← ١٠٩، وجمل المعلق ١٠٤٥ زي ما هي."
+   ],
+   "notes_en": [
+    "The ball position is quick again, as he asked. 2.10.169 made the reader wait for a commentary sentence to finish (15-second ceiling), which was longer than he wants. Now there is one ceiling: 9 seconds without a position line, then the reader says where the ball is even if the commentator is still talking. Same seed: reader lines 237 to 326 (a position line about every 16 seconds instead of 23), cut-ins in the first second of a commentary line 79 to 109, commentary lines 1,045 unchanged."
+   ]
   }
  ]
 }

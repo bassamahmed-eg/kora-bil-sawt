@@ -5443,6 +5443,8 @@ class Game:
             return False
         return False
 
+    READER_SILENCE_MAX = 9.0   # أقصى سكوت للقارئ، وبعدها بيقطع حتى لو المعلق بيتكلم
+
     def reader_tick(self, dt):
         verb = self.settings.get('verbosity', 1)
         if verb == 0:
@@ -5453,14 +5455,12 @@ class Game:
         # بس مش بيسكت للأبد: لو عدّى ٩ ثواني من غير ما يقول حاجة، بيقول مكان الكورة
         # على طول، لأن ده مش رفاهية — من غيره اللاعب الأعمى مش عارف الكورة فين.
         self.reader_quiet = getattr(self, 'reader_quiet', 0.0) + dt
-        if self.settings.get('commentary') and self.comm_busy():
-            # جوه جملة معلق شغالة: بنستنى تخلص (السقف ١٥ ثانية) عشان مكانش بيقطع
-            # جملة من أولها — القياس قال ٣٩٪ من القطع كان في أول ثانية من الجملة.
-            # بين الجمل: السقف ٩ ثواني زي ما كان.
-            in_line = self.match.clock < getattr(self, 'comm_until', -99.0)
-            ceiling = 15.0 if in_line else 9.0
-            if self.reader_quiet < ceiling:
-                return
+        # سقف واحد: ٩ ثواني من غير مكان كورة، وبعدها القارئ بيقول مكانها حتى لو
+        # المعلق لسه بيتكلم. ده قرار باسام (١٠:٤٦ مساءً): مكان الكورة بسرعة أهم
+        # من إن جملة المعلق تخلص.
+        if (self.settings.get('commentary') and self.comm_busy()
+                and self.reader_quiet < self.READER_SILENCE_MAX):
+            return
         self.reader_gap -= dt
         if self.reader_gap > 0:
             return
