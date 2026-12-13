@@ -858,6 +858,120 @@ def list_sapi_voices():
     return out
 
 
+class OnlineVoice:
+    """تعليق أونلاين اختياري بمفتاح المستخدم نفسه.
+
+    مفيش مفتاح = مفيش أي اتصال بالنت خالص. لو المستخدم حط مفتاحه، الجمل
+    بتتبعت لـGemini TTS وترجع WAV بيتشغل زي أي صوت تاني. أي فشل بيرجع False
+    واللعبة بتكمل بالصوت المضموم.
+    """
+
+    URL = 'https://generativelanguage.googleapis.com/v1beta/interactions'
+    MODEL = 'gemini-3.8-flash-tts'
+    VOICE = 'Kore'
+
+    def __init__(self, key='', language='ar'):
+        self.key = (key or '').strip()
+        self.language = (language or 'ar')[:2]
+        self.channel = None
+        self.ok = bool(self.key)
+        self.last_error = ''
+        self.calls = 0
+
+    def set_key(self, key):
+        self.key = (key or '').strip()
+        self.ok = bool(self.key)
+
+    def _body(self, text):
+        return {
+            'model': self.MODEL,
+            'input': [{'type': 'user_input', 'content': [
+                {'type': 'text', 'text': text,
+                 'annotations': [{'type': 'speech_metadata',
+                                  'style': 'football commentator, excited'}]}]}],
+            'response_format': {'type': 'audio'},
+            'generation_config': {'speech_config': [{'voice': self.VOICE}]},
+        }
+
+    def _fetch(self, text):
+        """بيرجع (مسار ملف WAV، رسالة خطأ)."""
+        import json as _json, base64 as _b64, tempfile, urllib.request
+        try:
+            req = urllib.request.Request(
+                self.URL, data=_json.dumps(self._body(text)).encode('utf-8'), method='POST',
+                headers={'Content-Type': 'application/json', 'x-goog-api-key': self.key})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = _json.loads(r.read().decode('utf-8', 'replace'))
+        except Exception as exc:
+            return (None, str(exc)[:180])
+        raw = None
+        for step in (data.get('steps') or []):
+            for c in (step.get('content') or []):
+                if isinstance(c, dict) and c.get('data'):
+                    raw = c['data']
+                    break
+            if raw:
+                break
+        if not raw:
+            return (None, 'no audio in response')
+        try:
+            blob = _b64.b64decode(raw)
+        except Exception as exc:
+            return (None, 'bad audio: %r' % (exc,))
+        path = os.path.join(tempfile.gettempdir(), 'kora-online-%d.wav' % int(time.time() * 1000))
+        with open(path, 'wb') as fh:
+            fh.write(blob)
+        return (path, '')
+
+    def test(self, text='التعليق الأونلاين شغال.'):
+        path, err = self._fetch(text)
+        self.last_error = err
+        if path:
+            try:
+                os.remove(path)
+            except Exception:
+                pass
+        return (bool(path), err)
+
+    def say(self, text, interrupt=False):
+        if not self.ok or not (text or '').strip():
+            return False
+        def _run():
+            path, err = self._fetch(text)
+            if not path:
+                self.last_error = err
+                log('online voice failed: %s' % err)
+                return
+            try:
+                import pygame
+                if not pygame.mixer.get_init():
+                    return
+                snd = pygame.mixer.Sound(path)
+                if interrupt and self.channel is not None:
+                    try:
+                        self.channel.stop()
+                    except Exception:
+                        pass
+                self.channel = snd.play()
+                self.calls += 1
+            except Exception as exc:
+                self.last_error = repr(exc)
+            finally:
+                try:
+                    os.remove(path)
+                except Exception:
+                    pass
+        threading.Thread(target=_run, daemon=True).start()
+        return True
+
+    def stop(self):
+        try:
+            if self.channel is not None:
+                self.channel.stop()
+        except Exception:
+            pass
+
+
 class Commentator:
     """المعلق: طبقة صوت لوحدها، مش قارئ الشاشة، وبمستوى صوت مستقل.
 
@@ -869,6 +983,7 @@ class Commentator:
         self.volume = float(max(0.0, min(1.0, volume)))
         self.language = (language or 'ar')[:2]
         self.voice_desc = voice_desc or ''
+        self.online = OnlineVoice(language=self.language)
         self.com = SapiCom(rate=0, volume=int(self.volume * 100), culture=self.language,
                            voice_desc=self.voice_desc)
         self.ps = None
@@ -904,9 +1019,20 @@ class Commentator:
             return self.ps
         return None
 
+    def set_online_key(self, key):
+        """مفتاح التعليق الأونلاين بتاع المستخدم نفسه. فاضي = مقفول."""
+        try:
+            self.online.set_key(key)
+            return self.online.ok
+        except Exception:
+            return False
+
     def say(self, text, interrupt=False):
         if not text or self.volume <= 0.01:
             return False
+        # لو المستخدم حط مفتاحه، التعليق بيروح للصوت الأونلاين الأول
+        if self.online is not None and self.online.ok and self.online.say(text, interrupt):
+            return True
         b = self._backend()
         if b is None:
             return False

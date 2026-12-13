@@ -631,6 +631,11 @@ class Game:
         self.spk = speechmod.Speech(mode=self.settings.get('voice', 'auto'))
         self.comm = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8),
                                           language=self.settings.get('lang', 'ar'))
+        # مفتاح التعليق الأونلاين بتاع المستخدم نفسه، لو حطه. مفيش مفتاح = مفيش نت.
+        try:
+            self.comm.set_online_key(self.settings.get('online_key', ''))
+        except Exception as exc:
+            filelog('online key at startup failed: %r' % (exc,))
         self.comm_probe = None
         try:
             self.comm.set_rate(int(self.settings.get('comm_rate', 0)))
@@ -2300,6 +2305,87 @@ class Game:
         self.idx = min(getattr(self, 'sfx_row_idx', 0), len(self.sfx_rows()) - 1)
         self.announce_row()
 
+    def online_key_label(self):
+        key = (self.settings.get('online_key') or '').strip()
+        if not key:
+            return 'مقفول، مفيش مفتاح'
+        return 'مفتاح متسجل، آخره ' + key[-4:]
+
+    def open_online_key(self):
+        """خانة مفتاح التعليق الأونلاين: المستخدم هو اللي بيجيبه، ومفيش مفتاح من عندنا."""
+        self.screen = 'apikey'
+        self.key_buf = ''
+        self.say('خانة مفتاح التعليق الأونلاين. الصق مفتاحك بكنترول ڤي، أو اكتبه حرف حرف.')
+        self.say('إنتر يحفظ ويجرب المفتاح. إسكيب يلغي. لو مسحت الكل وحفظت، المفتاح بيتشال واللعبة ترجع للصوت المضموم.')
+
+    def apikey_type(self, ev):
+        """كتابة/لصق مفتاح التعليق الأونلاين."""
+        try:
+            if ev.key == pygame.K_ESCAPE:
+                self.screen = 'settings'
+                self.announce_row()
+                return True
+            if ev.key == pygame.K_BACKSPACE:
+                self.key_buf = self.key_buf[:-1]
+                self.say('مسحت. فاضل ' + ar_num(len(self.key_buf)) + ' حرف.')
+                return True
+            if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                key = self.key_buf.strip()
+                self.screen = 'settings'
+                if key:
+                    self.settings['online_key'] = key
+                else:
+                    self.settings.pop('online_key', None)
+                self.save_settings()
+                try:
+                    self.comm.set_online_key(key)
+                except Exception as exc:
+                    filelog('online key wire failed: %r' % (exc,))
+                if not key:
+                    self.say('مفيش مفتاح، التعليق رجع للصوت المضموم.')
+                    self.announce_row()
+                    return True
+                self.say('حفظت المفتاح، بجربه دلوقتي.')
+                threading.Thread(target=self._test_online_key, args=(key,), daemon=True).start()
+                self.announce_row()
+                return True
+            if ev.key == pygame.K_v and (pygame.key.get_mods() & pygame.KMOD_CTRL):
+                text = ''
+                try:
+                    pygame.scrap.init()
+                    raw = pygame.scrap.get(pygame.SCRAP_TEXT)
+                    if raw:
+                        text = raw.decode('utf-8', 'ignore').replace('\x00', '')
+                except Exception as exc:
+                    filelog('paste failed: %r' % (exc,))
+                text = ''.join(ch for ch in text if 33 <= ord(ch) <= 126)
+                if text:
+                    self.key_buf += text.strip()
+                    self.say('لزقت ' + ar_num(len(text.strip())) + ' حرف.')
+                else:
+                    self.say('اللصق مش شغال هنا. اكتب المفتاح حرف حرف، أو الصقه في ملف.')
+                return True
+            ch = getattr(ev, 'unicode', '') or ''
+            if ch and 33 <= ord(ch) <= 126:
+                self.key_buf += ch
+                self.say(ch)
+                return True
+        except Exception as exc:
+            filelog('apikey typing failed: %r' % (exc,))
+        return False
+
+    def _test_online_key(self, key):
+        """بيجرب المفتاح بجملة قصيرة، ويقول النتيجة بصراحة."""
+        ok, err = (False, 'not tried')
+        try:
+            ok, err = self.comm.online.test()
+        except Exception as exc:
+            err = repr(exc)
+        if ok:
+            self.say('المفتاح شغال. التعليق الأونلاين جاهز، ولو النت قطع بيرجع للصوت المضموم لوحده.')
+        else:
+            self.say('المفتاح مش شغال. التعليق بيفضل على الصوت المضموم. السبب: ' + str(err)[:120])
+
     def settings_rows(self):
         return [
             ('lang', 'اللغة', L.LANG_NAMES.get(self.settings.get('lang', 'ar'), 'العربية')),
@@ -2331,6 +2417,7 @@ class Game:
             ('weak_device', 'جهاز ضعيف', 'شغال' if self.settings.get('weak_device') else 'مقفول'),
             ('comm_voice', 'المعلق يتكلم بصوت مين', self.comm_voice_label()),
             ('comm_test', 'اختبار صوت المعلق', 'إنتر: تسمع جملة بصوت المعلق'),
+            ('online_comm', 'التعليق الأونلاين بمفتاحك', self.online_key_label()),
             ('changelog', 'آخر التحديثات', 'إنتر: اللي اتغير في كل نسخة'),
             ('comm_style', 'طريقة المعلق', 'متحمس' if self.settings.get('comm_style') else 'هادي'),
             ('comm_density', 'كثافة التعليق', self.comm_density_label()),
@@ -3178,6 +3265,8 @@ class Game:
                 self.go(back)
             elif key == 'comm_test':
                 self.test_commentator_voice()
+            elif key == 'online_comm':
+                self.open_online_key()
             elif key == 'changelog':
                 self.open_changelog()
             elif key == 'export':
@@ -4645,9 +4734,9 @@ class Game:
         """فتح/قفل المعلق التاني. لو مفيش صوت تاني بنقول السبب والطريق المجاني."""
         if not self.settings.get('comm2'):
             if not self.comm2_options():
-                self.say('مفيش صوت عربي تاني على الجهاز ده، فمش هينفع معلق تاني.')
-                self.say('تقدر تضيف أصوات عربية مجانية من إعدادات ويندوز: الوقت واللغة، الكلام، ' +
-                         'إضافة أصوات، وبعدين عربي. وبعدها الصوت التاني هيظهر هنا.')
+                self.say('المعلق التاني محتاج صوت تاني، واللعبة معاها صوت مضموم واحد بس.')
+                self.say('لو عايز معلق تاني، تقدر تضيف صوت عربي مجاني من إعدادات ويندوز: ' +
+                         'الوقت واللغة، الكلام، إضافة أصوات، وبعدين عربي. وبعدها الصوت التاني هيظهر هنا.')
                 return
             self.settings['comm2'] = 1
             self.settings['comm2_voice'] = self.comm2_voice()
@@ -4661,7 +4750,7 @@ class Game:
     def cycle_comm2_voice(self, step=1):
         opts = self.comm2_options()
         if not opts:
-            self.say('مفيش صوت عربي تاني على الجهاز ده.')
+            self.say('المعلق التاني محتاج صوت تاني متاح، ومفيش دلوقتي.')
             self.say('تقدر تضيف أصوات عربية مجانية من إعدادات ويندوز: الوقت واللغة، الكلام، ' +
                      'إضافة أصوات، وبعدين عربي.')
             return
@@ -8846,6 +8935,8 @@ def main():
                 if getattr(g, 'screen', '') == 'search' and g.search_type(ev):
                     continue
                 if getattr(g, 'screen', '') == 'custom' and g.custom_type(ev):
+                    continue
+                if getattr(g, 'screen', '') == 'apikey' and g.apikey_type(ev):
                     continue
                 k = g.action_for(ev.key)
                 if k:

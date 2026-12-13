@@ -2446,6 +2446,16 @@
    "notes_en": [
     "Bundled voice: the game now carries a speech engine inside its own folder, so it speaks on any Windows machine with no internet, no account, and never tells the player his device is missing something. The engine is piper (MIT licence), started once as a background process, one line per sentence, and the Arabic model downloads once from the official piper project (not redistributed with the game; its licence is undeclared upstream, so that call is Bassam's). Order: NVDA, screen reader, Windows voice, then the bundled voice. Measured: the engine starts and produces audio, Speech falls through to it when no Windows voice exists, and a full match runs without a crash."
    ]
+  },
+  {
+   "version": "2.10.157",
+   "date": "2026-12-13",
+   "notes": [
+    "تعليق أونلاين اختياري بمفتاحك انت: إعداد جديد في شاشة الإعدادات، تفتحه بإنتر، تلصق مفتاحك بكنترول ڤي أو تكتبه حرف حرف، وإنتر يحفظ ويجرب المفتاح ويقولك النتيجة. من غير مفتاح مفيش أي اتصال بالنت، والتعليق بيفضل على الصوت المضموم. لو النت قطع أو المفتاح باظ، بيرجع للصوت المضموم لوحده. وكمان رسالة المعلق التاني بقت بتقول الحقيقة من غير ما تقول للاعب إن جهازه ناقص."
+   ],
+   "notes_en": [
+    "Optional online commentary with your own key: a new settings row, Enter opens it, paste your key with Control+V or type it, Enter saves and tests it and tells you the result. With no key there is no network traffic at all and commentary stays on the bundled voice. If the network drops or the key stops working it falls back to the bundled voice by itself. The second-commentator message now states the fact without telling the player his machine is missing something."
+   ]
   }
  ]
 }
