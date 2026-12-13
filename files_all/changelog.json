@@ -2486,6 +2486,16 @@
    "notes_en": [
     "Every player now has a fixed voice: six different real human voices (a call, a breath and an effort each), with attack drawn from 1-2, midfield 3-4, defence 5 and keeper 6, and each player takes his number from his name so his voice is the same in every match and team-mates in the same line differ from each other. Measured: all 22 players resolve to a voice, all 18 files load, and a 10-minute match played five different player voices. The mapping is documented in CREDITS."
    ]
+  },
+  {
+   "version": "2.10.161",
+   "date": "2026-12-13",
+   "notes": [
+    "مراجعة أرقام القمصان للدوري الإنجليزي: ٢٣٠ رقم اتطابق بالحرف مع قوالب التشكيلات في صفحات الأندية على ويكيبيديا، صفر تصحيح، و٤٦ لاعب (أغلبهم بدلاء) مش موجودين في قالب الصفحة وبياناتهم زي ما هي ومش مؤكدة. المصادر لكل نادي متسجلة في data/squads-sources.json، والملاحظة جوه الدوري بتقول الرقم ده. محاولة ألوان القمصان من قوالب الكيت فشلت (٨ من ٢٠ نادي، وبعضها طلع كيت تاني مش الأساسي — تشيلسي أخضر نعناعي)، فمكانش ينفع تنزل ومحدش اخترع ألوان."
+   ],
+   "notes_en": [
+    "English league shirt numbers reviewed: 230 numbers match the club squad templates on Wikipedia exactly, zero corrections, and 46 players (mostly substitutes) are not in the page templates so their numbers stay as they are and are not confirmed. Per-club sources are recorded in data/squads-sources.json and the league note says so. The kit-colour attempt from Wikipedia kit templates failed (8 of 20 clubs, and several were clearly an away or third kit, Chelsea came out mint green), so no colours were shipped rather than inventing them."
+   ]
   }
  ]
 }

@@ -645,5 +645,136 @@
    "name": "إسبانيا",
    "source": "https://en.wikipedia.org/wiki/Spain_national_football_team (Current squad)"
   }
+ },
+ "en_shirt_numbers": {
+  "checked": "2026-12-13",
+  "method": "أرقام القمصان من قالب fs player في صفحة كل نادي على ويكيبيديا الإنجليزية، اتقارنت بلاعبينا بالاسم",
+  "totals": {
+   "matched": 230,
+   "corrected": 0,
+   "not_in_source": 46
+  },
+  "clubs": {
+   "mancity": {
+    "ok": 18,
+    "fixed": 0,
+    "not_in_source": 0,
+    "source": "https://en.wikipedia.org/wiki/Manchester_City_F.C."
+   },
+   "liverpool": {
+    "ok": 18,
+    "fixed": 0,
+    "not_in_source": 0,
+    "source": "https://en.wikipedia.org/wiki/Liverpool_F.C."
+   },
+   "arsenal": {
+    "ok": 17,
+    "fixed": 0,
+    "not_in_source": 1,
+    "source": "https://en.wikipedia.org/wiki/Arsenal_F.C."
+   },
+   "chelsea": {
+    "ok": 16,
+    "fixed": 0,
+    "not_in_source": 2,
+    "source": "https://en.wikipedia.org/wiki/Chelsea_F.C."
+   },
+   "manutd": {
+    "ok": 18,
+    "fixed": 0,
+    "not_in_source": 0,
+    "source": "https://en.wikipedia.org/wiki/Manchester_United_F.C."
+   },
+   "tottenham": {
+    "ok": 16,
+    "fixed": 0,
+    "not_in_source": 2,
+    "source": "https://en.wikipedia.org/wiki/Tottenham_Hotspur_F.C."
+   },
+   "newcastle": {
+    "ok": 14,
+    "fixed": 0,
+    "not_in_source": 4,
+    "source": "https://en.wikipedia.org/wiki/Newcastle_United_F.C."
+   },
+   "villa": {
+    "ok": 17,
+    "fixed": 0,
+    "not_in_source": 1,
+    "source": "https://en.wikipedia.org/wiki/Aston_Villa_F.C."
+   },
+   "bournemouth": {
+    "ok": 5,
+    "fixed": 0,
+    "not_in_source": 6,
+    "source": "https://en.wikipedia.org/wiki/AFC_Bournemouth"
+   },
+   "brentford": {
+    "ok": 10,
+    "fixed": 0,
+    "not_in_source": 1,
+    "source": "https://en.wikipedia.org/wiki/Brentford_F.C."
+   },
+   "brightonhoveal": {
+    "ok": 10,
+    "fixed": 0,
+    "not_in_source": 1,
+    "source": "https://en.wikipedia.org/wiki/Brighton_&_Hove_Albion_F.C."
+   },
+   "coventrycity": {
+    "ok": 10,
+    "fixed": 0,
+    "not_in_source": 1,
+    "source": "https://en.wikipedia.org/wiki/Coventry_City_F.C."
+   },
+   "crystalpalace": {
+    "ok": 11,
+    "fixed": 0,
+    "not_in_source": 0,
+    "source": "https://en.wikipedia.org/wiki/Crystal_Palace_F.C."
+   },
+   "everton": {
+    "ok": 9,
+    "fixed": 0,
+    "not_in_source": 2,
+    "source": "https://en.wikipedia.org/wiki/Everton_F.C."
+   },
+   "fulham": {
+    "ok": 5,
+    "fixed": 0,
+    "not_in_source": 6,
+    "source": "https://en.wikipedia.org/wiki/Fulham_F.C."
+   },
+   "hullcity": {
+    "ok": 10,
+    "fixed": 0,
+    "not_in_source": 1,
+    "source": "https://en.wikipedia.org/wiki/Hull_City_A.F.C."
+   },
+   "ipswichtown": {
+    "ok": 9,
+    "fixed": 0,
+    "not_in_source": 2,
+    "source": "https://en.wikipedia.org/wiki/Ipswich_Town_F.C."
+   },
+   "leedsunited": {
+    "ok": 9,
+    "fixed": 0,
+    "not_in_source": 2,
+    "source": "https://en.wikipedia.org/wiki/Leeds_United_F.C."
+   },
+   "nottinghamfore": {
+    "ok": 0,
+    "fixed": 0,
+    "not_in_source": 11,
+    "source": "https://en.wikipedia.org/wiki/Nottingham_Forest_F.C."
+   },
+   "sunderland": {
+    "ok": 8,
+    "fixed": 0,
+    "not_in_source": 3,
+    "source": "https://en.wikipedia.org/wiki/Sunderland_A.F.C."
+   }
+  }
  }
 }
