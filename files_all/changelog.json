@@ -2212,6 +2212,16 @@
    "notes_en": [
     "Stoppage time is announced correctly now: short matches used to say 'zero minutes' when there were 15-30 seconds, now it says the seconds. The amount itself is confirmed to scale with half length (5-9% of the half) and is announced at the end of each half."
    ]
+  },
+  {
+   "version": "2.10.136",
+   "date": "2026-12-13",
+   "notes": [
+    "ركلات الترجيح في الكأس: النتيجة كانت بتتقال مقلوبة لما تلعب بره أرضك — كنت تكسب 3-2 وتسمع 2-3. اتصلحت: 27 من 60 حالة كانت مقلوبة، وبقت 60 من 60 صح. والوقت الإضافي وركلات الترجيح في الخروج المغلوب اتأكدوا بالقياس."
+   ],
+   "notes_en": [
+    "Cup penalty shootouts: the announced score was reversed when you played away — you would win 3-2 and hear 2-3. Fixed: 27 of 60 cases were reversed, now 60 of 60 correct. Extra time and shootouts in knockout matches were also verified by measurement."
+   ]
   }
  ]
 }

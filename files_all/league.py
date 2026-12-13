@@ -198,8 +198,12 @@ class Cup:
         for i, row in enumerate(cur):
             if set(row[:2]) == {a, b}:
                 if ga == gb:
-                    my_pens = shootout(self.rng)
-                    cur[i] = (a, b, ga, gb, my_pens[0], my_pens[1])
+                    # الترجيح بيتحسب بترتيب (أ, ب) اللي هو ترتيب المباراة،
+                    # واللي بيتقال للاعب لازم يبقى بترتيبه هو: قبل كده لو كنت
+                    # بره أرضك كانت النتيجة بتتقال مقلوبة (2-3 وانت كسبان 3-2).
+                    _ab = shootout(self.rng)
+                    cur[i] = (a, b, ga, gb, _ab[0], _ab[1])
+                    my_pens = (_ab[0], _ab[1]) if fx['home'] else (_ab[1], _ab[0])
                 else:
                     cur[i] = (a, b, ga, gb)
         # باقي مباريات الدور
