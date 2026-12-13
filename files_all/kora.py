@@ -535,6 +535,18 @@ def _ar_num_words(n):
     return head + (' و' + ar_num(rest) if rest else '')
 
 
+def added_line(sec):
+    """وقت بدل الضايع بالكلام: دقايق لو دقيقة أو أكتر، ثواني لو أقل.
+
+    الماتشات القصيرة (١٠ دقايق) الوقت البدل فيها ١٥-٣٠ ثانية، وكانت اللعبة
+    تقول «صفر دقايق».
+    """
+    sec = float(sec or 0.0)
+    if sec < 60.0:
+        return 'وقت بدل ضايع: %s ثانية.' % ar_num(int(round(sec)))
+    return 'وقت بدل ضايع: %s دقايق.' % ar_num(int(round(sec / 60.0)))
+
+
 def load_squads():
     path = os.path.join(DATA, 'squads.json')
     if not os.path.exists(path):
@@ -3556,10 +3568,10 @@ class Game:
             st = self.added_said = set()
         if 'h1' not in st and m.clock >= m.minutes * 30 - 1.0:
             st.add('h1')
-            self.say_ref('وقت بدل ضايع: %s دقايق.' % ar_num(int(round(m.added[0] / 60.0))))
+            self.say_ref(added_line(m.added[0]))
         if 'h2' not in st and m.clock >= m.minutes * 60 - 1.0:
             st.add('h2')
-            self.say_ref('وقت بدل ضايع: %s دقايق.' % ar_num(int(round(m.added[1] / 60.0))))
+            self.say_ref(added_line(m.added[1]))
         # وصف تلقائي من غير زرار: اللعبة بتحكي اللي شايفه في لحظات محددة
         if self.settings.get('commentary') and not getattr(self, 'narr_marks_done', None):
             self.narr_marks_done = set()

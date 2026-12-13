@@ -2202,6 +2202,16 @@
    "notes_en": [
     "The post now exists in open play: before, the ball either went in or wide, and the post sound only played in penalty shootouts. Now a post hit rebounds off the metal with the real recording (metal for the post, wood for the bar so you can tell them apart), the ball stays in play, and it is announced out loud."
    ]
+  },
+  {
+   "version": "2.10.135",
+   "date": "2026-12-13",
+   "notes": [
+    "وقت بدل ضايع بقى يتقال صح: في الماتشات القصيرة كان بيقول «صفر دقايق» لما الوقت يكون ١٥-٣٠ ثانية، دلوقتي بيقول الثواني. والوقت البدل نفسه متأكد إنه بيتحسب على طول الشوط (٥-٩٪ من الشوط) وبيتقال في آخر كل شوط."
+   ],
+   "notes_en": [
+    "Stoppage time is announced correctly now: short matches used to say 'zero minutes' when there were 15-30 seconds, now it says the seconds. The amount itself is confirmed to scale with half length (5-9% of the half) and is announced at the end of each half."
+   ]
   }
  ]
 }
