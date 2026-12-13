@@ -2384,6 +2384,22 @@
    "notes_es": [
     "La Liga española pasa de 4 a 20 equipos reales, con plantillas de las páginas de los clubes en Wikipedia y nombres en árabe, inglés, italiano y español. Los equipos nuevos tienen valoración 78, no oficial."
    ]
+  },
+  {
+   "version": "2.10.152",
+   "date": "2026-12-13",
+   "notes": [
+    "الدوري الإيطالي بقى 20 فريق حقيقي بدل 4: الـ20 نادي من صفحة موسم 2026-27 على ويكيبيديا، وتشكيلة كل نادي من صفحته (أسماء وأرقام القمصان زي ما هي منشورة)، وأسماء الفرق بالعربي والإنجليزي والإيطالي والإسباني. بكده الدوريات الكبيرة كلها كاملة: الإنجليزي 20 والإسباني 20 والإيطالي 20 والألماني 18. التقييمات مش رسمية: الفرق الجديدة 78."
+   ],
+   "notes_en": [
+    "Italian Serie A now has 20 real teams instead of 4: the 20 clubs from the 2026-27 season page on Wikipedia, each squad from its club page, and club names in Arabic, English, Italian and Spanish. The big leagues are now complete: England 20, Spain 20, Italy 20, Germany 18. New teams are rated 78, not official."
+   ],
+   "notes_it": [
+    "La Serie A passa da 4 a 20 squadre reali, con rose dalle pagine dei club e nomi in arabo, inglese, italiano e spagnolo. I grandi campionati sono completi: Inghilterra 20, Spagna 20, Italia 20, Germania 18."
+   ],
+   "notes_es": [
+    "La Serie A pasa de 4 a 20 equipos reales, con plantillas de las páginas de los clubes y nombres en árabe, inglés, italiano y español. Las grandes ligas están completas: Inglaterra 20, España 20, Italia 20, Alemania 18."
+   ]
   }
  ]
 }

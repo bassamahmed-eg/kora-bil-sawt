@@ -498,6 +498,118 @@
    "players": 11,
    "bench": 0,
    "league": "es"
+  },
+  "como1907": {
+   "name": "كومو 1907",
+   "source": "https://en.wikipedia.org/wiki/Como_1907",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "torino": {
+   "name": "نادي تورينو",
+   "source": "https://en.wikipedia.org/wiki/Torino_FC",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "venezia": {
+   "name": "نادي فينيزيا",
+   "source": "https://en.wikipedia.org/wiki/Venezia_FC",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "cagliari": {
+   "name": "نادي كلياري",
+   "source": "https://en.wikipedia.org/wiki/Cagliari_Calcio",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "frosinone": {
+   "name": "نادي فروسينوني",
+   "source": "https://en.wikipedia.org/wiki/Frosinone_Calcio",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "parma1913": {
+   "name": "نادي بارما",
+   "source": "https://en.wikipedia.org/wiki/Parma_Calcio_1913",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "udinese": {
+   "name": "نادي أودينيزي",
+   "source": "https://en.wikipedia.org/wiki/Udinese_Calcio",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "sassuolo": {
+   "name": "نادي ساسولو",
+   "source": "https://en.wikipedia.org/wiki/US_Sassuolo_Calcio",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "fiorentina": {
+   "name": "فيورنتينا",
+   "source": "https://en.wikipedia.org/wiki/ACF_Fiorentina",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "atalanta": {
+   "name": "أتالانتا",
+   "source": "https://en.wikipedia.org/wiki/Atalanta_BC",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "bologna": {
+   "name": "نادي بولونيا",
+   "source": "https://en.wikipedia.org/wiki/Bologna_FC_1909",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "genoa": {
+   "name": "نادي جنوة",
+   "source": "https://en.wikipedia.org/wiki/Genoa_CFC",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "lazio": {
+   "name": "نادي لاتسيو",
+   "source": "https://en.wikipedia.org/wiki/SS_Lazio",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "lecce": {
+   "name": "نادي ليتشه",
+   "source": "https://en.wikipedia.org/wiki/US_Lecce",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "monza": {
+   "name": "نادي مونزا",
+   "source": "https://en.wikipedia.org/wiki/AC_Monza",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
+  },
+  "roma": {
+   "name": "نادي روما",
+   "source": "https://en.wikipedia.org/wiki/AS_Roma",
+   "players": 11,
+   "bench": 0,
+   "league": "it"
   }
  },
  "national_teams": {

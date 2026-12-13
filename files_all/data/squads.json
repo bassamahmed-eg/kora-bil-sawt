@@ -4815,9 +4815,1098 @@
       "it": "SSC Napoli",
       "es": "SSC Napoli"
      }
+    },
+    {
+     "id": "atalanta",
+     "name": "أتالانتا",
+     "str": 78,
+     "names": {
+      "ar": "أتالانتا",
+      "en": "Atalanta BC",
+      "it": "Atalanta BC",
+      "es": "Atalanta BC"
+     },
+     "players": [
+      {
+       "name": "Thomas Pompei",
+       "str": 78,
+       "num": 22
+      },
+      {
+       "name": "Odilon Kossounou",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Isak Hien",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Raoul Bellanova",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Sead Kolašinac",
+       "str": 78,
+       "num": 23
+      },
+      {
+       "name": "Mario Pašalić",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Lazar Samardžić",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Éderson",
+       "str": 78,
+       "num": 13
+      },
+      {
+       "name": "Charles De Ketelaere",
+       "str": 78,
+       "num": 17
+      },
+      {
+       "name": "Kamaldeen Sulemana",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Gianluca Scamacca",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "bologna",
+     "name": "نادي بولونيا",
+     "str": 78,
+     "names": {
+      "ar": "نادي بولونيا",
+      "en": "Bologna F.C. 1909",
+      "it": "Bologna FC 1909",
+      "es": "Bologna F.C. 1909"
+     },
+     "players": [
+      {
+       "name": "Łukasz Skorupski",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Emil Holm",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Arthur Theate",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Eivind Helland",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Torbjørn Heggem",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Tommaso Pobega",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Nikola Moro",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Mikel Amondarain",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Federico Bernardeschi",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Riccardo Orsolini",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Artem Dovbyk",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "cagliari",
+     "name": "نادي كلياري",
+     "str": 78,
+     "names": {
+      "ar": "نادي كلياري",
+      "en": "Cagliari Calcio",
+      "it": "Cagliari Calcio",
+      "es": "Cagliari Calcio"
+     },
+     "players": [
+      {
+       "name": "Elia Caprile",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Zé Pedro",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Riyad Idrissi",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Juan Rodríguez",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Raphael Kofler",
+       "str": 78,
+       "num": 22
+      },
+      {
+       "name": "Alessandro Romano",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Harry Winks",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Michel Adopo",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Jacopo Fazzini",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Kevin Carlos",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "M'Bala Nzola",
+       "str": 78,
+       "num": 18
+      }
+     ]
+    },
+    {
+     "id": "como1907",
+     "name": "كومو 1907",
+     "str": 78,
+     "names": {
+      "ar": "كومو 1907",
+      "en": "Como 1907",
+      "it": "Como 1907",
+      "es": "Calcio Como 1907"
+     },
+     "players": [
+      {
+       "name": "Jean Butez",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Marc-Oliver Kempf",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Álex Valle",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Jacobo Ramón",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Alberto Dossena",
+       "str": 78,
+       "num": 13
+      },
+      {
+       "name": "Máximo Perrone",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Luis Milla",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Lucas Da Cunha",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Maxence Caqueret",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Anastasios Douvikas",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Assane Diao",
+       "str": 78,
+       "num": 11
+      }
+     ]
+    },
+    {
+     "id": "fiorentina",
+     "name": "فيورنتينا",
+     "str": 78,
+     "names": {
+      "ar": "فيورنتينا",
+      "en": "ACF Fiorentina",
+      "it": "ACF Fiorentina",
+      "es": "ACF Fiorentina"
+     },
+     "players": [
+      {
+       "name": "Luca Lezzerini",
+       "str": 78,
+       "num": 19
+      },
+      {
+       "name": "Dodô",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Radu Drăgușin",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Marin Pongračić",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Luca Ranieri",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Marco Brescianini",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Arthur Atta",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Cher Ndour",
+       "str": 78,
+       "num": 27
+      },
+      {
+       "name": "Christ Inao Oulaï",
+       "str": 78,
+       "num": 42
+      },
+      {
+       "name": "Beto",
+       "str": 78,
+       "num": 23
+      },
+      {
+       "name": "Alieu Njie",
+       "str": 78,
+       "num": 25
+      }
+     ]
+    },
+    {
+     "id": "frosinone",
+     "name": "نادي فروسينوني",
+     "str": 78,
+     "names": {
+      "ar": "نادي فروسينوني",
+      "en": "Frosinone Calcio",
+      "it": "Frosinone Calcio",
+      "es": "Frosinone Calcio"
+     },
+     "players": [
+      {
+       "name": "Matteo Pisseri",
+       "str": 78,
+       "num": 12
+      },
+      {
+       "name": "Giorgio Cittadini",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Gabriele Calvani",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Wisdom Amey",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Anthony Oyono",
+       "str": 78,
+       "num": 20
+      },
+      {
+       "name": "Ben Lhassine Kone",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Romano Schmid",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Giacomo Calò",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Matteo Cichella",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Farès Ghedjemis",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Antonio Raimondo",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "genoa",
+     "name": "نادي جنوة",
+     "str": 78,
+     "names": {
+      "ar": "نادي جنوة",
+      "en": "Genoa CFC",
+      "it": "Genoa CFC",
+      "es": "Genoa CFC"
+     },
+     "players": [
+      {
+       "name": "Justin Bijlow",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Mario Mitaj",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Kingsley Ehizibue",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Leo Østigård",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Cody Drameh",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Alex Amorim",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Tommaso Baldanzi",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Ethan Meichtry",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "Hamed Traorè",
+       "str": 78,
+       "num": 25
+      },
+      {
+       "name": "Vitinha",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Júnior Messias",
+       "str": 78,
+       "num": 10
+      }
+     ]
+    },
+    {
+     "id": "lazio",
+     "name": "نادي لاتسيو",
+     "str": 78,
+     "names": {
+      "ar": "نادي لاتسيو",
+      "en": "SS Lazio",
+      "it": "SS Lazio",
+      "es": "Società Sportiva Lazio"
+     },
+     "players": [
+      {
+       "name": "Christos Mandas",
+       "str": 78,
+       "num": 35
+      },
+      {
+       "name": "Diogo Leite",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Luca Pellegrini",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Danilho Doekhi",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Romano Floriani Mussolini",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Nicolò Rovella",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Fisayo Dele-Bashiru",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Bruno Galassi",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Mattia Zaccagni",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Andrea Pinamonti",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Gustav Isaksen",
+       "str": 78,
+       "num": 11
+      }
+     ]
+    },
+    {
+     "id": "lecce",
+     "name": "نادي ليتشه",
+     "str": 78,
+     "names": {
+      "ar": "نادي ليتشه",
+      "en": "US Lecce",
+      "it": "US Lecce",
+      "es": "U.S. Lecce"
+     },
+     "players": [
+      {
+       "name": "Marco Bleve",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Ali Dembélé",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Corrie Ndaba",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Kialonda Gaspar",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Jamil Siebert",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Sadik Fofana",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Medon Berisha",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Youssef Maleh",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Omri Gandelman",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Amar Fatah",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Nikola Štulić",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "monza",
+     "name": "نادي مونزا",
+     "str": 78,
+     "names": {
+      "ar": "نادي مونزا",
+      "en": "AC Monza",
+      "it": "AC Monza",
+      "es": "A.C. Monza"
+     },
+     "players": [
+      {
+       "name": "Noel Törnqvist",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Saba Goglichidze",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Lorenzo Lucchesi",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Jan Ziółkowski",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Yvan Maye",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Manga Foe Ondoa",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Omari Forson",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "Ebenezer Akinsanmiro",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Leonardo Colombo",
+       "str": 78,
+       "num": 21
+      },
+      {
+       "name": "Gustavo Varela",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Patrick Cutrone",
+       "str": 78,
+       "num": 10
+      }
+     ]
+    },
+    {
+     "id": "roma",
+     "name": "نادي روما",
+     "str": 78,
+     "names": {
+      "ar": "نادي روما",
+      "en": "AS Roma",
+      "it": "AS Roma",
+      "es": "A.S. Roma"
+     },
+     "players": [
+      {
+       "name": "Devis Vásquez",
+       "str": 78,
+       "num": 32
+      },
+      {
+       "name": "Devyne Rensch",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Konstantinos Koulierakis",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Evan Ndicka",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Nahuel Molina",
+       "str": 78,
+       "num": 20
+      },
+      {
+       "name": "Bryan Cristante",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Lorenzo Pellegrini",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Marten de Roon",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Manu Koné",
+       "str": 78,
+       "num": 17
+      },
+      {
+       "name": "Santiago Castro",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Donyell Malen",
+       "str": 78,
+       "num": 14
+      }
+     ]
+    },
+    {
+     "id": "parma1913",
+     "name": "نادي بارما",
+     "str": 78,
+     "names": {
+      "ar": "نادي بارما",
+      "en": "Parma Calcio 1913",
+      "it": "Parma Calcio 1913",
+      "es": "Parma Calcio 1913"
+     },
+     "players": [
+      {
+       "name": "Simone Ghidotti",
+       "str": 78,
+       "num": 22
+      },
+      {
+       "name": "Abdoulaye Ndiaye",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Lautaro Valenti",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Emanuele Valeri",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Enrico Delprato",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Vincent Sierro",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Benjamin Cremaschi",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Adrián Bernabé",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Mandela Keita",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Ousmane Diallo",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "David Romero",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "sassuolo",
+     "name": "نادي ساسولو",
+     "str": 78,
+     "names": {
+      "ar": "نادي ساسولو",
+      "en": "US Sassuolo Calcio",
+      "it": "US Sassuolo Calcio",
+      "es": "US Sassuolo Calcio"
+     },
+     "players": [
+      {
+       "name": "Giacomo Satalino",
+       "str": 78,
+       "num": 12
+      },
+      {
+       "name": "Josh Doig",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Fali Candé",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Sebastian Walukiewicz",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Duje Ćaleta-Car",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Andrea Ghion",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Daniel Boloca",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "Vasilije Adžić",
+       "str": 78,
+       "num": 17
+      },
+      {
+       "name": "Nemanja Matić",
+       "str": 78,
+       "num": 18
+      },
+      {
+       "name": "Cristian Volpato",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Kieron Bowie",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "torino",
+     "name": "نادي تورينو",
+     "str": 78,
+     "names": {
+      "ar": "نادي تورينو",
+      "en": "Torino FC",
+      "it": "Torino FC",
+      "es": "Torino Football Club"
+     },
+     "players": [
+      {
+       "name": "Lucas Perri",
+       "str": 78,
+       "num": 20
+      },
+      {
+       "name": "Nathan Patterson",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Cristiano Biraghi",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Eray Cömert",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Ricardo Rodriguez",
+       "str": 78,
+       "num": 13
+      },
+      {
+       "name": "Emirhan İlkhan",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Rolando Mandragora",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Nikola Vlašić",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Daniel Bragança",
+       "str": 78,
+       "num": 21
+      },
+      {
+       "name": "Zakaria Aboukhlal",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Pietro Pellegri",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "udinese",
+     "name": "نادي أودينيزي",
+     "str": 78,
+     "names": {
+      "ar": "نادي أودينيزي",
+      "en": "Udinese Calcio",
+      "it": "Udinese Calcio",
+      "es": "Udinese Calcio"
+     },
+     "players": [
+      {
+       "name": "Maduka Okoye",
+       "str": 78,
+       "num": 40
+      },
+      {
+       "name": "David Alaba",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Hassane Kamara",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "Nicolò Bertola",
+       "str": 78,
+       "num": 13
+      },
+      {
+       "name": "James Abankwah",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Sandi Lovrić",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Oier Zarraga",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Jesper Karlström",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Jakub Piotrowski",
+       "str": 78,
+       "num": 24
+      },
+      {
+       "name": "Idrissa Gueye",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Keinan Davis",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "venezia",
+     "name": "نادي فينيزيا",
+     "str": 78,
+     "names": {
+      "ar": "نادي فينيزيا",
+      "en": "Venezia F.C.",
+      "it": "Venezia FC",
+      "es": "Venezia F.C."
+     },
+     "players": [
+      {
+       "name": "Filip Stanković",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Matías Moreno",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Joël Schingtienne",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Bartol Franjić",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Ridgeciano Haps",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Gianluca Busio",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Lamine Fanne",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Simon Sohm",
+       "str": 78,
+       "num": 19
+      },
+      {
+       "name": "Þórir Jóhann Helgason",
+       "str": 78,
+       "num": 21
+      },
+      {
+       "name": "Albion Rrahmani",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Andrea Adorante",
+       "str": 78,
+       "num": 9
+      }
+     ]
     }
    ],
-   "names_note": "أسماء الأندية بالعربي والإنجليزي والإيطالي والإسباني من تسميات ويكيميديا المنشورة (ويكيبيديا/ويكي‑داتا)، مش ترجمة من عندي. الاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير."
+   "names_note": "أسماء الأندية بالعربي والإنجليزي والإيطالي والإسباني من تسميات ويكيميديا المنشورة (ويكيبيديا/ويكي‑داتا)، مش ترجمة من عندي. الاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير.",
+   "note": "جدول فرق موسم 2026-27 من صفحة الدوري على ويكيبيديا، وتشكيلة كل نادي من صفحته (قالب fs player): الأسماء وأرقام القمصان زي ما هي منشورة. التقييمات **مش رسمية**: الفرق الجديدة كلها 78 لأني مش عندي تقييم موثوق ليها."
   },
   "de": {
    "name": "الدوري الألماني",
