@@ -197,6 +197,195 @@
    "players": 11,
    "bench": 7,
    "league": "ucl"
+  },
+  "bournemouth": {
+   "name": "نادي بورنموث",
+   "source": "https://en.wikipedia.org/wiki/AFC_Bournemouth",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "brentford": {
+   "name": "نادي برينتفورد",
+   "source": "https://en.wikipedia.org/wiki/Brentford_F.C.",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "brightonhoveal": {
+   "name": "برايتون أند هوف ألبيون",
+   "source": "https://en.wikipedia.org/wiki/Brighton_%26_Hove_Albion_F.C.",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "coventrycity": {
+   "name": "كوفنتري سيتي",
+   "source": "https://en.wikipedia.org/wiki/Coventry_City_F.C.",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "crystalpalace": {
+   "name": "كريستال بالاس",
+   "source": "https://en.wikipedia.org/wiki/Crystal_Palace_F.C.",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "everton": {
+   "name": "نادي إيفرتون",
+   "source": "https://en.wikipedia.org/wiki/Everton_F.C.",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "fulham": {
+   "name": "نادي فولهام",
+   "source": "https://en.wikipedia.org/wiki/Fulham_F.C.",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "hullcity": {
+   "name": "هال سيتي",
+   "source": "https://en.wikipedia.org/wiki/Hull_City_A.F.C.",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "ipswichtown": {
+   "name": "إيبسويتش تاون",
+   "source": "https://en.wikipedia.org/wiki/Ipswich_Town_F.C.",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "leedsunited": {
+   "name": "ليدز يونايتد",
+   "source": "https://en.wikipedia.org/wiki/Leeds_United_F.C.",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "nottinghamfore": {
+   "name": "نوتينغهام فورست",
+   "source": "https://en.wikipedia.org/wiki/Nottingham_Forest_F.C.",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "sunderland": {
+   "name": "نادي سندرلاند",
+   "source": "https://en.wikipedia.org/wiki/Sunderland_A.F.C.",
+   "players": 11,
+   "bench": 0,
+   "league": "en"
+  },
+  "augsburg": {
+   "name": "نادي آوغسبورغ",
+   "source": "https://en.wikipedia.org/wiki/FC_Augsburg",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "1unionberlin": {
+   "name": "يونيون برلين",
+   "source": "https://en.wikipedia.org/wiki/1._FC_Union_Berlin",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "werderbremen": {
+   "name": "فيردر بريمن",
+   "source": "https://en.wikipedia.org/wiki/SV_Werder_Bremen",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "elversberg": {
+   "name": "نادي إلفرسبيرغ",
+   "source": "https://en.wikipedia.org/wiki/SV_Elversberg",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "frankfurt": {
+   "name": "آينتراخت فرانكفورت",
+   "source": "https://en.wikipedia.org/wiki/Eintracht_Frankfurt",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "freiburg": {
+   "name": "نادي فرايبورغ",
+   "source": "https://en.wikipedia.org/wiki/SC_Freiburg",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "hoffenheim": {
+   "name": "نادي هوفنهايم",
+   "source": "https://en.wikipedia.org/wiki/TSG_1899_Hoffenheim",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "1kln": {
+   "name": "نادي كولن",
+   "source": "https://en.wikipedia.org/wiki/1._FC_K%C3%B6ln",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "leipzig": {
+   "name": "آر بي لايبزيغ",
+   "source": "https://en.wikipedia.org/wiki/RB_Leipzig",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "1fmainz05": {
+   "name": "ماينتس 05",
+   "source": "https://en.wikipedia.org/wiki/1._FSV_Mainz_05",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "mnchengladbach": {
+   "name": "بوروسيا مونشنغلادباخ",
+   "source": "https://en.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "paderborn07": {
+   "name": "بادربورن 07",
+   "source": "https://en.wikipedia.org/wiki/SC_Paderborn_07",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "schalke04": {
+   "name": "شالكه 04",
+   "source": "https://en.wikipedia.org/wiki/FC_Schalke_04",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "hamburgersv": {
+   "name": "نادي هامبورغ",
+   "source": "https://en.wikipedia.org/wiki/Hamburger_SV",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
+  },
+  "stpauli": {
+   "name": "نادي سانت باولي",
+   "source": "https://en.wikipedia.org/wiki/FC_St._Pauli",
+   "players": 11,
+   "bench": 0,
+   "league": "de"
   }
  },
  "national_teams": {

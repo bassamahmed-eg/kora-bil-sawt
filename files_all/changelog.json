@@ -2302,6 +2302,16 @@
    "notes_en": [
     "The German league now has 18 real teams, up from 3. Player names and shirt numbers come from the squad tables on each club's Wikipedia page (2026-27 season), and the Arabic club names come from Arabic Wikipedia. Ratings are not official: the new teams are all 78 because there is no verified rating, and the league data says so."
    ]
+  },
+  {
+   "version": "2.10.145",
+   "date": "2026-12-13",
+   "notes": [
+    "الدوري الإنجليزي بقى 20 فريق حقيقي بدل 8: الأندية من جدول موسم 2026-27 على ويكيبيديا وكل تشكيلة من صفحة ناديها (أسماء وأرقام القمصان زي ما هي منشورة)، وأسماء الفرق بالعربي. وكمان نضفت 33 اسم لاعب كان طالع بعلامات ويكيبيديا أو بلقب جانب الاسم زي «Harry Kane (3rd captain)» و«David Raya (HG, AT)». التقييمات مش رسمية: الفرق الجديدة كلها 78."
+   ],
+   "notes_en": [
+    "English league 8 to 20 real teams from the published 2026-27 squads on Wikipedia, club names in Arabic. Also cleaned 33 player names that carried wiki markup or a side note such as 'Harry Kane (3rd captain)' and 'David Raya (HG, AT)'. New teams are rated 78, not official."
+   ]
   }
  ]
 }

@@ -1075,12 +1075,12 @@
      "str": 86,
      "players": [
       {
-       "name": "David Raya (HG, AT)",
+       "name": "David Raya",
        "str": 85,
        "num": 1
       },
       {
-       "name": "William Saliba (HG, CT)",
+       "name": "William Saliba",
        "str": 82,
        "num": 2
       },
@@ -1090,7 +1090,7 @@
        "num": 3
       },
       {
-       "name": "Ben White (HG, AT)",
+       "name": "Ben White",
        "str": 82,
        "num": 4
       },
@@ -1120,12 +1120,12 @@
        "num": 39
       },
       {
-       "name": "Bukayo Saka (HG, CT)",
+       "name": "Bukayo Saka",
        "str": 86,
        "num": 7
       },
       {
-       "name": "Eberechi Eze (HG, AT)",
+       "name": "Eberechi Eze",
        "str": 86,
        "num": 10
       }
@@ -1156,7 +1156,7 @@
        "pos": "DEF"
       },
       {
-       "name": "Ezri Konsa (HG, AT)",
+       "name": "Ezri Konsa",
        "str": 76,
        "num": 15,
        "pos": "DEF"
@@ -1428,12 +1428,12 @@
        "num": 8
       },
       {
-       "name": "James Maddison (Fourth Captain)",
+       "name": "James Maddison",
        "str": 79,
        "num": 10
       },
       {
-       "name": "Archie Gray (Fifth Captain)",
+       "name": "Archie Gray",
        "str": 79,
        "num": 14
       },
@@ -1468,7 +1468,7 @@
        "pos": "DEF"
       },
       {
-       "name": "Pedro Porro (Vice Captain)",
+       "name": "Pedro Porro",
        "str": 71,
        "num": 23,
        "pos": "DEF"
@@ -1635,7 +1635,7 @@
        "num": 6
       },
       {
-       "name": "John McGinn (c)",
+       "name": "John McGinn",
        "str": 78,
        "num": 7
       },
@@ -1704,8 +1704,753 @@
        "pos": "DEF"
       }
      ]
+    },
+    {
+     "id": "bournemouth",
+     "name": "نادي بورنموث",
+     "str": 78,
+     "players": [
+      {
+       "name": "Đorđe Petrović",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Julián Araujo",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Adrien Truffert",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "James Hill",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Julio Soler",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Lewis Cook",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "David Brooks",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Alex Scott",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Ryan Christie",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Evanilson",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Ben Gannon-Doak",
+       "str": 78,
+       "num": 11
+      }
+     ]
+    },
+    {
+     "id": "brentford",
+     "name": "نادي برينتفورد",
+     "str": 78,
+     "players": [
+      {
+       "name": "Caoimhín Kelleher",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Aaron Hickey",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Rico Henry",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Sepp van den Berg",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Kristoffer Ajer",
+       "str": 78,
+       "num": 20
+      },
+      {
+       "name": "Yehor Yarmolyuk",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Mathias Jensen",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Josh Dasilva",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Fábio Carvalho",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Kevin Schade",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Igor Thiago",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "brightonhoveal",
+     "name": "برايتون أند هوف ألبيون",
+     "str": 78,
+     "players": [
+      {
+       "name": "Bart Verbruggen",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Jaouen Hadjam",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Pascal Struijk",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Lewis Dunk",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Costinha",
+       "str": 78,
+       "num": 20
+      },
+      {
+       "name": "Kaoru Mitoma",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Jack Hinshelwood",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Yankuba Minteh",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "Pascal Groß",
+       "str": 78,
+       "num": 13
+      },
+      {
+       "name": "Stefanos Tzimas",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Georginio Rutter",
+       "str": 78,
+       "num": 10
+      }
+     ]
+    },
+    {
+     "id": "coventrycity",
+     "name": "كوفنتري سيتي",
+     "str": 78,
+     "players": [
+      {
+       "name": "Oliver Dovin",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Ethan Pinnock",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Jay Dasilva",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Bobby Thomas",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Stephen Mfuni",
+       "str": 78,
+       "num": 12
+      },
+      {
+       "name": "Jack Rudoni",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Matt Grimes",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Caleb Yirenkyi",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Frank Onyeka",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Tatsuhiro Sakamoto",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Ellis Simms",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "crystalpalace",
+     "name": "كريستال بالاس",
+     "str": 78,
+     "players": [
+      {
+       "name": "Dean Henderson",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Tyrick Mitchell",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Chadi Riad",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Axel Disasi",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Jaydee Canvot",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Jefferson Lerma",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Yeremy Pino",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Dwight McNeil",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "Daichi Kamada",
+       "str": 78,
+       "num": 18
+      },
+      {
+       "name": "Ismaïla Sarr",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Eddie Nketiah",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "everton",
+     "name": "نادي إيفرتون",
+     "str": 78,
+     "players": [
+      {
+       "name": "Jordan Pickford",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Ainsley Maitland-Niles",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Jarrad Branthwaite",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Michael Keane",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "James Tarkowski",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Kiernan Dewsbury-Hall",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Jack Grealish",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Christian Nørgaard",
+       "str": 78,
+       "num": 23
+      },
+      {
+       "name": "Charly Alcaraz",
+       "str": 78,
+       "num": 24
+      },
+      {
+       "name": "Thierno Barry",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "Tyrique George",
+       "str": 78,
+       "num": 19
+      }
+     ]
+    },
+    {
+     "id": "fulham",
+     "name": "نادي فولهام",
+     "str": 78,
+     "players": [
+      {
+       "name": "Bernd Leno",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Kenny Tete",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Calvin Bassey",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Jorge Cuenca",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Joachim Andersen",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Harrison Reed",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "César Palacios",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Tom Cairney",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Hugo Larsson",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Gonzalo García",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Rodrigo Muniz",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "hullcity",
+     "name": "هال سيتي",
+     "str": 78,
+     "players": [
+      {
+       "name": "Jack Butland",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Lewie Coyle",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Ryan Giles",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Charlie Hughes",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Semi Ajayi",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Hidemasa Morita",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Eliot Matazo",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Joe Gelhardt",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "Jens Hjertø-Dahl",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Sorba Thomas",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Oli McBurnie",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "ipswichtown",
+     "name": "إيبسويتش تاون",
+     "str": 78,
+     "players": [
+      {
+       "name": "Alex Palmer",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Darnell Furlong",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Leif Davis",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Cédric Kipré",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Issa Diop",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Azor Matusiwa",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Florentino Luís",
+       "str": 78,
+       "num": 12
+      },
+      {
+       "name": "Jack Taylor",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Saša Lukić",
+       "str": 78,
+       "num": 23
+      },
+      {
+       "name": "Abdul Fatawu",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Sindre Walle Egeli",
+       "str": 78,
+       "num": 8
+      }
+     ]
+    },
+    {
+     "id": "leedsunited",
+     "name": "ليدز يونايتد",
+     "str": 78,
+     "players": [
+      {
+       "name": "James Trafford",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Jayden Bogle",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Gabriel Gudmundsson",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Tarik Muharemović",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Joe Rodon",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Ethan Ampadu",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Daniel James",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Sean Longstaff",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Harry Wilson",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Dominic Calvert-Lewin",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Lukas Nmecha",
+       "str": 78,
+       "num": 14
+      }
+     ]
+    },
+    {
+     "id": "nottinghamfore",
+     "name": "نوتينغهام فورست",
+     "str": 78,
+     "players": [
+      {
+       "name": "John Victor",
+       "str": 78,
+       "num": 12
+      },
+      {
+       "name": "Ousmane Diomande",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Neco Williams",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Murillo",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Jair Cunha",
+       "str": 78,
+       "num": 23
+      },
+      {
+       "name": "Ibrahim Sangaré",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Nicolás Domínguez",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Morgan Gibbs-White",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Xaver Schlager",
+       "str": 78,
+       "num": 21
+      },
+      {
+       "name": "Callum Hudson-Odoi",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Chris Wood",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "sunderland",
+     "name": "نادي سندرلاند",
+     "str": 78,
+     "players": [
+      {
+       "name": "Simon Moore",
+       "str": 78,
+       "num": 21
+      },
+      {
+       "name": "Kevin Danso",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Dan Ballard",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Dayann Methalie",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Thomas Meunier",
+       "str": 78,
+       "num": 12
+      },
+      {
+       "name": "Alan Browne",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Chris Rigg",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "Luke O'Nien",
+       "str": 78,
+       "num": 13
+      },
+      {
+       "name": "Habib Diarra",
+       "str": 78,
+       "num": 19
+      },
+      {
+       "name": "Chemsdine Talbi",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Brian Brobbey",
+       "str": 78,
+       "num": 9
+      }
+     ]
     }
-   ]
+   ],
+   "note": "جدول فرق موسم 2026-27 من صفحة الدوري على ويكيبيديا، وتشكيلة كل نادي من صفحته (قالب Fs player): الأسماء وأرقام القمصان زي ما هي منشورة. التقييمات **مش رسمية**: الفرق الجديدة كلها 78 لأني مش عندي تقييم موثوق ليها."
   },
   "es": {
    "name": "الدوري الإسباني",
@@ -1985,7 +2730,7 @@
        "pos": "MID"
       },
       {
-       "name": "Pablo Barrios (4th captain)",
+       "name": "Pablo Barrios",
        "str": 76,
        "num": 8,
        "pos": "MID"
@@ -2003,7 +2748,7 @@
        "pos": "GK"
       },
       {
-       "name": "Marcos Llorente (3rd captain)",
+       "name": "Marcos Llorente",
        "str": 76,
        "num": 14,
        "pos": "MID"
@@ -2214,13 +2959,13 @@
        "pos": "DEF"
       },
       {
-       "name": "Federico Dimarco (4th captain)",
+       "name": "Federico Dimarco",
        "str": 76,
        "num": 32,
        "pos": "DEF"
       },
       {
-       "name": "Alessandro Bastoni (3rd captain)",
+       "name": "Alessandro Bastoni",
        "str": 76,
        "num": 95,
        "pos": "DEF"
@@ -2613,7 +3358,7 @@
        "num": 14
       },
       {
-       "name": "[[Rodrigo Ribeiro (footballer, born 2005)",
+       "name": "Rodrigo Ribeiro",
        "str": 78,
        "num": 9
       },
@@ -2942,7 +3687,7 @@
        "num": 4
       },
       {
-       "name": "[[Otávio (footballer, born November 2005)",
+       "name": "Otávio",
        "str": 78,
        "num": 5
       },
@@ -3004,7 +3749,7 @@
        "num": 17
       },
       {
-       "name": "[[Berkay Yılmaz (footballer, born 2005)",
+       "name": "Berkay Yılmaz",
        "str": 78,
        "num": 27
       },
@@ -3066,7 +3811,7 @@
        "num": 5
       },
       {
-       "name": "[[Bernardo (footballer, born 1995)",
+       "name": "Bernardo",
        "str": 78,
        "num": 13
       },
@@ -3128,7 +3873,7 @@
        "num": 4
       },
       {
-       "name": "[[Gideon Mensah (footballer, born 1998)",
+       "name": "Gideon Mensah",
        "str": 78,
        "num": 14
       },
@@ -3450,7 +4195,7 @@
        "num": 7
       },
       {
-       "name": "Harry Kane (3rd captain)",
+       "name": "Harry Kane",
        "str": 88,
        "num": 9
       }
@@ -3521,7 +4266,7 @@
        "num": 4
       },
       {
-       "name": "[[Jan Leszczyński (footballer, born 2007)",
+       "name": "Jan Leszczyński",
        "str": 78,
        "num": 5
       },
@@ -3618,7 +4363,7 @@
        "num": 9
       },
       {
-       "name": "[[Sven Michel (footballer)",
+       "name": "Sven Michel",
        "str": 78,
        "num": 11
       }
@@ -3680,7 +4425,7 @@
        "num": 7
       },
       {
-       "name": "[[Moussa Sylla (footballer, born 1999)",
+       "name": "Moussa Sylla",
        "str": 78,
        "num": 9
       }
@@ -3784,7 +4529,7 @@
        "num": 5
       },
       {
-       "name": "[[Eric Smith (Swedish footballer)",
+       "name": "Eric Smith",
        "str": 78,
        "num": 8
       },
@@ -3978,7 +4723,7 @@
        "num": 7
       },
       {
-       "name": "Harry Kane (3rd captain)",
+       "name": "Harry Kane",
        "str": 88,
        "num": 9
       }
@@ -4428,13 +5173,13 @@
        "pos": "DEF"
       },
       {
-       "name": "Federico Dimarco (4th captain)",
+       "name": "Federico Dimarco",
        "str": 76,
        "num": 32,
        "pos": "DEF"
       },
       {
-       "name": "Alessandro Bastoni (3rd captain)",
+       "name": "Alessandro Bastoni",
        "str": 76,
        "num": 95,
        "pos": "DEF"
@@ -4559,12 +5304,12 @@
      "str": 86,
      "players": [
       {
-       "name": "David Raya (HG, AT)",
+       "name": "David Raya",
        "str": 85,
        "num": 1
       },
       {
-       "name": "William Saliba (HG, CT)",
+       "name": "William Saliba",
        "str": 82,
        "num": 2
       },
@@ -4574,7 +5319,7 @@
        "num": 3
       },
       {
-       "name": "Ben White (HG, AT)",
+       "name": "Ben White",
        "str": 82,
        "num": 4
       },
@@ -4604,12 +5349,12 @@
        "num": 39
       },
       {
-       "name": "Bukayo Saka (HG, CT)",
+       "name": "Bukayo Saka",
        "str": 86,
        "num": 7
       },
       {
-       "name": "Eberechi Eze (HG, AT)",
+       "name": "Eberechi Eze",
        "str": 86,
        "num": 10
       }
@@ -4640,7 +5385,7 @@
        "pos": "DEF"
       },
       {
-       "name": "Ezri Konsa (HG, AT)",
+       "name": "Ezri Konsa",
        "str": 76,
        "num": 15,
        "pos": "DEF"
@@ -5515,5 +6260,5 @@
    ]
   }
  },
- "updated": "2026-12-11"
+ "updated": "2026-12-13"
 }
