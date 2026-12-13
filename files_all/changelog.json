@@ -2122,6 +2122,16 @@
    "notes_en": [
     "The crowd now reacts to who is attacking: quieter when your team attacks in the final third, louder when the opponent attacks your goal. Measured 1.6x versus 1.2x before."
    ]
+  },
+  {
+   "version": "2.10.127",
+   "date": "2026-12-13",
+   "notes": [
+    "زرار «مكاني» بقى يقولك انت فين من خط آخر مدافع: قد إيه قدامك ولا متقدم عنه، ولو متقدم بيقولك إن الاستلام دلوقتي يبقى تسلل. اتقاس 40 من 40 حالة صح."
+   ],
+   "notes_en": [
+    "The where-am-I key now tells you your position against the last defender line, and warns when you are beyond it. Verified in 40 of 40 cases."
+   ]
   }
  ]
 }

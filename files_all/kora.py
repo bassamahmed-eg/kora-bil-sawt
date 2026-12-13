@@ -4699,6 +4699,22 @@ class Game:
         to_goal = max(0.0, hx - me.x)
         self.say('انت ' + self.where_am_i(me) + '.')
         self.say('بعدك عن مرمى الخصم ' + ar_num(int(to_goal)) + ' متر.')
+        # خط آخر مدافع: انت فين منه، عشان تعرف لو اتقدمت هتبقى متسلل
+        try:
+            _own = m.my_goal_x
+            _d = m.dir
+            _defs = [(q.x - _own) * _d for q in m.players[1]
+                     if q.role != 'GK' and not getattr(q, 'sent_off', False)]
+            if _defs:
+                _mine = (me.x - _own) * _d
+                _gap = max(_defs) - _mine
+                if _gap >= 0.0:
+                    self.say('آخر مدافع لسه قدامك بـ' + ar_num(int(round(_gap))) + ' متر، فانت مش متسلل.')
+                else:
+                    self.say('انت متقدم عن آخر مدافع بـ' + ar_num(int(round(-_gap))) +
+                             ' متر، فلو استلمت الكورة دلوقتي تبقى متسلل.')
+        except Exception as exc:
+            filelog('offside line say failed: %r' % (exc,))
         if me.x < 0:
             self.say('لسه في نصك، المفروض تطلع لقدام.')
         elif to_goal < 20:
