@@ -517,9 +517,16 @@ class Match:
         power = max(0.0, min(1.0, power))
         acc = (src.attr.get('shoot', 70) - 60) / 100.0 - (1.0 - max(0.0, src.energy)) * 0.25
         acc -= max(0.0, power - 0.6) * 0.35
-        spread = GOAL_HALF * max(0.35, 1.25 - acc)
+        # التصويب زي الـAI بالظبط: على جنب المرمى مش في نصه (الحارس واقف في النص)،
+        # والخطأ بيكبر مع المسافة. قبل كده كان اللاعب بيصوّب على نص المرمى،
+        # وتسديدة من ٢٥ متر كانت مظبوطة زي واحدة من ١٢ متر.
+        _dist_goal = math.hypot(self.opp_goal_x - src.x, src.y)
+        err = max(0.15, 1.25 - acc) * (0.55 + _dist_goal / max(1.0, AI_SHOOT_RANGE))
+        _aim_sign = 1.0 if self.rng.random() < 0.5 else -1.0
+        _aim = GOAL_HALF * (0.55 + 0.45 * self.rng.random())
+        _spread = GOAL_HALF * 0.30 * max(0.2, err - 0.8)
         self._comm('shot', who=src.name, side=src.side, zone=self._zone_key(src.x))
-        goal_y = self.rng.uniform(-spread, spread)
+        goal_y = _aim_sign * _aim + self.rng.uniform(-_spread, _spread)
         dx = self.opp_goal_x - src.x
         dy = goal_y - src.y
         d = math.hypot(dx, dy)
