@@ -175,8 +175,12 @@ def _widen_mixer(channels=32):
 # أصوات اللاعبين: مجموعة لكل دور، وكل مجموعة تسجيل حقيقي مختلف.
 # ١ = هجوم (call_1 / breath_1)، ٢ = وسط (call_2 / breath_2)،
 # ٣ = دفاع (call_3 / breathv3)، ٤ = حارس (callv4 / breathv4).
-VOICE_CALL = {1: 'call_1', 2: 'call_2', 3: 'call_3', 4: 'callv4'}
-VOICE_BREATH = {1: 'breath_1', 2: 'breath_2', 3: 'breathv3', 4: 'breathv4'}
+VOICE_CALL = {1: 'call_1', 2: 'call_2', 3: 'call_3', 4: 'callv4',
+              5: 'callv5', 6: 'callv6'}
+VOICE_BREATH = {1: 'breath_1', 2: 'breath_2', 3: 'breathv3', 4: 'breathv4',
+                5: 'breathv5', 6: 'breathv6'}
+VOICE_EFFORT = {1: 'effortv1', 2: 'effortv2', 3: 'effortv3', 4: 'effortv4',
+                5: 'effortv5', 6: 'effortv6'}
 
 
 class Sfx:
@@ -4065,7 +4069,7 @@ class Game:
                 # مجهود اللاعب اللي بيشوط: صوت حقيقي بصوت خطه (هجوم/وسط/دفاع/حارس)
                 _sv = int(e.get('voice', 1)) if isinstance(e, dict) else 1
                 _sp = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
-                self.sfx.play('effortv%d' % _sv, _sp, 0.30)
+                self.sfx.play(VOICE_EFFORT.get(_sv, 'effortv1'), _sp, 0.30)
             elif kind == 'tackle':
                 # عرقلة حقيقية: صوت جسم حقيقي في مكانها، وجمهور بيفاعل معاها
                 x = e[3] if len(e) > 3 else m.ball['x']
@@ -4074,7 +4078,7 @@ class Game:
                 self.sfx.play('tackle_1' if (int(x) % 2 == 0) else 'tackle_2', pan_t, 0.7)
                 # مجهود اللي دخل في الالتحام بصوت خطه
                 _tv = int(e.get('voice', 1)) if isinstance(e, dict) else 1
-                self.sfx.play('effortv%d' % _tv, pan_t, 0.26)
+                self.sfx.play(VOICE_EFFORT.get(_tv, 'effortv1'), pan_t, 0.26)
                 crowd_t = self.settings.get('crowd', 0.6)
                 if crowd_t > 0.02:
                     if e[1] == 0:

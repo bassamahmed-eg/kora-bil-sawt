@@ -117,9 +117,12 @@ class Player:
         self.booked = False
         self.home_y = y
         self.role = 'GK' if i == 0 else ('DEF' if i <= 4 else ('MID' if i <= 8 else 'ATT'))
-        # مجموعة صوت اللاعب: ١ هجوم ٢ وسط ٣ دفاع ٤ حارس. كل مجموعة ليها
-        # تسجيل نداء ونفس حقيقي مختلف، عشان تفرّق بالودن بين خطوط فريقك.
-        self.voice = {'ATT': 1, 'MID': 2, 'DEF': 3, 'GK': 4}.get(self.role, 2)
+        # صوت اللاعب: مجموعة لكل خط، وجوه كل خط من أصوات حقيقية مختلفة.
+        # الاختيار ثابت على اسم اللاعب، فاللاعب صوته واحد في كل ماتش،
+        # والزملا في نفس الخط بيختلفوا عن بعض (هجوم ١-٢، وسط ٣-٤، دفاع ٥، حارس ٦).
+        _pool = {'ATT': (1, 2), 'MID': (3, 4), 'DEF': (5,), 'GK': (6,)}.get(self.role, (3,))
+        _h = sum((i + 1) * ord(c) for i, c in enumerate(str(name)))
+        self.voice = _pool[_h % len(_pool)]
         self.stat = {'passes': 0, 'passes_ok': 0, 'shots': 0, 'goals': 0, 'tackles': 0,
                      'saves': 0, 'lost': 0}
         self.energy = 1.0

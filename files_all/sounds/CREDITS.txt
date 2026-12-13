@@ -284,3 +284,22 @@ celebrate.wav — "Scream: come on!" by 1038806 — cc0 — https://cdn.freesoun
   ٤ حارس   : نداء callv4 ("Male voice Yeah") — نفس breathv4
 كل مجموعة تسجيل بشري حقيقي مختلف. مفيش أي توليد ولا نسخ ملف على إنه صوت تاني.
 effortv1-4 متجمعة وجاهزة بس لسه مش متوصلة بحدث في اللعبة (بند مفتوح في BACKLOG).
+
+أصوات إضافية لمجموعات اللاعبين — 2026-12-13 (كلها CC0 من freesound)
+callv5.wav   — "Euphoric man/boy yell" by 4096172 — cc0 — https://cdn.freesound.org/previews/221/221548_4096172-hq.mp3
+callv6.wav   — "Whoo.mp3" by 14895220 — cc0 — https://cdn.freesound.org/previews/684/684664_14895220-hq.mp3
+effortv5.wav — "effort scream.wav" by 4092545 — cc0 — https://cdn.freesound.org/previews/219/219815_4092545-hq.mp3
+effortv6.wav — "Male Fight Grunts" by 1484610 — cc0 — https://cdn.freesound.org/previews/511/511023_1484610-hq.mp3
+breathv5.wav — "heavy breathing while running" by 6253486 — cc0 — https://cdn.freesound.org/previews/456/456037_6253486-hq.mp3
+breathv6.wav — "vocals panting.WAV" by 11178658 — cc0 — https://cdn.freesound.org/previews/543/543243_11178658-hq.mp3
+
+خريطة أصوات اللاعبين (٦ أصوات حقيقية، كل واحد تسجيل بشري مختلف):
+  ١ هجوم  : call_1  / breath_1  / effortv1
+  ٢ هجوم  : call_2  / breath_2  / effortv2
+  ٣ وسط   : call_3  / breathv3  / effortv3
+  ٤ وسط   : callv4  / breathv4  / effortv4
+  ٥ دفاع  : callv5  / breathv5  / effortv5
+  ٦ حارس  : callv6  / breathv6  / effortv6
+الاختيار: الهجوم من ١-٢، الوسط من ٣-٤، الدفاع ٥، الحارس ٦ — واللاعب بياخد
+رقم ثابت من اسمه (مجموع حروفه)، فصوته واحد في كل ماتش والزملا في نفس الخط
+بيختلفوا عن بعض. مفيش توليد ولا نسخ ملف على إنه صوت تاني.

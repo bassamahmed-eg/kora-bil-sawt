@@ -1,5 +1,5 @@
 {
- "version": "2.10.159",
+ "version": "2.10.160",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 192870,
-   "sha256": "17a3952d36a9598e2b7395e9e96f56c1a31553846a98a03fdc34b6c1f0ecce7a",
+   "size": 194072,
+   "sha256": "f4523d738a8a4dbe509722a89f08c0d593de00de856c46c33dd8559a86dab3ac",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -57,8 +57,8 @@
   },
   {
    "path": "kora.py",
-   "size": 431725,
-   "sha256": "5c14ec59bd0fd63ea4c879efa2eeb208433582d091153070bf8fa40bbe08e46a",
+   "size": 431965,
+   "sha256": "0d53b0de69aa894ed969aaafc66ece0a196447e9f7340fb9a44de5e72c16ca2b",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora.py"
   },
   {
@@ -69,8 +69,8 @@
   },
   {
    "path": "kora_sim.py",
-   "size": 133932,
-   "sha256": "3f0bf8a1dec2794c1a6de18f992c700dc60a0b4c8569af88625a62bcffe10f4f",
+   "size": 134191,
+   "sha256": "b1b3806df1eae83156c0e98d1db67fa7bb5df89a60cb2b9278e14ae71fbc7bd9",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora_sim.py"
   },
   {
@@ -12467,14 +12467,14 @@
   },
   {
    "path": "sounds/CREDITS.txt",
-   "size": 26651,
-   "sha256": "d58a5e037c7a20539875515746212f8089d91f1e1d0b1416cf935d3916277caf",
+   "size": 28261,
+   "sha256": "7770f9cd2be8af06ca24a98fd27914a5100a25bad7707375846f8e9007907d52",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/CREDITS.txt"
   },
   {
    "path": "sounds/INVENTORY.txt",
-   "size": 4200,
-   "sha256": "a69f4190fad965d7a4b3a050cef162c5151b295a2d7eebd9c97f59a3a39fcedd",
+   "size": 4918,
+   "sha256": "3ef15fc5f968e9f23ce9cf242f07413e81ad974bd6771f3a76b8aa350de8efcd",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/INVENTORY.txt"
   },
   {
@@ -12514,6 +12514,18 @@
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/breathv4.wav"
   },
   {
+   "path": "sounds/breathv5.wav",
+   "size": 288044,
+   "sha256": "dff0dfadbfdc32ed8fed4f25e29100c1097acd22fa265dc267fb351b877d6d12",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/breathv5.wav"
+  },
+  {
+   "path": "sounds/breathv6.wav",
+   "size": 288078,
+   "sha256": "d305533d50b43a465aef9af404f6c8a0377accf0573a7786d6e581fa2a276be9",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/breathv6.wav"
+  },
+  {
    "path": "sounds/call_1.wav",
    "size": 109262,
    "sha256": "6ff2c4f9202c62f216bf82fec708fe3c949d7cce0595e5b3e117c237ba0cdbd1",
@@ -12536,6 +12548,18 @@
    "size": 230478,
    "sha256": "f1831809d13868dbe2baf7d69409f3d4f2c29d0a73b4b99dba4aea41f1553a11",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/callv4.wav"
+  },
+  {
+   "path": "sounds/callv5.wav",
+   "size": 268878,
+   "sha256": "783cb893c1fe1cb53da44a4dc4ac5a33e17cbbcb19ad8f294b957d3695777e96",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/callv5.wav"
+  },
+  {
+   "path": "sounds/callv6.wav",
+   "size": 133194,
+   "sha256": "110e20c3d4dad60a03e566e693788c55ad897e2cecf0abede40a7c1b0d38a668",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/callv6.wav"
   },
   {
    "path": "sounds/celebrate.wav",
@@ -12806,6 +12830,18 @@
    "size": 192078,
    "sha256": "3c92f22287ccd666634f849df2fcfec0a5143731a8b2eb10b1c2bea7ac6c40c5",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/effortv4.wav"
+  },
+  {
+   "path": "sounds/effortv5.wav",
+   "size": 172878,
+   "sha256": "0d60528086ac68ee9e2a039441a7b3fc2e56d064ca4b46937ea58054d7ab739b",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/effortv5.wav"
+  },
+  {
+   "path": "sounds/effortv6.wav",
+   "size": 172844,
+   "sha256": "b6e399c351bf737ac879f86ca10e323739195de3928e9c168fb3fd754ed64a40",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/sounds/effortv6.wav"
   },
   {
    "path": "sounds/fan_1.wav",
@@ -13188,7 +13224,7 @@
   {
    "path": "version.txt",
    "size": 9,
-   "sha256": "8d89e67ae10bd7aef30c523b4e76d441aad19f09643a735e5c08d094c29db21b",
+   "sha256": "ee64be7500dca86d7d73dbd4bde79165bbdcc9c13039e0df27f37140b201c4cd",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   },
   {

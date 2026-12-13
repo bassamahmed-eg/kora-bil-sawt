@@ -2476,6 +2476,16 @@
    "notes_en": [
     "Effort sounds: every player now has a real recorded effort sound (CC0 recordings that were already collected and sitting unused) that plays with his shot and with his tackle, in his own line's voice — attack, midfield, defence, keeper. The event now carries the player's own voice number. Measured: six effort sounds in a 10-minute match with nine shots, and all four effort files load."
    ]
+  },
+  {
+   "version": "2.10.160",
+   "date": "2026-12-13",
+   "notes": [
+    "كل لاعب بقى صوته ثابت: ٦ أصوات بشرية حقيقية مختلفة (نداء ونفس ومجهود لكل صوت)، والهجوم من ١-٢ والوسط من ٣-٤ والدفاع ٥ والحارس ٦، وكل لاعب بياخد رقم من اسمه فصوته واحد في كل ماتش والزملا في نفس الخط بيختلفوا عن بعض. القياس: كل اللاعبين الـ٢٢ ليهم صوت، الـ١٨ ملف بيتحملوا، وفي ماتش ١٠ دقايق اتشغلت ٥ أصوات مختلفة للاعبين. الخريطة موثقة في CREDITS."
+   ],
+   "notes_en": [
+    "Every player now has a fixed voice: six different real human voices (a call, a breath and an effort each), with attack drawn from 1-2, midfield 3-4, defence 5 and keeper 6, and each player takes his number from his name so his voice is the same in every match and team-mates in the same line differ from each other. Measured: all 22 players resolve to a voice, all 18 files load, and a 10-minute match played five different player voices. The mapping is documented in CREDITS."
+   ]
   }
  ]
 }

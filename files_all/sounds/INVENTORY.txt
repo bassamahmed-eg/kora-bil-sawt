@@ -92,3 +92,11 @@ step_8.wav            Freesound CC0
   effortv3.wav Angry Grunt           cc0  https://freesound.org/people/1400623/sounds/341489
   effortv4.wav Male Grunts           cc0  https://freesound.org/people/2276808/sounds/256603
   celebrate.wav Scream: come on!     cc0  https://freesound.org/people/1038806/sounds/188489
+
+دفعة 2026-12-13 (توسيع أصوات اللاعبين لستة أصوات، CC0 من freesound):
+  callv5.wav   Euphoric man/boy yell          cc0  https://freesound.org/people/4096172/sounds/221548
+  callv6.wav   Whoo.mp3                       cc0  https://freesound.org/people/14895220/sounds/684664
+  effortv5.wav effort scream.wav              cc0  https://freesound.org/people/4092545/sounds/219815
+  effortv6.wav Male Fight Grunts              cc0  https://freesound.org/people/1484610/sounds/511023
+  breathv5.wav heavy breathing while running  cc0  https://freesound.org/people/6253486/sounds/456037
+  breathv6.wav vocals panting.WAV             cc0  https://freesound.org/people/11178658/sounds/543243
