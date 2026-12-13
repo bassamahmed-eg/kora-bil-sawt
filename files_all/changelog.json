@@ -2052,6 +2052,16 @@
    "notes_en": [
     "You can hear each second-commentator voice while picking it in settings."
    ]
+  },
+  {
+   "version": "2.10.120",
+   "date": "2026-12-13",
+   "notes": [
+    "تمرير اللاعب بقى زي تمرير الـAI: الكورة بتتحط قدام الزميل اللي بيجرى، والمستقبل بيروح ناحيتها فعلاً. دقة تمرير اللاعب 73٪ → 91٪ في 6 ماتشات، من غير أي رقم مفروض."
+   ],
+   "notes_en": [
+    "Your own pass now works like the AI's: aimed ahead of the running teammate, and the intended receiver actually goes for it. Pass completion 73% to 91% over 6 matches, with no forced figure."
+   ]
   }
  ]
 }

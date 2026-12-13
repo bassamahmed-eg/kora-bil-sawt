@@ -1,14 +1,14 @@
 {
- "version": "2.10.119",
- "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.119/KoraBilSawt-2.10.119.zip",
+ "version": "2.10.120",
+ "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.120/KoraBilSawt-2.10.120.zip",
  "url_plain": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "5c0df66075fbacb40d99c0e2bb311ed302ce201b3f1ce8631825ec318dd116b7",
- "size": 95948504,
+ "sha256": "ce119b44f78cdaa4917359cc75ef64df3463993b20c41577ca1a43b70bfa60cd",
+ "size": 95949038,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "\u0633\u0645\u0627\u0639 \u0635\u0648\u062a \u0627\u0644\u0645\u0639\u0644\u0642 \u0627\u0644\u062a\u0627\u0646\u064a \u0645\u0646 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0646\u0641\u0633\u0647\u0627: \u062a\u0644\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0635\u0648\u0627\u062a \u0648\u062a\u0633\u0645\u0639 \u062c\u0645\u0644\u0629 \u0628\u0643\u0644 \u0635\u0648\u062a \u0642\u0628\u0644 \u0645\u0627 \u062a\u062e\u062a\u0627\u0631.",
- "notes_ar": "\u0633\u0645\u0627\u0639 \u0635\u0648\u062a \u0627\u0644\u0645\u0639\u0644\u0642 \u0627\u0644\u062a\u0627\u0646\u064a \u0645\u0646 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0646\u0641\u0633\u0647\u0627: \u062a\u0644\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0635\u0648\u0627\u062a \u0648\u062a\u0633\u0645\u0639 \u062c\u0645\u0644\u0629 \u0628\u0643\u0644 \u0635\u0648\u062a \u0642\u0628\u0644 \u0645\u0627 \u062a\u062e\u062a\u0627\u0631.",
- "notes_en": "You can hear each second-commentator voice while picking it in settings.",
- "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.119/kora-patch-2.10.119.zip",
- "patch_sha256": "2d56b1f9dccff994746456ac1c0391d281f8395dbbe52875385f69b7e7c883a0",
- "patch_size": 141433
+ "notes": "\u062a\u0645\u0631\u064a\u0631 \u0627\u0644\u0644\u0627\u0639\u0628 \u0628\u0642\u0649 \u0632\u064a \u062a\u0645\u0631\u064a\u0631 \u0627\u0644\u0640AI: \u0627\u0644\u0643\u0648\u0631\u0629 \u0628\u062a\u062a\u062d\u0637 \u0642\u062f\u0627\u0645 \u0627\u0644\u0632\u0645\u064a\u0644 \u0627\u0644\u0644\u064a \u0628\u064a\u062c\u0631\u0649\u060c \u0648\u0627\u0644\u0645\u0633\u062a\u0642\u0628\u0644 \u0628\u064a\u0631\u0648\u062d \u0646\u0627\u062d\u064a\u062a\u0647\u0627 \u0641\u0639\u0644\u0627\u064b. \u062f\u0642\u0629 \u062a\u0645\u0631\u064a\u0631 \u0627\u0644\u0644\u0627\u0639\u0628 73\u066a \u2192 91\u066a \u0641\u064a 6 \u0645\u0627\u062a\u0634\u0627\u062a\u060c \u0645\u0646 \u063a\u064a\u0631 \u0623\u064a \u0631\u0642\u0645 \u0645\u0641\u0631\u0648\u0636.",
+ "notes_ar": "\u062a\u0645\u0631\u064a\u0631 \u0627\u0644\u0644\u0627\u0639\u0628 \u0628\u0642\u0649 \u0632\u064a \u062a\u0645\u0631\u064a\u0631 \u0627\u0644\u0640AI: \u0627\u0644\u0643\u0648\u0631\u0629 \u0628\u062a\u062a\u062d\u0637 \u0642\u062f\u0627\u0645 \u0627\u0644\u0632\u0645\u064a\u0644 \u0627\u0644\u0644\u064a \u0628\u064a\u062c\u0631\u0649\u060c \u0648\u0627\u0644\u0645\u0633\u062a\u0642\u0628\u0644 \u0628\u064a\u0631\u0648\u062d \u0646\u0627\u062d\u064a\u062a\u0647\u0627 \u0641\u0639\u0644\u0627\u064b. \u062f\u0642\u0629 \u062a\u0645\u0631\u064a\u0631 \u0627\u0644\u0644\u0627\u0639\u0628 73\u066a \u2192 91\u066a \u0641\u064a 6 \u0645\u0627\u062a\u0634\u0627\u062a\u060c \u0645\u0646 \u063a\u064a\u0631 \u0623\u064a \u0631\u0642\u0645 \u0645\u0641\u0631\u0648\u0636.",
+ "notes_en": "Your own pass now works like the AI's: aimed ahead of the running teammate, and the intended receiver actually goes for it. Pass completion 73% to 91% over 6 matches, with no forced figure.",
+ "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.120/kora-patch-2.10.120.zip",
+ "patch_sha256": "b9153316981dad19d3a34e1822145cb174b6f3a8a009f367ffbdda89b5323249",
+ "patch_size": 69797
 }

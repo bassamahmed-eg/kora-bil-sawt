@@ -447,10 +447,18 @@ class Match:
             err *= 1.0 + 0.9 * (6.0 - near_opp) / 6.0
         self._comm('pass', who=src.name, to=target.name, side=src.side,
                    long=(d > 25.0), bad=(err > 0.9), zone=self._zone_key(src.x))
-        aim_x = target.x + self.rng.uniform(-err, err)
-        aim_y = target.y + self.rng.uniform(-err, err)
-        self.last_pass_error = round(math.hypot(aim_x - target.x, aim_y - target.y), 2)
         speed = 13.0 + 18.0 * power
+        # التمريرة بتتحط قدام الزميل وهو بيتحرك، مش في المكان اللي كان فيه
+        # وقت التمرير. تمرير الـAI كان بيعمل ده، وتمرير اللاعب مكانش،
+        # فالكورة كانت بتوصل وراه وهو بيجرى.
+        tvx = (target.x - getattr(target, '_lx', target.x)) * 60.0
+        tvy = (target.y - getattr(target, '_ly', target.y)) * 60.0
+        lead_t = min(0.9, d / max(6.0, speed))
+        lead_x = target.x + tvx * lead_t
+        lead_y = target.y + tvy * lead_t
+        aim_x = lead_x + self.rng.uniform(-err, err)
+        aim_y = lead_y + self.rng.uniform(-err, err)
+        self.last_pass_error = round(math.hypot(aim_x - lead_x, aim_y - lead_y), 2)
         b['owner'] = None
         b['vx'] = (aim_x - src.x) / max(d, 0.1) * speed
         b['vy'] = (aim_y - src.y) / max(d, 0.1) * speed
@@ -458,6 +466,10 @@ class Match:
         self.stats['passes'][0] += 1
         src.stat['passes'] += 1
         self.pass_from = src
+        # المستقبل المقصود: من غيره الزميل مابيجريش ناحية الكورة، ومابيقدرش
+        # يستقبلها غير لو جت في حجره بالضبط. تمرير الـAI كان بيحدده، وتمرير
+        # اللاعب مكانش، فكان بيتحاسب بمسطرة تانية.
+        self.pass_target = target
         self.last_touch = src
         self.kick_cool = 0.35
         return target
@@ -1727,6 +1739,9 @@ class Match:
                 self.pass_from.stat['passes_ok'] += 1
                 self.pass_ok_events += 1
             self.pass_from = None
+            # التمريرة خلصت: مفيش مستقبل مقصود بعد كده، عشان زميل قديم
+            # مايفضلش يجري ورا كورة مش ليه
+            self.pass_target = None
             self.last_touch = p
             if self._offside_whistle(p):
                 break
