@@ -102,7 +102,7 @@ def attributes_for(overall, role):
 class Player:
     __slots__ = ('i', 'side', 'name', 'num', 'str', 'x', 'y', 'home_x', 'home_y', 'role',
                  'stat', 'energy', 'injury', 'attr', '_lx', '_ly', 'vx', 'vy', 'sent_off',
-                 'booked')
+                 'booked', 'voice')
 
     def __init__(self, i, side, name, num, strength, x, y):
         self.i = i
@@ -117,6 +117,9 @@ class Player:
         self.booked = False
         self.home_y = y
         self.role = 'GK' if i == 0 else ('DEF' if i <= 4 else ('MID' if i <= 8 else 'ATT'))
+        # مجموعة صوت اللاعب: ١ هجوم ٢ وسط ٣ دفاع ٤ حارس. كل مجموعة ليها
+        # تسجيل نداء ونفس حقيقي مختلف، عشان تفرّق بالودن بين خطوط فريقك.
+        self.voice = {'ATT': 1, 'MID': 2, 'DEF': 3, 'GK': 4}.get(self.role, 2)
         self.stat = {'passes': 0, 'passes_ok': 0, 'shots': 0, 'goals': 0, 'tackles': 0,
                      'saves': 0, 'lost': 0}
         self.energy = 1.0
@@ -2095,7 +2098,17 @@ class Match:
             self.kick_cool = 0.35
         elif want_pass:
             if self.rng.random() < (0.25 if side == 0 else 0.12):
-                self.events.append(('call', side, round(self.clock, 1), round(p.y, 1)))
+                # النداء من زميل بينادي على الكورة، مش من اللي شايلها: أغلب
+                # النداءات من المهاجمين والوسط، وكل واحد بصوته
+                _caller = p
+                _mates_call = [q for q in self.players[side]
+                               if q is not p and q.role != 'GK' and not getattr(q, 'sent_off', False)]
+                if _mates_call:
+                    # اختيار ثابت على الساعة بدل رمية زهر: الصوت مش لازم
+                    # يغيّر مسار العشوائية في المحاكاة كلها
+                    _caller = _mates_call[int(self.clock * 10) % len(_mates_call)]
+                self.events.append(('call', side, round(self.clock, 1),
+                                    round(_caller.y, 1), _caller.voice))
             mates = [q for q in self.players[side] if q is not p and q.role != 'GK']
             pick = [mates[self.rng.randrange(len(mates))] for _ in range(4)] if mates else []
             opps = self.players[1 - side]

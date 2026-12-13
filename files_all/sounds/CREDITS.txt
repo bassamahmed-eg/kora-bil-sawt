@@ -265,3 +265,22 @@ call_2.wav - "Big Hey" by 2807194, freesound.org, CC0 - https://cdn.freesound.or
 call_3.wav - "01_hey" by 73577, freesound.org, CC0 - https://cdn.freesound.org/previews/353/353137_73577-hq.mp3
 ball_1.wav - "ball roll equal" by 7586736, freesound.org, CC0 - https://cdn.freesound.org/previews/566/566080_7586736-hq.mp3
 ball_2.wav - "ball roll unequal" by 7586736, freesound.org, CC0 - https://cdn.freesound.org/previews/566/566079_7586736-hq.mp3
+
+أصوات اللاعبين (مجموعات الصوت) والاحتفال — اتضافت 2026-12-13
+كلها CC0 من freesound.org، والتحويل لـ48 كيلو ستيريو 16-بت بـffmpeg مع قص وفيد أوت.
+callv4.wav   — "Male voice 'Yeah'" by 5205523 — cc0 — https://cdn.freesound.org/previews/340/340363_5205523-hq.mp3
+breathv3.wav — "Heavy Breathing" by 2943714 — cc0 — https://cdn.freesound.org/previews/163/163383_2943714-hq.mp3
+breathv4.wav — "Breathing.wav" by 298165 — cc0 — https://cdn.freesound.org/previews/33/33939_298165-hq.mp3
+effortv1.wav — "GRUNT 1.wav" by 4028838 — cc0 — https://cdn.freesound.org/previews/257/257710_4028838-hq.mp3
+effortv2.wav — "GRUNT 2.wav" by 4028838 — cc0 — https://cdn.freesound.org/previews/257/257709_4028838-hq.mp3
+effortv3.wav — "Angry Grunt" by 1400623 — cc0 — https://cdn.freesound.org/previews/341/341489_1400623-hq.mp3
+effortv4.wav — "Male Grunts" by 2276808 — cc0 — https://cdn.freesound.org/previews/256/256603_2276808-hq.mp3
+celebrate.wav — "Scream: come on!" by 1038806 — cc0 — https://cdn.freesound.org/previews/188/188489_1038806-hq.mp3
+
+مجموعات صوت اللاعبين (خريطة الاستخدام في الكود: VOICE_CALL و VOICE_BREATH في kora.py)
+  ١ هجوم   : نداء call_1 ("HEY VERY LOW 4") — نفس breath_1
+  ٢ وسط    : نداء call_2 ("Big Hey") — نفس breath_2
+  ٣ دفاع   : نداء call_3 ("01_hey") — نفس breathv3
+  ٤ حارس   : نداء callv4 ("Male voice Yeah") — نفس breathv4
+كل مجموعة تسجيل بشري حقيقي مختلف. مفيش أي توليد ولا نسخ ملف على إنه صوت تاني.
+effortv1-4 متجمعة وجاهزة بس لسه مش متوصلة بحدث في اللعبة (بند مفتوح في BACKLOG).

@@ -2426,6 +2426,16 @@
    "notes_en": [
     "Shots could not miss the goal: the aim point sat inside the posts and the error was a small fraction of the goal width, so the keeper was the only judge of every shot. Error is now in metres, growing with distance and power and fatigue, falling with shooting skill, in both the player and the AI path. Six matches: shots whose path passes inside the goal mouth 88% -> 77%, saves 24-22 -> 20-18, goals about the same (3.0-3.0 -> 2.8-2.3) because goals come from inside the box where the error is small."
    ]
+  },
+  {
+   "version": "2.10.155",
+   "date": "2026-12-13",
+   "notes": [
+    "أصوات اللاعبين: كل خط في فريقك ليه صوته. المهاجمين والوسط والدفاع والحارس كل مجموعة ليها تسجيل نداء ونفس بشري حقيقي مختلف (٤ تسجيلات CC0 من freesound، موثقة في CREDITS)، والنداء بقى من الزميل اللي بينادي على الكورة مش من اللي شايلها. اتأكد بالقياس: ٦٥-٩١ نداء في الماتش، كلها بصوت صاحبها، وكل الملفات بتتحمل. وكمان صوت احتفال لاعب حقيقي بعد الجون بـ١٫٤ ثانية، بعد ما الزئير يهدى."
+   ],
+   "notes_en": [
+    "Player voices: every line in your team has its own voice. Attack, midfield, defence and keeper each get a different real human call and breath recording (four CC0 recordings from freesound, documented in CREDITS), and the call now comes from the team-mate calling for the ball instead of the man carrying it. Measured: 65-91 calls per match, every one carrying its player's voice, and all the files load. Also a real player celebration recording 1.4 s after a goal, once the roar settles."
+   ]
   }
  ]
 }

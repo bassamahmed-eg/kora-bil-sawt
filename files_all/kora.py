@@ -172,6 +172,13 @@ def _widen_mixer(channels=32):
         return False
 
 
+# أصوات اللاعبين: مجموعة لكل دور، وكل مجموعة تسجيل حقيقي مختلف.
+# ١ = هجوم (call_1 / breath_1)، ٢ = وسط (call_2 / breath_2)،
+# ٣ = دفاع (call_3 / breathv3)، ٤ = حارس (callv4 / breathv4).
+VOICE_CALL = {1: 'call_1', 2: 'call_2', 3: 'call_3', 4: 'callv4'}
+VOICE_BREATH = {1: 'breath_1', 2: 'breath_2', 3: 'breathv3', 4: 'breathv4'}
+
+
 class Sfx:
     """أصوات اللعبة.
 
@@ -3460,6 +3467,8 @@ class Game:
                 self.cue_mute = 2.5
                 self.sfx.play('crowd_roar', 0.0, (0.55 + 0.45 * imp) * crowd_g)
                 self.sfx.play('crowd_2', 0.0, (0.15 + 0.35 * imp) * crowd_g)
+                # احتفال اللاعب بعد الزئير، مش في نفس اللحظة
+                self.celebrate_at = m.clock + 1.4
                 if imp >= 0.75:
                     # جون مهم: الملعب كله بيقوم، والأبواق بتضرب معاه
                     self.sfx.play('horn_up', 0.0, 0.7 * crowd_g)
@@ -3497,6 +3506,12 @@ class Game:
         weak = bool(self.settings.get('weak_device'))
         self.cue_timer -= dt
         self.cue_mute = max(0.0, getattr(self, 'cue_mute', 0.0) - dt)
+        _cel = getattr(self, 'celebrate_at', None)
+        if _cel is not None and m.clock >= _cel:
+            self.celebrate_at = None
+            # احتفال اللاعب: تسجيل حقيقي، بعد ما الزئير يهدى شوية
+            self.sfx.play('celebrate', 0.15,
+                          0.45 * max(0.3, self.settings.get('crowd', 0.6)))
         if self.cue_timer <= 0 and not weak and self.cue_mute <= 0.0:
             self.cue_timer = 0.24
             vol_my = self.settings.get('vol_my', 0.7)
@@ -3740,12 +3755,13 @@ class Game:
                 self.breath_cool = getattr(self, 'breath_cool', 0.0) - dt
                 if self.breath_cool <= 0.0:
                     self.breath_cool = 1.4
-                    self.sfx.play('breath', 0.0, 0.12)
+                    self.sfx.play(VOICE_BREATH.get(getattr(me_now, 'voice', 2), 'breath'), 0.0, 0.12)
             elif energy_now < 0.45:
                 self.breath_cool = getattr(self, 'breath_cool', 0.0) - dt
                 if self.breath_cool <= 0.0:
                     self.breath_cool = 1.1 + energy_now * 2.2
-                    self.sfx.play('breath', 0.0, 0.10 + (0.45 - energy_now) * 0.55)
+                    self.sfx.play(VOICE_BREATH.get(getattr(me_now, 'voice', 2), 'breath'), 0.0,
+                                  0.10 + (0.45 - energy_now) * 0.55)
             else:
                 self.breath_cool = 0.4
         self.reader_tick(dt)
@@ -3880,7 +3896,9 @@ class Game:
                 self.last_call = m.clock
                 y = e[3] if len(e) > 3 else m.ball['y']
                 pan_c = max(-1.0, min(1.0, y / 34.0 * self.settings['pan_width']))
-                self.sfx.play('call_%d' % (1 + (int(abs(y)) % 3)), pan_c, 0.34)
+                # صوت اللاعب اللي بينادي على حسب خطه، مش حسب مكانه في الملعب
+                _v = int(e[4]) if len(e) > 4 else 1
+                self.sfx.play(VOICE_CALL.get(_v, 'call_1'), pan_c, 0.34)
             elif kind == 'header':
                 # رأسية: صوت ضربة الراس في مكانها
                 y = m.ball['y']
