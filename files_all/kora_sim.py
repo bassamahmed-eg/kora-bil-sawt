@@ -1796,15 +1796,29 @@ class Match:
         # عرضية من الجنب: كورة عالية جوّه المنطقة، واللي يوصلها بيلعبها بالراس
         if abs(p.y) > 14.0 and goal_dist < 32.0 and self.rng.random() < 1.1 * dt:
             self._comm('cross', who=p.name, side=side, zone='att')
-            ty = self.rng.uniform(-7.0, 7.0)
-            tx = goal_x - 7.0 * (1.0 if goal_x > p.x else -1.0)
+            # العرضية بتروح لزميل بعينه جوّه المنطقة، مش لنقطة عشوائية: قبل
+            # كده الكورة كانت بتنزل في مكان مفيش فيه حد (قياس: ١٠-١٤ متر بعيد
+            # عن أقرب مهاجم).
+            _inbox = [q for q in self.players[side]
+                      if q is not p and q.role != 'GK' and not getattr(q, 'sent_off', False)]
+            if _inbox:
+                _tgt = max(_inbox, key=lambda q: -abs(q.x - goal_x) - abs(q.y) * 0.4)
+                tx = _tgt.x
+                ty = _tgt.y
+            else:
+                ty = self.rng.uniform(-7.0, 7.0)
+                tx = goal_x - 7.0 * (1.0 if goal_x > p.x else -1.0)
             dxc, dyc = tx - p.x, ty - p.y
             dc = math.hypot(dxc, dyc) or 1
             b['owner'] = None
-            b['vx'] = dxc / dc * 15.0
-            b['vy'] = dyc / dc * 15.0
             b['z'] = 0.6
             b['vz'] = 7.5
+            # نفس منطق عرضية اللاعب: السرعة على قد المسافة ووقت الطيران.
+            # السرعة الثابتة 15 كانت بتخلي الكورة تنزل ١٠ متر بعيد عن أي مهاجم.
+            _cflight = 2.0 * b['vz'] / GRAVITY
+            _cspeed = dc / max(0.4, _cflight)
+            b['vx'] = dxc / dc * _cspeed
+            b['vy'] = dyc / dc * _cspeed
             self.events.append(('cross', side, round(self.clock, 1)))
             self.last_touch = p
             self.kick_cool = 0.3

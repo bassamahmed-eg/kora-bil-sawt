@@ -2082,6 +2082,16 @@
    "notes_en": [
     "Your cross now travels at the speed its distance and airtime need, so it lands on the teammate instead of flying 40 m past him. Spread grows with charge, like shooting."
    ]
+  },
+  {
+   "version": "2.10.123",
+   "date": "2026-12-13",
+   "notes": [
+    "عرضية الـAI بقت على زميل بعينه جوّه المنطقة وسرعتها على قد المسافة، بدل ما كانت ترمي في نقطة عشوائية وتنزل في مكان مفيش فيه حد."
+   ],
+   "notes_en": [
+    "The AI cross now picks a named teammate in the box and its speed follows the distance, instead of landing in empty space."
+   ]
   }
  ]
 }
