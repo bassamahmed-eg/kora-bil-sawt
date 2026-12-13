@@ -740,7 +740,7 @@ class Game:
     def captain_items(self):
         team = self.team_obj()
         players = (team.get('players') or [])[:11]
-        rows = ['كابتن: %s، رقم %s' % (p.get('name', ''), ar_num(p.get('num', 0)))
+        rows = ['كابتن: %s، رقم %s' % (L.player_name(p), ar_num(p.get('num', 0)))
                 for p in players]
         rows.append('كمّل زي ما هو')
         return rows
@@ -2705,7 +2705,7 @@ class Game:
         if self.sub_stage == 0:
             rows = []
             for i, b in m.available_bench(0):
-                rows.append('%s، رقم %s، تقييم %s' % (b['name'], ar_num(b['num']), ar_num(b['str'])))
+                rows.append('%s، رقم %s، تقييم %s' % (L.player_name(b), ar_num(b['num']), ar_num(b['str'])))
             return rows or ['مفيش بدلاء']
         rows = []
         for p in m.players[0]:
@@ -4046,7 +4046,7 @@ class Game:
             attrs = sim.attributes_for(p.get('str', 70),
                                        'GK' if p.get('num') == 1 else 'MID')
             rows.append('%s، رقم %s، تقييم %s، سرعة %s، تسديد %s، تمرير %s، قطع %s، تحمل %s' % (
-                p.get('name', ''), ar_num(p.get('num', 0)), ar_num(p.get('str', 70)),
+                L.player_name(p), ar_num(p.get('num', 0)), ar_num(p.get('str', 70)),
                 ar_num(attrs['pace']), ar_num(attrs['shoot']), ar_num(attrs['pass']),
                 ar_num(attrs['tackle']), ar_num(attrs['stam'])))
         return rows + ['رجوع']

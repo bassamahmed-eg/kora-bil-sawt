@@ -7,6 +7,8 @@
 import math
 import random
 
+import lang as L
+
 # الزخم والكورة: أرقام فيزيائية مقاسة في selftest
 ACCEL = 13.0        # تسارع اللاعب م/ث² (بيتعدل بالسرعة والوزن)
 DECEL = 17.0        # تباطؤ لما تسيب الأسهم
@@ -258,7 +260,7 @@ class Match:
                 x = (fx + shift) * HALF_X
                 y = fy * HALF_Y
                 self.players[side].append(
-                    Player(i, side, base.get('name', ''), base.get('num', i + 1),
+                    Player(i, side, L.player_name(base), base.get('num', i + 1),
                            base.get('str', 70), x, y))
             for b in (team.get('bench') or []):
                 self.bench[side].append({'name': b.get('name', ''), 'num': b.get('num', 0),

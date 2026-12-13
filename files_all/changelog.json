@@ -2342,6 +2342,16 @@
    "notes_en": [
     "Commentary and the play reader now speak in the game language: Arabic, English, Italian and Spanish. Every line is translated (passes, long balls, shots and saves, corners and throw-ins, offside and penalties, injuries, goals, time, warnings), team names inside sentences follow the interface language, and player names stay as they are. Measured: Arabic strings left in a full match dropped from 110 to 22 in English, 89 to 22 in Italian, 116 to 22 in Spanish, and those 22 are all Al Ahly player rows (Arabic player names, not text)."
    ]
+  },
+  {
+   "version": "2.10.149",
+   "date": "2026-12-13",
+   "notes": [
+    "أسماء اللاعيبة بالعربي: 372 صف لاعب (300 اسم) بقى ليهم اسمهم العربي المنشور على ويكيبيديا العربية، وبيتنطقوا بالعربي في الماتش وفي القوايم. 545 اسم لاتيني لسه من غير مقالة عربية، وبيفضلوا بالحرف اللاتيني زي ما هم — مش هخترع أسماء. القياس: في ماتش كامل بالعربي، 27 جملة من 130 فيها اسم لاتيني، وكلها لاعيبة مالهاش اسم عربي منشور."
+   ],
+   "notes_en": [
+    "Arabic player names: 372 player rows (300 names) now carry the published Arabic name from Arabic Wikipedia, and they are spoken in Arabic in the match and the menus. 545 Latin names have no Arabic article and stay in Latin script; I will not invent names. Measured: in a full match in Arabic, 27 of 130 spoken lines contain a Latin name, all of them players with no published Arabic name."
+   ]
   }
  ]
 }

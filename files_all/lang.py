@@ -534,6 +534,15 @@ def register_names(ar_name, names):
             cur[code] = val
 
 
+def player_name(player):
+    """اسم اللاعب بلغة الواجهة: العربي لو موجود، وإلا الاسم المنشور زي ما هو."""
+    if isinstance(player, dict):
+        if _current == 'ar':
+            return player.get('name_ar') or player.get('name') or ''
+        return player.get('name_en') or player.get('name') or ''
+    return player or ''
+
+
 def club(name):
     """اسم النادي/الدوري باللغة الحالية."""
     if _current == 'ar':

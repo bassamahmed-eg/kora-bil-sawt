@@ -129,7 +129,8 @@
       {
        "name": "عمر جابر",
        "str": 74,
-       "num": 4
+       "num": 4,
+       "name_en": "Omar Gaber"
       },
       {
        "name": "محمود حمدي الونش",
@@ -236,7 +237,8 @@
       {
        "name": "Ahmed El Shenawy",
        "str": 79,
-       "num": 1
+       "num": 1,
+       "name_ar": "أحمد الشناوي"
       },
       {
        "name": "Mahmoud Marei",
@@ -246,12 +248,14 @@
       {
        "name": "Ahmed Samy",
        "str": 76,
-       "num": 4
+       "num": 4,
+       "name_ar": "أحمد سامي (لاعب كرة قدم)"
       },
       {
        "name": "Ali Gabr",
        "str": 76,
-       "num": 5
+       "num": 5,
+       "name_ar": "علي جبر"
       },
       {
        "name": "Osama Galal",
@@ -261,7 +265,8 @@
       {
        "name": "Youssef Obama",
        "str": 78,
-       "num": 7
+       "num": 7,
+       "name_ar": "يوسف أوباما"
       },
       {
        "name": "Mahmoud Saber",
@@ -271,7 +276,8 @@
       {
        "name": "Mohanad Lasheen",
        "str": 78,
-       "num": 14
+       "num": 14,
+       "name_ar": "مهند لاشين"
       },
       {
        "name": "Zalaka",
@@ -286,7 +292,8 @@
       {
        "name": "Mostafa Fathi",
        "str": 80,
-       "num": 11
+       "num": 11,
+       "name_ar": "مصطفى فتحي"
       }
      ],
      "bench": [
@@ -294,7 +301,8 @@
        "name": "Ahmed Tawfik",
        "str": 70,
        "num": 12,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "أحمد توفيق (لاعب كرة قدم)"
       },
       {
        "name": "Nadhir Benbouali",
@@ -312,7 +320,8 @@
        "name": "Walid El Karti",
        "str": 72,
        "num": 18,
-       "pos": "MID"
+       "pos": "MID",
+       "name_ar": "وليد الكرتي"
       },
       {
        "name": "Abdel Rahman Magdy",
@@ -324,7 +333,8 @@
        "name": "Mohamed Hamdy",
        "str": 70,
        "num": 21,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "محمد حمدي شرف"
       },
       {
        "name": "Otta",
@@ -348,7 +358,8 @@
       {
        "name": "Essam Tharwat",
        "str": 74,
-       "num": 1
+       "num": 1,
+       "name_ar": "عصام ثروت"
       },
       {
        "name": "Baher El Mohamady",
@@ -378,7 +389,8 @@
       {
        "name": "Mohamed Makhlouf",
        "str": 73,
-       "num": 6
+       "num": 6,
+       "name_ar": "محمود مخلوف"
       },
       {
        "name": "Hassan Ali",
@@ -393,12 +405,14 @@
       {
        "name": "Salah Mohsen",
        "str": 75,
-       "num": 9
+       "num": 9,
+       "name_ar": "صلاح محسن"
       },
       {
        "name": "Karim Bambo",
        "str": 75,
-       "num": 10
+       "num": 10,
+       "name_ar": "كريم بامبو"
       }
      ],
      "bench": [
@@ -430,7 +444,8 @@
        "name": "Mahmoud Hamdy",
        "str": 68,
        "num": 16,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "محمود حمدي الونش"
       },
       {
        "name": "Youssef El Gohary",
@@ -460,7 +475,8 @@
       {
        "name": "Ahmed Adel",
        "str": 72,
-       "num": 1
+       "num": 1,
+       "name_ar": "أحمد عادل عبد المنعم"
       },
       {
        "name": "Mohamed Nasr",
@@ -485,12 +501,14 @@
       {
        "name": "Mohamed Hassan",
        "str": 71,
-       "num": 6
+       "num": 6,
+       "name_ar": "محمد حسن عبد الحفيظ"
       },
       {
        "name": "Eric Traoré",
        "str": 71,
-       "num": 8
+       "num": 8,
+       "name_ar": "إيريك تراوري (لاعب كرة قدم)"
       },
       {
        "name": "Nader Farag",
@@ -505,7 +523,8 @@
       {
        "name": "Marwan Hamdi",
        "str": 73,
-       "num": 9
+       "num": 9,
+       "name_ar": "مروان حمدي"
       },
       {
        "name": "Mohamed Abdelsamia",
@@ -518,7 +537,8 @@
        "name": "Mohamed Zidan",
        "str": 67,
        "num": 11,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "محمد زيدان"
       },
       {
        "name": "Abdelrahman Mahrous",
@@ -602,7 +622,8 @@
       {
        "name": "Mohamed Fakhri",
        "str": 71,
-       "num": 14
+       "num": 14,
+       "name_ar": "محمد فخري"
       },
       {
        "name": "Ahmed El Sayed",
@@ -612,12 +633,14 @@
       {
        "name": "Ahmed Hamdi",
        "str": 71,
-       "num": 21
+       "num": 21,
+       "name_ar": "أحمد حمدي (لاعب كرة قدم)"
       },
       {
        "name": "Hossam Hassan",
        "str": 73,
-       "num": 10
+       "num": 10,
+       "name_ar": "حسام حسن"
       },
       {
        "name": "Youssry Wahid",
@@ -636,7 +659,8 @@
        "name": "John Ebuka",
        "str": 67,
        "num": 18,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "جون أوكويي إيبوكا"
       },
       {
        "name": "Nour Alaa",
@@ -694,7 +718,8 @@
       {
        "name": "Omar Kamal",
        "str": 69,
-       "num": 3
+       "num": 3,
+       "name_ar": "عمر كمال عبد الواحد"
       },
       {
        "name": "Ragab Nabil",
@@ -704,12 +729,14 @@
       {
        "name": "Saad Samir",
        "str": 69,
-       "num": 6
+       "num": 6,
+       "name_ar": "سعد سمير"
       },
       {
        "name": "Karim Nedved",
        "str": 71,
-       "num": 4
+       "num": 4,
+       "name_ar": "كريم نيدفيد"
       },
       {
        "name": "Abdallah Magdy",
@@ -729,7 +756,8 @@
       {
        "name": "Islam Issa",
        "str": 73,
-       "num": 7
+       "num": 7,
+       "name_ar": "إسلام عيسى (لاعب كرة قدم)"
       },
       {
        "name": "Nejc Gradišar",
@@ -748,7 +776,8 @@
        "name": "Mohamed Tarek",
        "str": 66,
        "num": 13,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "محمد طارق أبو العز"
       },
       {
        "name": "Samir El Eraki",
@@ -766,13 +795,15 @@
        "name": "Amr El Solia",
        "str": 65,
        "num": 17,
-       "pos": "MID"
+       "pos": "MID",
+       "name_ar": "عمرو السولية"
       },
       {
        "name": "Mohamed Bassam",
        "str": 66,
        "num": 18,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "محمد بسام"
       },
       {
        "name": "Ayman Mukka",
@@ -806,7 +837,8 @@
       {
        "name": "Amro Tarek",
        "str": 67,
-       "num": 3
+       "num": 3,
+       "name_ar": "عمرو طارق"
       },
       {
        "name": "Mohamed Camacho",
@@ -826,7 +858,8 @@
       {
        "name": "Islam Mohareb",
        "str": 69,
-       "num": 12
+       "num": 12,
+       "name_ar": "إسلام محارب"
       },
       {
        "name": "Arnaud Komlavi",
@@ -860,7 +893,8 @@
        "name": "Mohamed Hany",
        "str": 65,
        "num": 10,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "محمد هاني"
       },
       {
        "name": "Karim Tarek",
@@ -914,12 +948,14 @@
       {
        "name": "Gianluigi Donnarumma",
        "str": 87,
-       "num": 1
+       "num": 1,
+       "name_ar": "جانلويجي دوناروما"
       },
       {
        "name": "Rúben Dias",
        "str": 84,
-       "num": 3
+       "num": 3,
+       "name_ar": "روبن دياز"
       },
       {
        "name": "Marc Guéhi",
@@ -929,7 +965,8 @@
       {
        "name": "Rayan Aït-Nouri",
        "str": 84,
-       "num": 21
+       "num": 21,
+       "name_ar": "ريان آيت نوري"
       },
       {
        "name": "Vitor Reis",
@@ -944,7 +981,8 @@
       {
        "name": "Mateo Kovačić",
        "str": 86,
-       "num": 8
+       "num": 8,
+       "name_ar": "ماتيو كوفاتشيتش"
       },
       {
        "name": "Rayan Cherki",
@@ -978,7 +1016,8 @@
        "name": "Marcus Bettinelli",
        "str": 81,
        "num": 13,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "ماركوس بتينلي"
       },
       {
        "name": "Joško Gvardiol",
@@ -996,7 +1035,8 @@
        "name": "Gerónimo Rulli",
        "str": 81,
        "num": 28,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "جيرونيمو رولي"
       },
       {
        "name": "Ayyoub Bouaddi",
@@ -1026,17 +1066,20 @@
       {
        "name": "Alisson Becker",
        "str": 86,
-       "num": 1
+       "num": 1,
+       "name_ar": "أليسون بيكر"
       },
       {
        "name": "Joe Gomez",
        "str": 83,
-       "num": 2
+       "num": 2,
+       "name_ar": "جو غوميز (لاعب كرة قدم)"
       },
       {
        "name": "Virgil van Dijk",
        "str": 83,
-       "num": 4
+       "num": 4,
+       "name_ar": "فيرجيل فان دايك"
       },
       {
        "name": "Jérémy Jacquet",
@@ -1051,7 +1094,8 @@
       {
        "name": "Wataru Endo",
        "str": 85,
-       "num": 3
+       "num": 3,
+       "name_ar": "واتارو إندو"
       },
       {
        "name": "Florian Wirtz",
@@ -1071,12 +1115,14 @@
       {
        "name": "Alexander Isak",
        "str": 87,
-       "num": 9
+       "num": 9,
+       "name_ar": "ألكسندر إيساك"
       },
       {
        "name": "Federico Chiesa",
        "str": 87,
-       "num": 14
+       "num": 14,
+       "name_ar": "فيديريكو كييزا"
       }
      ],
      "bench": [
@@ -1090,7 +1136,8 @@
        "name": "Freddie Woodman",
        "str": 80,
        "num": 28,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "فريدري ودمان"
       },
       {
        "name": "Vítězslav Jaroš",
@@ -1120,7 +1167,8 @@
        "name": "Kostas Tsimikas",
        "str": 77,
        "num": 21,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "كوستاس تسيميكاس"
       }
      ],
      "names": {
@@ -1138,7 +1186,8 @@
       {
        "name": "David Raya",
        "str": 85,
-       "num": 1
+       "num": 1,
+       "name_ar": "دافيد رايا"
       },
       {
        "name": "William Saliba",
@@ -1153,7 +1202,8 @@
       {
        "name": "Ben White",
        "str": 82,
-       "num": 4
+       "num": 4,
+       "name_ar": "بن وايت"
       },
       {
        "name": "Piero Hincapié",
@@ -1163,12 +1213,14 @@
       {
        "name": "Martin Ødegaard",
        "str": 84,
-       "num": 8
+       "num": 8,
+       "name_ar": "مارتين أوديغارد"
       },
       {
        "name": "Mikel Merino",
        "str": 84,
-       "num": 23
+       "num": 23,
+       "name_ar": "ميكل ميرينو"
       },
       {
        "name": "Martín Zubimendi",
@@ -1196,7 +1248,8 @@
        "name": "Kepa Arrizabalaga",
        "str": 79,
        "num": 13,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "كيبا أريزابالاغا"
       },
       {
        "name": "Illan Meslier",
@@ -1208,7 +1261,8 @@
        "name": "Gabriel Magalhães",
        "str": 76,
        "num": 6,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "غابرييل ماغالهايس"
       },
       {
        "name": "Jurriën Timber",
@@ -1220,7 +1274,8 @@
        "name": "Ezri Konsa",
        "str": 76,
        "num": 15,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "إزري كونسا"
       },
       {
        "name": "Riccardo Calafiori",
@@ -1250,7 +1305,8 @@
       {
        "name": "Emiliano Martínez",
        "str": 82,
-       "num": 1
+       "num": 1,
+       "name_ar": "إيميليانو مارتينيز"
       },
       {
        "name": "Marco Palestra",
@@ -1285,7 +1341,8 @@
       {
        "name": "Jordan Henderson",
        "str": 81,
-       "num": 14
+       "num": 14,
+       "name_ar": "جوردان هندرسون"
       },
       {
        "name": "Morgan Rogers",
@@ -1295,7 +1352,8 @@
       {
        "name": "Pedro Neto",
        "str": 83,
-       "num": 7
+       "num": 7,
+       "name_ar": "بيدرو نيتو"
       },
       {
        "name": "João Pedro",
@@ -1367,32 +1425,38 @@
       {
        "name": "Diogo Dalot",
        "str": 77,
-       "num": 2
+       "num": 2,
+       "name_ar": "ديوغو دالوت"
       },
       {
        "name": "Noussair Mazraoui",
        "str": 77,
-       "num": 3
+       "num": 3,
+       "name_ar": "نصير مزراوي"
       },
       {
        "name": "Matthijs de Ligt",
        "str": 77,
-       "num": 4
+       "num": 4,
+       "name_ar": "ماتيس دي ليخت"
       },
       {
        "name": "Harry Maguire",
        "str": 77,
-       "num": 5
+       "num": 5,
+       "name_ar": "هاري ماغواير"
       },
       {
        "name": "Mason Mount",
        "str": 79,
-       "num": 7
+       "num": 7,
+       "name_ar": "ماسون ماونت"
       },
       {
        "name": "Bruno Fernandes",
        "str": 79,
-       "num": 8
+       "num": 8,
+       "name_ar": "برونو فيرنانديز"
       },
       {
        "name": "Andrey Santos",
@@ -1402,12 +1466,14 @@
       {
        "name": "Youri Tielemans",
        "str": 79,
-       "num": 18
+       "num": 18,
+       "name_ar": "يوري تيليمانس"
       },
       {
        "name": "Marcus Rashford",
        "str": 81,
-       "num": 9
+       "num": 9,
+       "name_ar": "ماركوس راشفورد"
       },
       {
        "name": "Matheus Cunha",
@@ -1420,7 +1486,8 @@
        "name": "Lisandro Martínez",
        "str": 71,
        "num": 6,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "ليساندرو مارتينيز"
       },
       {
        "name": "Joshua Zirkzee",
@@ -1432,7 +1499,8 @@
        "name": "Karl Darlow",
        "str": 74,
        "num": 12,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "كارل دارلو"
       },
       {
        "name": "Patrick Dorgu",
@@ -1479,17 +1547,20 @@
       {
        "name": "Andy Robertson",
        "str": 77,
-       "num": 3
+       "num": 3,
+       "name_ar": "أندرو روبرتسون"
       },
       {
        "name": "Tosin Adarabioyo",
        "str": 77,
-       "num": 4
+       "num": 4,
+       "name_ar": "توسين أدارابيويو"
       },
       {
        "name": "Marcos Senesi",
        "str": 77,
-       "num": 5
+       "num": 5,
+       "name_ar": "ماركوس سينيسي"
       },
       {
        "name": "Jan Paul van Hecke",
@@ -1509,7 +1580,8 @@
       {
        "name": "James Maddison",
        "str": 79,
-       "num": 10
+       "num": 10,
+       "name_ar": "جيمس ماديسون (لاعب كرة قدم)"
       },
       {
        "name": "Archie Gray",
@@ -1519,7 +1591,8 @@
       {
        "name": "Richarlison",
        "str": 81,
-       "num": 9
+       "num": 9,
+       "name_ar": "ريتشارليسون"
       },
       {
        "name": "Mathys Tel",
@@ -1532,7 +1605,8 @@
        "name": "Martin Dúbravka",
        "str": 74,
        "num": 39,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "مارتن دوبرافكا"
       },
       {
        "name": "Brandon Austin",
@@ -1556,7 +1630,8 @@
        "name": "Ben Davies",
        "str": 71,
        "num": 33,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "بن دافيس"
       },
       {
        "name": "Micky van de Ven",
@@ -1586,7 +1661,8 @@
       {
        "name": "Nick Pope",
        "str": 80,
-       "num": 1
+       "num": 1,
+       "name_ar": "نيك بوب"
       },
       {
        "name": "Tino Livramento",
@@ -1606,7 +1682,8 @@
       {
        "name": "Fabian Schär",
        "str": 77,
-       "num": 5
+       "num": 5,
+       "name_ar": "فابيان شير"
       },
       {
        "name": "Nico González",
@@ -1616,7 +1693,8 @@
       {
        "name": "Joelinton",
        "str": 79,
-       "num": 7
+       "num": 7,
+       "name_ar": "جويلينتون"
       },
       {
        "name": "Aladji Bamba",
@@ -1656,7 +1734,8 @@
        "name": "Mark Gillespie",
        "str": 74,
        "num": 29,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "مارك غيليسبي"
       },
       {
        "name": "Malick Thiaw",
@@ -1668,7 +1747,8 @@
        "name": "Dan Burn",
        "str": 71,
        "num": 33,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "دان بورن"
       },
       {
        "name": "Amar Dedić",
@@ -1680,7 +1760,8 @@
        "name": "Jacob Murphy",
        "str": 73,
        "num": 23,
-       "pos": "MID"
+       "pos": "MID",
+       "name_ar": "جاكوب ميرفي"
       }
      ],
      "names": {
@@ -1703,12 +1784,14 @@
       {
        "name": "Matty Cash",
        "str": 76,
-       "num": 2
+       "num": 2,
+       "name_ar": "ماتي كاش"
       },
       {
        "name": "Victor Lindelöf",
        "str": 76,
-       "num": 3
+       "num": 3,
+       "name_ar": "فكتور ليندلوف"
       },
       {
        "name": "Taylor Harwood-Bellis",
@@ -1718,17 +1801,20 @@
       {
        "name": "Tyrone Mings",
        "str": 76,
-       "num": 5
+       "num": 5,
+       "name_ar": "تايرون مينغز"
       },
       {
        "name": "Ross Barkley",
        "str": 78,
-       "num": 6
+       "num": 6,
+       "name_ar": "روس باركلي"
       },
       {
        "name": "John McGinn",
        "str": 78,
-       "num": 7
+       "num": 7,
+       "name_ar": "جون مكغين"
       },
       {
        "name": "Boubacar Kamara",
@@ -1738,7 +1824,8 @@
       {
        "name": "Emiliano Buendía",
        "str": 78,
-       "num": 10
+       "num": 10,
+       "name_ar": "إميليانو بوينديا"
       },
       {
        "name": "Nicolas Jackson",
@@ -1756,7 +1843,8 @@
        "name": "Marco Bizot",
        "str": 73,
        "num": 40,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "ماركو بيزوت"
       },
       {
        "name": "James Wright",
@@ -1835,12 +1923,14 @@
       {
        "name": "Lewis Cook",
        "str": 78,
-       "num": 4
+       "num": 4,
+       "name_ar": "لويس كوك"
       },
       {
        "name": "David Brooks",
        "str": 78,
-       "num": 7
+       "num": 7,
+       "name_ar": "ديفيد بروكس"
       },
       {
        "name": "Alex Scott",
@@ -1850,7 +1940,8 @@
       {
        "name": "Ryan Christie",
        "str": 78,
-       "num": 10
+       "num": 10,
+       "name_ar": "ريان كريستي"
       },
       {
        "name": "Evanilson",
@@ -1888,7 +1979,8 @@
       {
        "name": "Rico Henry",
        "str": 78,
-       "num": 3
+       "num": 3,
+       "name_ar": "ريكو هنري"
       },
       {
        "name": "Sepp van den Berg",
@@ -1898,7 +1990,8 @@
       {
        "name": "Kristoffer Ajer",
        "str": 78,
-       "num": 20
+       "num": 20,
+       "name_ar": "كريستوفر ايير"
       },
       {
        "name": "Yehor Yarmolyuk",
@@ -1908,7 +2001,8 @@
       {
        "name": "Mathias Jensen",
        "str": 78,
-       "num": 8
+       "num": 8,
+       "name_ar": "ماثياس ينسن"
       },
       {
        "name": "Josh Dasilva",
@@ -1961,12 +2055,14 @@
       {
        "name": "Lewis Dunk",
        "str": 78,
-       "num": 5
+       "num": 5,
+       "name_ar": "لويس دانك"
       },
       {
        "name": "Costinha",
        "str": 78,
-       "num": 20
+       "num": 20,
+       "name_ar": "كوستينيا"
       },
       {
        "name": "Kaoru Mitoma",
@@ -1986,7 +2082,8 @@
       {
        "name": "Pascal Groß",
        "str": 78,
-       "num": 13
+       "num": 13,
+       "name_ar": "باسكال غروس"
       },
       {
        "name": "Stefanos Tzimas",
@@ -2019,7 +2116,8 @@
       {
        "name": "Ethan Pinnock",
        "str": 78,
-       "num": 2
+       "num": 2,
+       "name_ar": "إيثان بينوك"
       },
       {
        "name": "Jay Dasilva",
@@ -2044,7 +2142,8 @@
       {
        "name": "Matt Grimes",
        "str": 78,
-       "num": 6
+       "num": 6,
+       "name_ar": "مات غرايمز"
       },
       {
        "name": "Caleb Yirenkyi",
@@ -2082,7 +2181,8 @@
       {
        "name": "Dean Henderson",
        "str": 78,
-       "num": 1
+       "num": 1,
+       "name_ar": "دين هندرسون"
       },
       {
        "name": "Tyrick Mitchell",
@@ -2097,7 +2197,8 @@
       {
        "name": "Axel Disasi",
        "str": 78,
-       "num": 5
+       "num": 5,
+       "name_ar": "أكسيل ديساسي"
       },
       {
        "name": "Jaydee Canvot",
@@ -2107,7 +2208,8 @@
       {
        "name": "Jefferson Lerma",
        "str": 78,
-       "num": 8
+       "num": 8,
+       "name_ar": "جيفرسون اندريس ليرما"
       },
       {
        "name": "Yeremy Pino",
@@ -2122,17 +2224,20 @@
       {
        "name": "Daichi Kamada",
        "str": 78,
-       "num": 18
+       "num": 18,
+       "name_ar": "دايتشي كامادا"
       },
       {
        "name": "Ismaïla Sarr",
        "str": 78,
-       "num": 7
+       "num": 7,
+       "name_ar": "إسماعيلا سار"
       },
       {
        "name": "Eddie Nketiah",
        "str": 78,
-       "num": 9
+       "num": 9,
+       "name_ar": "إيدي نيكيتاه"
       }
      ],
      "names": {
@@ -2150,12 +2255,14 @@
       {
        "name": "Jordan Pickford",
        "str": 78,
-       "num": 1
+       "num": 1,
+       "name_ar": "جوردان بيكفورد"
       },
       {
        "name": "Ainsley Maitland-Niles",
        "str": 78,
-       "num": 2
+       "num": 2,
+       "name_ar": "إينسلي مايتلاند نيلز"
       },
       {
        "name": "Jarrad Branthwaite",
@@ -2165,12 +2272,14 @@
       {
        "name": "Michael Keane",
        "str": 78,
-       "num": 5
+       "num": 5,
+       "name_ar": "مايكل كين (لاعب كرة قدم)"
       },
       {
        "name": "James Tarkowski",
        "str": 78,
-       "num": 6
+       "num": 6,
+       "name_ar": "جيمس تاركوفسكي"
       },
       {
        "name": "Kiernan Dewsbury-Hall",
@@ -2180,12 +2289,14 @@
       {
        "name": "Jack Grealish",
        "str": 78,
-       "num": 10
+       "num": 10,
+       "name_ar": "جاك غريليش"
       },
       {
        "name": "Christian Nørgaard",
        "str": 78,
-       "num": 23
+       "num": 23,
+       "name_ar": "كريستيان نورغارد"
       },
       {
        "name": "Charly Alcaraz",
@@ -2218,12 +2329,14 @@
       {
        "name": "Bernd Leno",
        "str": 78,
-       "num": 1
+       "num": 1,
+       "name_ar": "بيرند لينو"
       },
       {
        "name": "Kenny Tete",
        "str": 78,
-       "num": 2
+       "num": 2,
+       "name_ar": "كيني تيتي"
       },
       {
        "name": "Calvin Bassey",
@@ -2233,17 +2346,20 @@
       {
        "name": "Jorge Cuenca",
        "str": 78,
-       "num": 4
+       "num": 4,
+       "name_ar": "خورخي كوينكا"
       },
       {
        "name": "Joachim Andersen",
        "str": 78,
-       "num": 5
+       "num": 5,
+       "name_ar": "يواكيم أندرسن"
       },
       {
        "name": "Harrison Reed",
        "str": 78,
-       "num": 6
+       "num": 6,
+       "name_ar": "هاريسون ريد"
       },
       {
        "name": "César Palacios",
@@ -2253,7 +2369,8 @@
       {
        "name": "Tom Cairney",
        "str": 78,
-       "num": 10
+       "num": 10,
+       "name_ar": "توم كايرني"
       },
       {
        "name": "Hugo Larsson",
@@ -2286,12 +2403,14 @@
       {
        "name": "Jack Butland",
        "str": 78,
-       "num": 1
+       "num": 1,
+       "name_ar": "جاك بوتلاند"
       },
       {
        "name": "Lewie Coyle",
        "str": 78,
-       "num": 2
+       "num": 2,
+       "name_ar": "ليوي كويل"
       },
       {
        "name": "Ryan Giles",
@@ -2306,7 +2425,8 @@
       {
        "name": "Semi Ajayi",
        "str": 78,
-       "num": 6
+       "num": 6,
+       "name_ar": "سيمي أجاي"
       },
       {
        "name": "Hidemasa Morita",
@@ -2336,7 +2456,8 @@
       {
        "name": "Oli McBurnie",
        "str": 78,
-       "num": 9
+       "num": 9,
+       "name_ar": "أولي ماكبيرني"
       }
      ],
      "names": {
@@ -2359,7 +2480,8 @@
       {
        "name": "Darnell Furlong",
        "str": 78,
-       "num": 2
+       "num": 2,
+       "name_ar": "دارنيل فورلونغ"
       },
       {
        "name": "Leif Davis",
@@ -2374,7 +2496,8 @@
       {
        "name": "Issa Diop",
        "str": 78,
-       "num": 6
+       "num": 6,
+       "name_ar": "عيسى ديوب"
       },
       {
        "name": "Azor Matusiwa",
@@ -2384,7 +2507,8 @@
       {
        "name": "Florentino Luís",
        "str": 78,
-       "num": 12
+       "num": 12,
+       "name_ar": "فلورنتينو لويس"
       },
       {
        "name": "Jack Taylor",
@@ -2394,7 +2518,8 @@
       {
        "name": "Saša Lukić",
        "str": 78,
-       "num": 23
+       "num": 23,
+       "name_ar": "ساسا لوكيتش"
       },
       {
        "name": "Abdul Fatawu",
@@ -2432,7 +2557,8 @@
       {
        "name": "Gabriel Gudmundsson",
        "str": 78,
-       "num": 3
+       "num": 3,
+       "name_ar": "غابريال غودمونسون"
       },
       {
        "name": "Tarik Muharemović",
@@ -2447,7 +2573,8 @@
       {
        "name": "Ethan Ampadu",
        "str": 78,
-       "num": 4
+       "num": 4,
+       "name_ar": "إيثان أمباديو"
       },
       {
        "name": "Daniel James",
@@ -2462,12 +2589,14 @@
       {
        "name": "Harry Wilson",
        "str": 78,
-       "num": 10
+       "num": 10,
+       "name_ar": "هاري ويلسون"
       },
       {
        "name": "Dominic Calvert-Lewin",
        "str": 78,
-       "num": 9
+       "num": 9,
+       "name_ar": "دومينيك كالفيرت ليوين"
       },
       {
        "name": "Lukas Nmecha",
@@ -2490,7 +2619,8 @@
       {
        "name": "John Victor",
        "str": 78,
-       "num": 12
+       "num": 12,
+       "name_ar": "جون فكتور (لاعب كرة قدم)"
       },
       {
        "name": "Ousmane Diomande",
@@ -2515,7 +2645,8 @@
       {
        "name": "Ibrahim Sangaré",
        "str": 78,
-       "num": 6
+       "num": 6,
+       "name_ar": "إبراهيم سنجاري"
       },
       {
        "name": "Nicolás Domínguez",
@@ -2530,7 +2661,8 @@
       {
        "name": "Xaver Schlager",
        "str": 78,
-       "num": 21
+       "num": 21,
+       "name_ar": "كسافر شلاغر"
       },
       {
        "name": "Callum Hudson-Odoi",
@@ -2540,7 +2672,8 @@
       {
        "name": "Chris Wood",
        "str": 78,
-       "num": 9
+       "num": 9,
+       "name_ar": "كريس وود"
       }
      ],
      "names": {
@@ -2558,7 +2691,8 @@
       {
        "name": "Simon Moore",
        "str": 78,
-       "num": 21
+       "num": 21,
+       "name_ar": "سيمون مور"
       },
       {
        "name": "Kevin Danso",
@@ -2578,12 +2712,14 @@
       {
        "name": "Thomas Meunier",
        "str": 78,
-       "num": 12
+       "num": 12,
+       "name_ar": "توماس مونييه"
       },
       {
        "name": "Alan Browne",
        "str": 78,
-       "num": 8
+       "num": 8,
+       "name_ar": "ألان براون (لاعب كرة قدم أيرلندي)"
       },
       {
        "name": "Chris Rigg",
@@ -2633,7 +2769,8 @@
       {
        "name": "Thibaut Courtois",
        "str": 88,
-       "num": 1
+       "num": 1,
+       "name_ar": "تيبو كورتوا"
       },
       {
        "name": "Raúl Asencio",
@@ -2653,7 +2790,8 @@
       {
        "name": "Trent Alexander-Arnold",
        "str": 85,
-       "num": 12
+       "num": 12,
+       "name_ar": "ترنت ألكسندر-أرنولد"
       },
       {
        "name": "Jude Bellingham",
@@ -2668,7 +2806,8 @@
       {
        "name": "Federico Valverde",
        "str": 87,
-       "num": 8
+       "num": 8,
+       "name_ar": "فيديريكو فالفيردي"
       },
       {
        "name": "Aurélien Tchouaméni",
@@ -2691,7 +2830,8 @@
        "name": "Kylian Mbappé",
        "str": 83,
        "num": 10,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "كيليان مبابي"
       },
       {
        "name": "Rodrygo",
@@ -2750,7 +2890,8 @@
       {
        "name": "João Cancelo",
        "str": 83,
-       "num": 2
+       "num": 2,
+       "name_ar": "جواو كانسيلو"
       },
       {
        "name": "Alejandro Balde",
@@ -2790,12 +2931,14 @@
       {
        "name": "Wojciech Szczęsny",
        "str": 86,
-       "num": 13
+       "num": 13,
+       "name_ar": "فويتشيك شتشيسني"
       },
       {
        "name": "Dominik Livaković",
        "str": 86,
-       "num": 25
+       "num": 25,
+       "name_ar": "دومينيك ليفاكوفيتش"
       }
      ],
      "bench": [
@@ -2803,7 +2946,8 @@
        "name": "Andreas Christensen",
        "str": 77,
        "num": 15,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "أندرياس كريستنسن"
       },
       {
        "name": "Gerard Martín",
@@ -2827,13 +2971,15 @@
        "name": "Rodri",
        "str": 79,
        "num": 16,
-       "pos": "MID"
+       "pos": "MID",
+       "name_ar": "رودري"
       },
       {
        "name": "Dani Olmo",
        "str": 79,
        "num": 20,
-       "pos": "MID"
+       "pos": "MID",
+       "name_ar": "داني أولمو"
       }
      ],
      "names": {
@@ -2851,12 +2997,14 @@
       {
        "name": "Juan Musso",
        "str": 83,
-       "num": 1
+       "num": 1,
+       "name_ar": "خوان موسو"
       },
       {
        "name": "Dávid Hancko",
        "str": 80,
-       "num": 17
+       "num": 17,
+       "name_ar": "دافيد هانكو"
       },
       {
        "name": "Marc Pubill",
@@ -2871,7 +3019,8 @@
       {
        "name": "Álex Grimaldo",
        "str": 80,
-       "num": 22
+       "num": 22,
+       "name_ar": "ألكس غريمالدو"
       },
       {
        "name": "Obed Vargas",
@@ -2891,17 +3040,20 @@
       {
        "name": "Koke",
        "str": 82,
-       "num": 6
+       "num": 6,
+       "name_ar": "كوكي (لاعب كرة قدم، مواليد 1992)"
       },
       {
        "name": "Alexander Sørloth",
        "str": 84,
-       "num": 9
+       "num": 9,
+       "name_ar": "ألكسندر سورلوث"
       },
       {
        "name": "Ademola Lookman",
        "str": 84,
-       "num": 11
+       "num": 11,
+       "name_ar": "أديمولا لوكمان"
       }
      ],
      "bench": [
@@ -2927,7 +3079,8 @@
        "name": "Jan Oblak",
        "str": 77,
        "num": 13,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "يان أوبلاك"
       },
       {
        "name": "Marcos Llorente",
@@ -2978,7 +3131,8 @@
       {
        "name": "Yeray Álvarez",
        "str": 75,
-       "num": 5
+       "num": 5,
+       "name_ar": "ييراي ألفاريز"
       },
       {
        "name": "Jesús Areso",
@@ -2998,7 +3152,8 @@
       {
        "name": "Iñigo Ruiz de Galarreta",
        "str": 77,
-       "num": 16
+       "num": 16,
+       "name_ar": "إينيغو رويز دي غالاريتا"
       },
       {
        "name": "Mikel Jauregizar",
@@ -3008,12 +3163,14 @@
       {
        "name": "Álex Berenguer",
        "str": 79,
-       "num": 7
+       "num": 7,
+       "name_ar": "ألكس بيرنجوير"
       },
       {
        "name": "Iñaki Williams",
        "str": 79,
-       "num": 9
+       "num": 9,
+       "name_ar": "إينياكي وليمز"
       }
      ],
      "bench": [
@@ -3039,7 +3196,8 @@
        "name": "Aymeric Laporte",
        "str": 69,
        "num": 14,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "إيميرك لابورت"
       },
       {
        "name": "Hugo Rincón",
@@ -3051,7 +3209,8 @@
        "name": "Yuri Berchiche",
        "str": 69,
        "num": 17,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "يوري برشيش"
       },
       {
        "name": "Alejandro Rego",
@@ -3086,7 +3245,8 @@
       {
        "name": "John Stones",
        "str": 82,
-       "num": 6
+       "num": 6,
+       "name_ar": "جون ستونز"
       },
       {
        "name": "Manuel Akanji",
@@ -3096,7 +3256,8 @@
       {
        "name": "Benjamin Pavard",
        "str": 82,
-       "num": 28
+       "num": 28,
+       "name_ar": "بنجامين بافار"
       },
       {
        "name": "Carlos Augusto",
@@ -3111,7 +3272,8 @@
       {
        "name": "Piotr Zieliński",
        "str": 84,
-       "num": 7
+       "num": 7,
+       "name_ar": "بيوتر زيلينسكي"
       },
       {
        "name": "Petar Sučić",
@@ -3126,7 +3288,8 @@
       {
        "name": "Marcus Thuram",
        "str": 86,
-       "num": 9
+       "num": 9,
+       "name_ar": "ماركوس تورام"
       },
       {
        "name": "Lautaro Martínez",
@@ -3139,13 +3302,15 @@
        "name": "Raffaele Di Gennaro",
        "str": 79,
        "num": 12,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "رافاييل دي جينارو"
       },
       {
        "name": "Ivan Provedel",
        "str": 79,
        "num": 49,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "إيفان بروفيديل"
       },
       {
        "name": "Yann Aurel Bisseck",
@@ -3157,13 +3322,15 @@
        "name": "Federico Dimarco",
        "str": 76,
        "num": 32,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "فيديريكو ديماركو"
       },
       {
        "name": "Alessandro Bastoni",
        "str": 76,
        "num": 95,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "أليساندرو باستوني"
       },
       {
        "name": "Djed Spence",
@@ -3193,12 +3360,14 @@
       {
        "name": "Pietro Terracciano",
        "str": 82,
-       "num": 1
+       "num": 1,
+       "name_ar": "بيترو تيراكيانو"
       },
       {
        "name": "Pervis Estupiñán",
        "str": 79,
-       "num": 2
+       "num": 2,
+       "name_ar": "بيرفس إستوبينان"
       },
       {
        "name": "Koni De Winter",
@@ -3213,27 +3382,32 @@
       {
        "name": "Fikayo Tomori",
        "str": 79,
-       "num": 23
+       "num": 23,
+       "name_ar": "فيكايو توموري"
       },
       {
        "name": "Ruben Loftus-Cheek",
        "str": 81,
-       "num": 8
+       "num": 8,
+       "name_ar": "روبن لوفتوس-تشيك"
       },
       {
        "name": "Christian Pulisic",
        "str": 81,
-       "num": 11
+       "num": 11,
+       "name_ar": "كريستيان بوليسيك"
       },
       {
        "name": "Adrien Rabiot",
        "str": 81,
-       "num": 12
+       "num": 12,
+       "name_ar": "أدريان رابيو"
       },
       {
        "name": "Luka Modrić",
        "str": 81,
-       "num": 14
+       "num": 14,
+       "name_ar": "لوكا مودريتش"
       },
       {
        "name": "Gonçalo Ramos",
@@ -3251,7 +3425,8 @@
        "name": "Mike Maignan",
        "str": 76,
        "num": 16,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "مايك مينيان"
       },
       {
        "name": "Lorenzo Torriani",
@@ -3330,7 +3505,8 @@
       {
        "name": "Manuel Locatelli",
        "str": 81,
-       "num": 5
+       "num": 5,
+       "name_ar": "مانويل لوكاتيلي"
       },
       {
        "name": "Teun Koopmeiners",
@@ -3340,7 +3516,8 @@
       {
        "name": "Douglas Luiz",
        "str": 81,
-       "num": 12
+       "num": 12,
+       "name_ar": "دوجلاس لويز سواريس"
       },
       {
        "name": "Kerim Alajbegović",
@@ -3375,13 +3552,15 @@
        "name": "Jérémie Boga",
        "str": 77,
        "num": 13,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "جيريمي بوجا"
       },
       {
        "name": "Arkadiusz Milik",
        "str": 77,
        "num": 14,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "أركاديوش ميليك"
       },
       {
        "name": "Pierre Kalulu",
@@ -3417,7 +3596,8 @@
       {
        "name": "Alex Meret",
        "str": 82,
-       "num": 1
+       "num": 1,
+       "name_ar": "ألكس ميريت"
       },
       {
        "name": "Costantino Favasuli",
@@ -3437,7 +3617,8 @@
       {
        "name": "Amir Rrahmani",
        "str": 79,
-       "num": 13
+       "num": 13,
+       "name_ar": "أمير رحماني"
       },
       {
        "name": "Billy Gilmour",
@@ -3447,12 +3628,14 @@
       {
        "name": "Scott McTominay",
        "str": 81,
-       "num": 8
+       "num": 8,
+       "name_ar": "سكوت ماكتوميني"
       },
       {
        "name": "Kevin De Bruyne",
        "str": 81,
-       "num": 11
+       "num": 11,
+       "name_ar": "كيفن دي بروين"
       },
       {
        "name": "Antonio Vergara",
@@ -3462,7 +3645,8 @@
       {
        "name": "David Neres",
        "str": 83,
-       "num": 7
+       "num": 7,
+       "name_ar": "دافيد نيريس"
       },
       {
        "name": "Rasmus Højlund",
@@ -3475,7 +3659,8 @@
        "name": "Nikita Contini",
        "str": 76,
        "num": 14,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "نيكيتا بارانوفسكي كونتيني"
       },
       {
        "name": "Rafa Marín",
@@ -3487,7 +3672,8 @@
        "name": "Mathías Olivera",
        "str": 73,
        "num": 17,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "ماتياس أوليفيرا"
       },
       {
        "name": "Lorenzo Lucca",
@@ -3499,13 +3685,15 @@
        "name": "Matteo Politano",
        "str": 77,
        "num": 21,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "ماتيو بوليتانو"
       },
       {
        "name": "Giovanni Di Lorenzo",
        "str": 73,
        "num": 22,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "جيوفاني دي لورينزو"
       },
       {
        "name": "Giovane",
@@ -3550,7 +3738,8 @@
       {
        "name": "Jeffrey Gouweleeuw",
        "str": 78,
-       "num": 6
+       "num": 6,
+       "name_ar": "جيفري خاوليو"
       },
       {
        "name": "Seol Young-woo",
@@ -3585,7 +3774,8 @@
       {
        "name": "Michael Gregoritsch",
        "str": 78,
-       "num": 11
+       "num": 11,
+       "name_ar": "ميشائيل غريغوريتش"
       }
      ],
      "names": {
@@ -3603,12 +3793,14 @@
       {
        "name": "Frederik Rønnow",
        "str": 78,
-       "num": 1
+       "num": 1,
+       "name_ar": "فريدريك رونو"
       },
       {
        "name": "Felix Uduokhai",
        "str": 78,
-       "num": 2
+       "num": 2,
+       "name_ar": "فيليكس أودوخاي"
       },
       {
        "name": "Andrik Markgraf",
@@ -3623,7 +3815,8 @@
       {
        "name": "Marvin Friedrich",
        "str": 78,
-       "num": 5
+       "num": 5,
+       "name_ar": "مارفن فريدريتش"
       },
       {
        "name": "Aljoscha Kemlein",
@@ -3633,7 +3826,8 @@
       {
        "name": "Rani Khedira",
        "str": 78,
-       "num": 8
+       "num": 8,
+       "name_ar": "راني خضيرة"
       },
       {
        "name": "Jeong Woo-yeong",
@@ -3648,7 +3842,8 @@
       {
        "name": "Oliver Burke",
        "str": 78,
-       "num": 7
+       "num": 7,
+       "name_ar": "أوليفر بيرك"
       },
       {
        "name": "Andrej Ilić",
@@ -3686,7 +3881,8 @@
       {
        "name": "Niklas Stark",
        "str": 78,
-       "num": 4
+       "num": 4,
+       "name_ar": "نيكلاس شتارك"
       },
       {
        "name": "Amos Pieper",
@@ -3706,7 +3902,8 @@
       {
        "name": "Ludovit Reis",
        "str": 78,
-       "num": 15
+       "num": 15,
+       "name_ar": "لودوفيت ريس"
       },
       {
        "name": "Eren Dinkçi",
@@ -3721,7 +3918,8 @@
       {
        "name": "Niclas Füllkrug",
        "str": 78,
-       "num": 10
+       "num": 10,
+       "name_ar": "نيكلاس فولكروغ"
       }
      ],
      "names": {
@@ -3739,12 +3937,14 @@
       {
        "name": "Gregor Kobel",
        "str": 81,
-       "num": 1
+       "num": 1,
+       "name_ar": "جريجور كوبل"
       },
       {
        "name": "Waldemar Anton",
        "str": 78,
-       "num": 3
+       "num": 3,
+       "name_ar": "والديمار أنتون"
       },
       {
        "name": "Nico Schlotterbeck",
@@ -3754,7 +3954,8 @@
       {
        "name": "Ramy Bensebaini",
        "str": 78,
-       "num": 5
+       "num": 5,
+       "name_ar": "رامي بن سبعيني"
       },
       {
        "name": "Joane Gadou",
@@ -3784,7 +3985,8 @@
       {
        "name": "Serhou Guirassy",
        "str": 82,
-       "num": 9
+       "num": 9,
+       "name_ar": "سيرهو جيراسي"
       },
       {
        "name": "Fábio Silva",
@@ -3809,13 +4011,15 @@
        "name": "Marcel Sabitzer",
        "str": 74,
        "num": 20,
-       "pos": "MID"
+       "pos": "MID",
+       "name_ar": "مارسيل زابيتسر"
       },
       {
        "name": "Emre Can",
        "str": 72,
        "num": 23,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "إمري تشان"
       },
       {
        "name": "Daniel Svensson",
@@ -3827,13 +4031,15 @@
        "name": "Joey Veerman",
        "str": 74,
        "num": 25,
-       "pos": "MID"
+       "pos": "MID",
+       "name_ar": "جوي فيرمان"
       },
       {
        "name": "Julian Ryerson",
        "str": 72,
        "num": 26,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "جوليان رايرسون"
       }
      ],
      "names": {
@@ -3851,7 +4057,8 @@
       {
        "name": "Frank Lehmann",
        "str": 78,
-       "num": 1
+       "num": 1,
+       "name_ar": "فرانك ليمان"
       },
       {
        "name": "Nicholas Mickelson",
@@ -3901,7 +4108,8 @@
       {
        "name": "Luca Pfeiffer",
        "str": 78,
-       "num": 16
+       "num": 16,
+       "name_ar": "لوكا فايفر"
       }
      ],
      "names": {
@@ -3934,7 +4142,8 @@
       {
        "name": "Robin Koch",
        "str": 78,
-       "num": 4
+       "num": 4,
+       "name_ar": "روبن كوخ"
       },
       {
        "name": "Otávio",
@@ -3969,7 +4178,8 @@
       {
        "name": "Jonathan Burkardt",
        "str": 78,
-       "num": 9
+       "num": 9,
+       "name_ar": "جوناثان بوركارد"
       }
      ],
      "names": {
@@ -3992,17 +4202,20 @@
       {
        "name": "Philipp Lienhart",
        "str": 78,
-       "num": 3
+       "num": 3,
+       "name_ar": "فيليب لينهارت"
       },
       {
        "name": "Anthony Jung",
        "str": 78,
-       "num": 5
+       "num": 5,
+       "name_ar": "انتوني يونج"
       },
       {
        "name": "Lukas Kübler",
        "str": 78,
-       "num": 17
+       "num": 17,
+       "name_ar": "لوكاس كوبلر"
       },
       {
        "name": "Berkay Yılmaz",
@@ -4017,12 +4230,14 @@
       {
        "name": "Maximilian Eggestein",
        "str": 78,
-       "num": 8
+       "num": 8,
+       "name_ar": "مكسيمليانو أيغيستين"
       },
       {
        "name": "Yuito Suzuki",
        "str": 78,
-       "num": 14
+       "num": 14,
+       "name_ar": "يويتو سوزوكي"
       },
       {
        "name": "Yannik Engelhardt",
@@ -4037,7 +4252,8 @@
       {
        "name": "Lucas Höler",
        "str": 78,
-       "num": 9
+       "num": 9,
+       "name_ar": "لوكاس هولير"
       }
      ],
      "names": {
@@ -4055,7 +4271,8 @@
       {
        "name": "Oliver Baumann",
        "str": 78,
-       "num": 1
+       "num": 1,
+       "name_ar": "أوليفر باومان"
       },
       {
        "name": "Robin Hranáč",
@@ -4070,12 +4287,14 @@
       {
        "name": "Ozan Kabak",
        "str": 78,
-       "num": 5
+       "num": 5,
+       "name_ar": "أوزان كاباك"
       },
       {
        "name": "Bernardo",
        "str": 78,
-       "num": 13
+       "num": 13,
+       "name_ar": "برناردو"
       },
       {
        "name": "Leon Avdullahu",
@@ -4085,7 +4304,8 @@
       {
        "name": "Patrick Wimmer",
        "str": 78,
-       "num": 8
+       "num": 8,
+       "name_ar": "باتريك ويمر"
       },
       {
        "name": "Luis Engelns",
@@ -4105,7 +4325,8 @@
       {
        "name": "Adam Hložek",
        "str": 78,
-       "num": 10
+       "num": 10,
+       "name_ar": "آدم هلوزيك"
       }
      ],
      "names": {
@@ -4133,7 +4354,8 @@
       {
        "name": "Borna Sosa",
        "str": 78,
-       "num": 3
+       "num": 3,
+       "name_ar": "بورنا سوسا"
       },
       {
        "name": "Timo Hübers",
@@ -4143,7 +4365,8 @@
       {
        "name": "Gideon Mensah",
        "str": 78,
-       "num": 14
+       "num": 14,
+       "name_ar": "جدعون منساه"
       },
       {
        "name": "Tom Krauß",
@@ -4153,7 +4376,8 @@
       {
        "name": "Ellyes Skhiri",
        "str": 78,
-       "num": 6
+       "num": 6,
+       "name_ar": "إلياس الصخيري"
       },
       {
        "name": "Ísak Jóhannesson",
@@ -4168,7 +4392,8 @@
       {
        "name": "Luca Waldschmidt",
        "str": 78,
-       "num": 7
+       "num": 7,
+       "name_ar": "لوكا فالدشميت"
       },
       {
        "name": "Ragnar Ache",
@@ -4191,7 +4416,8 @@
       {
        "name": "Ørjan Nyland",
        "str": 78,
-       "num": 1
+       "num": 1,
+       "name_ar": "أوريان نيلاند"
       },
       {
        "name": "Abdoul Koné",
@@ -4206,12 +4432,14 @@
       {
        "name": "Willi Orbán",
        "str": 78,
-       "num": 4
+       "num": 4,
+       "name_ar": "فيلي أوربان"
       },
       {
        "name": "Lukas Klostermann",
        "str": 78,
-       "num": 16
+       "num": 16,
+       "name_ar": "لوكاس كلوسترمان"
       },
       {
        "name": "Ezechiel Banzuzi",
@@ -4259,7 +4487,8 @@
       {
        "name": "Mark Flekken",
        "str": 82,
-       "num": 1
+       "num": 1,
+       "name_ar": "مارك فليكين"
       },
       {
        "name": "Facundo Medina",
@@ -4289,12 +4518,14 @@
       {
        "name": "Jonas Hofmann",
        "str": 81,
-       "num": 7
+       "num": 7,
+       "name_ar": "يوناس هوفمان"
       },
       {
        "name": "Robert Andrich",
        "str": 81,
-       "num": 8
+       "num": 8,
+       "name_ar": "روبرت أندريش"
       },
       {
        "name": "Kennet Eichhorn",
@@ -4317,7 +4548,8 @@
        "name": "Martin Terrier",
        "str": 77,
        "num": 11,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "مارتن تيريير"
       },
       {
        "name": "Edmond Tapsoba",
@@ -4329,7 +4561,8 @@
        "name": "Patrik Schick",
        "str": 77,
        "num": 14,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "باتريك شيك"
       },
       {
        "name": "Tim Oermann",
@@ -4341,7 +4574,8 @@
        "name": "Lucas Vázquez",
        "str": 77,
        "num": 17,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "لوكاس فاسكيز"
       },
       {
        "name": "Moussa Diaby",
@@ -4371,12 +4605,14 @@
       {
        "name": "Alexander Schwolow",
        "str": 78,
-       "num": 1
+       "num": 1,
+       "name_ar": "اليكساندر شفولو"
       },
       {
        "name": "Phillipp Mwene",
        "str": 78,
-       "num": 2
+       "num": 2,
+       "name_ar": "فيليب موين"
       },
       {
        "name": "Fabio Gruber",
@@ -4391,7 +4627,8 @@
       {
        "name": "Stefan Bell",
        "str": 78,
-       "num": 16
+       "num": 16,
+       "name_ar": "شتيفان بيل"
       },
       {
        "name": "Eric Martel",
@@ -4406,7 +4643,8 @@
       {
        "name": "Lee Jae-sung",
        "str": 78,
-       "num": 7
+       "num": 7,
+       "name_ar": "لي جاي سونغ"
       },
       {
        "name": "Paul Nebel",
@@ -4439,12 +4677,14 @@
       {
        "name": "Manuel Neuer",
        "str": 87,
-       "num": 1
+       "num": 1,
+       "name_ar": "مانويل نوير"
       },
       {
        "name": "Dayot Upamecano",
        "str": 84,
-       "num": 2
+       "num": 2,
+       "name_ar": "دايوت أوباميكانو"
       },
       {
        "name": "Kim Min-jae",
@@ -4454,7 +4694,8 @@
       {
        "name": "Jonathan Tah",
        "str": 84,
-       "num": 4
+       "num": 4,
+       "name_ar": "يوناتان تاه"
       },
       {
        "name": "Nathaniel Brown",
@@ -4464,7 +4705,8 @@
       {
        "name": "Joshua Kimmich",
        "str": 86,
-       "num": 6
+       "num": 6,
+       "name_ar": "يوزوا كيميش"
       },
       {
        "name": "Tom Bischof",
@@ -4479,17 +4721,20 @@
       {
        "name": "Konrad Laimer",
        "str": 86,
-       "num": 27
+       "num": 27,
+       "name_ar": "كونراد لايمر"
       },
       {
        "name": "Serge Gnabry",
        "str": 88,
-       "num": 7
+       "num": 7,
+       "name_ar": "سيرج غنابري"
       },
       {
        "name": "Harry Kane",
        "str": 88,
-       "num": 9
+       "num": 9,
+       "name_ar": "هاري كين"
       }
      ],
      "bench": [
@@ -4509,7 +4754,8 @@
        "name": "Alphonso Davies",
        "str": 78,
        "num": 19,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "ألفونسو ديفيز"
       },
       {
        "name": "Hiroki Itō",
@@ -4527,7 +4773,8 @@
        "name": "Sven Ulreich",
        "str": 81,
        "num": 26,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "زفن أولرايش"
       },
       {
        "name": "Cassiano Kiala",
@@ -4561,7 +4808,8 @@
       {
        "name": "Kevin Diks",
        "str": 78,
-       "num": 4
+       "num": 4,
+       "name_ar": "كيفين ديكس"
       },
       {
        "name": "Jan Leszczyński",
@@ -4576,7 +4824,8 @@
       {
        "name": "Kevin Stöger",
        "str": 78,
-       "num": 7
+       "num": 7,
+       "name_ar": "كيفن شتوغر"
       },
       {
        "name": "Enzo Leopold",
@@ -4596,12 +4845,14 @@
       {
        "name": "Isac Lidberg",
        "str": 78,
-       "num": 3
+       "num": 3,
+       "name_ar": "إيزاك ليدبرغ"
       },
       {
        "name": "Franck Honorat",
        "str": 78,
-       "num": 9
+       "num": 9,
+       "name_ar": "فرانك هونورات"
       }
      ],
      "names": {
@@ -4654,7 +4905,8 @@
       {
        "name": "Oliver Batista Meier",
        "str": 78,
-       "num": 7
+       "num": 7,
+       "name_ar": "أوليفر باتيستا"
       },
       {
        "name": "Luka Đurić",
@@ -4669,7 +4921,8 @@
       {
        "name": "Sven Michel",
        "str": 78,
-       "num": 11
+       "num": 11,
+       "name_ar": "سفين ميشيل"
       }
      ],
      "names": {
@@ -4687,7 +4940,8 @@
       {
        "name": "Loris Karius",
        "str": 78,
-       "num": 1
+       "num": 1,
+       "name_ar": "لوريس كاريوس"
       },
       {
        "name": "Hasan Kuruçay",
@@ -4707,7 +4961,8 @@
       {
        "name": "Nikola Katić",
        "str": 78,
-       "num": 25
+       "num": 25,
+       "name_ar": "نيكولا كاتيتش"
       },
       {
        "name": "Ron Schallenberg",
@@ -4717,7 +4972,8 @@
       {
        "name": "Robin Gosens",
        "str": 78,
-       "num": 8
+       "num": 8,
+       "name_ar": "روبن غوسينس"
       },
       {
        "name": "Satoshi Tanaka",
@@ -4727,17 +4983,20 @@
       {
        "name": "Janik Bachmann",
        "str": 78,
-       "num": 14
+       "num": 14,
+       "name_ar": "يانيك باخمان"
       },
       {
        "name": "Hwang Hee-chan",
        "str": 78,
-       "num": 7
+       "num": 7,
+       "name_ar": "هوانغ هي تشان"
       },
       {
        "name": "Moussa Sylla",
        "str": 78,
-       "num": 9
+       "num": 9,
+       "name_ar": "موسى سيلا"
       }
      ],
      "names": {
@@ -4755,7 +5014,8 @@
       {
        "name": "Daniel Heuer Fernandes",
        "str": 78,
-       "num": 1
+       "num": 1,
+       "name_ar": "دانيال هويير فيرنانديز"
       },
       {
        "name": "David Møller Wolfe",
@@ -4775,7 +5035,8 @@
       {
        "name": "Jordan Torunarigha",
        "str": 78,
-       "num": 23
+       "num": 23,
+       "name_ar": "جوردان تورونارايغا"
       },
       {
        "name": "Bilal Nadir",
@@ -4790,7 +5051,8 @@
       {
        "name": "Albert Sambi Lokonga",
        "str": 78,
-       "num": 6
+       "num": 6,
+       "name_ar": "ألبرت سامبي لوكونغا"
       },
       {
        "name": "Immanuel Pherai",
@@ -4805,7 +5067,8 @@
       {
        "name": "Yussuf Poulsen",
        "str": 78,
-       "num": 15
+       "num": 15,
+       "name_ar": "يوسف بولسن"
       }
      ],
      "names": {
@@ -4853,7 +5116,8 @@
       {
        "name": "Eric Smith",
        "str": 78,
-       "num": 8
+       "num": 8,
+       "name_ar": "أريك سميث"
       },
       {
        "name": "Erik Ahlstrand",
@@ -4898,7 +5162,8 @@
       {
        "name": "Thibaut Courtois",
        "str": 88,
-       "num": 1
+       "num": 1,
+       "name_ar": "تيبو كورتوا"
       },
       {
        "name": "Raúl Asencio",
@@ -4918,7 +5183,8 @@
       {
        "name": "Trent Alexander-Arnold",
        "str": 85,
-       "num": 12
+       "num": 12,
+       "name_ar": "ترنت ألكسندر-أرنولد"
       },
       {
        "name": "Jude Bellingham",
@@ -4933,7 +5199,8 @@
       {
        "name": "Federico Valverde",
        "str": 87,
-       "num": 8
+       "num": 8,
+       "name_ar": "فيديريكو فالفيردي"
       },
       {
        "name": "Aurélien Tchouaméni",
@@ -4956,7 +5223,8 @@
        "name": "Kylian Mbappé",
        "str": 83,
        "num": 10,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "كيليان مبابي"
       },
       {
        "name": "Rodrygo",
@@ -5010,12 +5278,14 @@
       {
        "name": "Manuel Neuer",
        "str": 87,
-       "num": 1
+       "num": 1,
+       "name_ar": "مانويل نوير"
       },
       {
        "name": "Dayot Upamecano",
        "str": 84,
-       "num": 2
+       "num": 2,
+       "name_ar": "دايوت أوباميكانو"
       },
       {
        "name": "Kim Min-jae",
@@ -5025,7 +5295,8 @@
       {
        "name": "Jonathan Tah",
        "str": 84,
-       "num": 4
+       "num": 4,
+       "name_ar": "يوناتان تاه"
       },
       {
        "name": "Nathaniel Brown",
@@ -5035,7 +5306,8 @@
       {
        "name": "Joshua Kimmich",
        "str": 86,
-       "num": 6
+       "num": 6,
+       "name_ar": "يوزوا كيميش"
       },
       {
        "name": "Tom Bischof",
@@ -5050,17 +5322,20 @@
       {
        "name": "Konrad Laimer",
        "str": 86,
-       "num": 27
+       "num": 27,
+       "name_ar": "كونراد لايمر"
       },
       {
        "name": "Serge Gnabry",
        "str": 88,
-       "num": 7
+       "num": 7,
+       "name_ar": "سيرج غنابري"
       },
       {
        "name": "Harry Kane",
        "str": 88,
-       "num": 9
+       "num": 9,
+       "name_ar": "هاري كين"
       }
      ],
      "bench": [
@@ -5080,7 +5355,8 @@
        "name": "Alphonso Davies",
        "str": 78,
        "num": 19,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "ألفونسو ديفيز"
       },
       {
        "name": "Hiroki Itō",
@@ -5098,7 +5374,8 @@
        "name": "Sven Ulreich",
        "str": 81,
        "num": 26,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "زفن أولرايش"
       },
       {
        "name": "Cassiano Kiala",
@@ -5122,12 +5399,14 @@
       {
        "name": "Gianluigi Donnarumma",
        "str": 87,
-       "num": 1
+       "num": 1,
+       "name_ar": "جانلويجي دوناروما"
       },
       {
        "name": "Rúben Dias",
        "str": 84,
-       "num": 3
+       "num": 3,
+       "name_ar": "روبن دياز"
       },
       {
        "name": "Marc Guéhi",
@@ -5137,7 +5416,8 @@
       {
        "name": "Rayan Aït-Nouri",
        "str": 84,
-       "num": 21
+       "num": 21,
+       "name_ar": "ريان آيت نوري"
       },
       {
        "name": "Vitor Reis",
@@ -5152,7 +5432,8 @@
       {
        "name": "Mateo Kovačić",
        "str": 86,
-       "num": 8
+       "num": 8,
+       "name_ar": "ماتيو كوفاتشيتش"
       },
       {
        "name": "Rayan Cherki",
@@ -5186,7 +5467,8 @@
        "name": "Marcus Bettinelli",
        "str": 81,
        "num": 13,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "ماركوس بتينلي"
       },
       {
        "name": "Joško Gvardiol",
@@ -5204,7 +5486,8 @@
        "name": "Gerónimo Rulli",
        "str": 81,
        "num": 28,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "جيرونيمو رولي"
       },
       {
        "name": "Ayyoub Bouaddi",
@@ -5234,17 +5517,20 @@
       {
        "name": "Alisson Becker",
        "str": 86,
-       "num": 1
+       "num": 1,
+       "name_ar": "أليسون بيكر"
       },
       {
        "name": "Joe Gomez",
        "str": 83,
-       "num": 2
+       "num": 2,
+       "name_ar": "جو غوميز (لاعب كرة قدم)"
       },
       {
        "name": "Virgil van Dijk",
        "str": 83,
-       "num": 4
+       "num": 4,
+       "name_ar": "فيرجيل فان دايك"
       },
       {
        "name": "Jérémy Jacquet",
@@ -5259,7 +5545,8 @@
       {
        "name": "Wataru Endo",
        "str": 85,
-       "num": 3
+       "num": 3,
+       "name_ar": "واتارو إندو"
       },
       {
        "name": "Florian Wirtz",
@@ -5279,12 +5566,14 @@
       {
        "name": "Alexander Isak",
        "str": 87,
-       "num": 9
+       "num": 9,
+       "name_ar": "ألكسندر إيساك"
       },
       {
        "name": "Federico Chiesa",
        "str": 87,
-       "num": 14
+       "num": 14,
+       "name_ar": "فيديريكو كييزا"
       }
      ],
      "bench": [
@@ -5298,7 +5587,8 @@
        "name": "Freddie Woodman",
        "str": 80,
        "num": 28,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "فريدري ودمان"
       },
       {
        "name": "Vítězslav Jaroš",
@@ -5328,7 +5618,8 @@
        "name": "Kostas Tsimikas",
        "str": 77,
        "num": 21,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "كوستاس تسيميكاس"
       }
      ],
      "names": {
@@ -5351,7 +5642,8 @@
       {
        "name": "Achraf Hakimi",
        "str": 85,
-       "num": 2
+       "num": 2,
+       "name_ar": "أشرف حكيمي"
       },
       {
        "name": "Lucas Beraldo",
@@ -5361,7 +5653,8 @@
       {
        "name": "Marquinhos",
        "str": 85,
-       "num": 5
+       "num": 5,
+       "name_ar": "ماركينيوس"
       },
       {
        "name": "Illia Zabarnyi",
@@ -5371,7 +5664,8 @@
       {
        "name": "Fabián Ruiz",
        "str": 87,
-       "num": 8
+       "num": 8,
+       "name_ar": "فابيان رويز"
       },
       {
        "name": "Maghnes Akliouche",
@@ -5396,7 +5690,8 @@
       {
        "name": "Ferran Torres",
        "str": 88,
-       "num": 9
+       "num": 9,
+       "name_ar": "فيران توريس"
       }
      ],
      "bench": [
@@ -5410,13 +5705,15 @@
        "name": "Lucas Digne",
        "str": 85,
        "num": 12,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "لوكا دين"
       },
       {
        "name": "Lucas Hernandez",
        "str": 85,
        "num": 21,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "لوكاس هيرنانديز"
       },
       {
        "name": "Dro Fernández",
@@ -5434,7 +5731,8 @@
        "name": "Ousmane Dembélé",
        "str": 88,
        "num": 10,
-       "pos": "ATT"
+       "pos": "ATT",
+       "name_ar": "عثمان ديمبيلي"
       },
       {
        "name": "Désiré Doué",
@@ -5464,7 +5762,8 @@
       {
        "name": "John Stones",
        "str": 82,
-       "num": 6
+       "num": 6,
+       "name_ar": "جون ستونز"
       },
       {
        "name": "Manuel Akanji",
@@ -5474,7 +5773,8 @@
       {
        "name": "Benjamin Pavard",
        "str": 82,
-       "num": 28
+       "num": 28,
+       "name_ar": "بنجامين بافار"
       },
       {
        "name": "Carlos Augusto",
@@ -5489,7 +5789,8 @@
       {
        "name": "Piotr Zieliński",
        "str": 84,
-       "num": 7
+       "num": 7,
+       "name_ar": "بيوتر زيلينسكي"
       },
       {
        "name": "Petar Sučić",
@@ -5504,7 +5805,8 @@
       {
        "name": "Marcus Thuram",
        "str": 86,
-       "num": 9
+       "num": 9,
+       "name_ar": "ماركوس تورام"
       },
       {
        "name": "Lautaro Martínez",
@@ -5517,13 +5819,15 @@
        "name": "Raffaele Di Gennaro",
        "str": 79,
        "num": 12,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "رافاييل دي جينارو"
       },
       {
        "name": "Ivan Provedel",
        "str": 79,
        "num": 49,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "إيفان بروفيديل"
       },
       {
        "name": "Yann Aurel Bisseck",
@@ -5535,13 +5839,15 @@
        "name": "Federico Dimarco",
        "str": 76,
        "num": 32,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "فيديريكو ديماركو"
       },
       {
        "name": "Alessandro Bastoni",
        "str": 76,
        "num": 95,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "أليساندرو باستوني"
       },
       {
        "name": "Djed Spence",
@@ -5576,7 +5882,8 @@
       {
        "name": "João Cancelo",
        "str": 83,
-       "num": 2
+       "num": 2,
+       "name_ar": "جواو كانسيلو"
       },
       {
        "name": "Alejandro Balde",
@@ -5616,12 +5923,14 @@
       {
        "name": "Wojciech Szczęsny",
        "str": 86,
-       "num": 13
+       "num": 13,
+       "name_ar": "فويتشيك شتشيسني"
       },
       {
        "name": "Dominik Livaković",
        "str": 86,
-       "num": 25
+       "num": 25,
+       "name_ar": "دومينيك ليفاكوفيتش"
       }
      ],
      "bench": [
@@ -5629,7 +5938,8 @@
        "name": "Andreas Christensen",
        "str": 77,
        "num": 15,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "أندرياس كريستنسن"
       },
       {
        "name": "Gerard Martín",
@@ -5653,13 +5963,15 @@
        "name": "Rodri",
        "str": 79,
        "num": 16,
-       "pos": "MID"
+       "pos": "MID",
+       "name_ar": "رودري"
       },
       {
        "name": "Dani Olmo",
        "str": 79,
        "num": 20,
-       "pos": "MID"
+       "pos": "MID",
+       "name_ar": "داني أولمو"
       }
      ],
      "names": {
@@ -5677,7 +5989,8 @@
       {
        "name": "David Raya",
        "str": 85,
-       "num": 1
+       "num": 1,
+       "name_ar": "دافيد رايا"
       },
       {
        "name": "William Saliba",
@@ -5692,7 +6005,8 @@
       {
        "name": "Ben White",
        "str": 82,
-       "num": 4
+       "num": 4,
+       "name_ar": "بن وايت"
       },
       {
        "name": "Piero Hincapié",
@@ -5702,12 +6016,14 @@
       {
        "name": "Martin Ødegaard",
        "str": 84,
-       "num": 8
+       "num": 8,
+       "name_ar": "مارتين أوديغارد"
       },
       {
        "name": "Mikel Merino",
        "str": 84,
-       "num": 23
+       "num": 23,
+       "name_ar": "ميكل ميرينو"
       },
       {
        "name": "Martín Zubimendi",
@@ -5735,7 +6051,8 @@
        "name": "Kepa Arrizabalaga",
        "str": 79,
        "num": 13,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "كيبا أريزابالاغا"
       },
       {
        "name": "Illan Meslier",
@@ -5747,7 +6064,8 @@
        "name": "Gabriel Magalhães",
        "str": 76,
        "num": 6,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "غابرييل ماغالهايس"
       },
       {
        "name": "Jurriën Timber",
@@ -5759,7 +6077,8 @@
        "name": "Ezri Konsa",
        "str": 76,
        "num": 15,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "إزري كونسا"
       },
       {
        "name": "Riccardo Calafiori",
@@ -5795,27 +6114,32 @@
       {
        "name": "Juan Musso",
        "str": 81,
-       "num": 1
+       "num": 1,
+       "name_ar": "خوان موسو"
       },
       {
        "name": "Leonardo Balerdi",
        "str": 78,
-       "num": 2
+       "num": 2,
+       "name_ar": "ليوناردو باليردي"
       },
       {
        "name": "Nicolás Tagliafico",
        "str": 78,
-       "num": 3
+       "num": 3,
+       "name_ar": "نيكولاس تاغليافيكو"
       },
       {
        "name": "Gonzalo Montiel",
        "str": 78,
-       "num": 4
+       "num": 4,
+       "name_ar": "غونزالو مونتييل"
       },
       {
        "name": "Lisandro Martínez",
        "str": 78,
-       "num": 6
+       "num": 6,
+       "name_ar": "ليساندرو مارتينيز"
       },
       {
        "name": "Equi Fernández",
@@ -5830,7 +6154,8 @@
       {
        "name": "Exequiel Palacios",
        "str": 80,
-       "num": 14
+       "num": 14,
+       "name_ar": "إكسيكييل بالاسيوس"
       },
       {
        "name": "Máximo Perrone",
@@ -5845,7 +6170,8 @@
       {
        "name": "Julián Alvarez",
        "str": 82,
-       "num": 9
+       "num": 9,
+       "name_ar": "خوليان ألفاريز"
       }
      ],
      "bench": [
@@ -5853,13 +6179,15 @@
        "name": "Gerónimo Rulli",
        "str": 75,
        "num": 12,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "جيرونيمو رولي"
       },
       {
        "name": "Emiliano Martínez",
        "str": 75,
        "num": 23,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "إيميليانو مارتينيز"
       },
       {
        "name": "Santiago Beltrán",
@@ -5917,7 +6245,8 @@
       {
        "name": "Gabriel Magalhães",
        "str": 78,
-       "num": 3
+       "num": 3,
+       "name_ar": "غابرييل ماغالهايس"
       },
       {
        "name": "Jair Cunha",
@@ -6024,17 +6353,20 @@
       {
        "name": "Ramy Rabia",
        "str": 78,
-       "num": 5
+       "num": 5,
+       "name_ar": "رامي ربيعة"
       },
       {
        "name": "Mohamed Hany",
        "str": 78,
-       "num": 3
+       "num": 3,
+       "name_ar": "محمد هاني"
       },
       {
        "name": "Ahmed Fatouh",
        "str": 78,
-       "num": 13
+       "num": 13,
+       "name_ar": "أحمد أبو الفتوح"
       },
       {
        "name": "Mohamed Abdelmonem",
@@ -6044,12 +6376,14 @@
       {
        "name": "Mohamed Salah",
        "str": 80,
-       "num": 10
+       "num": 10,
+       "name_ar": "محمد صلاح"
       },
       {
        "name": "Zizo",
        "str": 80,
-       "num": 25
+       "num": 25,
+       "name_ar": "أحمد مصطفى (زيزو)"
       },
       {
        "name": "Marwan Attia",
@@ -6089,7 +6423,8 @@
        "name": "El Mahdy Soliman",
        "str": 75,
        "num": 16,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "مهدي سليمان"
       },
       {
        "name": "Hossam Abdelmaguid",
@@ -6101,7 +6436,8 @@
        "name": "Karim Hafez",
        "str": 72,
        "num": 15,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "كريم حافظ"
       },
       {
        "name": "Tarek Alaa",
@@ -6131,12 +6467,14 @@
       {
        "name": "Jordan Pickford",
        "str": 81,
-       "num": 1
+       "num": 1,
+       "name_ar": "جوردان بيكفورد"
       },
       {
        "name": "Trent Alexander-Arnold",
        "str": 78,
-       "num": 2
+       "num": 2,
+       "name_ar": "ترنت ألكسندر-أرنولد"
       },
       {
        "name": "Lewis Hall",
@@ -6146,7 +6484,8 @@
       {
        "name": "Ezri Konsa",
        "str": 78,
-       "num": 5
+       "num": 5,
+       "name_ar": "إزري كونسا"
       },
       {
        "name": "Jarell Quansah",
@@ -6156,7 +6495,8 @@
       {
        "name": "Declan Rice",
        "str": 80,
-       "num": 4
+       "num": 4,
+       "name_ar": "ديكلان رايس"
       },
       {
        "name": "Morgan Gibbs-White",
@@ -6176,12 +6516,14 @@
       {
        "name": "Harry Kane",
        "str": 82,
-       "num": 9
+       "num": 9,
+       "name_ar": "هاري كين"
       },
       {
        "name": "Anthony Gordon",
        "str": 82,
-       "num": 11
+       "num": 11,
+       "name_ar": "أنطوني غوردون"
       }
      ],
      "bench": [
@@ -6195,13 +6537,15 @@
        "name": "Jason Steele",
        "str": 75,
        "num": 23,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "جيسون ستيل"
       },
       {
        "name": "Ben White",
        "str": 72,
        "num": 12,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "بن وايت"
       },
       {
        "name": "Djed Spence",
@@ -6213,7 +6557,8 @@
        "name": "Dan Burn",
        "str": 72,
        "num": 15,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "دان بورن"
       },
       {
        "name": "James Hill",
@@ -6258,7 +6603,8 @@
       {
        "name": "Dayot Upamecano",
        "str": 78,
-       "num": 4
+       "num": 4,
+       "name_ar": "دايوت أوباميكانو"
       },
       {
        "name": "Saël Kumbedi",
@@ -6278,7 +6624,8 @@
       {
        "name": "Adrien Rabiot",
        "str": 80,
-       "num": 14
+       "num": 14,
+       "name_ar": "أدريان رابيو"
       },
       {
        "name": "Warren Zaïre-Emery",
@@ -6301,7 +6648,8 @@
        "name": "Mike Maignan",
        "str": 75,
        "num": 16,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "مايك مينيان"
       },
       {
        "name": "Robin Risser",
@@ -6355,17 +6703,20 @@
       {
        "name": "Yassine Bounou",
        "str": 81,
-       "num": 1
+       "num": 1,
+       "name_ar": "ياسين بونو"
       },
       {
        "name": "Achraf Hakimi",
        "str": 78,
-       "num": 2
+       "num": 2,
+       "name_ar": "أشرف حكيمي"
       },
       {
        "name": "Noussair Mazraoui",
        "str": 78,
-       "num": 3
+       "num": 3,
+       "name_ar": "نصير مزراوي"
       },
       {
        "name": "Souffian El Karouani",
@@ -6375,7 +6726,8 @@
       {
        "name": "Nayef Aguerd",
        "str": 78,
-       "num": 5
+       "num": 5,
+       "name_ar": "نايف أكرد"
       },
       {
        "name": "Ayyoub Bouaddi",
@@ -6405,7 +6757,8 @@
       {
        "name": "Brahim Díaz",
        "str": 82,
-       "num": 10
+       "num": 10,
+       "name_ar": "إبراهيم دياز"
       }
      ],
      "bench": [
@@ -6413,13 +6766,15 @@
        "name": "Munir Mohamedi",
        "str": 75,
        "num": 12,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "منير محمدي"
       },
       {
        "name": "Ahmed Reda Tagnaouti",
        "str": 75,
        "num": 8,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "أحمد رضا التكناوتي"
       },
       {
        "name": "Alaa Bellaarouch",
@@ -6431,7 +6786,8 @@
        "name": "Issa Diop",
        "str": 72,
        "num": 14,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "عيسى ديوب"
       },
       {
        "name": "Redouane Halhal",
@@ -6443,7 +6799,8 @@
        "name": "Anass Salah-Eddine",
        "str": 72,
        "num": 26,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "أنس صلاح الدين"
       },
       {
        "name": "Abdelhamid Aït Boudlal",
@@ -6467,12 +6824,14 @@
       {
        "name": "Yehvann Diouf",
        "str": 81,
-       "num": 1
+       "num": 1,
+       "name_ar": "يهفان ضيوف"
       },
       {
        "name": "Kalidou Koulibaly",
        "str": 78,
-       "num": 3
+       "num": 3,
+       "name_ar": "خاليدو كوليبالي"
       },
       {
        "name": "Sadibou Sané",
@@ -6487,7 +6846,8 @@
       {
        "name": "Moussa Niakhaté",
        "str": 78,
-       "num": 19
+       "num": 19,
+       "name_ar": "موسى نياخات"
       },
       {
        "name": "Lamine Camara",
@@ -6517,7 +6877,8 @@
       {
        "name": "Boulaye Dia",
        "str": 82,
-       "num": 9
+       "num": 9,
+       "name_ar": "بولايي ديا"
       }
      ],
      "bench": [
@@ -6531,7 +6892,8 @@
        "name": "Mory Diaw",
        "str": 75,
        "num": 23,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "موري دياو"
       },
       {
        "name": "El Hadji Malick Diouf",
@@ -6543,7 +6905,8 @@
        "name": "Malang Sarr",
        "str": 72,
        "num": 27,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "مالانغ سار"
       },
       {
        "name": "Massiré Sylla",
@@ -6555,7 +6918,8 @@
        "name": "Pape Gueye",
        "str": 74,
        "num": 26,
-       "pos": "MID"
+       "pos": "MID",
+       "name_ar": "باب غايي"
       },
       {
        "name": "Iliman Ndiaye",
@@ -6579,7 +6943,8 @@
       {
        "name": "David Raya",
        "str": 81,
-       "num": 1
+       "num": 1,
+       "name_ar": "دافيد رايا"
       },
       {
        "name": "Marc Pubill",
@@ -6604,17 +6969,20 @@
       {
        "name": "Marc Roca",
        "str": 80,
-       "num": 3
+       "num": 3,
+       "name_ar": "مارك روكا"
       },
       {
        "name": "Mikel Merino",
        "str": 80,
-       "num": 6
+       "num": 6,
+       "name_ar": "ميكل ميرينو"
       },
       {
        "name": "Fabián Ruiz",
        "str": 80,
-       "num": 8
+       "num": 8,
+       "name_ar": "فابيان رويز"
       },
       {
        "name": "Fermín López",
@@ -6624,7 +6992,8 @@
       {
        "name": "Ferran Torres",
        "str": 82,
-       "num": 7
+       "num": 7,
+       "name_ar": "فيران توريس"
       },
       {
        "name": "Lamine Yamal",
@@ -6649,13 +7018,15 @@
        "name": "Álvaro Valles",
        "str": 75,
        "num": 24,
-       "pos": "GK"
+       "pos": "GK",
+       "name_ar": "ألفارو فاييس"
       },
       {
        "name": "Aymeric Laporte",
        "str": 72,
        "num": 14,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "إيميرك لابورت"
       },
       {
        "name": "Marc Cucurella",
@@ -6667,13 +7038,15 @@
        "name": "Álex Grimaldo",
        "str": 72,
        "num": 25,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "ألكس غريمالدو"
       },
       {
        "name": "Jacobo Ramón",
        "str": 72,
        "num": 26,
-       "pos": "DEF"
+       "pos": "DEF",
+       "name_ar": "خاكوبو رامون"
       }
      ],
      "names": {
