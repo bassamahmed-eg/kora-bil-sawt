@@ -237,7 +237,11 @@ class Commentator:
                     alt = cand
                     break
             if alt is None:
-                return
+                # الأحداث الكبيرة (جون، بلنتي، كارت، تصدي) مالهاش بديل: التكرار
+                # أهون بكتير من إن اللاعب مايسمعش إن فيه جون أو طرد
+                if kind not in self.MUST_SAY:
+                    return
+                alt = text
             text = alt
         # لو نفس الحدث اتكرر كلام كتير، الطابور ميزحمش
         if len(self.queue) > 6:
@@ -245,6 +249,8 @@ class Commentator:
         self.queue.append((pri, now, text))
 
     RECENT_WINDOW = 60.0
+    MUST_SAY = ('goal', 'penalty', 'warn', 'save', 'miss', 'offside', 'sub',
+                'kickoff', 'third')
 
     def recent_hit(self, text, now):
         """الجملة دي اتقالت في آخر دقيقة؟"""

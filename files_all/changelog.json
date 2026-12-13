@@ -2546,6 +2546,16 @@
    "notes_en": [
     "Commentary and the position reader no longer talk over each other. Before, every commentary line (1,047 in a 90-minute match) started while the reader was speaking too, 344 reader lines began mid-sentence, and the same sentence repeated within a minute 116 times. Now the reader holds until the commentator finishes (and still speaks if 9 seconds pass), and the commentator never repeats a sentence within a minute (116 down to 2)."
    ]
+  },
+  {
+   "version": "2.10.167",
+   "date": "2026-12-13",
+   "notes": [
+    "تصحيح على 2.10.166: منع تكرار الجملة مايقدرش يسكّت جون أو بلنتي أو كارت. الأحداث الكبيرة بتتقول حتى لو نفس صيغتها اتقالت قبل كده بدقيقة — التكرار أهون من إن اللاعب مايعرفش إن فيه جون."
+   ],
+   "notes_en": [
+    "Fix on top of 2.10.166: the no-repeat rule can never silence a goal, penalty or card. Big events are still announced even if the same wording was used within the last minute."
+   ]
   }
  ]
 }
