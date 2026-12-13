@@ -2636,6 +2636,16 @@
    "notes_en": [
     "The game is light and audible, and the voice model is not inside it. The bundled commentator voice is off by itself (the game speaks through the screen reader immediately, nothing waits on the network), and the 63 MB voice model was removed from the zip because its licence is undeclared and it will not go into the game unless you agree. The stadium crowd bed has reserved channels so it cannot be taken away, and the commentator waits for the reader to finish, so no two voices talk at once."
    ]
+  },
+  {
+   "version": "2.10.176",
+   "date": "2026-12-13",
+   "notes": [
+    "المعلق بقى ليه صوته لوحده، مش صوت NVDA. جوّه اللعبة بقى فيه محرك كلام مضموم (espeak-ng، ترخيص GPL نظيف) مع الصوت العربي، شغال من غير نت ومن غير أي تنزيل، والمعلق بيتكلم بيه على قناته المخصصة (قناة ٠) والقارئ والقوايم بيفضلوا على NVDA. أول ما اللعبة تشتغل بتكتب في اللوج: المحرك اشتغل ولا لأ، وأنهي صوت، وأول جملة طلعت مدتها كام. ولو المحرك ماشتغلش على جهازه، المعلق بيرجع لصوت قارئ الشاشة بدل ما يسكت، واللوج بيقول السبب."
+   ],
+   "notes_en": [
+    "The commentator now has its own voice, not NVDA's. The game contains a bundled speech engine (espeak-ng, clean GPL licence) with the Arabic voice, working with no network and nothing to download, and the commentator speaks through it on its dedicated channel (channel 0), while the reader and menus stay on NVDA. On first run the game writes a log line stating whether the engine started, which voice it loaded, and how long the first sentence it rendered was. If the engine does not start on his machine, the commentator falls back to the screen-reader voice instead of going silent, and the log says why."
+   ]
   }
  ]
 }

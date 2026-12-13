@@ -1346,3 +1346,54 @@ class Commentator:
         self.com.close()
         if self.ps is not None:
             self.ps.close()
+
+class EspeakBackend:
+    """صوت المعلق المضموم: espeak-ng جوّه اللعبة، ترخيص GPL، مفيش نت ومفيش تنزيل.
+
+    بيسجّل الجملة في الذاكرة (WAV) ويرجّعها، فمفيش ملف بيتكتب على القرص لكل جملة.
+    """
+
+    def __init__(self, folder=None):
+        self.folder = folder or os.path.join(BASE, 'espeak')
+        self.binary = os.path.join(self.folder, 'espeak_ng.exe')
+        self.data = os.path.join(self.folder, 'espeak-ng-data')
+        self.voice = 'ar'
+        self.ok = os.path.exists(self.binary) and os.path.isdir(self.data)
+        self.report = {}
+
+    def ready(self):
+        return bool(self.ok)
+
+    def render(self, text, timeout=6.0):
+        """WAV في الذاكرة. بيرفع استثناء لو فشل، ومابيستناش أكتر من timeout."""
+        import subprocess
+        if not self.ok:
+            raise RuntimeError('espeak: الملفات مش موجودة')
+        env = dict(os.environ)
+        env['ESPEAK_DATA_PATH'] = self.data
+        kw = {}
+        if sys.platform.startswith('win'):
+            kw['creationflags'] = 0x08000000
+        p = subprocess.run([self.binary, '-v', self.voice, '--stdout', str(text)],
+                           capture_output=True, timeout=timeout, env=env, **kw)
+        out = p.stdout or b''
+        if len(out) < 64 or out[:4] != b'RIFF':
+            raise RuntimeError('espeak: مفيش صوت (%s)' % ((p.stderr or b'')[-120:].decode('utf-8', 'replace'),))
+        return out
+
+    def self_check(self):
+        """تشخيص أول مرة: بيقول بصراحة إذا كان شغال، وأنهي صوت، وأول جملة طلعت."""
+        res = {'ok': False, 'binary': self.binary, 'data': self.data,
+               'voice': self.voice, 'seconds': 0.0, 'error': ''}
+        try:
+            wav = self.render('الكورة في النص.')
+            import io as _io
+            import wave as _wave
+            with _wave.open(_io.BytesIO(wav)) as w:
+                res['seconds'] = round(w.getnframes() / float(w.getframerate() or 1), 2)
+            res['ok'] = res['seconds'] >= 0.3
+        except Exception as exc:
+            res['error'] = repr(exc)[:200]
+        self.report = res
+        return res
+

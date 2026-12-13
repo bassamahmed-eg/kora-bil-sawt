@@ -1080,7 +1080,7 @@ class Game:
                 'score_alert': True, 'pass_assist': True,
                 'gamepad': True, 'captain': 9, 'training_def': 2,
                 'frontback': True, 'comm_rate': 0, 'comm_heat': 1, 'audio_device': '', 'per_comp': {},
-                'comm2': 0, 'comm2_voice': '', 'comm_voice': 'reader',
+                'comm2': 0, 'comm2_voice': '', 'comm_voice': 'auto',
                 'league': 'eg'}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
@@ -1302,6 +1302,36 @@ class Game:
             return
         self.spk.say(L.tr(text))
 
+    def espeak_usable(self):
+        """الصوت المضموم جاهز؟ الفحص بيحصل مرة واحدة وبيسجّل النتيجة في اللوج."""
+        try:
+            if getattr(self, 'espeak', None) is None:
+                self.espeak = speechmod.EspeakBackend()
+                self.espeak_self = self.espeak.self_check()
+                filelog('espeak bundled: ' + json.dumps(self.espeak_self, ensure_ascii=False))
+            return bool((getattr(self, 'espeak_self', None) or {}).get('ok'))
+        except Exception as exc:
+            filelog('espeak check failed: %r' % (exc,))
+            return False
+
+    def comm_espeak_sound(self, line):
+        """صوت المعلق المضموم: espeak-ng جوّه اللعبة، WAV في الذاكرة، قناة ٠."""
+        try:
+            if getattr(self, 'espeak', None) is None:
+                self.espeak = speechmod.EspeakBackend()
+                rep = self.espeak.self_check()
+                filelog('espeak bundled: ' + json.dumps(rep, ensure_ascii=False))
+                self.say_comm_bundled_state = rep
+                if not rep.get('ok'):
+                    return None
+            wav = self.espeak.render(L.tr(line))
+            import io as _io
+            return pygame.mixer.Sound(file=_io.BytesIO(wav))
+        except Exception as exc:
+            filelog('espeak line failed: %r' % (exc,))
+            self.espeak_fail = str(exc)[:120]
+            return None
+
     def comm_speak(self, text, mode=None):
         """التعليق عن طريق مكسر اللعبة: نسجّل الجملة بصوت المعلق ونشغّلها كصوت.
 
@@ -1313,9 +1343,21 @@ class Game:
             return False
         if not (self.settings.get('commentary') and self.settings.get('vol_comm', 0.8) > 0.02):
             return False
-        if mode == 'auto' and not self.comm_voice_usable():
+        if mode == 'auto' and not (self.espeak_usable() or self.comm_voice_usable()):
             return False
         line = L.tr(text)
+        if mode in ('game', 'auto'):
+            snd_e = self.comm_espeak_sound(line)
+            if snd_e is not None:
+                try:
+                    ch = pygame.mixer.Channel(0).play(snd_e)
+                    if ch is not None:
+                        v = max(0.0, min(1.0, self.settings.get('vol_comm', 0.8) * self.sfx.vol))
+                        ch.set_volume(v, v)
+                        self.comm_lines_played = getattr(self, 'comm_lines_played', 0) + 1
+                        return True
+                except Exception as exc:
+                    filelog('espeak play failed: %r' % (exc,))
         snd = self.comm_mix_sound(line)
         if snd is not None:
             try:
@@ -7342,6 +7384,24 @@ def selftest():
     out['step_cheat'] = None
     out['close_methods'] = {n: hasattr(o, 'close') for n, o in
                             (('spk', g.spk), ('comm', g.comm), ('tones', g.tones))}
+    # صوت المعلق المضموم (espeak جوّه اللعبة): الملفات موجودة؟ ولو مش قادر يشتغل
+    # على الجهاز ده، بيرجع لقارئ الشاشة بدل ما يسكت؟
+    try:
+        eb = speechmod.EspeakBackend()
+        out['espeak_files'] = bool(eb.ok)
+        rep_e = eb.self_check()
+        out['espeak_self_check_ok'] = bool(rep_e.get('ok'))
+        out['espeak_self_check_error'] = (rep_e.get('error') or '')[:90]
+        spoke = []
+        real_spk_say = g.spk.say
+        g.spk.say = lambda t, *a, **k: (spoke.append(str(t)), real_spk_say(t, *a, **k))[1]
+        g.say_comm('اختبار صوت المعلق.')
+        g.spk.say = real_spk_say
+        played = bool(getattr(g, 'espeak_self', {}).get('ok'))
+        out['comm_espeak_played'] = bool(played)
+        out['comm_fallback_spoke'] = bool(spoke)
+    except Exception as exc:
+        out['espeak_error'] = repr(exc)
     # أرضية الملعب: لازم تبقى شغالة فعلاً وبلف، وما تتشالش لما الأصوات تزحم.
     # الحاجة دي ماكانتش متفحّصة خالص، واللعبة نزلت والملعب ساكت على جهاز باسام.
     try:
