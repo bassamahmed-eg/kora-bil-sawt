@@ -166,7 +166,9 @@ def _widen_mixer(channels=32):
     """الماتش بيطلع أصوات كتير في اللحظة: بنوسّع المكسر ونحجز قناة للمعلق."""
     try:
         pygame.mixer.set_num_channels(channels)
-        pygame.mixer.set_reserved(2)
+        # ٠ و١ للمعلق والمعلق التاني، ٢ و٣ لأرضية الملعب: أرضية الملعب كانت
+        # بتتشال لما الأصوات تزحم المكسر، فالملعب يفضل ساكت بقية الماتش.
+        pygame.mixer.set_reserved(4)
         return True
     except Exception:
         return False
@@ -334,6 +336,23 @@ class Sfx:
                 ch.set_volume(left, right)
             return ch
         except Exception:
+            return None
+
+    def loop_on(self, index, key, vol=0.5, pan=0.0):
+        """صوت خلفية بيلف على نفسه على قناة محجوزة بعينها، مايتشالش."""
+        snd = self.sounds.get(key)
+        if not snd:
+            return None
+        v = max(0.0, min(1.0, vol * self.vol))
+        left = v * max(0.0, min(1.0, 1.0 - pan))
+        right = v * max(0.0, min(1.0, 1.0 + pan))
+        try:
+            ch = pygame.mixer.Channel(index)
+            ch.play(snd, loops=-1)
+            ch.set_volume(left, right)
+            return ch
+        except Exception as exc:
+            log('loop_on fail %s: %r' % (key, exc))
             return None
 
     def play(self, key, pan=0.0, vol=1.0):
@@ -1061,7 +1080,7 @@ class Game:
                 'score_alert': True, 'pass_assist': True,
                 'gamepad': True, 'captain': 9, 'training_def': 2,
                 'frontback': True, 'comm_rate': 0, 'comm_heat': 1, 'audio_device': '', 'per_comp': {},
-                'comm2': 0, 'comm2_voice': '',
+                'comm2': 0, 'comm2_voice': '', 'comm_voice': 'reader',
                 'league': 'eg'}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
@@ -1138,7 +1157,15 @@ class Game:
         return res
 
     def comm_voice_usable(self):
-        """صوت المعلق بيتستخدم بس لو القياس قال إنه بيطلّع صوت."""
+        """صوت المعلق المضموم بيتستخدم بس لو المحرك جاهز فعلاً.
+
+        مفيش أي انتظار هنا: المحرك مش جاهز = بنتكلم بقارئ الشاشة على طول.
+        """
+        try:
+            if not self.comm.piper_ready():
+                return False
+        except Exception:
+            return False
         return bool(self.commentator_probe().get('ok'))
 
     COMM_WAIT = 1.6          # أقصى وقت نستنى فيه صوت الجملة قبل ما نعديها
@@ -1512,9 +1539,9 @@ class Game:
         pairs = (('crowd_wide', -spread), (second, spread)) if second else (('crowd_wide', 0.0),)
         self.bed_layers = []
         self.bed_vols = []
-        for key, pan in pairs:
+        for i, (key, pan) in enumerate(pairs):
             layer_vol = vol * (0.75 if len(pairs) > 1 else 1.0)
-            ch = self.sfx.loop(key, layer_vol, pan)
+            ch = self.sfx.loop_on(2 + i, key, layer_vol, pan)
             if ch is not None:
                 self.bed_vols.append(layer_vol)
             if ch is not None:
@@ -3781,9 +3808,11 @@ class Game:
                         self.analyst.feed(ev, m.clock)
                 del feed[:20]
             self.cast_tense(m, dt)
-            line = self.cast.next_line(m.clock)
-            if line:
-                self.comm_queue_line(line)
+            # القارئ بيتكلم؟ المعلق بيستنى لما يخلص
+            if m.clock >= getattr(self, 'reader_until', -99.0):
+                line = self.cast.next_line(m.clock)
+                if line:
+                    self.comm_queue_line(line)
             self.comm_tick()
             self.comm2_tick(m)
         # خطوط الملعب: تكة قصيرة لما الكورة تعدي نص الملعب أو حدود المنطقة،
@@ -4705,6 +4734,15 @@ class Game:
         cur = modes.index(self.settings.get('comm_voice', 'auto')) if self.settings.get('comm_voice', 'auto') in modes else 0
         self.settings['comm_voice'] = modes[(cur + step) % len(modes)]
         self.say(self.comm_voice_label())
+        # الصوت المضموم بيتطلب بنفسه: لو الموديل مش موجود، بننزّله في الخلفية
+        # دلوقتي (مش وقت تشغيل اللعبة)، وبنقول إنه بيتنزّل.
+        if self.settings['comm_voice'] in ('game', 'auto'):
+            try:
+                if not self.comm.piper_ready():
+                    self.comm.fetch_voice()
+                    self.say('صوت المعلق المضموم بيتنزّل في الخلفية. اللعبة شغالة عادي بقارئ الشاشة لحد ما يخلص.')
+            except Exception as exc:
+                filelog('voice fetch trigger failed: %r' % (exc,))
         self.say_comm('الكورة في النص، واللعب مفتوح.')
 
     def comm_voice_label(self):
@@ -5485,6 +5523,10 @@ class Game:
         self.reader_last = line
         self.reader_gap = 4.5 if verb == 1 else 2.6
         self.reader_quiet = 0.0
+        # لحد امتى القارئ بيتكلم، من نفس القياس بتاع طول الجملة. المعلق بيستنى
+        # القارئ يخلص جمله: قياس الصوت قال إن ٤٥٪ من كلام المعلق كان فوق كلام
+        # القارئ، وباسام قال إنه مش عايز التداخل ده أصلاً.
+        self.reader_until = self.match.clock + self.comm_line_seconds(line)
         self.say(line)
 
     def ball_pan(self):
@@ -7300,6 +7342,22 @@ def selftest():
     out['step_cheat'] = None
     out['close_methods'] = {n: hasattr(o, 'close') for n, o in
                             (('spk', g.spk), ('comm', g.comm), ('tones', g.tones))}
+    # أرضية الملعب: لازم تبقى شغالة فعلاً وبلف، وما تتشالش لما الأصوات تزحم.
+    # الحاجة دي ماكانتش متفحّصة خالص، واللعبة نزلت والملعب ساكت على جهاز باسام.
+    try:
+        g.start_match(); g.screen = 'match'
+        bed0 = list(getattr(g, 'bed_layers', []) or [])
+        out['bed_layers'] = len(bed0)
+        out['bed_busy_at_start'] = bool(bed0) and all(ch.get_busy() for ch in bed0)
+        for _ in range(90):
+            g.sfx.play('step', 0.0, 0.6)
+            g.update(1 / 60.0)
+        bed1 = list(getattr(g, 'bed_layers', []) or [])
+        out['bed_busy_after_load'] = bool(bed1) and all(ch.get_busy() for ch in bed1)
+        out['bed_still_there'] = bool(bed1)
+        g.match = None; g.go('menu')
+    except Exception as exc:
+        out['bed_error'] = repr(exc)
     # مراجعة: كل بند في الإعدادات لازم يعمل حاجة — تغيير قيمة أو يفتح شاشة
     audit = {}
     for i, row in enumerate(g.settings_rows()):

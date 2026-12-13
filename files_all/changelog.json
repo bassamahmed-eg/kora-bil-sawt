@@ -2596,6 +2596,36 @@
    "notes_en": [
     "The reader's silence ceiling is now a setting in Settings, as he asked: «سقف سكوت القارئ» — six, nine, twelve, fifteen or twenty seconds, default nine. It means: after that long without a ball position, the reader says where the ball is even if the commentator is still talking. Verified it really changes behaviour: in a 20-minute match on the same seed, 6 seconds gives 91 position lines, 9 gives 72, 20 gives 41."
    ]
+  },
+  {
+   "version": "2.10.172",
+   "date": "2026-12-13",
+   "notes": [
+    "مفيش صوتين مع بعض. قِست الصوت نفسه (١٢٠ ثانية من ماتش حقيقي، كل جملة مسجلة بنفس الصوت ومحطوطة على توقيتها): كان القارئ والمعلق بيتكلموا في نفس الوقت ٤٤٫٧ ثانية من ١٢٠. بقى المعلق بيستنى القارئ يخلص جمله قبل ما يبدأ. مقاس بعد: التعارض نزل لـ١٥٫٤ ثانية، وجمل التعليق ١٠٤٥ ← ٥٦٩ (ده الثمن اللي اخترته)، وجمل القارئ ٣٢٦ ← ٤٩٩."
+   ],
+   "notes_en": [
+    "No two voices at once. I measured the sound itself (120 seconds of a real match, every line rendered with the shipped voice and placed on its real time): the reader and commentator used to talk at the same time for 44.7 seconds of 120. Now the commentator waits for the reader to finish the line. After: overlap down to 15.4 seconds, commentary lines 1,045 to 569 (the price he accepted), reader lines 326 to 499."
+   ]
+  },
+  {
+   "version": "2.10.173",
+   "date": "2026-12-13",
+   "notes": [
+    "صوت الملعب رجع، ومفيش صوتين مع بعض. أول حاجة: أرضية جمهور الملعب كانت بتتشال من المكسر لما الأصوات تزحم، فالملعب يفضل ساكت. دلوقتي ليها قناتين محجوزين (٢ و٣) ماحدش يقدر ياخدهم، وفيه فحص جديد في الفحص الذاتي بيتأكد إنها شغالة وبلف بعد ٩٠ صوت ورا بعض. تاني حاجة: المعلق بيستنى القارئ يخلص جمله، فالتعارض في الصوت نزل من ٤٤٫٧ لـ١٥٫٤ ثانية في ١٢٠ ثانية، وجمل التعليق ١٠٤٥ ← ٥٦٩."
+   ],
+   "notes_en": [
+    "The stadium sound is back, and no two voices talk at once. First: the crowd bed was being taken off the mixer when sounds got busy, leaving the stadium silent; it now has two reserved channels (2 and 3) nothing can steal, and a new self-test check proves it is playing and looping after 90 sounds in a row. Second: the commentator waits for the reader to finish, so voice overlap in the actual audio fell from 44.7 to 15.4 seconds per 120, with commentary lines 1,045 to 569."
+   ]
+  },
+  {
+   "version": "2.10.174",
+   "date": "2026-12-13",
+   "notes": [
+    "اللعبة بقت خفيفة وصوتها شغال. صوت المعلق المضموم (المحرك اللي كان بيثقل اللعبة ويسكت الملعب) بقى مقفول من نفسه: اللعبة بتتكلم بقارئ الشاشة على طول، ومفيش أي حاجة بتستنى النت — تنزيل الموديل مابقاش يحصل لوحده خالص، وبيتنزّل بس لما تختار «صوت المعلق لوحده» بنفسك. وكمان أرضية جمهور الملعب بقى ليها قناتين محجوزين ماحدش يقدر ياخدهم، فمش بتتشال لما الأصوات تزحم. ولو اخترت صوت المعلق المضموم، اللعبة بتقول إنه بيتنزّل في الخلفية وتفضل شغالة بقارئ الشاشة."
+   ],
+   "notes_en": [
+    "The game is light and audible again. The bundled commentator engine, the one that made it heavy and left the stadium silent, is now off by itself: the game speaks through the screen reader straight away, and nothing waits on the network, because the model is no longer downloaded on its own at all; it downloads only when you choose «صوت المعلق لوحده» yourself. The stadium crowd bed also has two reserved mixer channels nothing can steal, so it is no longer taken away when sounds get busy. If you do pick the bundled voice, the game says it is downloading in the background and keeps playing with the screen reader meanwhile."
+   ]
   }
  ]
 }

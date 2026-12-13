@@ -483,9 +483,14 @@ class PiperBackend:
             log('piper: المحرك مش موجود في %s' % self.folder)
             return
         if not os.path.exists(self.voice):
-            # المحرك موجود والموديل لسه: بيتنزّل مرة واحدة وبعدها يشتغل لوحده
-            self.fetch_voice()
+            # المحرك موجود والموديل لسه. مفيش تنزيل من نفسه: التنزيل بيتطلب
+            # لما اللاعب يختار صوت المعلق المضموم بنفسه. قبل كده اللعبة كانت
+            # بتحاول تنزّل ٦٣ ميجا في الخلفية على جهاز باسام، واللعبة بقت تقيلة
+            # وصوت الملعب بيتخنق. الافتراضي بقى قارئ الشاشة.
+            log('piper: الموديل مش موجود — مستني ما اللاعب يختار الصوت المضموم')
+            self.ready = False
             return
+        self.ready = True
         self.start()
 
     def _binary(self):
@@ -498,6 +503,13 @@ class PiperBackend:
     VOICE_URL = ('https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/'
                  'kareem/low/ar_JO-kareem-low.onnx')
     VOICE_CFG_URL = VOICE_URL + '.json'
+
+    def piper_ready(self):
+        """المحرك شغال والموديل موجود؟ من غير أي انتظار أو شبكة."""
+        try:
+            return bool(getattr(self, 'ok', False) and os.path.exists(self.voice))
+        except Exception:
+            return False
 
     def fetch_voice(self, done=None):
         """الموديل بيتنزّل مرة واحدة من مشروع piper الرسمي، مش بيتوزع مع اللعبة."""
