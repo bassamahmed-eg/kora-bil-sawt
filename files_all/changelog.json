@@ -2456,6 +2456,16 @@
    "notes_en": [
     "Optional online commentary with your own key: a new settings row, Enter opens it, paste your key with Control+V or type it, Enter saves and tests it and tells you the result. With no key there is no network traffic at all and commentary stays on the bundled voice. If the network drops or the key stops working it falls back to the bundled voice by itself. The second-commentator message now states the fact without telling the player his machine is missing something."
    ]
+  },
+  {
+   "version": "2.10.158",
+   "date": "2026-12-13",
+   "notes": [
+    "الكروت بقت بقواعد الكورة: الطرد مكانش بياخد إلا حالتين — منع فرصة جون محققة واللي بيعمل الخطأ آخر واحد والكورة قريبة من مرماه (٣٥ متر)، أو تدخل خطر. قبل كده أي تدخل بسرعة عالية كان بيتحول طرد على طول، وأي خطأ بعيد عن المرمى كان بيتحسب «منع فرصة» لمجرد إن مفيش مدافع جنبه — والنتيجة كانت ٢-٣ طرد في الماتش. القياس: ٤ ماتشات بعد التعديل، ١٨ خطأ، ٦ إنذارات، وطرد واحد. الكروت موجودة وشغالة (البند القديم اللي كان بيقول صفر مش بيتكرر)."
+   ],
+   "notes_en": [
+    "Cards now follow football's rules: a red needs either a denied goalscoring chance with the offender the last man and the ball near his own goal (35 m), or serious foul play. Before, any high-speed challenge turned into a straight red, and any foul far from goal counted as denying a chance just because no defender was nearby, which produced 2-3 reds a match. Measured: four matches after the change, 18 fouls, 6 yellows, one red. Cards do fire (the old backlog claim of zero does not reproduce)."
+   ]
   }
  ]
 }
