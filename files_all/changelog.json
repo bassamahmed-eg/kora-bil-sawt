@@ -2192,6 +2192,16 @@
    "notes_en": [
     "Injuries now stick: the player carries on limping (slower), and after 90 seconds asks to come off, which is announced out loud. Before, an injury healed in two seconds and nobody ever asked to be substituted."
    ]
+  },
+  {
+   "version": "2.10.134",
+   "date": "2026-12-13",
+   "notes": [
+    "القايم بقى موجود في اللعب المفتوح: قبل كده الكورة كانت يا جوه يا برة، وصوت القايم مكانش بيتشغل غير في ركلات الترجيح. دلوقتي خبطة القايم بترتد من المعدن وبتسمع تسجيل معدنه الحقيقي (معدن للقايم وخشب للعارضة عشان تفرقهم)، والكورة بترجع في الملعب والكلام بيقول في القايم."
+   ],
+   "notes_en": [
+    "The post now exists in open play: before, the ball either went in or wide, and the post sound only played in penalty shootouts. Now a post hit rebounds off the metal with the real recording (metal for the post, wood for the bar so you can tell them apart), the ball stays in play, and it is announced out loud."
+   ]
   }
  ]
 }

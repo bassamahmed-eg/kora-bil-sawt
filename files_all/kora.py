@@ -3864,6 +3864,21 @@ class Game:
                     self.say_ref('فيه لاعب بيطلب الخروج بسبب الإصابة.')
                 if self.settings.get('commentary'):
                     self.say_comm('طلب تبديل بسبب الإصابة.')
+            elif kind == 'woodwork':
+                # الكورة في القايم أو العارضة: تسجيل معدنه الحقيقي، دايماً نفسه
+                # عشان يتعرف عليه فورًا. العارضة ليها تسجيل تاني عشان تفرقها.
+                _y = float(e[3]) if len(e) > 3 else m.ball['y']
+                _sp = float(e[4]) if len(e) > 4 else 12.0
+                _what = e[5] if len(e) > 5 else 'post'
+                _pan = max(-1.0, min(1.0, _y * self.pan_sign() / 34.0 * self.settings['pan_width']))
+                _vol = max(0.45, min(1.0, 0.40 + _sp / 45.0))
+                self.sfx.play('post_1' if _what == 'post' else 'post_2', _pan, _vol)
+                _crowd = max(0.15, self.settings.get('crowd', 0.6))
+                self.sfx.play('crowd_groan_2', 0.0, 0.6 * _crowd)
+                if self.settings.get('commentary'):
+                    self.say_comm('في القايم!' if _what == 'post' else 'في العارضة!')
+                self.say_ref('في القايم! الكورة رجعت في الملعب.'
+                             if _what == 'post' else 'في العارضة! الكورة رجعت في الملعب.')
             elif kind == 'injury_stop':
                 # الإصابة: صافرة، اللعب واقف، والدكتور بيدخل الملعب
                 self.whistle('foul', 0.0, 0.8)

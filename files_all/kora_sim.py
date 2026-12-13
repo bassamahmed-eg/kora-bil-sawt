@@ -1264,6 +1264,25 @@ class Match:
         self._one_two_step(dt)
         self._drain(dt)
         # الجول
+        # القايم والعارضة: الكورة بترتد من المعدن. قبل كده مكانش فيه قايم في
+        # اللعب المفتوح أصلاً — الكورة كانت يا جوه يا برة، فصوت القايم مكانش
+        # بيتشغل غير في ركلات الترجيح.
+        if abs(b['x']) > HALF_X - 0.2 and b.get('vx', 0.0) * b['x'] > 0:
+            _z = b.get('z', 0.0)
+            _post = GOAL_HALF <= abs(b['y']) <= GOAL_HALF + 0.14 and _z <= 2.5
+            _bar = abs(b['y']) < GOAL_HALF and 2.44 < _z <= 2.6
+            if _post or _bar:
+                _hit_side = 0 if b['x'] * self.dir > 0 else 1
+                b['x'] = (HALF_X - 0.3) * (1.0 if b['x'] > 0 else -1.0)
+                _sp = math.hypot(b['vx'], b['vy'])
+                b['vx'] = -b['vx'] * 0.62
+                b['vy'] = b['vy'] * 0.7
+                if _bar:
+                    b['vz'] = -abs(b.get('vz', 0.0)) * 0.5
+                self.events.append(('woodwork', _hit_side, round(self.clock, 1),
+                                    round(b['y'], 1), round(_sp, 1),
+                                    'post' if _post else 'bar'))
+                return 'woodwork'
         if abs(b['x']) > HALF_X - 0.2 and abs(b['y']) < GOAL_HALF and b.get('z', 0.0) <= 2.44:
             # الكورة عدّت خط مرمى الخصم = جون لك، وخط مرماك = جون عليك
             side = 0 if b['x'] * self.dir > 0 else 1
