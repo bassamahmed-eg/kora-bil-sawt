@@ -2506,6 +2506,46 @@
    "notes_en": [
     "Spanish league shirt numbers reviewed: 188 numbers match the club squad templates on Wikipedia exactly, zero corrections, and 59 players (mostly substitutes) are not in the page templates so their numbers stay unconfirmed. Five clubs were stored under their long official names that do not resolve on Wikipedia (Real Madrid, Espanyol, Osasuna, Betis, Athletic) and were resolved through the canonical titles; Athletic Bilbao's template still was not found, so that club stays unconfirmed. Per-club sources in data/squads-sources.json and the league note states the numbers."
    ]
+  },
+  {
+   "version": "2.10.163",
+   "date": "2026-12-13",
+   "notes": [
+    "أرقام القمصان (إيطاليا). ٢٢٠ رقم مطابق لصفحات الأندية على ويكيبيديا، صفر تصحيح، ٢٨ لاعب مش موجودين في الجداول فسايبين أرقامهم زي ما هي ومكتوب إنها مش مؤكدة. المصادر لكل نادي في data/squads-sources.json."
+   ],
+   "notes_en": [
+    "Shirt numbers, Italy: 220 matched club squad tables on Wikipedia, 0 corrected, 28 players not listed there and left unconfirmed. Per-club sources in data/squads-sources.json."
+   ]
+  },
+  {
+   "version": "2.10.164",
+   "date": "2026-12-13",
+   "notes": [
+    "أرقام القمصان (ألمانيا). ٢٠٣ رقم مطابق لصفحات الأندية على ويكيبيديا، صفر تصحيح، ١٦ لاعب مش موجودين في الجداول فسايبين أرقامهم ومكتوب إنها مش مؤكدة. كده الأربع دوريات كلها اتراجعت: ٨٤١ رقم مطابق وصفر تصحيح."
+   ],
+   "notes_en": [
+    "Shirt numbers, Germany: 203 matched club squad tables on Wikipedia, 0 corrected, 16 left unconfirmed. All four leagues now checked: 841 numbers matched, 0 corrected."
+   ]
+  },
+  {
+   "version": "2.10.165",
+   "date": "2026-12-13",
+   "notes": [
+    "أرقام القمصان (دوري الأبطال والمنتخبات). ١٣١ رقم مطابق في أندية دوري الأبطال و١٢٣ في المنتخبات، صفر تصحيح، والباقي مكتوب إنه مش مؤكد. كده كل الجداول في اللعبة اتراجعت: ١٠٩٥ رقم مطابق وصفر تصحيح."
+   ],
+   "notes_en": [
+    "Shirt numbers, European Cup clubs and national teams: 131 matched for the eight clubs, 123 for the eight national teams, 0 corrected, the rest marked unconfirmed. Every squad table in the game has now been checked: 1,095 numbers matched, 0 corrected."
+   ]
+  },
+  {
+   "version": "2.10.166",
+   "date": "2026-12-13",
+   "notes": [
+    "التعليق والقارئ مابقوش بيتكلموا مع بعض. كان: كل جملة معلق (١٠٤٧ في ماتش ٩٠ دقيقة) بتبدأ والقارئ بيتكلم كمان، و٣٤٤ جملة قارئ بتدخل في نص كلام المعلق، ونفس الجملة بتتقال مرتين في الدقيقة ١١٦ مرة. بقى: القارئ بيسكت لحد ما المعلق يخلص جمله (وبيرجع يقول مكان الكورة لو عدّى ٩ ثواني)، والمعلق مابيكررش نفس الجملة في الدقيقة (١١٦ ← ٢)."
+   ],
+   "notes_en": [
+    "Commentary and the position reader no longer talk over each other. Before, every commentary line (1,047 in a 90-minute match) started while the reader was speaking too, 344 reader lines began mid-sentence, and the same sentence repeated within a minute 116 times. Now the reader holds until the commentator finishes (and still speaks if 9 seconds pass), and the commentator never repeats a sentence within a minute (116 down to 2)."
+   ]
   }
  ]
 }

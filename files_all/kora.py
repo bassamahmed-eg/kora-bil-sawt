@@ -5404,11 +5404,37 @@ class Game:
             return core + '، ' + near
         return core + '، ' + near + '، ' + extra
 
+    def comm_busy(self, window=1.8):
+        """المعلق بيتكلم دلوقتي، أو خلص كلامه لسه، أو فيه جملة مستنية صوتها؟"""
+        try:
+            cast = getattr(self, 'cast', None)
+            m = getattr(self, 'match', None)
+            if cast is not None and m is not None:
+                if m.clock - getattr(cast, 'last_at', -99.0) < window:
+                    return True
+            if getattr(self, 'comm_pending', None):
+                return True
+            try:
+                ch = pygame.mixer.Channel(0)
+                if ch is not None and ch.get_busy():
+                    return True
+            except Exception:
+                pass
+        except Exception:
+            return False
+        return False
+
     def reader_tick(self, dt):
         verb = self.settings.get('verbosity', 1)
         if verb == 0:
             return
         if not self.settings['reader'] or self.screen != 'match' or not self.match:
+            return
+        # المعلق بيتكلم؟ القارئ بيسكت لحد ما يخلص: صوتين مع بعض = كلام مش مفهوم.
+        # بس مش بيسكت للأبد: لو عدّى ٩ ثواني من غير ما يقول حاجة، بيقول مكان الكورة
+        # على طول، لأن ده مش رفاهية — من غيره اللاعب الأعمى مش عارف الكورة فين.
+        self.reader_quiet = getattr(self, 'reader_quiet', 0.0) + dt
+        if self.settings.get('commentary') and self.comm_busy() and self.reader_quiet < 9.0:
             return
         self.reader_gap -= dt
         if self.reader_gap > 0:
@@ -5418,6 +5444,7 @@ class Game:
             return
         self.reader_last = line
         self.reader_gap = 4.5 if verb == 1 else 2.6
+        self.reader_quiet = 0.0
         self.say(line)
 
     def ball_pan(self):

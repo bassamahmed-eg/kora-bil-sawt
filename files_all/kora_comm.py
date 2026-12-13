@@ -190,6 +190,7 @@ class Commentator:
         self.last_text = ''
         self.streak_side = None
         self.streak = 0
+        self.recent = []      # (وقت, جملة) آخر الجُمل اللي اتقالت
 
     def gap(self):
         return DENSITY.get(self.density, DENSITY[1])[1]
@@ -226,10 +227,29 @@ class Commentator:
             alt = self.phrase(ev)
             if alt and alt != text:
                 text = alt
+        # التكرار القريب: نفس الجملة في الدقيقة بتسمع زي عطل، فبندوّر على صيغة
+        # تانية، ولو كل الصيغ اتقالت قبل كده بنسيب الحدث بدل ما نكرر
+        if self.recent_hit(text, now):
+            alt = None
+            for _ in range(4):
+                cand = self.phrase(ev)
+                if cand and not self.recent_hit(cand, now):
+                    alt = cand
+                    break
+            if alt is None:
+                return
+            text = alt
         # لو نفس الحدث اتكرر كلام كتير، الطابور ميزحمش
         if len(self.queue) > 6:
             self.queue = sorted(self.queue, key=lambda q: -q[0])[:4]
         self.queue.append((pri, now, text))
+
+    RECENT_WINDOW = 60.0
+
+    def recent_hit(self, text, now):
+        """الجملة دي اتقالت في آخر دقيقة؟"""
+        self.recent = [r for r in self.recent if now - r[0] <= self.RECENT_WINDOW]
+        return any(t == text for _, t in self.recent)
 
     def next_line(self, now):
         """الجملة الجاية لو الدور جه، وإلا None."""
@@ -246,6 +266,7 @@ class Commentator:
         self.last_text = text
         self.last_at = now
         self.said += 1
+        self.recent.append((now, text))
         return text
 
     BIG = 65          # من هنا وطالع حدث كبير: عليه الحماس بيتحرك
