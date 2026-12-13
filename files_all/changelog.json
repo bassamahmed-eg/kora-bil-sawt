@@ -2272,6 +2272,16 @@
    "notes_en": [
     "The stretcher is done: a serious injury (0.30 and above) carries the player off the touchline for the treatment, the referee says 'the stretcher is coming on', and when he is back in position it says 'X is back from the touchline after treatment'. A light knock stays where he is, as before."
    ]
+  },
+  {
+   "version": "2.10.142",
+   "date": "2026-12-13",
+   "notes": [
+    "فريقي بقى يلعب لما انت مش شايل الكورة: أقرب واحد للكورة كان دايماً اللاعب اللي بتتحكم فيه، والذكاء الاصطناعي كان بيوقف لما يلاقيه هو الأقرب — فمحدش كان بيضغط والخصم يلعب لوحده. القياس: استحواذ فريقي كان 6% مقابل 88% للخصم، وبقى 16-53% مقابل 26-28%. والتسديدات بقت 11 لفريقي مقابل 18 للخصم في 5 ماتشات بعد ما كانت 4 مقابل 4 في 4."
+   ],
+   "notes_en": [
+    "Your team now plays when you are not on the ball: the nearest player to the ball was always the one you control, and the AI gave up when it found him nearest, so nobody pressed and the opponent played alone. Measured: your possession was 6% against 88%, now 16-53% against 26-28%, and your team's shots went from 4 in 4 matches to 11 in 5."
+   ]
   }
  ]
 }

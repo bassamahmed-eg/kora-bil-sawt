@@ -2278,6 +2278,20 @@ class Match:
         # مفيش بلوك منفصل: الفريقين بيدافعوا بنفس الطريقة (أقرب واحد بيضغط)
         # من غير كورة: أقرب واحد يلحق (اللاعب اللي بتتحكم فيه مش بيتحرك لوحده)
         chaser, d = self.nearest_to_ball(side)
+        # لو أقرب واحد للكورة هو اللاعب اللي المستخدم بيتحكم فيه، الذكاء
+        # الاصطناعي مايقدرش يعتمد عليه: قبل كده كان بيخرج من الدالة كلها
+        # (chaser is me → return) والباقي واقف، فالخصم كان بيلعب لوحده —
+        # قياس: استحواذ فريقي 6% مقابل 88% للخصم. دلوقتي أقرب زميل تاني بيضغط.
+        if me is not None and chaser is me:
+            best = None
+            for q in self.players[side]:
+                if q is me or q.role == 'GK' or getattr(q, 'sent_off', False):
+                    continue
+                dd = math.hypot(q.x - b['x'], q.y - b['y'])
+                if best is None or dd < best[0]:
+                    best = (dd, q)
+            if best is not None:
+                chaser, d = best[1], best[0]
         # اللي بدأ يلحق بيفضل يلحق: من غير كده أقرب واحد بيتغيّر كل فريم
         keep = self.ai_chaser.get(side)
         if keep is not None and keep < len(self.players[side]) and chaser is not None:
