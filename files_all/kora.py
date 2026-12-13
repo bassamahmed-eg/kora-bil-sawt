@@ -3343,8 +3343,9 @@ class Game:
             self.say('نهائي! الملعب مليان. %s قصاد %s، والكأس مستنية اللي يكسب.' % (
                 self.match.names[0], self.match.names[1]))
         else:
-            self.say('اللاعبين بيدخلوا الملعب. %s قصاد %s. الملعب النهاردة %s.' % (
-                self.match.names[0], self.match.names[1], STADIUMS[self.stadium_of_match()][0]))
+            self.say(L.tr('اللاعبين بيدخلوا الملعب. %s قصاد %s. الملعب النهاردة %s.') % (
+                L.club(self.match.names[0]), L.club(self.match.names[1]),
+                L.tr(STADIUMS[self.stadium_of_match()][0])))
         missing = []
         if not self.squad_is_verified(team):
             missing.append(self.match.names[0])

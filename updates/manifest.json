@@ -1,5 +1,5 @@
 {
- "version": "2.10.147",
+ "version": "2.10.148",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 175879,
-   "sha256": "77ffd4e5635a57c09e81296e5a07744c249d72f5d641b4f41561a2bb872c4cb6",
+   "size": 177424,
+   "sha256": "115c71ebeee2f858cf9cb5fa0441433276acedcd89c6656c398932c62a9a3550",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -57,14 +57,14 @@
   },
   {
    "path": "kora.py",
-   "size": 424206,
-   "sha256": "c4aeb7071407ad4e676bcf9754e471c9759644b547207b32cb6032384eb080d0",
+   "size": 424250,
+   "sha256": "85a08f7741bc87303a55f46c53ff0a42464036a41ac28ddd1a922bb346538ed2",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora.py"
   },
   {
    "path": "kora_comm.py",
-   "size": 23277,
-   "sha256": "5bb6fa0ac1b9cba798e7e266fa14dd85d18faec6f4c61c33022652f459b31f5e",
+   "size": 23739,
+   "sha256": "db745a2e946749515934274baf6a1548d61e84f55feaa08a8562b9845ab39054",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/kora_comm.py"
   },
   {
@@ -75,9 +75,15 @@
   },
   {
    "path": "lang.py",
-   "size": 36302,
-   "sha256": "09870fc7a0ee33c358b54a3d2386063efa6fbd82c229bf40c747810e17a152ed",
+   "size": 36482,
+   "sha256": "42895dab350a9c9fc2948d541a5ca768c6bad351bb0c0f5f83d34d16dfd295c1",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/lang.py"
+  },
+  {
+   "path": "lang_comm.py",
+   "size": 57389,
+   "sha256": "97479c56fa9e9d11fbbd40b24bea8108f0dea6ce9e1a3520f4293d68084ffb5e",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/lang_comm.py"
   },
   {
    "path": "lang_ui.py",
@@ -10962,7 +10968,7 @@
   {
    "path": "version.txt",
    "size": 9,
-   "sha256": "fa49fe00c4c47e1024aafd563fa985c3590ab75c72fa1269818b56a21b34e1bd",
+   "sha256": "6498dee65ad7584516cabe84cc9a004a63d06dab89d36c868cdb46487a6e4b63",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   }
  ]

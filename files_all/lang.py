@@ -461,6 +461,13 @@ try:
 except Exception as _exc:      # لو الملف مش موجود، اللعبة تكمل بالقاموس الأساسي
     print('lang_ui fail: %r' % (_exc,))
 
+# كلام المعلق وقارئ اللعب
+try:
+    from lang_comm import COMM as _COMM
+    S.update(_COMM)
+except Exception as _exc:
+    print('lang_comm fail: %r' % (_exc,))
+
 # نصوص مش في القاموس: بنسيبها زي ما هي بالعربي
 _MISSING = []
 

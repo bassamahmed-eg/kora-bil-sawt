@@ -7,6 +7,8 @@
 """
 import random
 
+import lang as L
+
 # أولوية كل نوع: الأعلى بيتقال الأول
 PRIORITY = {
     'goal': 100,
@@ -133,18 +135,18 @@ class Analyst:
     def phrase(self, ev):
         k = ev.get('kind')
         who = ev.get('who') or ''
-        zone = ZONE_WORD.get(ev.get('zone') or 'mid', 'في نص الملعب')
+        zone = L.tr(ZONE_WORD.get(ev.get('zone') or 'mid', 'في نص الملعب'))
         if k == 'save':
             if not who:
-                return 'تصدي في وقته، والكرة ماعدّتش.'
+                return L.tr('تصدي في وقته، والكرة ماعدّتش.')
             return self.rng.choice([
-                'الحارس %s وقف في المكان الصح، وده اللي منع الجون.' % who,
-                'تصدي %s في وقته، والكرة ماعدّتش.' % who,
-                '%s قفل مرماه في اللحظة دي.' % who])
+                L.tr('الحارس %s وقف في المكان الصح، وده اللي منع الجون.') % who,
+                L.tr('تصدي %s في وقته، والكرة ماعدّتش.') % who,
+                L.tr('%s قفل مرماه في اللحظة دي.') % who])
         if k == 'miss':
             wide = ev.get('wide')
             if wide is not None:
-                return 'التسديدة عدّت جنب القايم، والكرة خرجت برة المرمى.' \
+                return L.tr('التسديدة عدّت جنب القايم، والكرة خرجت برة المرمى.') \
                     if float(wide) < 4.0 else \
                     'التسديدة بعيدة عن المرمى، والكرة ضاعت.'
             return self.rng.choice([
@@ -156,20 +158,20 @@ class Analyst:
                 'الكورة بقت في الركن، والضغط مستمر.'])
         if k == 'tackle':
             if not who:
-                return 'الكورة اتقطعت %s، والهجمة وقفت.' % zone
+                return L.tr('الكورة اتقطعت %s، والهجمة وقفت.') % zone
             return self.rng.choice([
-                '%s قطع الكورة %s، والهجمة وقفت.' % (who, zone),
-                'تدخل %s وقّف الهجمة قبل ما تكبر.' % who])
+                L.tr('%s قطع الكورة %s، والهجمة وقفت.') % (who, zone),
+                L.tr('تدخل %s وقّف الهجمة قبل ما تكبر.') % who])
         if k == 'offside':
             return self.rng.choice([
                 'التسلل ده وقّف الهجمة، والدفاع لعبها صح.',
                 'الراية اترفعت، والهجمة راحت.'])
         if k == 'penalty':
-            return 'بلنتي، ودي لحظة بتغيّر الماتش.'
+            return L.tr('بلنتي، ودي لحظة بتغيّر الماتش.')
         if k == 'header':
-            return 'رأسية، والكرة قربت من المرمى.'
+            return L.tr('رأسية، والكرة قربت من المرمى.')
         if k == 'foul':
-            return 'الحكم وقّف اللعب، والهجمة اتلغت.'
+            return L.tr('الحكم وقّف اللعب، والهجمة اتلغت.')
         return None
 
 
@@ -214,8 +216,8 @@ class Commentator:
                 team = ev.get('team') or ('فريقك' if ev.get('side') == 0 else 'الخصم')
                 self.queue.append((PRIORITY['build'], now,
                                    self.rng.choice([
-                                       'بناء هجمة منظمة من %s.' % team,
-                                       '%s بيفضل يمرر ويلعب في المساحات.' % team])))
+                                       L.tr('بناء هجمة منظمة من %s.') % team,
+                                       L.tr('%s بيفضل يمرر ويلعب في المساحات.') % team])))
         text = self.phrase(ev)
         if not text:
             return
@@ -277,49 +279,49 @@ class Commentator:
 
     def phrase(self, ev):
         k = ev.get('kind')
-        who = ev.get('who') or 'اللاعب'
-        to = ev.get('to') or 'زميله'
-        zone = ZONE_WORD.get(ev.get('zone') or 'mid', 'في نص الملعب')
+        who = ev.get('who') or L.tr('اللاعب')
+        to = ev.get('to') or L.tr('زميله')
+        zone = L.tr(ZONE_WORD.get(ev.get('zone') or 'mid', 'في نص الملعب'))
         # نص الجُمل من المخزون الزيادة، عشان التكرار يقل
         pool = EXTRA.get(k)
         if pool and self.rng.random() < 0.5:
-            line = self.rng.choice(pool)
+            line = L.tr(self.rng.choice(pool))
             try:
                 return line.format(who=who, to=to, zone=zone,
-                                   team=(ev.get('team') or 'الفريق'))
+                                   team=L.club(ev.get('team') or L.tr('الفريق')))
             except Exception:
                 return line
         if k == 'pass':
             if ev.get('bad'):
                 return self.rng.choice([
-                    '%s بيغلط في التمريرة والكورة بتضيع.' % who,
-                    'تمريرة %s مقطوعة.' % who,
-                    '%s بيدّي كورة مش مظبوطة.' % who])
+                    L.tr('%s بيغلط في التمريرة والكورة بتضيع.') % who,
+                    L.tr('تمريرة %s مقطوعة.') % who,
+                    L.tr('%s بيدّي كورة مش مظبوطة.') % who])
             if ev.get('long'):
                 return self.rng.choice([
-                    'كورة طويلة من %s ناحية %s.' % (who, to),
-                    '%s بيرفعها لقدام ناحية %s.' % (who, to)])
+                    L.tr('كورة طويلة من %s ناحية %s.') % (who, to),
+                    L.tr('%s بيرفعها لقدام ناحية %s.') % (who, to)])
             return self.rng.choice([
-                '%s بيمرر لـ%s %s.' % (who, to, zone),
-                'الكورة من %s لـ%s.' % (who, to),
-                '%s بيوصلها لـ%s %s.' % (who, to, zone),
-                '%s بيدوّر على %s %s.' % (who, to, zone),
-                '%s بيلعبها قصيرة لـ%s.' % (who, to),
-                'تمريرة من %s، و%s بيستلم %s.' % (who, to, zone),
-                '%s بيحافظ على الكورة ويمررها لـ%s.' % (who, to)])
+                L.tr('%s بيمرر لـ%s %s.') % (who, to, zone),
+                L.tr('الكورة من %s لـ%s.') % (who, to),
+                L.tr('%s بيوصلها لـ%s %s.') % (who, to, zone),
+                L.tr('%s بيدوّر على %s %s.') % (who, to, zone),
+                L.tr('%s بيلعبها قصيرة لـ%s.') % (who, to),
+                L.tr('تمريرة من %s، و%s بيستلم %s.') % (who, to, zone),
+                L.tr('%s بيحافظ على الكورة ويمررها لـ%s.') % (who, to)])
         if k == 'cross':
             return self.rng.choice([
-                'عرضية من %s على منطقة الجزاء!' % who,
-                '%s بيرفع عرضية في الهوا!' % who,
-                'كورة عالية من %s ناحية القائم البعيد!' % who,
-                '%s بيحطها في منطقة الخطر!' % who])
+                L.tr('عرضية من %s على منطقة الجزاء!') % who,
+                L.tr('%s بيرفع عرضية في الهوا!') % who,
+                L.tr('كورة عالية من %s ناحية القائم البعيد!') % who,
+                L.tr('%s بيحطها في منطقة الخطر!') % who])
         if k == 'shot':
             return self.rng.choice([
-                'تسديدة من %s!' % who,
-                '%s بيشوط ناحية المرمى!' % who,
-                'فرصة! %s بيسدد!' % who,
-                '%s بيضربها قوية!' % who,
-                'الكورة قدام %s، وبيسدد!' % who])
+                L.tr('تسديدة من %s!') % who,
+                L.tr('%s بيشوط ناحية المرمى!') % who,
+                L.tr('فرصة! %s بيسدد!') % who,
+                L.tr('%s بيضربها قوية!') % who,
+                L.tr('الكورة قدام %s، وبيسدد!') % who])
         if k == 'miss':
             wide = ev.get('wide')
             if wide is not None and wide < 4.0:
@@ -330,7 +332,7 @@ class Commentator:
             return self.rng.choice([
                 'تسديدة بعيدة عن المرمى.',
                 'الكورة عدّت جنب المرمى.',
-                '%s شاطها بره.' % who])
+                L.tr('%s شاطها بره.') % who])
         if k == 'save':
             return self.rng.choice([
                 'الحارس بيبعدها بصعوبة!',
@@ -340,19 +342,19 @@ class Commentator:
                 'الحارس بيلمّها في صدره.'])
         if k == 'tackle':
             return self.rng.choice([
-                '%s بيقطع الكورة.' % who,
-                'تدخل من %s والكورة بتتغير.' % who,
-                '%s بياخدها منه بقوة!' % who,
-                'استخلاص من %s في نص الملعب.' % who])
+                L.tr('%s بيقطع الكورة.') % who,
+                L.tr('تدخل من %s والكورة بتتغير.') % who,
+                L.tr('%s بياخدها منه بقوة!') % who,
+                L.tr('استخلاص من %s في نص الملعب.') % who])
         if k == 'build':
             return None
         if k == 'flow':
-            team = ev.get('team') or 'الخصم'
+            team = ev.get('team') or L.tr('الخصم')
             return self.rng.choice([
-                'الكورة %s، %s بيتبادلوا التمرير.' % (zone, team),
-                'لعب هادي %s، والكرة مع %s.' % (zone, team),
-                '%s بيدوّروا على فتحة %s.' % (team, zone),
-                'الكورة بتتحرك %s بين لاعيبة %s.' % (zone, team)])
+                L.tr('الكورة %s، %s بيتبادلوا التمرير.') % (zone, team),
+                L.tr('لعب هادي %s، والكرة مع %s.') % (zone, team),
+                L.tr('%s بيدوّروا على فتحة %s.') % (team, zone),
+                L.tr('الكورة بتتحرك %s بين لاعيبة %s.') % (zone, team)])
         if k == 'time':
             state = ev.get('state') or 'level'
             if state == 'level':
@@ -384,9 +386,9 @@ class Commentator:
                 'خد بالك، الخصم جاي عليك!',
                 'الخصم بيقرب من مرماك!',
                 'ارجع! الخصم في منطقتك.',
-                'انتبه، %s معاه الكورة وبيقرب.' % who,
-                'الخصم بيضغط، %s على الكورة.' % who,
-                'خد بالك من %s، جاي ناحية مرماك.' % who])
+                L.tr('انتبه، %s معاه الكورة وبيقرب.') % who,
+                L.tr('الخصم بيضغط، %s على الكورة.') % who,
+                L.tr('خد بالك من %s، جاي ناحية مرماك.') % who])
         if k == 'corner':
             return self.rng.choice(['ركنية.', 'الكورة خرجت ركنية.'])
         if k == 'foul':
@@ -403,30 +405,30 @@ class Commentator:
                 'ضربة مرمى، والفرقة بتطلع من دفاعها.'])
         if k == 'header':
             return self.rng.choice([
-                'رأسية من %s!' % who,
-                '%s بيضربها براسه!' % who,
-                'كورة عالية و%s بيطلع لها براسه!' % who])
+                L.tr('رأسية من %s!') % who,
+                L.tr('%s بيضربها براسه!') % who,
+                L.tr('كورة عالية و%s بيطلع لها براسه!') % who])
         if k == 'injury':
             return self.rng.choice([
-                '%s واقع على الأرض، والدكتور داخل.' % who,
-                '%s بيمسك في رجله، اللعب واقف.' % who,
-                'إصابة لـ%s، والحكم بيوقف اللعب.' % who])
+                L.tr('%s واقع على الأرض، والدكتور داخل.') % who,
+                L.tr('%s بيمسك في رجله، اللعب واقف.') % who,
+                L.tr('إصابة لـ%s، والحكم بيوقف اللعب.') % who])
         if k == 'penalty':
             return self.rng.choice([
-                'بلنتي! %s بياخد الكورة وبيحطها على النقطة.' % who,
-                'الحكم بيشاور على نقطة الجزاء، و%s واقف ورا الكورة.' % who,
-                'بلنتي لـ%s، والملعب كله بيحبس أنفاسه.' % who])
+                L.tr('بلنتي! %s بياخد الكورة وبيحطها على النقطة.') % who,
+                L.tr('الحكم بيشاور على نقطة الجزاء، و%s واقف ورا الكورة.') % who,
+                L.tr('بلنتي لـ%s، والملعب كله بيحبس أنفاسه.') % who])
         if k == 'tussle':
             return self.rng.choice([
                 'خناقة على الكورة بين الاتنين، والكورة سايبة!',
-                '%s بيتخانق على الكورة، ومحدش خدها.' % who,
+                L.tr('%s بيتخانق على الكورة، ومحدش خدها.') % who,
                 'احتكاك قوي، والكورة بتفلت منهم.' ])
         if k == 'sub':
             who_in = ev.get('in') or ''
             who_out = ev.get('out') or who
             if who_in:
-                return 'تبديل: %s داخل مكان %s.' % (who_in, who_out)
-            return 'تبديل في صفوف %s.' % (ev.get('team') or 'الفريق')
+                return L.tr('تبديل: %s داخل مكان %s.') % (who_in, who_out)
+            return L.tr('تبديل في صفوف %s.') % (ev.get('team') or L.tr('الفريق'))
         if k == 'kickoff':
             return self.rng.choice([
                 'الحكم بيصفر، والماتش بدأ.',
@@ -435,13 +437,13 @@ class Commentator:
         if k == 'third':
             team = ev.get('team') or ('فريقك' if ev.get('side') == 0 else 'الخصم')
             return self.rng.choice([
-                '%s بيدخل التلت الأخير.' % team,
-                'الكورة وصلت التلت الأخير مع %s.' % team,
-                '%s بيبني هجمة في التلت الأخير.' % team])
+                L.tr('%s بيدخل التلت الأخير.') % team,
+                L.tr('الكورة وصلت التلت الأخير مع %s.') % team,
+                L.tr('%s بيبني هجمة في التلت الأخير.') % team])
         if k == 'long':
             return self.rng.choice([
-                'كورة طويلة من %s ناحية %s.' % (who, to),
-                '%s بيرفعها طويلة على %s.' % (who, to)])
+                L.tr('كورة طويلة من %s ناحية %s.') % (who, to),
+                L.tr('%s بيرفعها طويلة على %s.') % (who, to)])
         if k == 'offside':
             return self.rng.choice([
                 'تسلل! الراية اترفعت.',
@@ -450,6 +452,6 @@ class Commentator:
         if k == 'goal':
             scorer = ev.get('who') or ''
             if scorer:
-                return 'جووول! %s بيسجل!' % scorer
-            return 'جووول!'
+                return L.tr('جووول! %s بيسجل!') % scorer
+            return L.tr('جووول!')
         return None
