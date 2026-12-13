@@ -558,10 +558,18 @@ def load_squads():
         return {}
     try:
         with open(path, encoding='utf-8') as fh:
-            return json.load(fh)
+            data = json.load(fh)
     except Exception as exc:
         log('squads fail: %s' % exc)
         return {}
+    # أسماء الأندية المنشورة بأربع لغات: بتتسجل عشان الكلام يطلع بلغة الواجهة
+    try:
+        for league in (data.get('leagues') or {}).values():
+            for team in (league.get('teams') or []):
+                L.register_names(team.get('name'), team.get('names'))
+    except Exception as exc:
+        log('names fail: %s' % exc)
+    return data
 
 
 # ---------- اللعبة ----------
@@ -1701,7 +1709,7 @@ class Game:
         name = L.club((team or {}).get('name', ''))
         if self.squad_is_verified(team):
             return name
-        return name + '، التشكيلة مش متأكدة'
+        return name + L.sep() + 'التشكيلة مش متأكدة'
 
     def xi_players(self):
         """لاعيبة فريقك بترتيبك انت: اللي حطيته مكان اللي بيجي الأول."""
@@ -1760,7 +1768,8 @@ class Game:
         return out
 
     def pool_label(self, item):
-        return '%s، %s' % (self.team_label(item['team']), item['league_name'])
+        return '%s%s%s' % (self.team_label(item['team']), L.sep(),
+                           L.club(item['league_name']))
 
     def find_team(self, tid):
         for x in self.all_teams():

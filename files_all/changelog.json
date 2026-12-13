@@ -2312,6 +2312,16 @@
    "notes_en": [
     "English league 8 to 20 real teams from the published 2026-27 squads on Wikipedia, club names in Arabic. Also cleaned 33 player names that carried wiki markup or a side note such as 'Harry Kane (3rd captain)' and 'David Raya (HG, AT)'. New teams are rated 78, not official."
    ]
+  },
+  {
+   "version": "2.10.146",
+   "date": "2026-12-13",
+   "notes": [
+    "أسماء الأندية بقت بتتنطق بلغة اللعبة: عربي وإنجليزي وإيطالي وإسباني. الأسماء كلها منشورة على ويكيبيديا وويكي‑داتا (مش ترجمة من عندي)، والاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير. القياس: النصوص العربية اللي بتفضل عربي في الواجهة نزلت من 311 لـ281 في الإنجليزي، ومن 304 لـ288 في الإيطالي، ومن 305 لـ287 في الإسباني. لسه ناقص: نصوص القوايم والإعدادات والمساعدة والتعليق، وأسماء اللاعيبة بالعربي."
+   ],
+   "notes_en": [
+    "Club names now speak in the game language: Arabic, English, Italian and Spanish. All names come from Wikipedia and Wikidata labels, not my own translation; a long official name is spoken in the short English form. Measured: Arabic strings still spoken in the UI dropped from 311 to 281 in English, 304 to 288 in Italian, 305 to 287 in Spanish. Still missing: menu, settings, help and commentary text, and player names in Arabic."
+   ]
   }
  ]
 }

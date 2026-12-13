@@ -500,6 +500,25 @@ def missing():
     return list(dict.fromkeys(_MISSING))
 
 
+def sep():
+    """الفاصل بين اسم الفريق والدوري في القوايم، بلغة الواجهة."""
+    return '، ' if _current == 'ar' else ', '
+
+
+def register_names(ar_name, names):
+    """أسماء فريق منشورة بأربع لغات (ويكيبيديا/ويكي‑داتا) بتتضاف لخريطة الأسماء.
+
+    الاسم المكتوب بإيد في القاموس بيفضل هو الأول، والجديد بيكمّل الناقص بس.
+    """
+    if not ar_name or not isinstance(names, dict):
+        return
+    cur = CLUB_NAMES.setdefault(ar_name, {})
+    for code in ('en', 'it', 'es'):
+        val = (names.get(code) or '').strip()
+        if val and not cur.get(code):
+            cur[code] = val
+
+
 def club(name):
     """اسم النادي/الدوري باللغة الحالية."""
     if _current == 'ar':

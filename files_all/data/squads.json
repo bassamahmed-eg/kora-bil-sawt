@@ -108,7 +108,13 @@
        "num": 29,
        "pos": "ATT"
       }
-     ]
+     ],
+     "names": {
+      "ar": "الأهلي",
+      "en": "Al Ahly SC",
+      "it": "Al-Ahly Sporting Club",
+      "es": "Al Ahly SC"
+     }
     },
     {
      "id": "zamalek",
@@ -214,7 +220,13 @@
        "num": 90,
        "pos": "ATT"
       }
-     ]
+     ],
+     "names": {
+      "ar": "الزمالك",
+      "en": "Zamalek SC",
+      "it": "Zamalek Sporting Club",
+      "es": "Zamalek Sporting Club"
+     }
     },
     {
      "id": "pyramids",
@@ -320,7 +332,13 @@
        "num": 23,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "بيراميدز",
+      "en": "Pyramids FC",
+      "it": "Pyramids Football Club",
+      "es": "Pyramids FC"
+     }
     },
     {
      "id": "masry",
@@ -426,7 +444,13 @@
        "num": 18,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "المصري البورسعيدي",
+      "en": "Al Masry SC",
+      "it": "Al-Masry",
+      "es": "Al-Masry"
+     }
     },
     {
      "id": "ismaily",
@@ -532,7 +556,13 @@
        "num": 25,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "الإسماعيلي",
+      "en": "Ismaily SC",
+      "it": "Ismaily Sporting Club",
+      "es": "Ismaily Sporting Club"
+     }
     },
     {
      "id": "ittihad",
@@ -638,7 +668,13 @@
        "num": 30,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "الاتحاد السكندري",
+      "en": "Al Ittihad Alexandria Club",
+      "it": "Al-Ittihad Al-Iskandary",
+      "es": "Al-Ittihad Al-Iskandary"
+     }
     },
     {
      "id": "ceramica",
@@ -744,7 +780,13 @@
        "num": 19,
        "pos": "ATT"
       }
-     ]
+     ],
+     "names": {
+      "ar": "سيراميكا كليوباترا",
+      "en": "Ceramica Cleopatra FC",
+      "it": "Ceramica Cleopatra FC",
+      "es": "Ceramica Cleopatra FC"
+     }
     },
     {
      "id": "talaia",
@@ -850,9 +892,16 @@
        "num": 20,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "طلائع الجيش",
+      "en": "Tala'ea El-Gaish SC",
+      "it": "El Geish",
+      "es": "Tala'ea El-Gaish SC"
+     }
     }
-   ]
+   ],
+   "names_note": "أسماء الأندية بالعربي والإنجليزي والإيطالي والإسباني من تسميات ويكيميديا المنشورة (ويكيبيديا/ويكي‑داتا)، مش ترجمة من عندي. الاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير."
   },
   "en": {
    "name": "الدوري الإنجليزي",
@@ -961,7 +1010,13 @@
        "num": 33,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "مانشستر سيتي",
+      "en": "Manchester City F.C.",
+      "it": "Manchester City FC",
+      "es": "Manchester City F.C."
+     }
     },
     {
      "id": "liverpool",
@@ -1067,7 +1122,13 @@
        "num": 21,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "ليفربول",
+      "en": "Liverpool F.C.",
+      "it": "Liverpool FC",
+      "es": "Liverpool Fútbol Club"
+     }
     },
     {
      "id": "arsenal",
@@ -1173,7 +1234,13 @@
        "num": 89,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "أرسنال",
+      "en": "Arsenal F.C.",
+      "it": "Arsenal Football Club",
+      "es": "Arsenal Fútbol Club"
+     }
     },
     {
      "id": "chelsea",
@@ -1279,7 +1346,13 @@
        "num": 29,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "تشيلسي",
+      "en": "Chelsea F.C.",
+      "it": "Chelsea Football Club",
+      "es": "Chelsea Football Club"
+     }
     },
     {
      "id": "manutd",
@@ -1385,7 +1458,13 @@
        "num": 19,
        "pos": "ATT"
       }
-     ]
+     ],
+     "names": {
+      "ar": "مانشستر يونايتد",
+      "en": "Manchester United F.C.",
+      "it": "Manchester United FC",
+      "es": "Manchester United F.C."
+     }
     },
     {
      "id": "tottenham",
@@ -1491,7 +1570,13 @@
        "num": 15,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "توتنهام",
+      "en": "Tottenham Hotspur F.C.",
+      "it": "Tottenham Hotspur F.C.",
+      "es": "Tottenham Hotspur F.C."
+     }
     },
     {
      "id": "newcastle",
@@ -1597,7 +1682,13 @@
        "num": 23,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "نيوكاسل",
+      "en": "Newcastle United F.C.",
+      "it": "Newcastle United F.C.",
+      "es": "Newcastle United F.C."
+     }
     },
     {
      "id": "villa",
@@ -1703,7 +1794,13 @@
        "num": 48,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "أستون فيلا",
+      "en": "Aston Villa F.C.",
+      "it": "Aston Villa F.C.",
+      "es": "Aston Villa F.C."
+     }
     },
     {
      "id": "bournemouth",
@@ -1765,7 +1862,13 @@
        "str": 78,
        "num": 11
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي بورنموث",
+      "en": "AFC Bournemouth",
+      "it": "AFC Bournemouth",
+      "es": "AFC Bournemouth"
+     }
     },
     {
      "id": "brentford",
@@ -1827,7 +1930,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي برينتفورد",
+      "en": "Brentford F.C.",
+      "it": "Brentford Football Club",
+      "es": "Brentford Football Club"
+     }
     },
     {
      "id": "brightonhoveal",
@@ -1889,7 +1998,13 @@
        "str": 78,
        "num": 10
       }
-     ]
+     ],
+     "names": {
+      "ar": "برايتون أند هوف ألبيون",
+      "en": "Brighton & Hove Albion F.C.",
+      "it": "Brighton & Hove Albion F.C.",
+      "es": "Brighton & Hove Albion F.C."
+     }
     },
     {
      "id": "coventrycity",
@@ -1951,7 +2066,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "كوفنتري سيتي",
+      "en": "Coventry City F.C.",
+      "it": "Coventry City F.C.",
+      "es": "Coventry City F.C."
+     }
     },
     {
      "id": "crystalpalace",
@@ -2013,7 +2134,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "كريستال بالاس",
+      "en": "Crystal Palace F.C.",
+      "it": "Crystal Palace F.C.",
+      "es": "Crystal Palace F.C."
+     }
     },
     {
      "id": "everton",
@@ -2075,7 +2202,13 @@
        "str": 78,
        "num": 19
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي إيفرتون",
+      "en": "Everton F.C.",
+      "it": "Everton Football Club",
+      "es": "Everton F.C."
+     }
     },
     {
      "id": "fulham",
@@ -2137,7 +2270,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي فولهام",
+      "en": "Fulham F.C.",
+      "it": "Fulham Football Club",
+      "es": "Fulham Football Club"
+     }
     },
     {
      "id": "hullcity",
@@ -2199,7 +2338,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "هال سيتي",
+      "en": "Hull City A.F.C.",
+      "it": "Hull City A.F.C.",
+      "es": "Hull City A.F.C."
+     }
     },
     {
      "id": "ipswichtown",
@@ -2261,7 +2406,13 @@
        "str": 78,
        "num": 8
       }
-     ]
+     ],
+     "names": {
+      "ar": "إيبسويتش تاون",
+      "en": "Ipswich Town F.C.",
+      "it": "Ipswich Town F.C.",
+      "es": "Ipswich Town F.C."
+     }
     },
     {
      "id": "leedsunited",
@@ -2323,7 +2474,13 @@
        "str": 78,
        "num": 14
       }
-     ]
+     ],
+     "names": {
+      "ar": "ليدز يونايتد",
+      "en": "Leeds United F.C.",
+      "it": "Leeds United F.C.",
+      "es": "Leeds United F.C."
+     }
     },
     {
      "id": "nottinghamfore",
@@ -2385,7 +2542,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "نوتينغهام فورست",
+      "en": "Nottingham Forest F.C.",
+      "it": "Nottingham Forest F.C.",
+      "es": "Nottingham Forest F.C."
+     }
     },
     {
      "id": "sunderland",
@@ -2447,10 +2610,17 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي سندرلاند",
+      "en": "Sunderland A.F.C.",
+      "it": "Sunderland A.F.C.",
+      "es": "Sunderland A.F.C."
+     }
     }
    ],
-   "note": "جدول فرق موسم 2026-27 من صفحة الدوري على ويكيبيديا، وتشكيلة كل نادي من صفحته (قالب Fs player): الأسماء وأرقام القمصان زي ما هي منشورة. التقييمات **مش رسمية**: الفرق الجديدة كلها 78 لأني مش عندي تقييم موثوق ليها."
+   "note": "جدول فرق موسم 2026-27 من صفحة الدوري على ويكيبيديا، وتشكيلة كل نادي من صفحته (قالب Fs player): الأسماء وأرقام القمصان زي ما هي منشورة. التقييمات **مش رسمية**: الفرق الجديدة كلها 78 لأني مش عندي تقييم موثوق ليها.",
+   "names_note": "أسماء الأندية بالعربي والإنجليزي والإيطالي والإسباني من تسميات ويكيميديا المنشورة (ويكيبيديا/ويكي‑داتا)، مش ترجمة من عندي. الاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير."
   },
   "es": {
    "name": "الدوري الإسباني",
@@ -2559,7 +2729,13 @@
        "num": 18,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "ريال مدريد",
+      "en": "Real Madrid Club de Fútbol",
+      "it": "Real Madrid CF",
+      "es": "Real Madrid Club de Fútbol"
+     }
     },
     {
      "id": "barca",
@@ -2659,7 +2835,13 @@
        "num": 20,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "برشلونة",
+      "en": "FC Barcelona",
+      "it": "F.C. Barcelona",
+      "es": "Fútbol Club Barcelona"
+     }
     },
     {
      "id": "atletico",
@@ -2765,7 +2947,13 @@
        "num": 16,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "أتلتيكو مدريد",
+      "en": "Atlético Madrid",
+      "it": "Club Atlético de Madrid",
+      "es": "Atlético de Madrid"
+     }
     },
     {
      "id": "bilbao",
@@ -2871,9 +3059,16 @@
        "num": 20,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "أتلتيك بلباو",
+      "en": "Athletic Club",
+      "it": "Athletic Club",
+      "es": "Athletic Club"
+     }
     }
-   ]
+   ],
+   "names_note": "أسماء الأندية بالعربي والإنجليزي والإيطالي والإسباني من تسميات ويكيميديا المنشورة (ويكيبيديا/ويكي‑داتا)، مش ترجمة من عندي. الاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير."
   },
   "it": {
    "name": "الدوري الإيطالي",
@@ -2982,7 +3177,13 @@
        "num": 17,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "إنتر ميلان",
+      "en": "Inter Milan",
+      "it": "FC Inter",
+      "es": "Inter de Milán"
+     }
     },
     {
      "id": "milan",
@@ -3088,7 +3289,13 @@
        "num": 42,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "ميلان",
+      "en": "AC Milan",
+      "it": "AC Milan",
+      "es": "A.C. Milan"
+     }
     },
     {
      "id": "juve",
@@ -3194,7 +3401,13 @@
        "num": 19,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "يوفنتوس",
+      "en": "Juventus FC",
+      "it": "Juventus FC",
+      "es": "Juventus"
+     }
     },
     {
      "id": "napoli",
@@ -3300,9 +3513,16 @@
        "num": 23,
        "pos": "ATT"
       }
-     ]
+     ],
+     "names": {
+      "ar": "نابولي",
+      "en": "SSC Napoli",
+      "it": "SSC Napoli",
+      "es": "SSC Napoli"
+     }
     }
-   ]
+   ],
+   "names_note": "أسماء الأندية بالعربي والإنجليزي والإيطالي والإسباني من تسميات ويكيميديا المنشورة (ويكيبيديا/ويكي‑داتا)، مش ترجمة من عندي. الاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير."
   },
   "de": {
    "name": "الدوري الألماني",
@@ -3367,7 +3587,13 @@
        "str": 78,
        "num": 11
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي آوغسبورغ",
+      "en": "FC Augsburg",
+      "it": "FC Augsburg",
+      "es": "F. C. Augsburgo"
+     }
     },
     {
      "id": "1unionberlin",
@@ -3429,7 +3655,13 @@
        "str": 78,
        "num": 23
       }
-     ]
+     ],
+     "names": {
+      "ar": "يونيون برلين",
+      "en": "1. FC Union Berlin",
+      "it": "1. FC Union Berlin",
+      "es": "F. C. Unión Berlín"
+     }
     },
     {
      "id": "werderbremen",
@@ -3491,7 +3723,13 @@
        "str": 78,
        "num": 10
       }
-     ]
+     ],
+     "names": {
+      "ar": "فيردر بريمن",
+      "en": "SV Werder Bremen",
+      "it": "SV Werder Bremen",
+      "es": "Werder Bremen"
+     }
     },
     {
      "id": "dortmund",
@@ -3597,7 +3835,13 @@
        "num": 26,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "بوروسيا دورتموند",
+      "en": "Borussia Dortmund",
+      "it": "Borussia Dortmund",
+      "es": "Borussia Dortmund"
+     }
     },
     {
      "id": "elversberg",
@@ -3659,7 +3903,13 @@
        "str": 78,
        "num": 16
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي إلفرسبيرغ",
+      "en": "SV Elversberg",
+      "it": "SV Elversberg",
+      "es": "SV Elversberg"
+     }
     },
     {
      "id": "frankfurt",
@@ -3721,7 +3971,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "آينتراخت فرانكفورت",
+      "en": "Eintracht Frankfurt",
+      "it": "Eintracht Frankfurt",
+      "es": "Eintracht Frankfurt"
+     }
     },
     {
      "id": "freiburg",
@@ -3783,7 +4039,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي فرايبورغ",
+      "en": "SC Freiburg",
+      "it": "Sport-Club Freiburg",
+      "es": "SC Friburgo"
+     }
     },
     {
      "id": "hoffenheim",
@@ -3845,7 +4107,13 @@
        "str": 78,
        "num": 10
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي هوفنهايم",
+      "en": "TSG 1899 Hoffenheim",
+      "it": "TSG 1899 Hoffenheim",
+      "es": "TSG 1899 Hoffenheim"
+     }
     },
     {
      "id": "1kln",
@@ -3907,7 +4175,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي كولن",
+      "en": "1. FC Köln",
+      "it": "1. FC Köln",
+      "es": "F. C. Colonia"
+     }
     },
     {
      "id": "leipzig",
@@ -3969,7 +4243,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "آر بي لايبزيغ",
+      "en": "RB Leipzig",
+      "it": "RB Lipsia",
+      "es": "RB Leipzig"
+     }
     },
     {
      "id": "leverkusen",
@@ -4075,7 +4355,13 @@
        "num": 20,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "باير ليفركوزن",
+      "en": "Bayer 04 Leverkusen",
+      "it": "Bayer 04 Leverkusen",
+      "es": "Bayer 04 Leverkusen"
+     }
     },
     {
      "id": "1fmainz05",
@@ -4137,7 +4423,13 @@
        "str": 78,
        "num": 11
       }
-     ]
+     ],
+     "names": {
+      "ar": "ماينتس 05",
+      "en": "1. FSV Mainz 05",
+      "it": "1. FSV Mainz 05",
+      "es": "1. FSV Mainz 05"
+     }
     },
     {
      "id": "bayern",
@@ -4243,7 +4535,13 @@
        "num": 30,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "بايرن ميونخ",
+      "en": "FC Bayern Munich",
+      "it": "FC Bayern Munich",
+      "es": "F. C. Bayern Múnich"
+     }
     },
     {
      "id": "mnchengladbach",
@@ -4305,7 +4603,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "بوروسيا مونشنغلادباخ",
+      "en": "Borussia Mönchengladbach",
+      "it": "Borussia Mönchengladbach",
+      "es": "Borussia Mönchengladbach"
+     }
     },
     {
      "id": "paderborn07",
@@ -4367,7 +4671,13 @@
        "str": 78,
        "num": 11
       }
-     ]
+     ],
+     "names": {
+      "ar": "بادربورن 07",
+      "en": "SC Paderborn 07",
+      "it": "Sport-Club Paderborn 07",
+      "es": "SC Paderborn 07"
+     }
     },
     {
      "id": "schalke04",
@@ -4429,7 +4739,13 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "شالكه 04",
+      "en": "Schalke 04",
+      "it": "Schalke 04",
+      "es": "FC Schalke 04"
+     }
     },
     {
      "id": "hamburgersv",
@@ -4491,7 +4807,13 @@
        "str": 78,
        "num": 15
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي هامبورغ",
+      "en": "Hamburger SV",
+      "it": "Hamburger Sport-Verein",
+      "es": "Hamburgo S.V."
+     }
     },
     {
      "id": "stpauli",
@@ -4553,10 +4875,17 @@
        "str": 78,
        "num": 9
       }
-     ]
+     ],
+     "names": {
+      "ar": "نادي سانت باولي",
+      "en": "FC St. Pauli",
+      "it": "FC St. Pauli",
+      "es": "FC San Pauli"
+     }
     }
    ],
-   "note": "جداول التشكيلات من صفحات الأندية على ويكيبيديا (موسم 2026-27): الأسماء وأرقام القمصان زي ما هي منشورة. التقييمات **مش رسمية**: الفرق الجديدة كلها 78 لأني مش عندي تقييم موثوق ليها."
+   "note": "جداول التشكيلات من صفحات الأندية على ويكيبيديا (موسم 2026-27): الأسماء وأرقام القمصان زي ما هي منشورة. التقييمات **مش رسمية**: الفرق الجديدة كلها 78 لأني مش عندي تقييم موثوق ليها.",
+   "names_note": "أسماء الأندية بالعربي والإنجليزي والإيطالي والإسباني من تسميات ويكيميديا المنشورة (ويكيبيديا/ويكي‑داتا)، مش ترجمة من عندي. الاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير."
   },
   "ucl": {
    "name": "دوري أبطال أوروبا",
@@ -4665,7 +4994,13 @@
        "num": 18,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "ريال مدريد",
+      "en": "Real Madrid Club de Fútbol",
+      "it": "Real Madrid CF",
+      "es": "Real Madrid Club de Fútbol"
+     }
     },
     {
      "id": "bayern",
@@ -4771,7 +5106,13 @@
        "num": 30,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "بايرن ميونخ",
+      "en": "FC Bayern Munich",
+      "it": "FC Bayern Munich",
+      "es": "F. C. Bayern Múnich"
+     }
     },
     {
      "id": "mancity",
@@ -4877,7 +5218,13 @@
        "num": 33,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "مانشستر سيتي",
+      "en": "Manchester City F.C.",
+      "it": "Manchester City FC",
+      "es": "Manchester City F.C."
+     }
     },
     {
      "id": "liverpool",
@@ -4983,7 +5330,13 @@
        "num": 21,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "ليفربول",
+      "en": "Liverpool F.C.",
+      "it": "Liverpool FC",
+      "es": "Liverpool Fútbol Club"
+     }
     },
     {
      "id": "psg",
@@ -5090,7 +5443,13 @@
        "pos": "ATT"
       }
      ],
-     "source": "https://en.wikipedia.org/wiki/Paris_Saint-Germain_FC"
+     "source": "https://en.wikipedia.org/wiki/Paris_Saint-Germain_FC",
+     "names": {
+      "ar": "باريس سان جيرمان",
+      "en": "Paris Saint-Germain FC",
+      "it": "Paris Saint-Germain FC",
+      "es": "Paris Saint-Germain FC"
+     }
     },
     {
      "id": "inter",
@@ -5196,7 +5555,13 @@
        "num": 17,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "إنتر ميلان",
+      "en": "Inter Milan",
+      "it": "FC Inter",
+      "es": "Inter de Milán"
+     }
     },
     {
      "id": "barca",
@@ -5296,7 +5661,13 @@
        "num": 20,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "برشلونة",
+      "en": "FC Barcelona",
+      "it": "F.C. Barcelona",
+      "es": "Fútbol Club Barcelona"
+     }
     },
     {
      "id": "arsenal",
@@ -5402,9 +5773,16 @@
        "num": 89,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "أرسنال",
+      "en": "Arsenal F.C.",
+      "it": "Arsenal Football Club",
+      "es": "Arsenal Fútbol Club"
+     }
     }
-   ]
+   ],
+   "names_note": "أسماء الأندية بالعربي والإنجليزي والإيطالي والإسباني من تسميات ويكيميديا المنشورة (ويكيبيديا/ويكي‑داتا)، مش ترجمة من عندي. الاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير."
   },
   "nt": {
    "name": "منتخبات",
@@ -5513,7 +5891,13 @@
        "num": 33,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "الأرجنتين",
+      "en": "Argentina",
+      "it": "Argentina",
+      "es": "Argentina"
+     }
     },
     {
      "id": "brazil",
@@ -5619,7 +6003,13 @@
        "num": 24,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "البرازيل",
+      "en": "Brazil",
+      "it": "Brasile",
+      "es": "Brasil"
+     }
     },
     {
      "id": "egypt",
@@ -5725,7 +6115,13 @@
        "num": 2,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "مصر",
+      "en": "Egypt",
+      "it": "Egitto",
+      "es": "Egipto"
+     }
     },
     {
      "id": "england",
@@ -5831,7 +6227,13 @@
        "num": 24,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "إنجلترا",
+      "en": "England",
+      "it": "Inghilterra",
+      "es": "Inglaterra"
+     }
     },
     {
      "id": "france",
@@ -5937,7 +6339,13 @@
        "num": 21,
        "pos": "MID"
       }
-     ]
+     ],
+     "names": {
+      "ar": "فرنسا",
+      "en": "France",
+      "it": "Francia",
+      "es": "Francia"
+     }
     },
     {
      "id": "morocco",
@@ -6043,7 +6451,13 @@
        "num": 27,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "المغرب",
+      "en": "Morocco",
+      "it": "Marocco",
+      "es": "Marruecos"
+     }
     },
     {
      "id": "senegal",
@@ -6149,7 +6563,13 @@
        "num": 10,
        "pos": "ATT"
       }
-     ]
+     ],
+     "names": {
+      "ar": "السنغال",
+      "en": "Senegal",
+      "it": "Senegal",
+      "es": "Senegal"
+     }
     },
     {
      "id": "spain",
@@ -6255,9 +6675,16 @@
        "num": 26,
        "pos": "DEF"
       }
-     ]
+     ],
+     "names": {
+      "ar": "إسبانيا",
+      "en": "Spain",
+      "it": "Spagna",
+      "es": "España"
+     }
     }
-   ]
+   ],
+   "names_note": "أسماء الأندية بالعربي والإنجليزي والإيطالي والإسباني من تسميات ويكيميديا المنشورة (ويكيبيديا/ويكي‑داتا)، مش ترجمة من عندي. الاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير."
   }
  },
  "updated": "2026-12-13"
