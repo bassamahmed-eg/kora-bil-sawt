@@ -2172,6 +2172,16 @@
    "notes_en": [
     "The keeper now distributes instead of dribbling: he gathers for 0.4 s then throws it forward to the most open teammate within 35 m, 25-34 m on average. Before, he was handled like any carrier and dribbled up the pitch. Real ball sound, plus a commentary line when commentary is on."
    ]
+  },
+  {
+   "version": "2.10.132",
+   "date": "2026-12-13",
+   "notes": [
+    "اللياقة بقت تبان: الجري السريع بقى بيكلف ضعف تكلفة المتر العادي (بدل خصم كان بيفرّغ الطاقم في نص دقيقة)، وبتسمع نفسك وانت بتجري سريع. القياس: ماتش كامل جري عادي 11,515 متر وطاقة 0.78، جري سريع 13,565 متر وطاقة 0.60. النفس: صامت وانت ماشي بطاقة كاملة، 43 نفس في الدقيقة وانت بتجري سريع، و34 لما تكون تعبان."
+   ],
+   "notes_en": [
+    "Fitness now shows: sprinting costs double per metre (it used to drain the tank in 28 seconds), and you hear your own breathing while you sprint. Measured over a full match: jog 11,515 m ending at 0.78 energy, sprint 13,565 m ending at 0.60. Breathing: silent jogging fresh, 43 breaths a minute sprinting, 34 when tired."
+   ]
   }
  ]
 }

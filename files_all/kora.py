@@ -3698,7 +3698,14 @@ class Game:
         me_now = m.controlled_player()
         if me_now is not None and not weak and self.settings.get('sfx', 1.0) > 0:
             energy_now = max(0.0, min(1.0, me_now.energy))
-            if energy_now < 0.45:
+            # النفس مش مربوط بالخزان بس: اللي بيجري سريع بيتنفس تقيل حتى لو
+            # لسه فيه طاقة، زي أي حد في الملعب. الصوت هادي عشان مايزعجش.
+            if getattr(m, 'sprint', False) and self.held != (0, 0):
+                self.breath_cool = getattr(self, 'breath_cool', 0.0) - dt
+                if self.breath_cool <= 0.0:
+                    self.breath_cool = 1.4
+                    self.sfx.play('breath', 0.0, 0.12)
+            elif energy_now < 0.45:
                 self.breath_cool = getattr(self, 'breath_cool', 0.0) - dt
                 if self.breath_cool <= 0.0:
                     self.breath_cool = 1.1 + energy_now * 2.2

@@ -332,8 +332,12 @@ class Match:
         p = self.controlled_player()
         _sp_before = math.hypot(p.vx, p.vy)
         cap = self.player_speed(p, sprint=sprint)
+        # التعب بيتحسب في _drain من المسافة. الجري السريع بيعلّم اللاعب
+        # الفريم ده، و_drain بتضاعف تكلفة المتر عليه. قبل كده كان فيه خصم
+        # لوحده هنا 0.036 في الثانية، يعني أي جري سريع بيفرّغ الطاقم في نص
+        # دقيقة، والجري العادي مكانش بيكلف حاجة.
         if sprint:
-            p.energy = max(0.0, p.energy - 0.0006 * dt * 60.0)
+            p.stat['_sprint'] = 1
         if dx or dy:
             n = math.hypot(dx, dy) or 1.0
             tx, ty = dx / n * cap, dy / n * cap
@@ -1333,7 +1337,10 @@ class Match:
                 stam = p.attr.get('stam', 70)
                 hard = 1.0 + max(0.0, (70 - stam)) * 0.006
                 if self.phase == 'play':
-                    cost = dt * base * hard + moved * per_m * hard
+                    # الجري السريع بيكلف أكتر من ضعف تكلفة المتر العادي:
+                    # الشدة العالية بتستهلك أكتر من قد السرعة.
+                    _intensity = 2.0 if p.stat.pop('_sprint', 0) else 1.0
+                    cost = dt * base * hard + moved * per_m * hard * _intensity
                     if moved < 0.02:
                         cost -= dt * recover
                     if p is self.controlled_player():
