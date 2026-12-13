@@ -1042,5 +1042,123 @@
    "corrected": 0,
    "unconfirmed": 28
   }
+ },
+ "de_shirt_numbers": {
+  "checked": {
+   "augsburg": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/FC_Augsburg"
+   },
+   "1unionberlin": {
+    "matched": 11,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/1._FC_Union_Berlin"
+   },
+   "werderbremen": {
+    "matched": 11,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/SV_Werder_Bremen"
+   },
+   "dortmund": {
+    "matched": 16,
+    "corrected": 0,
+    "unconfirmed": 2,
+    "source": "https://en.wikipedia.org/wiki/Borussia_Dortmund"
+   },
+   "elversberg": {
+    "matched": 11,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/SV_Elversberg"
+   },
+   "frankfurt": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/Eintracht_Frankfurt"
+   },
+   "freiburg": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/SC_Freiburg"
+   },
+   "hoffenheim": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/TSG_1899_Hoffenheim"
+   },
+   "1kln": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/1._FC_Köln"
+   },
+   "leipzig": {
+    "matched": 11,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/RB_Leipzig"
+   },
+   "leverkusen": {
+    "matched": 17,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/Bayer_04_Leverkusen"
+   },
+   "1fmainz05": {
+    "matched": 11,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/1._FSV_Mainz_05"
+   },
+   "bayern": {
+    "matched": 14,
+    "corrected": 0,
+    "unconfirmed": 4,
+    "source": "https://en.wikipedia.org/wiki/FC_Bayern_Munich"
+   },
+   "mnchengladbach": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/Borussia_Mönchengladbach"
+   },
+   "paderborn07": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/SC_Paderborn_07"
+   },
+   "schalke04": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/FC_Schalke_04"
+   },
+   "hamburgersv": {
+    "matched": 11,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/Hamburger_SV"
+   },
+   "stpauli": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/FC_St._Pauli"
+   }
+  },
+  "method": "أرقام القمصان من قالب fs player في صفحة كل نادي على ويكيبيديا الإنجليزية (مع تتبع التحويلات للأسماء الرسمية)، واتقارنت بلاعبينا بالاسم",
+  "totals": {
+   "matched": 203,
+   "corrected": 0,
+   "unconfirmed": 16
+  }
  }
 }
