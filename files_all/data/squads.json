@@ -2563,108 +2563,188 @@
    "name": "الدوري الألماني",
    "teams": [
     {
-     "id": "bayern",
-     "name": "بايرن ميونخ",
-     "str": 88,
+     "id": "augsburg",
+     "name": "نادي آوغسبورغ",
+     "str": 78,
      "players": [
       {
-       "name": "Manuel Neuer",
-       "str": 87,
+       "name": "Finn Dahmen",
+       "str": 78,
        "num": 1
       },
       {
-       "name": "Dayot Upamecano",
-       "str": 84,
+       "name": "Calvin Brackelmann",
+       "str": 78,
        "num": 2
       },
       {
-       "name": "Kim Min-jae",
-       "str": 84,
-       "num": 3
+       "name": "Chrislain Matsima",
+       "str": 78,
+       "num": 5
       },
       {
-       "name": "Jonathan Tah",
-       "str": 84,
-       "num": 4
-      },
-      {
-       "name": "Nathaniel Brown",
-       "str": 84,
-       "num": 11
-      },
-      {
-       "name": "Joshua Kimmich",
-       "str": 86,
+       "name": "Jeffrey Gouweleeuw",
+       "str": 78,
        "num": 6
       },
       {
-       "name": "Tom Bischof",
-       "str": 86,
-       "num": 8
-      },
-      {
-       "name": "Jamal Musiala",
-       "str": 86,
-       "num": 10
-      },
-      {
-       "name": "Konrad Laimer",
-       "str": 86,
-       "num": 27
-      },
-      {
-       "name": "Serge Gnabry",
-       "str": 88,
+       "name": "Seol Young-woo",
+       "str": 78,
        "num": 7
       },
       {
-       "name": "Harry Kane (3rd captain)",
-       "str": 88,
+       "name": "Han-Noah Massengo",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Sima Suso",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Mert Kömür",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Yannik Keitel",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "[[Rodrigo Ribeiro (footballer, born 2005)",
+       "str": 78,
        "num": 9
+      },
+      {
+       "name": "Michael Gregoritsch",
+       "str": 78,
+       "num": 11
       }
-     ],
-     "bench": [
+     ]
+    },
+    {
+     "id": "1unionberlin",
+     "name": "يونيون برلين",
+     "str": 78,
+     "players": [
       {
-       "name": "Luis Díaz",
-       "str": 82,
-       "num": 14,
-       "pos": "ATT"
-      },
-      {
-       "name": "Michael Olise",
-       "str": 82,
-       "num": 17,
-       "pos": "ATT"
-      },
-      {
-       "name": "Alphonso Davies",
+       "name": "Frederik Rønnow",
        "str": 78,
-       "num": 19,
-       "pos": "DEF"
+       "num": 1
       },
       {
-       "name": "Hiroki Itō",
+       "name": "Felix Uduokhai",
        "str": 78,
-       "num": 21,
-       "pos": "DEF"
+       "num": 2
       },
       {
-       "name": "Sacha Boey",
+       "name": "Andrik Markgraf",
        "str": 78,
-       "num": 23,
-       "pos": "DEF"
+       "num": 3
       },
       {
-       "name": "Sven Ulreich",
-       "str": 81,
-       "num": 26,
-       "pos": "GK"
-      },
-      {
-       "name": "Cassiano Kiala",
+       "name": "Zeno Van Den Bosch",
        "str": 78,
-       "num": 30,
-       "pos": "DEF"
+       "num": 4
+      },
+      {
+       "name": "Marvin Friedrich",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Aljoscha Kemlein",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Rani Khedira",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Jeong Woo-yeong",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "András Schäfer",
+       "str": 78,
+       "num": 13
+      },
+      {
+       "name": "Oliver Burke",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Andrej Ilić",
+       "str": 78,
+       "num": 23
+      }
+     ]
+    },
+    {
+     "id": "werderbremen",
+     "name": "فيردر بريمن",
+     "str": 78,
+     "players": [
+      {
+       "name": "Markus Kolke",
+       "str": 78,
+       "num": 25
+      },
+      {
+       "name": "Olivier Deman",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Oskar Wójcik",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Niklas Stark",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Amos Pieper",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Jens Stage",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Senne Lynen",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Ludovit Reis",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Eren Dinkçi",
+       "str": 78,
+       "num": 18
+      },
+      {
+       "name": "Keke Topp",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Niclas Füllkrug",
+       "str": 78,
+       "num": 10
       }
      ]
     },
@@ -2775,6 +2855,378 @@
      ]
     },
     {
+     "id": "elversberg",
+     "name": "نادي إلفرسبيرغ",
+     "str": 78,
+     "players": [
+      {
+       "name": "Frank Lehmann",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Nicholas Mickelson",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Lukas Pinckert",
+       "str": 78,
+       "num": 19
+      },
+      {
+       "name": "Lasse Günther",
+       "str": 78,
+       "num": 21
+      },
+      {
+       "name": "Luca Sirch",
+       "str": 78,
+       "num": 26
+      },
+      {
+       "name": "Maurice Krattenmacher",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Łukasz Poręba",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Noah Darvich",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Raif Adam",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Noel Futkeu",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Luca Pfeiffer",
+       "str": 78,
+       "num": 16
+      }
+     ]
+    },
+    {
+     "id": "frankfurt",
+     "name": "آينتراخت فرانكفورت",
+     "str": 78,
+     "players": [
+      {
+       "name": "Noah Atubolu",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Elias Baum",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Lilian Brassier",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Robin Koch",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "[[Otávio (footballer, born November 2005)",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Oscar Højlund",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Farès Chaïbi",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Noël Aséko",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Niko Iličević",
+       "str": 78,
+       "num": 23
+      },
+      {
+       "name": "Ansgar Knauff",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Jonathan Burkardt",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "freiburg",
+     "name": "نادي فرايبورغ",
+     "str": 78,
+     "players": [
+      {
+       "name": "Mio Backhaus",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Philipp Lienhart",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Anthony Jung",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Lukas Kübler",
+       "str": 78,
+       "num": 17
+      },
+      {
+       "name": "[[Berkay Yılmaz (footballer, born 2005)",
+       "str": 78,
+       "num": 27
+      },
+      {
+       "name": "Patrick Osterhage",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Maximilian Eggestein",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Yuito Suzuki",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Yannik Engelhardt",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Derry Scherhant",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Lucas Höler",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "hoffenheim",
+     "name": "نادي هوفنهايم",
+     "str": 78,
+     "players": [
+      {
+       "name": "Oliver Baumann",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Robin Hranáč",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Sean Dulic",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Ozan Kabak",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "[[Bernardo (footballer, born 1995)",
+       "str": 78,
+       "num": 13
+      },
+      {
+       "name": "Leon Avdullahu",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Patrick Wimmer",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Luis Engelns",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Nathan De Cat",
+       "str": 78,
+       "num": 17
+      },
+      {
+       "name": "Max Moerstedt",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Adam Hložek",
+       "str": 78,
+       "num": 10
+      }
+     ]
+    },
+    {
+     "id": "1kln",
+     "name": "نادي كولن",
+     "str": 78,
+     "players": [
+      {
+       "name": "Marvin Schwäbe",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Joël Schmied",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Borna Sosa",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Timo Hübers",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "[[Gideon Mensah (footballer, born 1998)",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Tom Krauß",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Ellyes Skhiri",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Ísak Jóhannesson",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Said El Mala",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Luca Waldschmidt",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Ragnar Ache",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "leipzig",
+     "name": "آر بي لايبزيغ",
+     "str": 78,
+     "players": [
+      {
+       "name": "Ørjan Nyland",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Abdoul Koné",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Maxime Estève",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Willi Orbán",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Lukas Klostermann",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Ezechiel Banzuzi",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Assan Ouédraogo",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Brajan Gruda",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Nicolas Seiwald",
+       "str": 78,
+       "num": 13
+      },
+      {
+       "name": "Antonio Nusa",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Marc Guiu",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
      "id": "leverkusen",
      "name": "باير ليفركوزن",
      "str": 83,
@@ -2879,8 +3331,487 @@
        "pos": "DEF"
       }
      ]
+    },
+    {
+     "id": "1fmainz05",
+     "name": "ماينتس 05",
+     "str": 78,
+     "players": [
+      {
+       "name": "Alexander Schwolow",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Phillipp Mwene",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Fabio Gruber",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Stefan Posch",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Stefan Bell",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Eric Martel",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Kaishū Sano",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Lee Jae-sung",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Paul Nebel",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Phillip Tietz",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Ransford-Yeboah Königsdörffer",
+       "str": 78,
+       "num": 11
+      }
+     ]
+    },
+    {
+     "id": "bayern",
+     "name": "بايرن ميونخ",
+     "str": 88,
+     "players": [
+      {
+       "name": "Manuel Neuer",
+       "str": 87,
+       "num": 1
+      },
+      {
+       "name": "Dayot Upamecano",
+       "str": 84,
+       "num": 2
+      },
+      {
+       "name": "Kim Min-jae",
+       "str": 84,
+       "num": 3
+      },
+      {
+       "name": "Jonathan Tah",
+       "str": 84,
+       "num": 4
+      },
+      {
+       "name": "Nathaniel Brown",
+       "str": 84,
+       "num": 11
+      },
+      {
+       "name": "Joshua Kimmich",
+       "str": 86,
+       "num": 6
+      },
+      {
+       "name": "Tom Bischof",
+       "str": 86,
+       "num": 8
+      },
+      {
+       "name": "Jamal Musiala",
+       "str": 86,
+       "num": 10
+      },
+      {
+       "name": "Konrad Laimer",
+       "str": 86,
+       "num": 27
+      },
+      {
+       "name": "Serge Gnabry",
+       "str": 88,
+       "num": 7
+      },
+      {
+       "name": "Harry Kane (3rd captain)",
+       "str": 88,
+       "num": 9
+      }
+     ],
+     "bench": [
+      {
+       "name": "Luis Díaz",
+       "str": 82,
+       "num": 14,
+       "pos": "ATT"
+      },
+      {
+       "name": "Michael Olise",
+       "str": 82,
+       "num": 17,
+       "pos": "ATT"
+      },
+      {
+       "name": "Alphonso Davies",
+       "str": 78,
+       "num": 19,
+       "pos": "DEF"
+      },
+      {
+       "name": "Hiroki Itō",
+       "str": 78,
+       "num": 21,
+       "pos": "DEF"
+      },
+      {
+       "name": "Sacha Boey",
+       "str": 78,
+       "num": 23,
+       "pos": "DEF"
+      },
+      {
+       "name": "Sven Ulreich",
+       "str": 81,
+       "num": 26,
+       "pos": "GK"
+      },
+      {
+       "name": "Cassiano Kiala",
+       "str": 78,
+       "num": 30,
+       "pos": "DEF"
+      }
+     ]
+    },
+    {
+     "id": "mnchengladbach",
+     "name": "بوروسيا مونشنغلادباخ",
+     "str": 78,
+     "players": [
+      {
+       "name": "Moritz Nicolas",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Fabio Chiarodia",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Kevin Diks",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "[[Jan Leszczyński (footballer, born 2007)",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Kō Itakura",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Kevin Stöger",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Enzo Leopold",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Florian Neuhaus",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Philipp Sander",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Isac Lidberg",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Franck Honorat",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "paderborn07",
+     "name": "بادربورن 07",
+     "str": 78,
+     "players": [
+      {
+       "name": "Markus Schubert",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Ruben Müller",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Jonah Sticker",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Nyamekye Awortwie-Grant",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Laurin Curda",
+       "str": 78,
+       "num": 17
+      },
+      {
+       "name": "Santiago Castañeda",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Tom Baack",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Oliver Batista Meier",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Luka Đurić",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Rayan Philippe",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "[[Sven Michel (footballer)",
+       "str": 78,
+       "num": 11
+      }
+     ]
+    },
+    {
+     "id": "schalke04",
+     "name": "شالكه 04",
+     "str": 78,
+     "players": [
+      {
+       "name": "Loris Karius",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Hasan Kuruçay",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Timo Becker",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Adrian Gantenbein",
+       "str": 78,
+       "num": 17
+      },
+      {
+       "name": "Nikola Katić",
+       "str": 78,
+       "num": 25
+      },
+      {
+       "name": "Ron Schallenberg",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Robin Gosens",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Satoshi Tanaka",
+       "str": 78,
+       "num": 13
+      },
+      {
+       "name": "Janik Bachmann",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Hwang Hee-chan",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "[[Moussa Sylla (footballer, born 1999)",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "hamburgersv",
+     "name": "نادي هامبورغ",
+     "str": 78,
+     "players": [
+      {
+       "name": "Daniel Heuer Fernandes",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "David Møller Wolfe",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Zakaria El Ouahdi",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Warmed Omari",
+       "str": 78,
+       "num": 17
+      },
+      {
+       "name": "Jordan Torunarigha",
+       "str": 78,
+       "num": 23
+      },
+      {
+       "name": "Bilal Nadir",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Martin Adeline",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Albert Sambi Lokonga",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Immanuel Pherai",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Terem Moffi",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Yussuf Poulsen",
+       "str": 78,
+       "num": 15
+      }
+     ]
+    },
+    {
+     "id": "stpauli",
+     "name": "نادي سانت باولي",
+     "str": 78,
+     "players": [
+      {
+       "name": "Ben Voll",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Rony Jansson",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "David Nemeth",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Marcus Mathisen",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Arkadiusz Pyrka",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "Gísli Þórðarson",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "[[Eric Smith (Swedish footballer)",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Erik Ahlstrand",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Joel Chima Fujita",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Youssoupha Niang",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Abdoulie Ceesay",
+       "str": 78,
+       "num": 9
+      }
+     ]
     }
-   ]
+   ],
+   "note": "جداول التشكيلات من صفحات الأندية على ويكيبيديا (موسم 2026-27): الأسماء وأرقام القمصان زي ما هي منشورة. التقييمات **مش رسمية**: الفرق الجديدة كلها 78 لأني مش عندي تقييم موثوق ليها."
   },
   "ucl": {
    "name": "دوري أبطال أوروبا",

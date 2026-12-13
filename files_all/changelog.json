@@ -2292,6 +2292,16 @@
    "notes_en": [
     "Your teammates move while you hold the ball: hold time was only tracked for AI carriers, so when you had the ball your teammates never knew it was standing with you. Now the two nearest swap between stretching wide and dropping short. Measured: teammate movement 0.60 to 1.10 m/s, open passing options steady at 8.9 of 10, and match pass accuracy 78% to 82%."
    ]
+  },
+  {
+   "version": "2.10.144",
+   "date": "2026-12-13",
+   "notes": [
+    "الدوري الألماني بقى 18 فريق حقيقي: قبل كده كان 3. الأسماء وأرقام القمصان من جداول التشكيلات على صفحات الأندية في ويكيبيديا (موسم 2026-27)، وأسماء الفرق بالعربي من ويكيبيديا العربية. التقييمات مش رسمية: الفرق الجديدة كلها 78 لأني مش عندي تقييم موثوق، ومكتوب كده في بيانات الدوري نفسها."
+   ],
+   "notes_en": [
+    "The German league now has 18 real teams, up from 3. Player names and shirt numbers come from the squad tables on each club's Wikipedia page (2026-27 season), and the Arabic club names come from Arabic Wikipedia. Ratings are not official: the new teams are all 78 because there is no verified rating, and the league data says so."
+   ]
   }
  ]
 }
