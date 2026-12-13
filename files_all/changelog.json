@@ -2586,6 +2586,16 @@
    "notes_en": [
     "The ball position is quick again, as he asked. 2.10.169 made the reader wait for a commentary sentence to finish (15-second ceiling), which was longer than he wants. Now there is one ceiling: 9 seconds without a position line, then the reader says where the ball is even if the commentator is still talking. Same seed: reader lines 237 to 326 (a position line about every 16 seconds instead of 23), cut-ins in the first second of a commentary line 79 to 109, commentary lines 1,045 unchanged."
    ]
+  },
+  {
+   "version": "2.10.171",
+   "date": "2026-12-13",
+   "notes": [
+    "سقف سكوت القارئ بقى إعداد في الإعدادات زي ما طلبت: «سقف سكوت القارئ» — ست / تسع / اتناشر / خمستاشر / عشرين ثانية، والافتراضي تسع. معناه: لو عدّى الوقت ده من غير ما يقال مكان الكورة، القارئ بيقوله حتى لو المعلق لسه بيتكلم. اتأكدت إنه بيغيّر السلوك فعلاً: في ماتش ٢٠ دقيقة بنفس البذرة، ٦ ثواني = ٩١ مرة مكان كورة، ٩ ثواني = ٧٢، ٢٠ ثانية = ٤١."
+   ],
+   "notes_en": [
+    "The reader's silence ceiling is now a setting in Settings, as he asked: «سقف سكوت القارئ» — six, nine, twelve, fifteen or twenty seconds, default nine. It means: after that long without a ball position, the reader says where the ball is even if the commentator is still talking. Verified it really changes behaviour: in a 20-minute match on the same seed, 6 seconds gives 91 position lines, 9 gives 72, 20 gives 41."
+   ]
   }
  ]
 }

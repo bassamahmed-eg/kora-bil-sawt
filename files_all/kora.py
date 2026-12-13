@@ -1051,7 +1051,7 @@ class Game:
     def load_settings(self):
         base = {'level': 1, 'length': 3, 'tempo': 1, 'crowd': 0.7,
                 'commentary': True, 'music': True, 'pan_width': 1.0, 'voice': 'auto',
-                'ball_tone': True, 'reader': True, 'speech_rate': 1, 'sentence': 1,
+                'ball_tone': True, 'reader': True, 'reader_silence': 1, 'speech_rate': 1, 'sentence': 1,
                 'vol_my': 0.7, 'vol_opp': 0.7, 'vol_comm': 0.8, 'lang': 'ar',
                 'sfx_vol': {}, 'sfx_map': {}, 'keys': {}, 'verbosity': 1,
                 'comm_style': 0, 'comm_density': 2, 'adaptive': True, 'pen_count': 5, 'ref_strict': 1,
@@ -2051,6 +2051,10 @@ class Game:
         self.say('الإنجازات: فتحت %s من %s.' % (ar_num(got), ar_num(len(EX.ACHIEVEMENTS))))
         self.announce_row()
 
+    # سقف سكوت قارئ مكان الكورة: بعد قد إيه يقطع المعلق ويقول مكان الكورة.
+    # القيم بالثواني، والافتراضي ٩ (اختيار باسام ١٠:٤٦ مساءً).
+    READER_SILENCE = [(6, 'ست ثواني'), (9, 'تسع ثواني'), (12, 'اتناشر ثانية'),
+                      (15, 'خمستاشر ثانية'), (20, 'عشرين ثانية')]
     VERBOSITY = ['ساكت', 'عادي', 'مفصّل']
     STRICT = ['هادي', 'عادي', 'متشدد']
     PEN_CHOICES = [3, 5, 7]
@@ -2423,6 +2427,8 @@ class Game:
             ('voice', 'الصوت اللي بيتكلم', self.voice_label()),
             ('ball_tone', 'نغمة الكورة', 'شغالة' if self.settings['ball_tone'] else 'مقفولة'),
             ('reader', 'قارئ اللعب', 'شغال' if self.settings['reader'] else 'مقفول'),
+            ('reader_silence', 'سقف سكوت القارئ',
+             self.READER_SILENCE[self.settings.get('reader_silence', 1)][1]),
             ('speech_rate', 'سرعة الكلام', self.RATES[self.settings['speech_rate']]),
             ('sentence', 'طول الجملة', self.SENTENCES[self.settings['sentence']]),
             ('sfx', 'أصوات اللعب', 'إنتر: مستوى وتعيين كل صوت'),
@@ -3063,6 +3069,9 @@ class Game:
             elif key == 'adaptive':
                 self.settings['adaptive'] = not self.settings.get('adaptive', True)
                 self.say('الصعوبة بتتغير لوحدها: ' + ('شغالة' if self.settings['adaptive'] else 'مقفولة'))
+            elif key == 'reader_silence':
+                cur = self.settings.get('reader_silence', 1)
+                self.settings['reader_silence'] = (cur + step) % len(self.READER_SILENCE)
             elif key == 'verbosity':
                 v = (self.settings.get('verbosity', 1) + step) % 3
                 self.settings['verbosity'] = v
@@ -5443,7 +5452,13 @@ class Game:
             return False
         return False
 
-    READER_SILENCE_MAX = 9.0   # أقصى سكوت للقارئ، وبعدها بيقطع حتى لو المعلق بيتكلم
+    def reader_silence_max(self):
+        """سقف سكوت القارئ بالثواني، من الإعدادات."""
+        try:
+            idx = int(self.settings.get('reader_silence', 1))
+            return float(self.READER_SILENCE[max(0, min(len(self.READER_SILENCE) - 1, idx))][0])
+        except Exception:
+            return 9.0
 
     def reader_tick(self, dt):
         verb = self.settings.get('verbosity', 1)
@@ -5459,7 +5474,7 @@ class Game:
         # المعلق لسه بيتكلم. ده قرار باسام (١٠:٤٦ مساءً): مكان الكورة بسرعة أهم
         # من إن جملة المعلق تخلص.
         if (self.settings.get('commentary') and self.comm_busy()
-                and self.reader_quiet < self.READER_SILENCE_MAX):
+                and self.reader_quiet < self.reader_silence_max()):
             return
         self.reader_gap -= dt
         if self.reader_gap > 0:
