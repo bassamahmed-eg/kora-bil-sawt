@@ -137,6 +137,9 @@ class Match:
         # البلنتي بيتسابلك انت تضربه لما تكون الواجهة شغالة (الماتش العادي)
         self.penalty_ui = False
         self.ai_vel = {}
+        self.contact_at = -9.0
+        self.contact_pan = 0.0
+        self.contact_power = 0.0
         self.keeper_roll = None
         self.user_keeper = False
         # الملعب المبلول: الكورة بتجري أسرع وبتزحلق، والارتداد بيقل
@@ -327,6 +330,7 @@ class Match:
         if self.phase != 'play':
             return
         p = self.controlled_player()
+        _sp_before = math.hypot(p.vx, p.vy)
         cap = self.player_speed(p, sprint=sprint)
         if sprint:
             p.energy = max(0.0, p.energy - 0.0006 * dt * 60.0)
@@ -364,6 +368,9 @@ class Match:
                 p.vy -= p.vy / sp * dec
         p.x = max(-HALF_X + 1, min(HALF_X - 1, p.x + p.vx * dt))
         p.y = max(-HALF_Y + 1, min(HALF_Y - 1, p.y + p.vy * dt))
+        # فرملة مفاجئة وزخمك لسه عالي: النعل بيزحف في اللي جنبك، فبيتدفع
+        if not (dx or dy) and _sp_before > 4.0:
+            self._brake_contact(p, _sp_before, dt)
         if self.ball['owner'] is p:
             # الكورة بتفضل قدام رجل اللاعب شوية في اتجاه جريته،
             # عشان مكانها يتسمع في نغمة الكورة لما يلف
@@ -374,6 +381,50 @@ class Match:
                 self.ball['y'] = p.y + p.vy / sp * lead
             else:
                 self.ball['x'], self.ball['y'] = p.x, p.y
+
+    def _brake_contact(self, p, speed, dt):
+        """الوقوف المفاجئ: الزخم اللي لسه فيك بيتنقل للي جنبك، مش بيختفي.
+
+        مش رقم عشوائي: الزخم = السرعة اللي كانت معاك لحظة الفرملة، والاتجاه
+        هو اتجاه جريتك. اللي واقف بعيد مبيتأثرش، واللي جنبك بيتزق قدامك
+        بنسبة من سرعتك، وانت بتفقد جزء من سرعتك عشان رد الفعل.
+        """
+        if speed < 0.01:
+            return
+        # احتكاك واحد لكل فرملة، مش صوت كل فريم وانت لسه بتزحف عليه
+        if self.clock - getattr(self, 'contact_at', -9.0) < 0.6:
+            return
+        mx, my = p.vx, p.vy
+        m = math.hypot(mx, my)
+        if m < 0.5:
+            return
+        mx, my = mx / m, my / m
+        for q in self.players[1 - p.side]:
+            if getattr(q, 'sent_off', False):
+                continue
+            dx, dy = q.x - p.x, q.y - p.y
+            d = math.hypot(dx, dy)
+            if d > 1.1 or d < 0.001:
+                continue
+            if (dx * mx + dy * my) / d < 0.35:
+                continue          # جنبك أو وراك، مش قدامك
+            # الزخم بيقسّم بين الاتنين حسب الوزن
+            wa = (p.str or 70)
+            wb = (q.str or 70)
+            share = wa / float(wa + wb)
+            push = min(0.45, 0.06 * speed) * share * 2.0
+            q.x = max(-HALF_X + 1, min(HALF_X - 1, q.x + mx * push))
+            q.y = max(-HALF_Y + 1, min(HALF_Y - 1, q.y + my * push))
+            q.vx += mx * speed * 0.35 * share
+            q.vy += my * speed * 0.35 * share
+            p.vx *= 0.88
+            p.vy *= 0.88
+            self.events.append(('contact', p.side, round(self.clock, 1),
+                                round(speed, 1), round(q.y, 1), q.name))
+            self.contact_at = self.clock
+            self.contact_pan = q.y
+            self.contact_power = speed
+            break
 
     def accel(self, p):
         """التسارع من سرعة اللاعب ووزنه: التقيل بيتسارع أبطأ."""

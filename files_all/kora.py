@@ -3354,7 +3354,10 @@ class Game:
                                  / self.CHARGE_FULL))
                 self.tones.tick(power, 0.0, 0.5)
         self.hold_delay = max(0.0, getattr(self, 'hold_delay', 0.0) - dt)
-        if self.held != (0, 0) and self.hold_delay <= 0.0:
+        # الحركة بتتنادى كل فريم، حتى لو مفيش زرار مضغوط: من غير كده اللاعب
+        # بيتجمد في مكانه أول ما تسيب الأسهم (التباطؤ اللي في move مكانش بيتنفذ
+        # أصلاً)، فالزخم والوقوف المفاجئ مكانوش موجودين.
+        if self.hold_delay <= 0.0:
             _slide_before = getattr(m, 'slide_at', None)
             m.move(self.held[0], self.held[1], dt, sprint=bool(getattr(m, 'sprint', False)))
             # زحلقة على أرض مبلولة: صوت نعل حقيقي (تسجيل خطوة موجود، مش نسخة
@@ -3365,7 +3368,8 @@ class Game:
                 _pan = max(-1.0, min(1.0, _sp.y * self.pan_sign() / 34.0))
                 self.sfx.play('step', _pan, 0.42)
             self.step_cool = getattr(self, 'step_cool', 0.0) - dt
-            if self.step_cool <= 0.0 and ('step' in self.sfx.sounds or 'step' in self.sfx.families):
+            if self.held != (0, 0) and self.step_cool <= 0.0 and \
+                    ('step' in self.sfx.sounds or 'step' in self.sfx.families):
                 # خطوة كل قد إيه: أسرع لما يجري، وأهدى لما يبقى تعبان
                 p = m.controlled_player()
                 rate = 0.26 + (1.0 - max(0.0, p.energy)) * 0.18
@@ -3802,6 +3806,14 @@ class Game:
                     self.sfx.play('crowd_groan' if e[1] == 1 else 'crowd_cheer', pan, 0.30 * crowd)
                 if self.settings['commentary']:
                     self.say_comm('تصدي!')
+            elif kind == 'contact':
+                # الاحتكاك: جسمين خبطوا في بعض. tackle_1 هو "body_hit" الحقيقي
+                _pw = float(e[3]) if len(e) > 3 else 4.0
+                _y = float(e[4]) if len(e) > 4 else m.ball['y']
+                _pan = max(-1.0, min(1.0, _y * self.pan_sign() / 34.0 * self.settings['pan_width']))
+                _vol = max(0.18, min(0.62, 0.10 + 0.045 * _pw))
+                self.sfx.play('tackle_1', _pan, _vol)
+                self.tones.thud(_pan, 0.28)
             elif kind == 'near_miss':
                 # عدت جنب المرمى: تنهيدة جمهور قوية في مكان الكورة
                 crowd = self.settings.get('crowd', 0.6)
