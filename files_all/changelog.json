@@ -2566,6 +2566,16 @@
    "notes_en": [
     "The reader now waits for the real length of each commentary line instead of a guessed 1.8 seconds. I measured 45 real commentary lines with the same voice and engine the game ships: the middle line lasts 3.7 seconds (1.2 to 5.8), so the old wait meant the reader came back while the commentator was still mid-sentence in 96% of cases. The wait is now worked out per line from its length. What is left (112 of 326 reader lines) is the safeguard that speaks the ball position after 9 seconds of silence: measured, raising it to 20 seconds drops the overlap to 58 and the reader to 197 lines."
    ]
+  },
+  {
+   "version": "2.10.169",
+   "date": "2026-12-13",
+   "notes": [
+    "القارئ مابقاش يقطع المعلق في أول جملته. قِست كل مرة القارئ بيقطع فيها: ٣٩٪ كانت في أول ثانية من جملة المعلق، يعني الجملة تبدأ وتتدفن على طول. بقى القارئ لو المعلق جوه جملة بيستنى تخلص (سقف ١٥ ثانية بدل ٩)، وبين الجمل زي ما هو ٩ ثواني. مقاس على نفس البذرة: جمل القارئ ٣٢٦ ← ٢٣٧، والقطع في أول ثانية ١١٠ ← ٧٩، وجمل المعلق ١٠٤٥ زي ما هي."
+   ],
+   "notes_en": [
+    "The reader no longer cuts in at the start of a commentary sentence. I measured every cut-in: 39% landed in the first second of a commentary line, so the sentence started and was buried immediately. Now, while a commentary line is running, the reader waits for it to finish (ceiling 15 seconds instead of 9); between lines it is still 9 seconds. Same seed: reader lines 326 to 237, cut-ins in the first second 110 to 79, commentary lines 1,045 unchanged."
+   ]
   }
  ]
 }
