@@ -2142,6 +2142,16 @@
    "notes_en": [
     "Turning at speed on a wet pitch now slides: the player keeps 2.6x more of his old direction (0.24 m dry to 0.62 m wet) with a real studs sound. Dry is unchanged."
    ]
+  },
+  {
+   "version": "2.10.129",
+   "date": "2026-12-13",
+   "notes": [
+    "صوت جسم الحارس وهو بيرتمي: لما الحارس يغطس ويقطع مسافة على جنب، بتسمع جسمه بيخبط الأرض (تسجيل حقيقي Body fall). لما يلمّ كورة جاية على صدره واقف، الصوت مش بيتشغل."
+   ],
+   "notes_en": [
+    "Keeper dive: when the keeper has to dive across goal you hear his body hit the ground, using the real Body fall recording. A standing catch stays silent."
+   ]
   }
  ]
 }

@@ -3789,6 +3789,15 @@ class Game:
                 # تصدي الحارس: جمهور بيتنفس الصعداء
                 crowd = self.settings.get('crowd', 0.6)
                 pan = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0 * self.settings['pan_width']))
+                # غطسة الحارس: جسمه بيخبط الأرض. التسجيل الحقيقي الوحيد اللي عندنا
+                # لصوت جسم بيقع هو tackle_2 (Body fall_04)، بيتشغل بمستوى ومكان بس
+                # من غير أي تعديل على التسجيل. بيشتغل لما الحارس يقطع مسافة جانبية
+                # كبيرة، مش لما يلمّ كورة جاية على صدره.
+                _gap = float(e[3]) if len(e) > 3 else 0.0
+                if _gap >= 0.9:
+                    _gv = 0.26 + 0.10 * min(3.0, _gap)
+                    self.sfx.play('tackle_2', pan, _gv)
+                    self.tones.thud(pan, 0.22)
                 if crowd > 0.02:
                     self.sfx.play('crowd_groan' if e[1] == 1 else 'crowd_cheer', pan, 0.30 * crowd)
                 if self.settings['commentary']:
@@ -5692,6 +5701,8 @@ class Game:
                 self.crowd_boost = 8.0
             elif res == 'save':
                 self.sfx.play('save', 0.0, 0.8)
+                self.sfx.play('tackle_2', 0.0, 0.5)
+                self.tones.thud(0.0, 0.22)
                 self.sfx.play('crowd_groan', 0.0, 0.4 * crowd)
                 self.say_comm('الحارس صد البلنتي!')
                 self.say('الحارس صدها!')

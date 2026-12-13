@@ -1574,7 +1574,8 @@ class Match:
                 if self.rng.random() < max(0.05, min(0.85, chance)):
                     self.stats['saves'][side] += 1
                     gk.stat['saves'] += 1
-                    self.events.append(('save', side, round(self.clock, 1)))
+                    # المسافة الجانبية اللي الحارس قطعها: منها بيبان إذا كان ارتمى
+                    self.events.append(('save', side, round(self.clock, 1), round(gap, 2)))
                     self._comm('save', who=gk.name, side=side)
                     self.last_touch = gk
                     self.keeper_roll = None
