@@ -2072,6 +2072,16 @@
    "notes_en": [
     "Your own shot now aims like the AI's: at a side of the goal, with error growing with distance. Mean aim 2.2 m to 2.8 m off centre, matching the AI."
    ]
+  },
+  {
+   "version": "2.10.122",
+   "date": "2026-12-13",
+   "notes": [
+    "عرضية اللاعب: سرعة الكورة بقت على قد المسافة والوقت في الهوا، فالعرضية بتوصل للزميل بدل ما تطير ٤٠ متر بعده. والانتشار بقى بيكبر مع الشحن زي التسديد. ٦٢٪ من عرضياته وصلت لزميل بعد ما كانت بتضيع."
+   ],
+   "notes_en": [
+    "Your cross now travels at the speed its distance and airtime need, so it lands on the teammate instead of flying 40 m past him. Spread grows with charge, like shooting."
+   ]
   }
  ]
 }

@@ -649,18 +649,23 @@ class Match:
         target = mates[0]
         if accurate:
             aim_x, aim_y = target.x + 1.0, target.y
-            speed = 24.0 + 12.0 * power
         else:
             aim_x = target.x + self.rng.uniform(-1.0, 3.0)
-            aim_y = target.y + self.rng.uniform(-1.0, 1.0) * (6.0 - 3.0 * power)
-            speed = (20.0 + 14.0 * power)
+            # الانتشار بيكبر مع الشحن زي التسديد، مش بيقل: العرضية المشحونة
+            # أقوى بس أقل دقة.
+            aim_y = target.y + self.rng.uniform(-1.0, 1.0) * (3.0 + 3.0 * power)
         d = math.hypot(aim_x - src.x, aim_y - src.y) or 1.0
         b = self.ball
         b['owner'] = None
-        b['vx'] = (aim_x - src.x) / d * speed
-        b['vy'] = (aim_y - src.y) / d * speed
         b['z'] = 0.3
         b['vz'] = 6.0 + 3.0 * power
+        # سرعة الكورة على قد المسافة والوقت اللي بتقعد فيه في الهوا. قبل كده
+        # السرعة كانت بتكبر مع الشحن من غير ما تبص للمسافة، فعرضية مشحونة
+        # كاملة كانت بتطير 40 متر بعد الزميل اللي في المنطقة.
+        _flight = 2.0 * b['vz'] / GRAVITY
+        speed = d / max(0.4, _flight)
+        b['vx'] = (aim_x - src.x) / d * speed
+        b['vy'] = (aim_y - src.y) / d * speed
         b['x'], b['y'] = src.x, src.y
         self.stats['passes'][0] += 1
         src.stat['passes'] += 1
