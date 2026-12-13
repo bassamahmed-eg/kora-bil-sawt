@@ -2646,6 +2646,16 @@
    "notes_en": [
     "The commentator now has its own voice, not NVDA's. The game contains a bundled speech engine (espeak-ng, clean GPL licence) with the Arabic voice, working with no network and nothing to download, and the commentator speaks through it on its dedicated channel (channel 0), while the reader and menus stay on NVDA. On first run the game writes a log line stating whether the engine started, which voice it loaded, and how long the first sentence it rendered was. If the engine does not start on his machine, the commentator falls back to the screen-reader voice instead of going silent, and the log says why."
    ]
+  },
+  {
+   "version": "2.10.177",
+   "date": "2026-12-14",
+   "notes": [
+    "زرار الحارس كان ميت واتصلح. في المراجعة الشاملة لقيت إن زرار خروج الحارس (D) ماكانش بيعمل حاجة أصلاً: الضغطة كانت بتتحسب حركة مشحونة، ومفيش تنفيذ ليها، فالحارس ماكانش بيطلع من مرماه خالص. دلوقتي بيطلع فعلاً (٤٫٣ متر مع ضغطة كاملة) وصوت الركلة بيتشغل معاه، والفحص الذاتي بيتأكد من الاتنين. المراجعة كمان: ٣٩٢ فحص كلهم عدّوا، كل الشاشات بتفتح وبتتكلم، ووقت الفريم في ماتش حقيقي ٠٫١٤ مللي في المتوسط."
+   ],
+   "notes_en": [
+    "The keeper key was dead and is fixed. In the full review I found that the keeper-rush key (D) did nothing at all: the press was being treated as a charged action with no handler, so the keeper never came off his line. He now moves (4.3 metres on a full press) and the kick sound plays with it, and the self-test checks both. The review also found: 392 checks all passing, every screen opens and speaks, and frame time in a real match is 0.14 ms on average."
+   ]
   }
  ]
 }

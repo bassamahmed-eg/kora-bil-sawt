@@ -6509,6 +6509,14 @@ class Game:
         combo = c.get('combo')
         b = m.ball
         own = b['owner'] is not None and b['owner'].side == 0
+        if k == 'keeper':
+            # زرار الحارس كان ميت: الحركة كانت بتتحسب كضغطة مشحونة، والتنفيذ
+            # مالهوش فرع هنا، فالحارس ماكانش بيطلع خالص لما تدوس الزرار.
+            if getattr(m, 'user_keeper', False):
+                return
+            if m.keeper_rush(power):
+                self.sfx.play('kick', 0.0, 0.45)
+            return
         if k == 'shoot':
             if not own:
                 if m.press(2, power):
@@ -7311,6 +7319,8 @@ def selftest():
     g.key_up('keeper')
     out['keeper_out_by'] = round(gk.x - gk_x0, 2)
     out['keeper_rush_works'] = bool(gk.x > gk_x0 + 2.0)
+    # وبيرجّع نجاح كمان، عشان صوت الركلة يتشغل مع خروج الحارس
+    out['keeper_rush_returns_true'] = bool(m4.keeper_rush(0.9))
     # إكس من غير كورة = ضغط بلاعب واحد، ودي من غير كورة = عرقلة
     m4.ball['owner'] = m4.players[1][7]
     m4.ball['x'], m4.ball['y'] = m4.players[1][7].x, m4.players[1][7].y

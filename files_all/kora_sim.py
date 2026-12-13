@@ -1051,10 +1051,12 @@ class Match:
         tx = min(max(near, b['x']), limit) if self.dir > 0 else max(min(near, b['x']), limit)
         ty = max(-16.0, min(16.0, b['y']))
         d = math.hypot(tx - gk.x, ty - gk.y)
+        moved = False
         if d > 0.6:
             step = min(d, self.player_speed(gk, sprint=True) * 0.55)
             gk.x += (tx - gk.x) / d * step
             gk.y += (ty - gk.y) / d * step
+            moved = True
         if b['owner'] is None:
             dd = math.hypot(b['x'] - gk.x, b['y'] - gk.y)
             if dd < 2.6:
@@ -1064,7 +1066,9 @@ class Match:
                 self.stats['saves'][0] += 1
                 gk.stat['saves'] += 1
                 return True
-        return False
+        # الحارس اتحرك فعلاً = العملية نجحت. قبل كده كانت بترجع False وهو بيمشي،
+        # فصوت الركلة اللي مع خروج الحارس ماكانش بيتشغل أبداً.
+        return moved
 
     def _tackle_ctx(self, q, own):
         """سياق التدخل من حركة اللاعب الحقيقية: سرعة الدخول، من ورا، ومنع فرصة.
