@@ -2092,6 +2092,16 @@
    "notes_en": [
     "The AI cross now picks a named teammate in the box and its speed follows the distance, instead of landing in empty space."
    ]
+  },
+  {
+   "version": "2.10.124",
+   "date": "2026-12-13",
+   "notes": [
+    "الجنب بيفضل على جنبه وهو داخل التلت الأخير بدل ما يتسحب للنص، فالعرضيات بقت أكتر والتسديد ما قلّش. 6 ماتشات: عرضيات 16 إلى 19، تسديد 125 إلى 140، أهداف 23 إلى 21 (جوّه تشتت العينة)."
+   ],
+   "notes_en": [
+    "A wide carrier keeps his width in the attacking third instead of being pulled inside: more crosses and more shots over 6 matches, goals unchanged within the spread."
+   ]
   }
  ]
 }

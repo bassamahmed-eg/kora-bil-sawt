@@ -46,6 +46,7 @@ PLAN_SHIFT = {'def': -0.12, 'bal': 0.0, 'att': 0.12}
 PICK_R_FAST = 0.85
 PICK_SKIP = 0.35
 AI_SHOOT_RANGE = 24.0
+WIDE_HOLD = True     # الجنب بيفضل على جنبه وهو داخل التلت الأخير
 AI_LEAD = 0.55       # ثانية قد إيه المدافع بياخد في حسابه وهو بيلحق كورة متحركة
 KEEPER_DIVE = True   # الحارس بيتحرك ناحية مكان ما الكورة هتعدي المرمى
 LEVEL_FX = {'easy': {'sp': 5.2, 'tackle': 0.5, 'shoot': 0.22, 'pass': 0.30, 'dribble': 3.4},
@@ -1786,6 +1787,8 @@ class Match:
             self.hold_time = 0.0
         dxg = goal_x - p.x
         dyg = -p.y * 0.35
+        if WIDE_HOLD and abs(p.y) > 10.0 and abs(goal_x - p.x) < 40.0:
+            dyg = -p.y * 0.05
         dg = math.hypot(dxg, dyg) or 1
         # سرعة الجري بالكورة من مهارات اللاعب نفسه: السريع بيعدّي، البطيء بيتلحق
         mood = self.mood(side)
