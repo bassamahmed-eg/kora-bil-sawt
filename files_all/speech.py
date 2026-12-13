@@ -461,12 +461,13 @@ class SapiCom:
     SVSF_ASYNC = 1
     SVSFPURGE = 2
 
-    def __init__(self, rate=0, volume=100, culture='ar'):
+    def __init__(self, rate=0, volume=100, culture='ar', voice_desc=''):
         self.ok = False
         self.voice = None
         self.rate = rate
         self.volume = volume
         self.culture = culture
+        self.voice_desc = voice_desc or ''
         self.name = ''
         if not sys.platform.startswith('win'):
             log('sapi-com: not windows, skipped')
@@ -489,7 +490,20 @@ class SapiCom:
             voices = self.voice.GetVoices()
             want = (self.culture or 'ar')[:2].lower()
             chosen = None
+            # صوت مطلوب بالاسم: المعلق التاني بيتكلم بصوت تاني غير الأول
+            if self.voice_desc:
+                for i in range(voices.Count):
+                    tok = voices.Item(i)
+                    try:
+                        desc = tok.GetDescription()
+                    except Exception:
+                        desc = ''
+                    if desc.strip().lower() == self.voice_desc.strip().lower():
+                        chosen = (tok, desc)
+                        break
             for i in range(voices.Count):
+                if chosen is not None:
+                    break
                 tok = voices.Item(i)
                 try:
                     desc = tok.GetDescription()
@@ -620,6 +634,45 @@ def _measure_wav(path):
     return {'seconds': round(seconds, 2), 'peak': int(peak), 'rms': round(rms, 1)}
 
 
+def list_sapi_voices():
+    """أصوات ويندوز المتاحة على الجهاز ده، ومنها اللي بيتكلم عربي.
+
+    ليه: اللعبة كانت بتاخد أول صوت عربي وتقف. عشان يبقى فيه أكتر من معلق
+    لازم نعرف الأصوات الموجودة كلها ونسمّيها للاعب، مش نفترض.
+    """
+    out = []
+    if not sys.platform.startswith('win'):
+        return out
+    try:
+        import comtypes.client
+        try:
+            import comtypes
+            comtypes.CoInitialize()
+        except Exception:
+            pass
+        voice = comtypes.client.CreateObject('SAPI.SpVoice')
+        toks = voice.GetVoices()
+        for i in range(getattr(toks, 'Count', 0)):
+            tok = toks.Item(i)
+            desc = ''
+            try:
+                desc = tok.GetDescription() or ''
+            except Exception:
+                desc = ''
+            lang = 0
+            try:
+                lang = int(tok.GetAttribute('Language'))
+            except Exception:
+                lang = 0
+            # العربية: لغة SAPI الأساسية ٠١، أو الاسم نفسه بيقول عربي
+            arabic = (lang & 0x3FF) == 0x01 or ('arab' in desc.lower())
+            out.append({'index': i, 'desc': desc, 'language': lang,
+                        'arabic': bool(arabic)})
+    except Exception as exc:
+        log('voice list failed %r' % (exc,))
+    return out
+
+
 class Commentator:
     """المعلق: طبقة صوت لوحدها، مش قارئ الشاشة، وبمستوى صوت مستقل.
 
@@ -627,13 +680,35 @@ class Commentator:
     فشلوا بيسكت ويقول إنه مقفول في التشخيص بدل ما يفضل سر.
     """
 
-    def __init__(self, volume=0.8, language='ar'):
+    def __init__(self, volume=0.8, language='ar', voice_desc=''):
         self.volume = float(max(0.0, min(1.0, volume)))
         self.language = (language or 'ar')[:2]
-        self.com = SapiCom(rate=0, volume=int(self.volume * 100), culture=self.language)
+        self.voice_desc = voice_desc or ''
+        self.com = SapiCom(rate=0, volume=int(self.volume * 100), culture=self.language,
+                           voice_desc=self.voice_desc)
         self.ps = None
         if not self.com.ok:
             self.ps = SapiBackend(rate=0, volume=int(self.volume * 100), culture=self.language)
+
+    def voice_name(self):
+        """اسم الصوت اللي بيتكلم بيه فعلاً (من SAPI نفسه، مش من الإعدادات)."""
+        try:
+            return self.com.name or ''
+        except Exception:
+            return ''
+
+    def set_voice(self, desc):
+        """تغيير صوت المعلق بالاسم. بيرجع True لو الصوت اتغيّر فعلاً."""
+        desc = desc or ''
+        self.voice_desc = desc
+        try:
+            self.com.voice_desc = desc
+            self.com.apply()
+            got = (self.com.name or '')
+            return bool(desc) and got.strip().lower() == desc.strip().lower()
+        except Exception as exc:
+            log('set_voice failed %r' % (exc,))
+            return False
 
     def _backend(self):
         if self.com.ok:
@@ -729,8 +804,11 @@ class Commentator:
               "$t = Get-Content -Raw -Encoding UTF8 '%s'; "
               "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
               "try { $s.Rate = %d } catch {}; "
+              "try { if ('%s' -ne '') { $s.SelectVoice('%s') } } catch {}; "
               "$s.SetOutputToWaveFile('%s'); $s.Speak($t); $s.Dispose()"
               % (txt.replace("'", "''"), int(max(-10, min(10, getattr(self, 'rate', 0) * 2))),
+                 (self.voice_desc or '').replace("'", "''"),
+                 (self.voice_desc or '').replace("'", "''"),
                  path.replace("'", "''")))
         try:
             r = subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command', ps],
@@ -831,6 +909,16 @@ class Commentator:
             voices = voice.GetVoices()
         except Exception:
             return
+        if self.voice_desc:
+            for i in range(getattr(voices, 'Count', 0)):
+                tok = voices.Item(i)
+                try:
+                    desc = tok.GetDescription() or ''
+                except Exception:
+                    desc = ''
+                if desc.strip().lower() == self.voice_desc.strip().lower():
+                    voice.Voice = tok
+                    return
         for i in range(getattr(voices, 'Count', 0)):
             tok = voices.Item(i)
             try:

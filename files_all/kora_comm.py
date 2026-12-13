@@ -56,19 +56,19 @@ EXTRA = {
     'miss': ['وجنب القايم!', 'برة! قريبة أوي.', 'الكورة عدّت بعيدة عن المرمى.',
              'كانت فرصة، والكورة ضاعت.', 'مش مظبوطة، وراحت برة.'],
     'pass': ['الكورة لـ{to}.', '{who} بيمرر لـ{to}.', 'تمريرة قصيرة لـ{to}.',
-             '{who} بيوصلها لـ{to} في {zone}.', 'تبادل سريع، والكورة عند {to}.'],
-    'tackle': ['{who} بياخدها منه!', 'استخلاص قوي من {who}!', 'الكورة اتقطعت في {zone}.',
+             '{who} بيوصلها لـ{to} {zone}.', 'تبادل سريع، والكورة عند {to}.'],
+    'tackle': ['{who} بياخدها منه!', 'استخلاص قوي من {who}!', 'الكورة اتقطعت {zone}.',
                '{who} بيدخل في الوقت الصح وياخد الكورة!', 'دفاع قوي، والكورة اتحولت.'],
     'cross': ['عرضية من {who}!', '{who} بيرفعها على منطقة الجزاء!',
               'كورة عرضية خطيرة!', '{who} بيحطها في العمق!'],
     'corner': ['ركنية، والملعب بيستنى.', 'كورة ركنية!', 'ركنية لفريقك، خدها بنفسك.'],
-    'throwin': ['تماس.', 'الكورة خرجت، تماس سريع.', 'رمية تماس في {zone}.'],
+    'throwin': ['تماس.', 'الكورة خرجت، تماس سريع.', 'رمية تماس {zone}.'],
     'goalkick': ['ضربة مرمى.', 'الحارس بيبدأ اللعب من ورا.', 'ضربة مرمى، والكورة بترجع للملعب.'],
     'header': ['راسية!', '{who} بيطلع لها براسه!', 'كورة عالية، وراسية من {who}!'],
     'injury': ['{who} واقع، واللعب واقف.', 'إصابة، والدكتور جوه الملعب.', '{who} مش قادر يكمل.'],
     'tussle': ['احتكاك، والكورة سايبة!', 'الاتنين بيتخانقوا على الكورة!', 'الكورة بتفلت بين الاتنين!'],
-    'third': ['الكورة في {zone}.', 'اللعب اتنقل لـ{zone}.', '{team} بيدخل {zone}.'],
-    'flow': ['الكورة بتتحرك.', '{team} بيلعبوا في {zone}.', 'لعب هادي في {zone}.'],
+    'third': ['الكورة {zone}.', 'اللعب اتنقل {zone}.', '{team} بيدخل {zone}.'],
+    'flow': ['الكورة بتتحرك.', '{team} بيلعبوا {zone}.', 'لعب هادي {zone}.'],
     'warn': ['خد بالك!', 'الخصم بيقرب!', '{who} جاي عليك!', 'انتبه، فيه ضغط!'],
     'offside': ['تسلل!', 'الراية اترفعت، تسلل.', 'تسلل، والهجمة اتلغت.'],
     'penalty': ['بلنتي!', 'الحكم بيشاور على النقطة، بلنتي!', 'بلنتي، والملعب كله واقف!'],
@@ -76,6 +76,98 @@ EXTRA = {
     'chance': ['فرصة!', 'دي فرصتك!', 'قدامك مساحة، هجم!'],
     'tension': ['ارفع!', 'شوت دلوقتي!', 'المرمى قريب!'],
 }
+
+
+class Analyst:
+    """المعلق التاني: بيحلل اللحظة الكبيرة بعد ما المعلق الأساسي يوصفها.
+
+    مش معلق تاني بيقول نفس الحاجة: ده اللي بيقف على الحدث ويقول ليه حصل إيه،
+    زي معلق ومحلل في نقل حقيقي. بيسكت في اللعب المفتوح، وكل جملة مربوطة
+    بحدث حصل فعلًا في الملعب (مين، فين، والكرة عدّت قد إيه).
+    """
+
+    KINDS = ('save', 'miss', 'corner', 'tackle', 'offside', 'penalty', 'header', 'foul')
+    GAP = 9.0            # مش أقل من كده بين جملتين: التحليل مش تعليق مستمر
+    STALE = 4.0          # بعد ٤ ثواني التحليل بقى كلام قديم
+
+    def __init__(self, rng=None, gap=None):
+        self.rng = rng or random.Random(11)
+        self.gap = float(self.GAP if gap is None else gap)
+        self.pending = None
+        self.last_at = -99.0
+        self.last_text = ''
+        self.said = 0
+
+    def feed(self, ev, now):
+        if not ev:
+            return
+        if ev.get('kind') not in self.KINDS:
+            return
+        text = self.phrase(ev)
+        if not text:
+            return
+        if text == self.last_text:
+            alt = self.phrase(ev)
+            if alt and alt != text:
+                text = alt
+        self.pending = (PRIORITY.get(ev.get('kind'), 0), now, text)
+
+    def next_line(self, now):
+        if not self.pending:
+            return None
+        pri, ts, text = self.pending
+        if now - self.last_at < self.gap:
+            return None
+        if now - ts > self.STALE:
+            self.pending = None
+            return None
+        self.pending = None
+        self.last_text = text
+        self.last_at = now
+        self.said += 1
+        return text
+
+    def phrase(self, ev):
+        k = ev.get('kind')
+        who = ev.get('who') or ''
+        zone = ZONE_WORD.get(ev.get('zone') or 'mid', 'في نص الملعب')
+        if k == 'save':
+            if not who:
+                return 'تصدي في وقته، والكرة ماعدّتش.'
+            return self.rng.choice([
+                'الحارس %s وقف في المكان الصح، وده اللي منع الجون.' % who,
+                'تصدي %s في وقته، والكرة ماعدّتش.' % who,
+                '%s قفل مرماه في اللحظة دي.' % who])
+        if k == 'miss':
+            wide = ev.get('wide')
+            if wide is not None:
+                return 'التسديدة عدّت جنب القايم، والكرة خرجت برة المرمى.' \
+                    if float(wide) < 4.0 else \
+                    'التسديدة بعيدة عن المرمى، والكرة ضاعت.'
+            return self.rng.choice([
+                'التسديدة مامشيتش على المرمى، والفرصة ضاعت.',
+                'الكورة طلعت برة، والهجمة خلصت.'])
+        if k == 'corner':
+            return self.rng.choice([
+                'الركنية بتدّي فرصة تانية، والكرة لسه في الملعب.',
+                'الكورة بقت في الركن، والضغط مستمر.'])
+        if k == 'tackle':
+            if not who:
+                return 'الكورة اتقطعت %s، والهجمة وقفت.' % zone
+            return self.rng.choice([
+                '%s قطع الكورة %s، والهجمة وقفت.' % (who, zone),
+                'تدخل %s وقّف الهجمة قبل ما تكبر.' % who])
+        if k == 'offside':
+            return self.rng.choice([
+                'التسلل ده وقّف الهجمة، والدفاع لعبها صح.',
+                'الراية اترفعت، والهجمة راحت.'])
+        if k == 'penalty':
+            return 'بلنتي، ودي لحظة بتغيّر الماتش.'
+        if k == 'header':
+            return 'رأسية، والكرة قربت من المرمى.'
+        if k == 'foul':
+            return 'الحكم وقّف اللعب، والهجمة اتلغت.'
+        return None
 
 
 class Commentator:
@@ -145,20 +237,29 @@ class Commentator:
             return None
         self.queue.sort(key=lambda q: (-q[0], q[1]))
         pri, ts, text = self.queue.pop(0)
-        text = self.heat_up(text)
+        text = self.heat_up(text, pri)
         self.last_text = text
         self.last_at = now
         self.said += 1
         return text
 
-    def heat_up(self, text):
-        """درجة الحماس: نفس الجملة بتتقال بشكل هادي أو متحمس."""
+    BIG = 65          # من هنا وطالع حدث كبير: عليه الحماس بيتحرك
+
+    def heat_up(self, text, pri=None):
+        """درجة الحماس: نفس الجملة بتتقال بشكل هادي أو متحمس.
+
+        الحماس بيتحرك على الأحداث الكبيرة (تسديدة، تصدي، جون، إنذار) مش على
+        كل تمريرة. معلق متحمس حقيقي مابيصوتش على رمية تماس، والصوت العالي
+        على كل جملة بيبقى ضوضاء مش حماس.
+        """
         heat = int(getattr(self, 'heat', 1) or 0)
         if not text:
             return text
         if heat <= 0:
             return text.replace('!', '.').replace('جووول', 'جون')
-        if heat >= 2:
+        if pri is None:
+            pri = 100
+        if heat >= 2 and pri >= self.BIG:
             if text.endswith('.'):
                 text = text[:-1] + '!'
             if self.rng.random() < 0.35:

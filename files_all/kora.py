@@ -166,7 +166,7 @@ def _widen_mixer(channels=32):
     """الماتش بيطلع أصوات كتير في اللحظة: بنوسّع المكسر ونحجز قناة للمعلق."""
     try:
         pygame.mixer.set_num_channels(channels)
-        pygame.mixer.set_reserved(1)
+        pygame.mixer.set_reserved(2)
         return True
     except Exception:
         return False
@@ -999,6 +999,7 @@ class Game:
                 'score_alert': True, 'pass_assist': True,
                 'gamepad': True, 'captain': 9, 'training_def': 2,
                 'frontback': True, 'comm_rate': 0, 'comm_heat': 1, 'audio_device': '', 'per_comp': {},
+                'comm2': 0, 'comm2_voice': '',
                 'league': 'eg'}
         path = os.path.join(BASE, 'settings.json')
         saved = {}
@@ -1295,7 +1296,7 @@ class Game:
         except Exception:
             return 0
         stopped = 0
-        for i in range(1, n):          # القناة صفر محجوزة للمعلق
+        for i in range(2, n):          # صفر للمعلق، وواحد للمعلق التاني
             try:
                 ch = pygame.mixer.Channel(i)
                 if ch.get_busy():
@@ -2284,6 +2285,8 @@ class Game:
             ('frontback', 'أمام وخلف', 'شغال' if self.settings.get('frontback', True) else 'مقفول'),
             ('comm_rate', 'سرعة المعلق', self.comm_rate_label(self.settings.get('comm_rate', 0))),
             ('comm_heat', 'حماس المعلق', self.comm_heat_label(self.settings.get('comm_heat', 1))),
+            ('comm2', 'المعلق التاني', self.comm2_label()),
+            ('comm2_voice', 'صوت المعلق التاني', self.comm2_voice_label()),
             ('per_comp', 'إعدادات المسابقة الحالية', self.comp_settings_line()),
             ('audio_device', 'جهاز الصوت', self.audio_device_label()),
             ('stereo', 'اختبار الاستريو', 'إنتر: شمال وبعدين يمين'),
@@ -2914,6 +2917,10 @@ class Game:
                     self.cast.heat = self.settings['comm_heat']
                 self.say('حماس المعلق: ' + self.comm_heat_label(self.settings['comm_heat']))
                 self.say_comm('الكورة في النص، والخصم بيرجع لورا.')
+            elif key == 'comm2':
+                self.set_comm2(step)
+            elif key == 'comm2_voice':
+                self.cycle_comm2_voice(step)
             elif key == 'audio_device':
                 self.cycle_audio_device(step)
             elif key == 'stadium':
@@ -3294,6 +3301,7 @@ class Game:
         self.comm_gap = 12.0
         self.cast = kora_comm.Commentator(self.settings.get('comm_density', 2),
                                           heat=int(self.settings.get('comm_heat', 1) or 0))
+        self.comm2_setup()
         self.cast_tense_at = 0.0
         self.cast_chance_at = 0.0
         self.cast_time_at = 0.0
@@ -3544,12 +3552,15 @@ class Game:
                     if ev.get('side') is not None and not ev.get('team'):
                         ev['team'] = m.names[ev['side']]
                     self.cast.feed(ev, m.clock)
+                    if getattr(self, 'analyst', None) is not None:
+                        self.analyst.feed(ev, m.clock)
                 del feed[:20]
             self.cast_tense(m, dt)
             line = self.cast.next_line(m.clock)
             if line:
                 self.comm_queue_line(line)
             self.comm_tick()
+            self.comm2_tick(m)
         # المعلق: جملة كل شوية عن مكان اللعب (اتقفلت لصالح التعليق المستمر)
         if self.settings.get('commentary') and not getattr(self, 'cast', None):
             self.comm_gap = getattr(self, 'comm_gap', 12.0) - dt
@@ -4371,6 +4382,177 @@ class Game:
         if mode == 'reader':
             return 'قارئ الشاشة'
         return 'تلقائي، صوت المعلق ولو مش شغال قارئ الشاشة'
+
+    # ---------- المعلق التاني: صوت تاني من أصوات ويندوز الموجودة ----------
+
+    def comm_voices(self, refresh=False):
+        """أصوات ويندوز المتاحة على الجهاز ده. بتتقري مرة وتتقفل."""
+        if refresh or getattr(self, '_comm_voices', None) is None:
+            try:
+                self._comm_voices = speechmod.list_sapi_voices()
+            except Exception as exc:
+                filelog('voice list failed: %r' % (exc,))
+                self._comm_voices = []
+        return self._comm_voices
+
+    def comm_main_voice(self):
+        """اسم الصوت اللي المعلق الأساسي بيتكلم بيه فعلاً."""
+        try:
+            return (self.comm.voice_name() or '').strip()
+        except Exception:
+            return ''
+
+    def comm2_options(self):
+        """الأصوات اللي تصلح معلق تاني: عربية، وغير صوت المعلق الأساسي."""
+        main = self.comm_main_voice().lower()
+        out = []
+        for v in self.comm_voices():
+            if not v.get('arabic'):
+                continue
+            desc = (v.get('desc') or '').strip()
+            if not desc or desc.lower() == main:
+                continue
+            out.append(desc)
+        return out
+
+    def comm2_voice(self):
+        """الصوت المختار للمعلق التاني، ولو مش موجود نختار أول صوت متاح."""
+        opts = self.comm2_options()
+        want = (self.settings.get('comm2_voice') or '').strip()
+        if want and want in opts:
+            return want
+        return opts[0] if opts else ''
+
+    def comm2_voice_label(self):
+        opts = self.comm2_options()
+        if not opts:
+            return 'مفيش صوت تاني'
+        return self.comm2_voice() or 'مش متحدد'
+
+    def comm2_label(self):
+        if not self.settings.get('comm2'):
+            return 'مقفول'
+        if not self.comm2_options():
+            return 'مش شغال، مفيش صوت تاني'
+        return 'شغال: ' + self.comm2_voice()
+
+    def set_comm2(self, step=1):
+        """فتح/قفل المعلق التاني. لو مفيش صوت تاني بنقول السبب والطريق المجاني."""
+        if not self.settings.get('comm2'):
+            if not self.comm2_options():
+                self.say('مفيش صوت عربي تاني على الجهاز ده، فمش هينفع معلق تاني.')
+                self.say('تقدر تضيف أصوات عربية مجانية من إعدادات ويندوز: الوقت واللغة، الكلام، ' +
+                         'إضافة أصوات، وبعدين عربي. وبعدها الصوت التاني هيظهر هنا.')
+                return
+            self.settings['comm2'] = 1
+            self.settings['comm2_voice'] = self.comm2_voice()
+            self.say('المعلق التاني شغال بصوت ' + (self.comm2_voice() or '') + '.')
+            self.say('هيتكلم بعد اللحظات الكبيرة بس، والتحليل بيقول اللي حصل.')
+            self.comm2_say('التحليل جاهز، والكورة في النص.')
+            return
+        self.settings['comm2'] = 0
+        self.say('المعلق التاني مقفول.')
+
+    def cycle_comm2_voice(self, step=1):
+        opts = self.comm2_options()
+        if not opts:
+            self.say('مفيش صوت عربي تاني على الجهاز ده.')
+            self.say('تقدر تضيف أصوات عربية مجانية من إعدادات ويندوز: الوقت واللغة، الكلام، ' +
+                     'إضافة أصوات، وبعدين عربي.')
+            return
+        cur = self.comm2_voice()
+        i = opts.index(cur) if cur in opts else -1
+        pick = opts[(i + step) % len(opts)]
+        self.settings['comm2_voice'] = pick
+        self.say('صوت المعلق التاني: ' + pick)
+        # نسمّعه الصوت نفسه: نفس الجملة بصوت المعلق التاني
+        self.comm2_say('الكورة في النص، واللعب مفتوح.')
+
+    def comm2_ready(self):
+        """هل المعلق التاني موجود وشغال في الماتش ده؟"""
+        return bool(getattr(self, 'analyst', None) and getattr(self, 'comm2', None))
+
+    def comm2_setup(self):
+        """تجهيز المعلق التاني مع بداية الماتش: صوت تاني ومحلل لوحده."""
+        self.analyst = None
+        self.comm2 = None
+        self.comm2_renderer = None
+        self.comm2_cache = {}
+        if not self.settings.get('comm2'):
+            return False
+        voice = self.comm2_voice()
+        if not voice:
+            return False
+        try:
+            self.comm2 = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8),
+                                               language=self.settings.get('lang', 'ar'),
+                                               voice_desc=voice)
+            # المحلل أهدى من المعلق الأساسي: سرعته أقل درجة واحدة
+            try:
+                self.comm2.set_rate(int(self.settings.get('comm_rate', 0)) - 1)
+            except Exception:
+                pass
+            self.comm2_renderer = CommRenderer(self.comm2)
+            self.analyst = kora_comm.Analyst()
+            filelog('comm2: on, voice=%s' % (voice,))
+            return True
+        except Exception as exc:
+            filelog('comm2 setup failed: %r' % (exc,))
+            self.analyst = None
+            self.comm2 = None
+            return False
+
+    def comm2_say(self, line):
+        """جملة بصوت المعلق التاني، على قناة لوحدها عشان ماتقطعش المعلق الأساسي."""
+        if not line:
+            return False
+        if not getattr(self, 'comm2', None):
+            return False
+        if not (self.settings.get('commentary') and self.settings.get('vol_comm', 0.8) > 0.02):
+            return False
+        rend = getattr(self, 'comm2_renderer', None)
+        if rend is None:
+            return False
+        line = L.tr(line)
+        cache = getattr(self, 'comm2_cache', None)
+        if cache is None:
+            cache = self.comm2_cache = {}
+        snd = cache.get(line)
+        if snd is None:
+            path = rend.take(line)
+            if not path:
+                rend.request(line)
+                return False
+            try:
+                snd = pygame.mixer.Sound(path)
+            except Exception as exc:
+                filelog('comm2 sound load failed: %r' % (exc,))
+                return False
+            if len(cache) >= 200:
+                try:
+                    cache.pop(next(iter(cache)))
+                except Exception:
+                    cache.clear()
+            cache[line] = snd
+        try:
+            ch = pygame.mixer.Channel(1).play(snd)
+            if ch is not None:
+                v = max(0.0, min(1.0, self.settings.get('vol_comm', 0.8) * self.sfx.vol))
+                ch.set_volume(v, v)
+                self.comm2_lines = getattr(self, 'comm2_lines', 0) + 1
+                return True
+        except Exception as exc:
+            filelog('comm2 play failed: %r' % (exc,))
+        return False
+
+    def comm2_tick(self, m):
+        """كل فريم: المحلل بياخد الحدث الكبير ويقول جملته لو الدور جه."""
+        an = getattr(self, 'analyst', None)
+        if an is None:
+            return
+        line = an.next_line(m.clock)
+        if line:
+            self.comm2_say(line)
 
     def replay_last(self):
         """إعادة آخر هجمة بالكلام: آخر الأحداث اللي حصلت في الملعب."""
@@ -7172,6 +7354,17 @@ def selftest():
     out['verified_eg_teams'] = [g.squad_is_verified(t) for t in g.league_teams('eg')]
     out['team_labels'] = [g.team_label(t) for t in g.league_teams('en')][:2]
     out['comm_voice_default'] = g.settings.get('comm_voice', 'auto')
+    # المعلق التاني: الأصوات الموجودة على الجهاز، والافتراضي مقفول
+    out['comm2_default'] = int(g.settings.get('comm2', 0) or 0)
+    out['comm_voices'] = [v.get('desc') for v in g.comm_voices(refresh=True)]
+    out['comm_voice_arabic'] = [v.get('desc') for v in g.comm_voices() if v.get('arabic')]
+    out['comm2_options'] = g.comm2_options()
+    out['comm2_label_off'] = g.comm2_label()
+    # لو مفيش صوت تاني، الإعداد لازم يقول السبب وميشتغلش
+    g.settings['comm2'] = 1
+    out['comm2_on_without_voice'] = bool(g.comm2_setup())
+    g.settings['comm2'] = 0
+    out['comm2_screens'] = [r[0] for r in g.settings_rows() if r[0].startswith('comm2')]
     probe = g.commentator_probe(force=True)
     out['comm_probe'] = {k: probe.get(k) for k in ('ok', 'seconds', 'peak', 'backend', 'error')}
     out['comm_voice_usable'] = g.comm_voice_usable()
