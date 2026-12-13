@@ -2676,6 +2676,26 @@
    "notes_en": [
     "Throw-ins are now realistic: 5 and 2 a match became 30 and 42, against a real 35.1. The cause was that the game had no clearances at all: a defender under pressure near his own goal never cleared the ball, so it almost never crossed the touchline. Now he clears it long towards the flank as in any match. A side effect is that tackles fell from 30 and 37 to 19 and 20, inside the real 13 to 21.5, while saves, goals and penalties went up; saves were already 5 to 10 times real, so that is the next pass."
    ]
+  },
+  {
+   "version": "2.10.180",
+   "date": "2026-12-14",
+   "notes": [
+    "التسلل بقى زي الحقيقي: ٠ و١ في الماتش بقوا ٦ و٥، والحقيقي ٤–٨ (تسللين لكل فريق). السبب: المهاجم كان بيلعب على خط آخر مدافع بالظبط، فمستحيل يتسلل. دلوقتي بيلعب على الخط وبياخد نص متر زيادة أو أقل بشكل متغير زي أي مهاجم، فتوقيت الغلط بيحصل. والرميات لسه في المدى (٥١ و٣٥ مقابل ٣٥٫١)، والركنيات (٧ و١٣ مقابل ٨–١٣). اللي لسه عالي: الأهداف ٨ و٦، والتصديات ٣١ و٣٦ — والپاس الجاي هو التسديد والتصدي."
+   ],
+   "notes_en": [
+    "Offsides are now realistic: 0 and 1 a match became 6 and 5, against a real 4 to 8 (about two per team). The cause: the striker played exactly on the last defender's line, so he could never be offside. Now he plays on the line and takes a varying half-metre beyond or behind it like a real forward, so mistimed runs happen. Throw-ins are still in range (51 and 35 against 35.1) and corners too (7 and 13 against 8 to 13). Still high: goals 8 and 6, and saves 31 and 36, which is the next pass."
+   ]
+  },
+  {
+   "version": "2.10.181",
+   "date": "2026-12-14",
+   "notes": [
+    "مفيش نافذة سودا خالص، والتحديث مابقاش يسكت. كان في أمر واحد بيتشغل من غير ما يخفي نافذته، فكانت نافذة كونسول تظهر وتقفل في نص الماتش — اتصلح. والمشغّل نفسه بقى يشتغل مخفي: لو دبل كليك على KoraBilSawt.bat بيعيد تشغيل نفسه عن طريق wscript من غير أي نافذة. والتحديث: كان ممكن يقعد دقايق ساكت وهو بيدوّر (كل لينك كان ليه مهلة ٢٠ ثانية والفهرسة ٢٥)، دلوقتي ٦ ثواني لكل لينك، وبيقوله بصوته «لسه بدوّر على تحديثات» كل ١٠ ثواني، ولو فشل بيقول فشل واللعبة تفضل شغالة."
+   ],
+   "notes_en": [
+    "No console window at all, and the updater no longer goes silent. One command was being started without hiding its window, so a console flashed during the match; that is fixed. The launcher itself is hidden now too: double-clicking KoraBilSawt.bat re-launches itself through wscript with no window. And the updater: it could sit silent for minutes while searching (each link had a 20-second timeout and the index 25), now 6 seconds per link, it says out loud «still searching for updates» every 10 seconds, and if it fails it says so and the game keeps running."
+   ]
   }
  ]
 }

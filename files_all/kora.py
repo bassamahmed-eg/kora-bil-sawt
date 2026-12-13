@@ -1733,6 +1733,14 @@ class Game:
             if pct >= getattr(self, 'upd_milestone', 0) + 25:
                 self.upd_milestone = pct
                 self.say(job.progress_text(L.tr, L.num))
+        # البحث مابيسكتش: لو عدّى ٦ ثواني وهو لسه بيدوّر، بيقول إنه لسه، وكل
+        # ١٠ ثواني بعدها. قبل كده كان ممكن يقعد دقايق ساكت تماماً.
+        if job.state == 'checking':
+            _el = time.time() - getattr(job, 'started', time.time())
+            _last = getattr(self, 'upd_check_said', 0.0)
+            if _el >= 6.0 and _el - _last >= 10.0:
+                self.upd_check_said = _el
+                self.say('لسه بدوّر على تحديثات. لو النت بطيء ده ممكن ياخد شوية، وإسكيب بيرجعك.')
         if job.state == getattr(self, 'upd_announced', None):
             return
         self.upd_announced = job.state

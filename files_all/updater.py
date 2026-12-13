@@ -71,7 +71,7 @@ def feed_urls(url=None):
     return out
 
 
-def _fetch_one(url, timeout=20):
+def _fetch_one(url, timeout=6):
     import urllib.request
     req = urllib.request.Request(url, headers={'User-Agent': 'KoraBilSawt-updater'})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -86,7 +86,7 @@ def _fetch_one(url, timeout=20):
     return data
 
 
-def fetch_feed(url=FEED_URL, timeout=20):
+def fetch_feed(url=FEED_URL, timeout=6):
     """بيرجّع dict فيه version, url, sha256, size.
 
     بيجرب كل اللينكات وياخد أعلى نسخة، عشان كاش جيت هب مايخلّيش اللعبة
@@ -318,7 +318,7 @@ def manifest_urls(info=None):
     return seen
 
 
-def fetch_manifest(info=None, timeout=25):
+def fetch_manifest(info=None, timeout=6):
     """ملف الفهرسة: كل ملف في اللعبة ببصمته وحجمه ولينك تنزيله.
 
     بنجرب أكتر من لينك، وبنكتب في اللوج أي واحد نجح، عشان لو التحديث
@@ -491,8 +491,8 @@ class UpdateJob(threading.Thread):
             # الفهرسة بتتأخر عن الفيد دقايق بعد كل نشر. بنستناها شوية بدل ما
             # ننزّل الزيب الكامل (٧٩ ميجا) عشان ٣ ملفات بس.
             if man_ver and parse_version(man_ver) < parse_version(str(info.get('version', '')).strip()):
-                for _ in range(2):
-                    time.sleep(6)
+                for _ in range(1):
+                    time.sleep(3)
                     man2 = fetch_manifest(info)
                     man2_ver = str((man2 or {}).get('version', '')).strip()
                     if man2_ver and parse_version(man2_ver) > parse_version(man_ver):
@@ -631,14 +631,16 @@ def launch_apply(bat):
     except Exception as exc:
         log('launch hidden failed %r' % (exc,))
         try:
-            subprocess.Popen(['cmd', '/c', bat])
+            subprocess.Popen(['cmd', '/c', bat],
+                             creationflags=(0x08000000 if sys.platform.startswith('win') else 0))
             return True
         except Exception as exc2:
             log('launch failed %r' % (exc2,))
             return False
     """بيشغّل سكربت التحديث بعيد عن اللعبة، ويقفل."""
     if sys.platform.startswith('win'):
-        creation = 0x00000008 | 0x00000200      # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+        # CREATE_NO_WINDOW مع مجموعة عملية جديدة: مفيش نافذة كونسول تظهر
+        creation = 0x08000000 | 0x00000200
         subprocess.Popen(['cmd', '/c', bat], creationflags=creation, close_fds=True,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL)

@@ -1134,8 +1134,13 @@ class Commentator:
                  (self.voice_desc or '').replace("'", "''"),
                  path.replace("'", "''")))
         try:
+            _kw = {}
+            if sys.platform.startswith('win'):
+                # من غير ده ويندوز بيفتح نافذة كونسول لحظة لكل جملة: باسام شافها
+                # بتظهر وتقفل في نص الماتش.
+                _kw['creationflags'] = 0x08000000   # CREATE_NO_WINDOW
             r = subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command', ps],
-                               capture_output=True, timeout=25)
+                               capture_output=True, timeout=25, **_kw)
         except Exception as exc:
             log('ps render failed %r' % (exc,))
             return None
