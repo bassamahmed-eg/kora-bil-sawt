@@ -1995,6 +1995,31 @@ class Match:
             # زميل عنده مساحة، ودي اللي بتعمل الهجمة المرتدة.
             self._keeper_distribute(side, p, goal_x)
             return
+        # المدافع اللي عليه ضغط وهو قريب من مرماه بيشيح الكورة بعيد ناحية الجنب،
+        # زي ما بيحصل في أي ماتش. قبل كده ماكانش فيه تشييح خالص، والكورة
+        # ماكانتش بتعدّي خط التماس غير نادراً: ٢–٥ رميات في الماتش مقابل
+        # ٣٥٫١ في الدوري الإنجليزي (statof.com).
+        _own_goal = self.my_goal_x if side == 0 else self.opp_goal_x
+        _deep = abs(_own_goal - p.x) < 32.0
+        if _deep:
+            _press_c = min((math.hypot(o.x - p.x, o.y - p.y)
+                            for o in self.players[1 - side] if o.role != 'GK'), default=99.0)
+            if _press_c < 5.0 and self.kick_cool <= 0 and self.rng.random() < 1.4 * dt:
+                # اتجاه التشييح: لقدام وبعيد ناحية أقرب خط تماس، وبعض العشوائية
+                _fwd = 1.0 if goal_x > p.x else -1.0
+                _side = 1.0 if p.y >= 0 else -1.0
+                _ang = self.rng.uniform(0.25, 0.85) * _side
+                _spd = self.rng.uniform(17.0, 24.0)
+                b['owner'] = None
+                b['x'], b['y'] = p.x, p.y
+                b['vx'] = math.cos(_ang) * _spd * _fwd
+                b['vy'] = math.sin(_ang) * _spd
+                b['z'] = 0.0
+                b['vz'] = 1.2
+                self.last_touch = p
+                self.kick_cool = 0.35
+                self.events.append(('clear', side, round(self.clock, 1)))
+                return
         # مدة الحمل بقت بتتحسب في step لكل اللاعبين (اللاعب والـAI)
         dxg = goal_x - p.x
         dyg = -p.y * 0.35
