@@ -1114,6 +1114,8 @@ class Match:
             self.events.append(('injury', side, round(self.clock, 1), offender.name))
             self._comm('injury', who=offender.name, side=side)
             # الإصابة بتوقف اللعب: الحكم بيوقف، والدكتور بيدخل
+            self.injury_side = side
+            self.injury_who = offender.name
             self.events.append(('injury_stop', side, round(self.clock, 1), offender.name))
             # اللعب واقف بسبب الإصابة (injury_pause) — مش محتاجين قفل على الركل
             self.injury_pause = 6.0
@@ -1195,6 +1197,27 @@ class Match:
 
     def step(self, dt):
         if self.phase != 'play':
+            return None
+        # اللعب واقف للعلاج: الكورة ماسكة، واللاعبين واقفين، والحكم بيوقف
+        # الوقت لحد ما الدكتور يخلص. القيمة دي كانت بتتكتب ومحدش بيقراها،
+        # يعني الإعلان كان بيطلع واللعب مكمل عادي.
+        if getattr(self, 'injury_pause', 0.0) > 0.0:
+            self.clock += dt          # الوقت بيمشي واللعب واقف
+            self.injury_pause = max(0.0, self.injury_pause - dt)
+            b = self.ball
+            b['owner'] = None
+            b['vx'] = b['vy'] = b['vz'] = 0.0
+            b['z'] = 0.0
+            if self.injury_pause <= 0.0:
+                # الدكتور خلص: الكورة بترجع لأقرب لاعب للفريق اللي كانت معاه
+                side = getattr(self, 'injury_side', 0)
+                who = self.nearest_to_ball(side)[0]
+                if who is not None:
+                    b['owner'] = who
+                    b['x'], b['y'] = who.x, who.y
+                    self.events.append(('injury_resume', side, round(self.clock, 1),
+                                        getattr(self, 'injury_who', '')))
+                    self._comm('injury_resume', who=getattr(self, 'injury_who', ''), side=side)
             return None
         self.clock += dt
         # تغيّر التلت: المعلق بيحكي مرحلة اللعب، مش بس الأحداث

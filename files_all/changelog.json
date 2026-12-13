@@ -2252,6 +2252,16 @@
    "notes_en": [
     "Ball sounds now feel the pitch: on wet grass and in rain the kick and bounce are 25% quieter because wet grass absorbs the sound. Measured with the same kick: dry 0.283, wet 0.248, rain 0.212, while the ball itself still runs further on a wet pitch as before."
    ]
+  },
+  {
+   "version": "2.10.140",
+   "date": "2026-12-13",
+   "notes": [
+    "الحكم بقى يوقف اللعب للإصابة فعلاً: قبل كده كان بيقول «الحكم وقف اللعب والدكتور داخل» واللعب مكمل عادي (المتغير اللي بيوقف اللعب كان مكتوب ومحدش بيقراه). دلوقتي اللعب بيقف 6 ثواني بالكورة ماسكة، وبعدها الكورة بترجع لأقرب لاعب في فريق المصاب، وبيتقال «فلان رجع الملعب واللعب مكمل» مع صفارة."
+   ],
+   "notes_en": [
+    "The referee now actually stops play for an injury: before, it announced 'the referee has stopped play, the doctor is on' while play carried on (the pause variable was written and never read). Play now stops for six seconds with the ball dead, then restarts with the injured player's team, and it says 'X is back on, play resumes' with a whistle."
+   ]
   }
  ]
 }

@@ -3905,6 +3905,14 @@ class Game:
                     self.say_comm('في القايم!' if _what == 'post' else 'في العارضة!')
                 self.say_ref('في القايم! الكورة رجعت في الملعب.'
                              if _what == 'post' else 'في العارضة! الكورة رجعت في الملعب.')
+            elif kind == 'injury_resume':
+                # الدكتور خلص واللعب رجع: يتقال عشان اللي بيسمع يعرف إن اللعب مكمل
+                _who = e[3] if len(e) > 3 else ''
+                self.whistle('foul', 0.0, 0.5)
+                if _who:
+                    self.say_ref('%s رجع الملعب، واللعب مكمل.' % _who)
+                else:
+                    self.say_ref('اللعب مكمل تاني.')
             elif kind == 'injury_stop':
                 # الإصابة: صافرة، اللعب واقف، والدكتور بيدخل الملعب
                 self.whistle('foul', 0.0, 0.8)
