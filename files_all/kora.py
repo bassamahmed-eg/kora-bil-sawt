@@ -331,6 +331,11 @@ class Sfx:
         if not snd:
             return None
         left, right = equal_power(pan)
+        # النجيلة المبلولة بتمتص صوت الكورة: نفس الضربة على أرض مبلولة أهدى.
+        # ده بيتحسب هنا مرة واحدة لكل أصوات الكورة (kick/ball) بدل ما يتكرر
+        # في كل مكان بتنضرب فيه كورة.
+        if key.startswith(('kick', 'ball')):
+            vol = vol * (1.0 - 0.25 * max(0.0, min(1.0, getattr(self, 'wet', 0.0))))
         v = max(0.0, min(1.0, vol * self.vol * self.volume_of(key)))
         ch = snd.play()
         if ch is None:
@@ -3566,6 +3571,11 @@ class Game:
         # هوية صوت لكل فريق: جمهور فريقك ليه صوته هو، وجمهور الخصم ليه صوته
         if self.settings['crowd'] > 0.02 and not weak:
             self._team_fans(dt, m)
+        # بلل النجيلة للأصوات: صوت الكورة بيتحسب منه
+        try:
+            self.sfx.wet = float(getattr(m, 'wet', 0.0) or 0.0)
+        except Exception:
+            self.sfx.wet = 0.0
         # وقت بدل ضايع: الحكم بيقول كام دقيقة قبل نهاية كل شوط
         st = getattr(self, 'added_said', None)
         if st is None:

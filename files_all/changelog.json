@@ -2242,6 +2242,16 @@
    "notes_en": [
     "Game updates now see the newest version immediately: GitHub's cache could serve an old feed for minutes after a release (it did with 2.10.137 — every mirror said 2.10.136 while the repo held 2.10.137). A fourth source now reads the committed file through GitHub's API, and the game takes the highest version of the four."
    ]
+  },
+  {
+   "version": "2.10.139",
+   "date": "2026-12-13",
+   "notes": [
+    "صوت الكورة بقى بيحس بأرض الملعب: على النجيلة المبلولة والمطر صوت الضربة والارتداد أهدى 25%، لأن النجيلة المبلولة بتمتص الصوت. القياس: نفس الضربة على ناشفة 0.283، مبلولة 0.248، مطر 0.212 — والكورة نفسها بتجري أطول على البلل زي ما هي."
+   ],
+   "notes_en": [
+    "Ball sounds now feel the pitch: on wet grass and in rain the kick and bounce are 25% quieter because wet grass absorbs the sound. Measured with the same kick: dry 0.283, wet 0.248, rain 0.212, while the ball itself still runs further on a wet pitch as before."
+   ]
   }
  ]
 }
