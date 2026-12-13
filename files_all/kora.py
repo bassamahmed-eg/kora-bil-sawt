@@ -1542,11 +1542,17 @@ class Game:
                 log('startup: sapi restart failed %r' % (exc,))
             self.spk.say('صوت اللعبة شغال دلوقتي.')
         if self.spk.path is None:
-            log('startup: still no voice, showing a message box')
-            fatal('كورة بالصوت: مفيش صوت',
-                  'No speech path worked: NVDA, screen reader and the game voice all failed. '
-                  'See speech-log.txt and sapi-voice.log in the game folder. '
-                  'Voice report: ' + json.dumps(rep, ensure_ascii=False))
+            _pb = getattr(self.spk, 'piper', None)
+            if _pb is not None and _pb.binary and _pb.proc is None:
+                # الصوت المضموم لسه بيتنزّل: مفيش رسالة خالص، واللعبة هتتكلم
+                # أول ما يخلص. مش بنقول للاعب إن جهازه ناقص حاجة.
+                log('startup: الصوت المضموم بيتنزّل، اللعبة هتتكلم أول ما يخلص')
+            else:
+                log('startup: still no voice, showing a message box')
+                fatal('كورة بالصوت: الصوت مش جاهز',
+                      'The game could not start any voice yet. It will use the bundled voice; '
+                      'see speech-log.txt, sapi-voice.log and piper-voice.log in the game folder. '
+                      'Voice report: ' + json.dumps(rep, ensure_ascii=False))
         return rep
 
     # -- التحديث من جيت هب --

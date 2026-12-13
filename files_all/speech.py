@@ -9,6 +9,7 @@ import os
 import sys
 import ctypes
 import subprocess
+import threading
 import time
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -319,6 +320,7 @@ class Speech:
         self.nvda = NvdaBackend()
         self.sapi_com = SapiCom()
         self.sapi = SapiBackend()
+        self.piper = PiperBackend()
         self.last = ''
         self.last_check = 0.0
         self.nvda_running = False
@@ -347,17 +349,17 @@ class Speech:
         وهو مش بيرد في كل جملة.
         """
         if self.mode == 'game':
-            paths = ['sapi', 'sr', 'nvda']
+            paths = ['sapi', 'sr', 'nvda', 'piper']
         elif self.mode == 'sr':
-            paths = ['nvda', 'sr', 'sapi']
+            paths = ['nvda', 'sr', 'sapi', 'piper']
         else:
             self._check()
             if self.nvda_running:
-                paths = ['nvda', 'sr', 'sapi']
+                paths = ['nvda', 'sr', 'sapi', 'piper']
             elif self.sr.ok:
-                paths = ['sr', 'nvda', 'sapi']
+                paths = ['sr', 'nvda', 'sapi', 'piper']
             else:
-                paths = ['sapi', 'nvda', 'sr']
+                paths = ['sapi', 'nvda', 'sr', 'piper']
         alive = [p for p in paths if self.failures.get(p, 0) < self.DEMOTE_AFTER]
         return alive or paths[-1:]
 
@@ -372,6 +374,8 @@ class Speech:
             return 'NVDA'
         if b == 'sr':
             return 'قارئ الشاشة'
+        if b == 'piper':
+            return 'الصوت المضموم'
         return 'صوت اللعبة'
 
     def _speak(self, path, text, interrupt):
@@ -379,6 +383,8 @@ class Speech:
             return self.nvda.say(text, interrupt)
         if path == 'sr':
             return self.sr.say(text, interrupt)
+        if path == 'piper':
+            return self.piper.say(text, interrupt)
         # صوت اللعبة: الأول من جوه اللعبة، وبعده باورشل
         if self.sapi_com.say(text, interrupt):
             return True
@@ -449,6 +455,185 @@ class Speech:
         except Exception:
             pass
         self.sapi.close()
+
+
+class PiperBackend:
+    """صوت مضموم جوه اللعبة: محرك كلام محلي، من غير إنترنت ولا حساب ولا تثبيت.
+
+    العملية بتشتغل مرة واحدة (مش عملية لكل جملة)، وبتقرا سطر لكل جملة من
+    الـstdin، وبتكتب ملف WAV لكل جملة وبتطبع مساره على الـstdout، واللعبة
+    بتشغله أول ما يظهر. المحرك والموديل جوه فولدر اللعبة نفسه.
+    """
+
+    def __init__(self, folder=None, voice=None, rate=1.0):
+        self.ok = False
+        self.proc = None
+        self.folder = folder or os.path.join(BASE, 'piper')
+        self.voice = voice or os.path.join(BASE, 'voice', 'ar_JO-kareem-low.onnx')
+        self.rate = rate
+        self.outdir = os.path.join(BASE, 'piper-out')
+        self.binary = self._binary()
+        self.channel = None
+        self.spoken = 0
+        self.played = 0
+        self.last_ms = 0
+        self._q = []
+        self._lock = threading.Lock()
+        if not self.binary:
+            log('piper: المحرك مش موجود في %s' % self.folder)
+            return
+        if not os.path.exists(self.voice):
+            # المحرك موجود والموديل لسه: بيتنزّل مرة واحدة وبعدها يشتغل لوحده
+            self.fetch_voice()
+            return
+        self.start()
+
+    def _binary(self):
+        for name in ('piper.exe', 'piper'):
+            path = os.path.join(self.folder, name)
+            if os.path.exists(path):
+                return path
+        return None
+
+    VOICE_URL = ('https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/'
+                 'kareem/low/ar_JO-kareem-low.onnx')
+    VOICE_CFG_URL = VOICE_URL + '.json'
+
+    def fetch_voice(self, done=None):
+        """الموديل بيتنزّل مرة واحدة من مشروع piper الرسمي، مش بيتوزع مع اللعبة."""
+        def _run():
+            try:
+                import urllib.request
+                os.makedirs(os.path.dirname(self.voice), exist_ok=True)
+                for url, dst in ((self.VOICE_URL, self.voice),
+                                 (self.VOICE_CFG_URL, self.voice + '.json')):
+                    if os.path.exists(dst):
+                        continue
+                    log('piper: بينزّل %s' % os.path.basename(dst))
+                    tmp = dst + '.part'
+                    with urllib.request.urlopen(url, timeout=180) as r, open(tmp, 'wb') as fh:
+                        while True:
+                            chunk = r.read(1 << 16)
+                            if not chunk:
+                                break
+                            fh.write(chunk)
+                    os.replace(tmp, dst)
+                log('piper: الموديل نزل %s' % self.voice)
+                self.start()
+            except Exception as exc:
+                log('piper: تنزيل الموديل فشل: %r' % (exc,))
+            if done:
+                try:
+                    done()
+                except Exception:
+                    pass
+        threading.Thread(target=_run, daemon=True).start()
+
+    def start(self):
+        try:
+            os.makedirs(self.outdir, exist_ok=True)
+            env = dict(os.environ)
+            data = os.path.join(self.folder, 'espeak-ng-data')
+            if os.path.isdir(data):
+                env['ESPEAK_DATA_PATH'] = data
+            kw = {}
+            if sys.platform.startswith('win'):
+                kw['creationflags'] = 0x08000000
+            self.errfile = open(os.path.join(BASE, 'piper-voice.log'), 'a', encoding='utf-8')
+            self.proc = subprocess.Popen(
+                [self.binary, '-m', self.voice, '-d', self.outdir, '-q',
+                 '--espeak_data', data, '--length_scale', '%.2f' % self.rate],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.errfile,
+                env=env, encoding='utf-8', errors='replace', bufsize=1, **kw)
+            threading.Thread(target=self._reader, daemon=True).start()
+            self.ok = True
+            log('piper: شغال pid %s موديل %s' % (self.proc.pid, os.path.basename(self.voice)))
+        except Exception as exc:
+            self.ok = False
+            log('piper off: %s' % exc)
+
+    def _reader(self):
+        """كل سطر على الـstdout = مسار ملف جملة جاهزة."""
+        try:
+            for line in self.proc.stdout:
+                path = (line or '').strip()
+                if not path:
+                    continue
+                with self._lock:
+                    self._q.append(path)
+                self._drain()
+        except Exception as exc:
+            log('piper reader stopped: %r' % (exc,))
+        self.ok = False
+
+    def _drain(self):
+        while True:
+            with self._lock:
+                if not self._q:
+                    return
+                path = self._q.pop(0)
+            self._play(path)
+
+    def _play(self, path):
+        try:
+            import pygame
+            if not pygame.mixer.get_init():
+                return
+            snd = pygame.mixer.Sound(path)
+            self.channel = snd.play()
+            self.played += 1
+        except Exception as exc:
+            log('piper play failed: %r' % (exc,))
+        finally:
+            try:
+                os.remove(path)
+            except Exception:
+                pass
+
+    def say(self, text, interrupt=False):
+        if not self.ok or self.proc is None or self.proc.poll() is not None:
+            return False
+        text = (text or '').strip().replace('\n', ' ')
+        if not text:
+            return False
+        try:
+            t0 = time.time()
+            if interrupt:
+                self.stop_audio()
+            self.proc.stdin.write(text + '\n')
+            self.proc.stdin.flush()
+            self.spoken += 1
+            self.last_ms = int((time.time() - t0) * 1000)
+            return True
+        except Exception as exc:
+            log('piper say failed: %r' % (exc,))
+            self.ok = False
+            return False
+
+    def stop_audio(self):
+        try:
+            if self.channel is not None:
+                self.channel.stop()
+                self.channel = None
+        except Exception:
+            pass
+
+    def set_rate(self, rate):
+        if abs(rate - self.rate) < 0.01:
+            return
+        self.rate = rate
+        self.close()
+        self.start()
+
+    def close(self):
+        self.ok = False
+        try:
+            if self.proc is not None:
+                self.proc.stdin.close()
+                self.proc.terminate()
+        except Exception:
+            pass
+        self.proc = None
 
 
 class SapiCom:

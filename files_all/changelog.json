@@ -2436,6 +2436,16 @@
    "notes_en": [
     "Player voices: every line in your team has its own voice. Attack, midfield, defence and keeper each get a different real human call and breath recording (four CC0 recordings from freesound, documented in CREDITS), and the call now comes from the team-mate calling for the ball instead of the man carrying it. Measured: 65-91 calls per match, every one carrying its player's voice, and all the files load. Also a real player celebration recording 1.4 s after a goal, once the roar settles."
    ]
+  },
+  {
+   "version": "2.10.156",
+   "date": "2026-12-13",
+   "notes": [
+    "الصوت المضموم: اللعبة بقت معاها محرك كلام جوه فولدرها، فبتتكلم على أي ويندوز من غير إنترنت ومن غير حساب ومن غير ما تقول للاعب إن جهازه ناقص حاجة. المحرك piper (رخصة MIT) بيتشغل مرة واحدة كعملية في الخلفية، وبياخد سطر لكل جملة، والموديل العربي بيتنزّل مرة واحدة بس من مشروع piper الرسمي (مش متوزع مع اللعبة، ورخصته غير معلنة في المشروع الأصلي — القرار لباسام). الترتيب: NVDA، قارئ الشاشة، صوت ويندوز، وبعدهم الصوت المضموم. اتقاس: المحرك بيشتغل ويطلع صوت ٢٢٠٥٠/١٦٠٠٠ هرتز، وSpeech بينزل عليه لما مفيش صوت ويندوز، وماتش كامل بيشتغل عادي."
+   ],
+   "notes_en": [
+    "Bundled voice: the game now carries a speech engine inside its own folder, so it speaks on any Windows machine with no internet, no account, and never tells the player his device is missing something. The engine is piper (MIT licence), started once as a background process, one line per sentence, and the Arabic model downloads once from the official piper project (not redistributed with the game; its licence is undeclared upstream, so that call is Bassam's). Order: NVDA, screen reader, Windows voice, then the bundled voice. Measured: the engine starts and produces audio, Speech falls through to it when no Windows voice exists, and a full match runs without a crash."
+   ]
   }
  ]
 }
