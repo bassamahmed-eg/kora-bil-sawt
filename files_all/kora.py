@@ -3908,8 +3908,13 @@ class Game:
             elif kind == 'injury_resume':
                 # الدكتور خلص واللعب رجع: يتقال عشان اللي بيسمع يعرف إن اللعب مكمل
                 _who = e[3] if len(e) > 3 else ''
+                _str = bool(e[4]) if len(e) > 4 else False
                 self.whistle('foul', 0.0, 0.5)
-                if _who:
+                if _str:
+                    self.sfx.play('crowd_2', 0.0, 0.20)
+                if _who and _str:
+                    self.say_ref('%s رجع من برة الملعب بعد العلاج، واللعب مكمل.' % _who)
+                elif _who:
                     self.say_ref('%s رجع الملعب، واللعب مكمل.' % _who)
                 else:
                     self.say_ref('اللعب مكمل تاني.')
@@ -3917,7 +3922,10 @@ class Game:
                 # الإصابة: صافرة، اللعب واقف، والدكتور بيدخل الملعب
                 self.whistle('foul', 0.0, 0.8)
                 who = e[3] if len(e) > 3 else ''
-                if who:
+                _str = bool(getattr(m, 'injury_stretcher', False))
+                if who and _str:
+                    self.say_ref('الحكم وقف اللعب. %s واقع على الأرض، والنقالة داخلة.' % who)
+                elif who:
                     self.say_ref('الحكم وقف اللعب. %s واقع على الأرض، والدكتور داخل.' % who)
                 else:
                     self.say_ref('الحكم وقف اللعب. الدكتور داخل الملعب.')

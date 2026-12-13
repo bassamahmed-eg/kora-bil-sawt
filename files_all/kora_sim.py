@@ -1116,6 +1116,9 @@ class Match:
             # الإصابة بتوقف اللعب: الحكم بيوقف، والدكتور بيدخل
             self.injury_side = side
             self.injury_who = offender.name
+            # إصابة قوية: بيتشال برة خط التماس للعلاج ويرجع
+            self.injury_stretcher = offender.injury >= 0.30
+            self.injury_player = offender
             self.events.append(('injury_stop', side, round(self.clock, 1), offender.name))
             # اللعب واقف بسبب الإصابة (injury_pause) — مش محتاجين قفل على الركل
             self.injury_pause = 6.0
@@ -1208,6 +1211,13 @@ class Match:
             b['owner'] = None
             b['vx'] = b['vy'] = b['vz'] = 0.0
             b['z'] = 0.0
+            _inj = getattr(self, 'injury_player', None)
+            if _inj is not None and getattr(self, 'injury_stretcher', False):
+                # برة خط التماس، جنب مكانه، لحد ما الدكتور يخلص
+                _side = 1.0 if _inj.y >= 0 else -1.0
+                _inj.x = max(-HALF_X + 2, min(HALF_X - 2, _inj.x))
+                _inj.y = _side * (HALF_Y + 1.2)
+                _inj.vx = _inj.vy = 0.0
             if self.injury_pause <= 0.0:
                 # الدكتور خلص: الكورة بترجع لأقرب لاعب للفريق اللي كانت معاه
                 side = getattr(self, 'injury_side', 0)
@@ -1216,8 +1226,15 @@ class Match:
                     b['owner'] = who
                     b['x'], b['y'] = who.x, who.y
                     self.events.append(('injury_resume', side, round(self.clock, 1),
-                                        getattr(self, 'injury_who', '')))
+                                        getattr(self, 'injury_who', ''),
+                                        1 if getattr(self, 'injury_stretcher', False) else 0))
                     self._comm('injury_resume', who=getattr(self, 'injury_who', ''), side=side)
+                if _inj is not None and getattr(self, 'injury_stretcher', False):
+                    # رجع لمركزه في الملعب
+                    _inj.x, _inj.y = _inj.home_x, _inj.home_y
+                    _inj.vx = _inj.vy = 0.0
+                self.injury_player = None
+                self.injury_stretcher = False
             return None
         self.clock += dt
         # تغيّر التلت: المعلق بيحكي مرحلة اللعب، مش بس الأحداث
