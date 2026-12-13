@@ -2322,6 +2322,16 @@
    "notes_en": [
     "Club names now speak in the game language: Arabic, English, Italian and Spanish. All names come from Wikipedia and Wikidata labels, not my own translation; a long official name is spoken in the short English form. Measured: Arabic strings still spoken in the UI dropped from 311 to 281 in English, 304 to 288 in Italian, 305 to 287 in Spanish. Still missing: menu, settings, help and commentary text, and player names in Arabic."
    ]
+  },
+  {
+   "version": "2.10.147",
+   "date": "2026-12-13",
+   "notes": [
+    "قوايم اللعبة وإعداداتها ومواضيع المساعدة بقت بلغة اللعبة: عربي وإنجليزي وإيطالي وإسباني (القايمة الرئيسية، سطور الإعدادات، شاشة الإيقاف، التدريب، الفريق المخصص، الأزرار، أصوات اللعب، وعناوين المساعدة). القياس: النصوص العربية اللي بتفضل عربي في الواجهة نزلت من 281 لـ110 في الإنجليزي، ومن 288 لـ89 في الإيطالي، ومن 287 لـ116 في الإسباني. اللي فاضل هو كلام التعليق وقارئ اللعب أثناء الماتش، وأسماء لاعيبة الأهلي اللي لسه بالعربي."
+   ],
+   "notes_en": [
+    "Menus, settings, the pause screen, training, the custom team, keys, match sounds and the help topics now speak in the game language: Arabic, English, Italian and Spanish. Measured: Arabic strings left in the interface dropped from 281 to 110 in English, 288 to 89 in Italian, 287 to 116 in Spanish. What remains is the live commentary and play reader during a match, plus the Al Ahly player names which are still Arabic."
+   ]
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "version": "2.10.146",
+ "version": "2.10.147",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 174577,
-   "sha256": "7c8316f04af6be245b7bd9e3acbbc41ff1b1c28738a6b008aceab38e6e83e3f6",
+   "size": 175879,
+   "sha256": "77ffd4e5635a57c09e81296e5a07744c249d72f5d641b4f41561a2bb872c4cb6",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -75,9 +75,15 @@
   },
   {
    "path": "lang.py",
-   "size": 35820,
-   "sha256": "ce75375329880529824281805a2cfdd61c73b7849deb6ba2f4a4eec95a8b2da7",
+   "size": 36302,
+   "sha256": "09870fc7a0ee33c358b54a3d2386063efa6fbd82c229bf40c747810e17a152ed",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/lang.py"
+  },
+  {
+   "path": "lang_ui.py",
+   "size": 25824,
+   "sha256": "f70cf484cc6ea88ecc9ab2c60ee544641589eccec43a385cd5fd5f6ddb1840c5",
+   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/lang_ui.py"
   },
   {
    "path": "league.py",
@@ -10956,7 +10962,7 @@
   {
    "path": "version.txt",
    "size": 9,
-   "sha256": "1d977d618ec09c54508638eb8792a93a7e51231592d5386f196224954066205f",
+   "sha256": "fa49fe00c4c47e1024aafd563fa985c3590ab75c72fa1269818b56a21b34e1bd",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   }
  ]
