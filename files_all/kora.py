@@ -4061,12 +4061,20 @@ class Game:
                 self.tones.thud(pan, 0.30)
                 if self.settings.get('commentary'):
                     self.say_comm('خناقة على الكورة، والكورة سايبة!')
+            elif kind == 'shot':
+                # مجهود اللاعب اللي بيشوط: صوت حقيقي بصوت خطه (هجوم/وسط/دفاع/حارس)
+                _sv = int(e.get('voice', 1)) if isinstance(e, dict) else 1
+                _sp = max(-1.0, min(1.0, m.ball['y'] / 34.0 * self.settings['pan_width']))
+                self.sfx.play('effortv%d' % _sv, _sp, 0.30)
             elif kind == 'tackle':
                 # عرقلة حقيقية: صوت جسم حقيقي في مكانها، وجمهور بيفاعل معاها
                 x = e[3] if len(e) > 3 else m.ball['x']
                 y = e[4] if len(e) > 4 else m.ball['y']
                 pan_t = max(-1.0, min(1.0, y / 34.0 * self.settings['pan_width']))
                 self.sfx.play('tackle_1' if (int(x) % 2 == 0) else 'tackle_2', pan_t, 0.7)
+                # مجهود اللي دخل في الالتحام بصوت خطه
+                _tv = int(e.get('voice', 1)) if isinstance(e, dict) else 1
+                self.sfx.play('effortv%d' % _tv, pan_t, 0.26)
                 crowd_t = self.settings.get('crowd', 0.6)
                 if crowd_t > 0.02:
                     if e[1] == 0:

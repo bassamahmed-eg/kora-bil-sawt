@@ -2466,6 +2466,16 @@
    "notes_en": [
     "Cards now follow football's rules: a red needs either a denied goalscoring chance with the offender the last man and the ball near his own goal (35 m), or serious foul play. Before, any high-speed challenge turned into a straight red, and any foul far from goal counted as denying a chance just because no defender was nearby, which produced 2-3 reds a match. Measured: four matches after the change, 18 fouls, 6 yellows, one red. Cards do fire (the old backlog claim of zero does not reproduce)."
    ]
+  },
+  {
+   "version": "2.10.159",
+   "date": "2026-12-13",
+   "notes": [
+    "صوت المجهود: كل لاعب بقى ليه صوت مجهود حقيقي (تسجيلات CC0 كانت متجمعة وجاهزة) بيتشغل مع تسديدته ومع تدخله، وبصوت خطه — الهجوم والوسط والدفاع والحارس. الحدث بقى شايل رقم صوت اللاعب نفسه. القياس: ٦ أصوات مجهود في ماتش ١٠ دقايق مع ٩ تسديدات، وكل ملفات المجهود الأربعة بتتحمل."
+   ],
+   "notes_en": [
+    "Effort sounds: every player now has a real recorded effort sound (CC0 recordings that were already collected and sitting unused) that plays with his shot and with his tackle, in his own line's voice — attack, midfield, defence, keeper. The event now carries the player's own voice number. Measured: six effort sounds in a 10-minute match with nine shots, and all four effort files load."
+   ]
   }
  ]
 }

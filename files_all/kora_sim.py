@@ -606,7 +606,8 @@ class Match:
         _sigma = shot_sigma(_dist_goal, _skill, power, 1.0 - max(0.0, src.energy))
         _aim_sign = 1.0 if self.rng.random() < 0.5 else -1.0
         _aim = GOAL_HALF * (0.62 + 0.33 * self.rng.random())
-        self._comm('shot', who=src.name, side=src.side, zone=self._zone_key(src.x))
+        self._comm('shot', who=src.name, side=src.side, zone=self._zone_key(src.x),
+                    voice=src.voice)
         goal_y = _aim_sign * _aim + self.rng.gauss(0.0, _sigma)
         dx = self.opp_goal_x - src.x
         dy = goal_y - src.y
@@ -1556,7 +1557,7 @@ class Match:
                 self.last_touch = q
                 self.pass_from = None
                 self.kick_cool = 0.25
-                self._comm('tackle', who=q.name, zone=self._zone_key())
+                self._comm('tackle', who=q.name, zone=self._zone_key(), voice=q.voice)
                 self.events.append(('tackle', q.side, round(self.clock, 1),
                                     round(q.x, 1), round(q.y, 1)))
                 return
@@ -2077,7 +2078,7 @@ class Match:
         must_shoot = goal_dist < 9.0 and self.rng.random() < 3.0 * dt
         if self.shot_cool <= 0.0 and (_box_shot or must_shoot or (
                 _long_shot and goal_dist < AI_SHOOT_RANGE * 0.85 and self.hold_time >= 0.6)):
-            self._comm('shot', who=p.name, side=side, zone='att')
+            self._comm('shot', who=p.name, side=side, zone='att', voice=p.voice)
             # نفس معادلة اللاعب: تصويب على جنب المرمى، وخطأ بالأمتار بيكبر مع
             # المسافة، فالتسديدة من بعيد ممكن تطلع بره المرمى فعلاً
             _sigma = shot_sigma(goal_dist, min(1.0, shoot_skill), 0.5,
