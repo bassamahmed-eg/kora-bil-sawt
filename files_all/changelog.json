@@ -1812,6 +1812,246 @@
    "notes_en": [
     "Shots now come from inside the box: the decision is one roll when a player receives the ball inside 16 m (60 percent shoot) instead of a tiny per-frame chance. Measured: 6 shots from inside 16 m in 6 matches, up from zero, with 20 percent conversion from 6-11 m. The cost: total shots fell from 14 to 6 in the same matches, because attacks now end with a close shot instead of a long one."
    ]
+  },
+  {
+   "version": "2.10.96",
+   "date": "2026-12-12",
+   "notes": [
+    "الالتحام بقى ليه نتيجة دايمًا: يا المدافع ياخد الكورة، يا خطأ، يا الكورة تفلت بين الاتنين. والكارت بقى من طبيعة الدخلة نفسها: داخل بسرعة أو من ورا = إنذار، اندفاع متهور أو منع فرصة جون محققة = طرد. مفيش زهر."
+   ],
+   "notes_en": [
+    "A challenge now always resolves: the defender wins the ball, commits a foul, or the ball is knocked loose. Cards come from the challenge itself: arriving fast or from behind is a booking, a reckless lunge or denying a clear chance is a red. No dice."
+   ]
+  },
+  {
+   "version": "2.10.97",
+   "date": "2026-12-12",
+   "notes": [
+    "الحارس بقى يبعد التسديدات القوية والبعيدة عن مرماه برة القائم بدل ما يمسكها كلها. من هنا بقت الركنية تطلع من اللعب: كورة صدّها الحارس وعدّت خط المرمى جنب القائم. قبل كده كان بيمسك كل حاجة، فالكورة مكانتش بتعدي الخط أصلاً والركنية كانت صفر."
+   ],
+   "notes_en": [
+    "The keeper now pushes hard or full-stretch saves round the post instead of catching everything. Corners now come out of play that way: a save that crosses the goal line beside the post. Before, he caught everything, so the ball never crossed the line and corners were zero."
+   ]
+  },
+  {
+   "version": "2.10.98",
+   "date": "2026-12-12",
+   "notes": [
+    "التسلل بقى صح: الحكم بيصفّر وبيرجّع الكورة للفريق المدافع في مكان الوقفة، بدل ما الكورة تقف ميتة في نص الملعب. والتسلل بقى بيتشيك على الفريقين، مش على فريقك بس. ملاحظة: الكمبيوتر لسه مابيلعبش تمريرة متسللة أصلاً، لأن مهاجميه مابيجروا ورا آخر مدافع — ده الشغل اللي جاي."
+   ],
+   "notes_en": [
+    "Offside is now correct: the whistle goes and the defending team gets the ball at the spot, instead of the ball just dying in midfield. And the check now covers both teams, not only your side. Note: the AI does not yet play an offside pass, because its forwards never run beyond the last defender; that is the next piece of work."
+   ]
+  },
+  {
+   "version": "2.10.99",
+   "date": "2026-12-12",
+   "notes": [
+    "المهاجم بقى يعمل رِكض ورا آخر مدافع، وصاحب الكورة بقى يلعبله الكورة البينية. التسلل بقى بيطلع من اللعب نفسه: لو الرِكض اتأخر والكورة جاتله وهو ورا الخط، الحكم بيصفّر. 6 ماتشات: 6 تسلل، 41 تسديدة، 21 ركنية، 31 تصدي."
+   ],
+   "notes_en": [
+    "Forwards now make runs beyond the last defender, and the carrier plays them in. Offside now comes out of play: if the run is late and the ball arrives with him beyond the line, the whistle goes. 6 matches: 6 offsides, 41 shots, 21 corners, 31 saves."
+   ]
+  },
+  {
+   "version": "2.10.100",
+   "date": "2026-12-12",
+   "notes": [
+    "البلنتي بقى موجود: خطأ جوّه منطقة الجزاء بيبقى بلنتي، والراقم بياخده أقرب لاعب لمهارة التسديد، والحارس بيصد على قد مهارته. مش نتيجة مكتوبة: تسديد 95 ضد حارس 60 جاب 448 جون و106 تصدي في 600 ركلة، وتسديد 60 ضد حارس 95 جاب 347 و184. في 6 ماتشات طلع بلنتيين من أخطاء حقيقية جوّه المنطقة."
+   ],
+   "notes_en": [
+    "Penalties now exist: a foul inside the offender's own box is a penalty, taken by the side's best shooter against the keeper's real ability. Not a scripted outcome: a 95 shooter against a 60 keeper scored 448 and was saved 106 times out of 600; a 60 shooter against a 95 keeper scored 347 and was saved 184. Two penalties came out of real box fouls in 6 matches."
+   ]
+  },
+  {
+   "version": "2.10.101",
+   "date": "2026-12-12",
+   "notes": [
+    "الكارت بقى واحد لكل المسارات: خطأ من تدخلك بقى بياخد كارت على قد سرعة دخولك ومن ورا ولا لأ، زي تدخل الخصم بالظبط (قبل كده كان تدخلك مستحيل ياخد كارت). والسرعة بقت تتقاس كل فريم، مش بس وقت الالتحام. 6 ماتشات: 11 خطأ، 7 إنذار، طرد واحد."
+   ],
+   "notes_en": [
+    "A card now means the same thing on every path: a foul from your own tackle is booked on how fast you came in and whether it was from behind, exactly like the opponent's tackle (before, your own fouls could never be booked). Player speeds are now sampled every frame instead of only while a duel is running. 6 matches: 11 fouls, 7 yellows, 1 red."
+   ]
+  },
+  {
+   "version": "2.10.102",
+   "date": "2026-12-12",
+   "notes": [
+    "الكور الواقفة بقت بتقول لنفسها: التماس بتاعك بيقول «تماس لينا، والكورة عندك» لو انت اللي هتاخدها، وضربة المرمى بتاعتك بتتقال، والبلنتي بيتقال تبع مين. مش هتسأل نفسك الكورة دي بتاعتك ولا لأ."
+   ],
+   "notes_en": [
+    "Set pieces now say whose they are: a throw-in for your team says it is yours and the ball is at your feet when you are the taker, your goal kick is announced, and a penalty says whether it is for you or against you. You no longer have to guess whether the ball is yours."
+   ]
+  },
+  {
+   "version": "2.10.103",
+   "date": "2026-12-12",
+   "notes": [
+    "البلنتي بقى انت اللي بتضربه: لما الحكم يشاور على النقطة لفريقك، اللعب بيستنى وانت بتحدد الناحية والقوة. القوة الزيادة والتصويب على القايم بيزوّدوا الغلط، والحارس بيصد على قد مهارته. بلنتي الخصم بيتحسم لوحده زي الأول."
+   ],
+   "notes_en": [
+    "Your own penalty is now yours to take: when the referee points to the spot for your team, play waits while you choose the side and the power. Extra power and aiming at the post both add error, and the keeper saves on his real ability. An opponent's penalty still resolves on its own as before."
+   ]
+  },
+  {
+   "version": "2.10.104",
+   "date": "2026-12-12",
+   "notes": [
+    "اتصلح عيب حقيقي في الحارسين: كان حارس مرماك بس هو اللي بيتحرك ويصد، وحارس الخصم كان واقف مكانه. يعني الخصم كان بيصعب عليه يسجل بغباء الكود مش بلعبه. دلوقتي الاتنين بيتحركوا بنفس المسطرة على مرماهم. 8 ماتشات: جون للخصم وجون ليك، والجون بقى بييجي من اللعب (انحراف، ركنية، كورة بينية)."
+   ],
+   "notes_en": [
+    "Fixed a real bug in the keepers: only your keeper moved and saved, while the opponent's keeper stood still, so the opponent struggled to score because of a code path rather than because of play. Both keepers now cover their own goal by the same rule. 8 matches: goals for the opponent and for you, and goals now come out of play (a deflection, a corner, a ball played through)."
+   ]
+  },
+  {
+   "version": "2.10.105",
+   "date": "2026-12-12",
+   "notes": [
+    "الحارس بقى يغطي مسافة غطسة حقيقية مش المرمى كله: كان بيتحرك بسرعة تخليه يوصل القايمين في نفس اللحظة، فمكنش حد بيسجل. دلوقتي بيغطي حوالي 2.5 متر في الثانية زي الحارس الحقيقي. 5 ماتشات: 5-1 للفريق الأقوى، والأهداف بقت تيجي من اللعب."
+   ],
+   "notes_en": [
+    "The keeper now covers the reach of a real dive instead of the whole goal mouth: he was moving fast enough to reach both posts in the same moment, so almost nothing went in. He now covers about 2.5 metres a second, like a real keeper. 5 matches: the stronger team won 5-1 and goals come out of play again."
+   ]
+  },
+  {
+   "version": "2.10.106",
+   "date": "2026-12-12",
+   "notes": [
+    "اتصلح انحياز حقيقي في الكور السايبة: أول لاعب كان بيتشيك عليه دايماً لاعب من ناحية واحدة، فلو الاتنين قريبين من الكورة الناحية دي بتاخدها حتى لو التاني أقرب. دلوقتي أقرب لاعب فعلاً هو اللي بياخدها، من أي ناحية. لسه فيه فرق في التسجيل بين الناحيتين، ومكتوب في التقرير بالأرقام."
+   ],
+   "notes_en": [
+    "Fixed a real bias on loose balls: the game always checked a player from one side first, so when both teams were close to the ball that side got it even when the other player was nearer. The nearest player now wins it, whichever side he is on. A difference in scoring between the two sides still remains and is written up with the numbers."
+   ]
+  },
+  {
+   "version": "2.10.107",
+   "date": "2026-12-12",
+   "notes": [
+    "اتصلح عيب تاني: سرعة لحاق اللاعب بالكورة كانت بتتحسب من مهارة الجري بتاعته لفريق واحد بس، والفريق التاني كان بياخد رقم ثابت من إعداد الصعوبة — يعني مهارة الجري بتاعته مكانتش بتتحسب خالص. دلوقتي الاتنين بيلحقوا بسرعتهم الحقيقية. 10 ماتشات بالفرق مقلوبة: الفريق الأقوى ماخسرش ولا ماتش."
+   ],
+   "notes_en": [
+    "Second real fix: how fast a player closes on the ball came from his own pace attribute for one team only, while the other team took a fixed number from the difficulty setting, so its pace was never read at all. Both teams now close at their own real speed. Ten matches with the teams swapped: the stronger team lost none of them."
+   ]
+  },
+  {
+   "version": "2.10.108",
+   "date": "2026-12-12",
+   "notes": [
+    "البلنتي والتسلل بقى ليهم صوتهم: البلنتي عليه صوت جمهور (فرحة لو ليك، تنهيدة لو عليك) والحكم بيقول «بلنتي!»، والتسلل معاه تنهيدة جمهور. وكمان اتصلح عيب: خطأ جوّه المنطقة كان بيفتح شاشة الكورة الحرة ويقول تعليماتها، بدل ما يبقى بلنتي."
+   ],
+   "notes_en": [
+    "Penalties and offsides now have their own sound: a penalty gets a crowd reaction (a cheer if it is yours, a groan if it is against you) and the referee calls it, and an offside gets a crowd groan with the whistle. Also fixed a bug where a foul inside the box opened the free-kick screen and read its instructions instead of being a penalty. No new sounds were invented: the penalty keeps the foul whistle, because a penalty is a foul."
+   ]
+  },
+  {
+   "version": "2.10.109",
+   "date": "2026-12-12",
+   "notes": [
+    "صوت ضربة البلنتي: لما تضربها بتسمع صوت الكورة نفسها قبل التصدي أو الجون، زي أي كورة بتتضرب في اللعب. اتأكدت من المسار كله بالصوت: صافرة الخطأ، «بلنتي!»، تعليمات الشاشة، صوت الضربة، وبعدين التصدي أو الجون."
+   ],
+   "notes_en": [
+    "The penalty strike now has the sound of the ball being hit, before the save or the goal, like any kick in play. The whole sequence was checked with sound: the foul whistle, the referee calling the penalty, the screen instructions, the strike, then the save or the goal."
+   ]
+  },
+  {
+   "version": "2.10.110",
+   "date": "2026-12-13",
+   "notes": [
+    "كل الكور الواقفة اتأكدت من أولها لآخرها بالصوت: تماس، ضربة مرمى، ركنية، كورة حرة، وبلنتي — كل واحدة بتقول تبع مين، وبتشتغل، والشاشة بترجع للملعب والكورة حية. واتصلح تكرار: البلنتي عليك كان بيتقال مرتين (الحكم وقارئ الشاشة)."
+   ],
+   "notes_en": [
+    "Every set piece was checked end to end with sound: throw-in, goal kick, corner, free kick and penalty each say whose they are, work, and hand the game back with a live ball. Also fixed a repeat: an opponent's penalty was announced twice, by the referee and then again by the screen reader."
+   ]
+  },
+  {
+   "version": "2.10.111",
+   "date": "2026-12-13",
+   "notes": [
+    "الفحص الذاتي بقى مايلمسش إعداداتك: كان بيغيّر الإعدادات ويكتبها على الملف، فلو حد شغّل الفحص الداخلي إعداداته بتتغير. دلوقتي مابيكتبش حاجة. واتأكد إن أول تشغيل من غير ملف إعدادات بيبدأ صح: التسلل شغال، الحكم عادي، والحارس عادي."
+   ],
+   "notes_en": [
+    "The self check no longer touches your settings: it used to change them and write them to the file, so running the diagnostic changed your setup. It writes nothing now. Also verified a first run with no settings file starts correctly: offside on, referee normal, keeper normal."
+   ]
+  },
+  {
+   "version": "2.10.112",
+   "date": "2026-12-13",
+   "notes": [
+    "زمايلك بقوا بيتحركوا صح لما الكورة توقف عندك: أقرب اتنين بيدعموا قدام الكورة وعلى الجنب، وبيبعدوا عن اللي بيراقبهم عشان يبقى فيه خيار تمرير حقيقي، والباقي بيفضل في مراكزه. اتقاس: خيارات التمرير وانت شايل الكورة كانت 0.5 في المتوسط وبقت 1.3، والزمايل كلهم لسه بيتحركوا."
+   ],
+   "notes_en": [
+    "Your teammates now move properly when the ball stops with you: the two nearest support ahead of the ball and out wide, they move away from their marker so a real passing option opens, and the rest hold their positions. Measured while you hold the ball: passing options went from an average of 0.5 to 1.3, and every teammate still moves."
+   ]
+  },
+  {
+   "version": "2.10.113",
+   "date": "2026-12-13",
+   "notes": [
+    "خط الفريق بقى بيتحرك مع النتيجة والوقت: اللي خسران بيدفع خطه لقدام (لحد 14 متر في آخر الماتش)، واللي كسبان بيفضل ورا ويقفل. اتقاس: الفريق اللي ورا ب2-0 في مرماه خطه طلع من 12.5 لـ21 متر، واللي كسبان 3-0 خطه نزل لـ6.5 متر."
+   ],
+   "notes_en": [
+    "The team's line now moves with the score and the clock: the side that is behind pushes its line up (up to 14 metres late in the match) and the side that is ahead sits back and closes the game. Measured: a team 2-0 down moved its line from 12.5 to 21 metres from its own goal, while a team 3-0 up dropped to 6.5 metres."
+   ]
+  },
+  {
+   "version": "2.10.114",
+   "date": "2026-12-13",
+   "notes": [
+    "اللمسة الأولى بقت بمعنى: كان فيها عيب — الكورة الأسرع كانت أسهل في التحكم بدل أصعب. دلوقتي سرعة الكورة بتصعّب التحكم، ومهارة اللاعب وتعبانه بيفرقوا، والكورة التقيلة بتمشي في اتجاهها الطبيعي مش في اتجاه عشوائي. قياس: لاعب مهارة 90 بيلمس تقيل 14٪ من الكورات على 12 م/ث و16٪ على 20، ولاعب 50 بيلامس 42٪ و56٪."
+   ],
+   "notes_en": [
+    "The first touch now means something: it had a bug where a faster ball was easier to control instead of harder. Ball speed now makes control harder, the player's skill and his tiredness decide, and a heavy touch keeps the ball's own direction instead of a random one. Measured: a 90-skill player miscontrols 14% of balls at 12 m/s and 16% at 20, while a 50-skill player miscontrols 42% and 56%."
+   ]
+  },
+  {
+   "version": "2.10.115",
+   "date": "2026-12-13",
+   "notes": [
+    "آخر الدقايق بقى بيتقال لوحده: لما فاضل عشر دقايق بتسمع الوقت والنتيجة ومين متقدم، حتى لو التعليق مقفول — مرة واحدة بس، من غير أي كلام في اللعب المفتوح. البداية والجون ونص الماتش ونهايته كانوا بيتقالوا خلاص واتأكدوا."
+   ],
+   "notes_en": [
+    "The closing minutes are now announced on their own: with ten minutes left you hear the time, the score and who is ahead, even with commentary switched off. Once only, and nothing is added during open play. Kickoff, a goal, half time and the final whistle were already spoken and were checked."
+   ]
+  },
+  {
+   "version": "2.10.116",
+   "date": "2026-12-13",
+   "notes": [
+    "التسديد من بعيد بقى قرار واحد مع كل استلام، مش زهر كل فريم. قبل كده كل هجمة كانت بتخلص بتسديدة من 16-20 متر لمجرد إن اللاعب شايل الكورة قريب من المرمى كفاية. النتيجة: التسديد قل من 59 لـ45 في 4 ماتشات، والتسديدات بقت أكتر في وسط دفاع (متوسط المدافعين بين الكورة والمرمى 2.3 → 2.7)."
+   ],
+   "notes_en": [
+    "Shooting from distance is now a single decision each time the ball arrives, instead of a dice roll every frame. Before, almost every attack ended with a shot from 16-20 metres simply because the carrier was within range. Result: shots fell from 59 to 45 across four matches, and shots are now better contested (average defenders between the ball and the goal 2.3 to 2.7)."
+   ]
+  },
+  {
+   "version": "2.10.117",
+   "date": "2026-12-13",
+   "notes": [
+    "النهائي بقى ليه جو تاني: جمهور أعلى، أبواق، وقبل الماتش بتسمع «نهائي! الملعب مليان» والكأس مستنية اللي يكسب. وفي الآخر: «الكأس ليك!» لو كسبت، أو «النهائي ضاع» لو خسرت. الماتش العادي زي ما هو بالظبط."
+   ],
+   "notes_en": [
+    "A cup final now has its own atmosphere: a louder crowd, horns, and before kickoff you hear that it is the final and the cup is waiting. At the end you hear that the cup is yours if you won, or that it slipped away if you lost. A normal match is exactly as it was."
+   ]
+  },
+  {
+   "version": "2.10.118",
+   "date": "2026-12-13",
+   "notes": [
+    "معلق تاني: صوت عربي تاني من أصوات ويندوز الموجودة، بيتكلم بعد اللحظات الكبيرة ويحللها. الإعداد الافتراضي زي ما هو."
+   ],
+   "notes_en": [
+    "Second commentator: a second Arabic Windows voice that speaks only after big moments and analyses them. Default unchanged."
+   ]
+  },
+  {
+   "version": "2.10.119",
+   "date": "2026-12-13",
+   "notes": [
+    "سماع صوت المعلق التاني من الإعدادات نفسها: تلف على الأصوات وتسمع جملة بكل صوت قبل ما تختار."
+   ],
+   "notes_en": [
+    "You can hear each second-commentator voice while picking it in settings."
+   ]
   }
  ]
 }

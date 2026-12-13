@@ -1,14 +1,14 @@
 {
- "version": "2.10.118",
- "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.118/KoraBilSawt-2.10.118.zip",
+ "version": "2.10.119",
+ "url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.119/KoraBilSawt-2.10.119.zip",
  "url_plain": "https://github.com/bassamahmed-eg/kora-bil-sawt/raw/main/KoraBilSawt-Python.zip",
- "sha256": "c04076492fe12ae910619975c2405dea3a2f56c3874a8f57cfc88127c7aedc7e",
- "size": 95948171,
+ "sha256": "5c0df66075fbacb40d99c0e2bb311ed302ce201b3f1ce8631825ec318dd116b7",
+ "size": 95948504,
  "manifest_url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/updates/manifest.json",
- "notes": "\u0645\u0639\u0644\u0642 \u062a\u0627\u0646\u064a: \u0635\u0648\u062a \u0639\u0631\u0628\u064a \u062a\u0627\u0646\u064a \u0645\u0646 \u0623\u0635\u0648\u0627\u062a \u0648\u064a\u0646\u062f\u0648\u0632 \u0627\u0644\u0645\u0648\u062c\u0648\u062f\u0629\u060c \u0628\u064a\u062a\u0643\u0644\u0645 \u0628\u0639\u062f \u0627\u0644\u0644\u062d\u0638\u0627\u062a \u0627\u0644\u0643\u0628\u064a\u0631\u0629 \u0648\u064a\u062d\u0644\u0644\u0647\u0627. \u0627\u0644\u0625\u0639\u062f\u0627\u062f \u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a \u0632\u064a \u0645\u0627 \u0647\u0648.",
- "notes_ar": "\u0645\u0639\u0644\u0642 \u062a\u0627\u0646\u064a: \u0635\u0648\u062a \u0639\u0631\u0628\u064a \u062a\u0627\u0646\u064a \u0645\u0646 \u0623\u0635\u0648\u0627\u062a \u0648\u064a\u0646\u062f\u0648\u0632 \u0627\u0644\u0645\u0648\u062c\u0648\u062f\u0629\u060c \u0628\u064a\u062a\u0643\u0644\u0645 \u0628\u0639\u062f \u0627\u0644\u0644\u062d\u0638\u0627\u062a \u0627\u0644\u0643\u0628\u064a\u0631\u0629 \u0648\u064a\u062d\u0644\u0644\u0647\u0627. \u0627\u0644\u0625\u0639\u062f\u0627\u062f \u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a \u0632\u064a \u0645\u0627 \u0647\u0648.",
- "notes_en": "Second commentator: a second Arabic Windows voice that speaks only after big moments and analyses them. Default unchanged.",
- "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.118/kora-patch-2.10.118.zip",
- "patch_sha256": "44c69f25876b09a2efee42ed66ca13880019ae9aab771fe2fb626458000f1d67",
- "patch_size": 115034
+ "notes": "\u0633\u0645\u0627\u0639 \u0635\u0648\u062a \u0627\u0644\u0645\u0639\u0644\u0642 \u0627\u0644\u062a\u0627\u0646\u064a \u0645\u0646 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0646\u0641\u0633\u0647\u0627: \u062a\u0644\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0635\u0648\u0627\u062a \u0648\u062a\u0633\u0645\u0639 \u062c\u0645\u0644\u0629 \u0628\u0643\u0644 \u0635\u0648\u062a \u0642\u0628\u0644 \u0645\u0627 \u062a\u062e\u062a\u0627\u0631.",
+ "notes_ar": "\u0633\u0645\u0627\u0639 \u0635\u0648\u062a \u0627\u0644\u0645\u0639\u0644\u0642 \u0627\u0644\u062a\u0627\u0646\u064a \u0645\u0646 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0646\u0641\u0633\u0647\u0627: \u062a\u0644\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0635\u0648\u0627\u062a \u0648\u062a\u0633\u0645\u0639 \u062c\u0645\u0644\u0629 \u0628\u0643\u0644 \u0635\u0648\u062a \u0642\u0628\u0644 \u0645\u0627 \u062a\u062e\u062a\u0627\u0631.",
+ "notes_en": "You can hear each second-commentator voice while picking it in settings.",
+ "patch_url": "https://github.com/bassamahmed-eg/kora-bil-sawt/releases/download/v2.10.119/kora-patch-2.10.119.zip",
+ "patch_sha256": "2d56b1f9dccff994746456ac1c0391d281f8395dbbe52875385f69b7e7c883a0",
+ "patch_size": 141433
 }

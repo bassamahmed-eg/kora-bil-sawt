@@ -4448,7 +4448,7 @@ class Game:
             self.settings['comm2_voice'] = self.comm2_voice()
             self.say('المعلق التاني شغال بصوت ' + (self.comm2_voice() or '') + '.')
             self.say('هيتكلم بعد اللحظات الكبيرة بس، والتحليل بيقول اللي حصل.')
-            self.comm2_say('التحليل جاهز، والكورة في النص.')
+            self.comm2_preview('التحليل جاهز، والكورة في النص.')
             return
         self.settings['comm2'] = 0
         self.say('المعلق التاني مقفول.')
@@ -4466,7 +4466,46 @@ class Game:
         self.settings['comm2_voice'] = pick
         self.say('صوت المعلق التاني: ' + pick)
         # نسمّعه الصوت نفسه: نفس الجملة بصوت المعلق التاني
-        self.comm2_say('الكورة في النص، واللعب مفتوح.')
+        if not self.comm2_preview('الكورة في النص، واللعب مفتوح.'):
+            self.say('الصوت مش راضي يطلع على الجهاز ده.')
+
+    def comm2_preview(self, line):
+        """سماع الصوت المختار من شاشة الإعدادات: بنسجّل الجملة ونشغّلها على طول.
+
+        من غير كده الإعداد بيقول اسم الصوت من غير ما تسمعه، واللاعب مش عارف
+        إذا كان فيه صوت تاني ولا لأ.
+        """
+        voice = self.comm2_voice()
+        if not voice:
+            return False
+        if getattr(self, 'comm2', None) is None or \
+                (getattr(self.comm2, 'voice_desc', '') or '') != voice:
+            try:
+                self.comm2 = speechmod.Commentator(volume=self.settings.get('vol_comm', 0.8),
+                                                   language=self.settings.get('lang', 'ar'),
+                                                   voice_desc=voice)
+                self.comm2_renderer = CommRenderer(self.comm2)
+                self.comm2_cache = {}
+            except Exception as exc:
+                filelog('comm2 preview setup failed: %r' % (exc,))
+                return False
+        path = None
+        try:
+            path = self.comm2.render_to_wav(L.tr(line))
+        except Exception as exc:
+            filelog('comm2 preview render failed: %r' % (exc,))
+        if not path:
+            return False
+        try:
+            snd = pygame.mixer.Sound(path)
+            ch = pygame.mixer.Channel(1).play(snd)
+            if ch is not None:
+                v = max(0.0, min(1.0, self.settings.get('vol_comm', 0.8) * self.sfx.vol))
+                ch.set_volume(v, v)
+                return True
+        except Exception as exc:
+            filelog('comm2 preview play failed: %r' % (exc,))
+        return False
 
     def comm2_ready(self):
         """هل المعلق التاني موجود وشغال في الماتش ده؟"""
