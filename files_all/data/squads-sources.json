@@ -912,5 +912,135 @@
     "source": "https://en.wikipedia.org/wiki/Villarreal_CF"
    }
   }
+ },
+ "it_shirt_numbers": {
+  "checked": {
+   "inter": {
+    "matched": 15,
+    "corrected": 0,
+    "unconfirmed": 3,
+    "source": "https://en.wikipedia.org/wiki/Inter_Milan"
+   },
+   "milan": {
+    "matched": 18,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/AC_Milan"
+   },
+   "juve": {
+    "matched": 17,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/Juventus_FC"
+   },
+   "napoli": {
+    "matched": 17,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/SSC_Napoli"
+   },
+   "atalanta": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/Atalanta_BC"
+   },
+   "bologna": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/Bologna_FC_1909"
+   },
+   "cagliari": {
+    "matched": 7,
+    "corrected": 0,
+    "unconfirmed": 4,
+    "source": "https://en.wikipedia.org/wiki/Cagliari_Calcio"
+   },
+   "como1907": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/Como_1907"
+   },
+   "fiorentina": {
+    "matched": 8,
+    "corrected": 0,
+    "unconfirmed": 3,
+    "source": "https://en.wikipedia.org/wiki/ACF_Fiorentina"
+   },
+   "frosinone": {
+    "matched": 11,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/Frosinone_Calcio"
+   },
+   "genoa": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/Genoa_CFC"
+   },
+   "lazio": {
+    "matched": 9,
+    "corrected": 0,
+    "unconfirmed": 2,
+    "source": "https://en.wikipedia.org/wiki/SS_Lazio"
+   },
+   "lecce": {
+    "matched": 11,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/US_Lecce"
+   },
+   "monza": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/AC_Monza"
+   },
+   "roma": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/AS_Roma"
+   },
+   "parma1913": {
+    "matched": 8,
+    "corrected": 0,
+    "unconfirmed": 3,
+    "source": "https://en.wikipedia.org/wiki/Parma_Calcio_1913"
+   },
+   "sassuolo": {
+    "matched": 11,
+    "corrected": 0,
+    "unconfirmed": 0,
+    "source": "https://en.wikipedia.org/wiki/US_Sassuolo_Calcio"
+   },
+   "torino": {
+    "matched": 9,
+    "corrected": 0,
+    "unconfirmed": 2,
+    "source": "https://en.wikipedia.org/wiki/Torino_FC"
+   },
+   "udinese": {
+    "matched": 10,
+    "corrected": 0,
+    "unconfirmed": 1,
+    "source": "https://en.wikipedia.org/wiki/Udinese_Calcio"
+   },
+   "venezia": {
+    "matched": 9,
+    "corrected": 0,
+    "unconfirmed": 2,
+    "source": "https://en.wikipedia.org/wiki/Venezia_FC"
+   }
+  },
+  "method": "أرقام القمصان من قالب fs player في صفحة كل نادي على ويكيبيديا الإنجليزية (مع تتبع التحويلات للأسماء الرسمية)، واتقارنت بلاعبينا بالاسم",
+  "totals": {
+   "matched": 220,
+   "corrected": 0,
+   "unconfirmed": 28
+  }
  }
 }
