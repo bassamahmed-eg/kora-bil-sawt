@@ -49,6 +49,21 @@ PLAN_SHIFT = {'def': -0.12, 'bal': 0.0, 'att': 0.12}
 PICK_R_FAST = 0.85
 PICK_SKIP = 0.35
 AI_SHOOT_RANGE = 24.0
+
+
+def shot_sigma(dist, skill, power=0.5, fatigue=0.0):
+    """خطأ التسديدة الجانبي بالأمتار.
+
+    الضربة بتتوجه بزاوية من القدم، فالخطأ الجانبي بيكبر مع المسافة (زاوية
+    ثابتة بتغطي مسافة أكبر كل ما بعدت). الشحن الزيادة والتعب بيزودوه، ومهارة
+    التسديد بتقلله. قبل كده الخطأ كان كسر صغير من عرض المرمى، فالتسديدة مكانت
+    تقدر تطلع بره المرمى أصلاً والحارس كان الحكم الوحيد في كل تسديدة.
+    """
+    sigma = 0.30 + 0.075 * dist
+    sigma *= 1.55 - 0.85 * max(0.0, min(1.0, skill))
+    sigma += 1.3 * max(0.0, power - 0.55)
+    sigma += 0.8 * max(0.0, fatigue)
+    return sigma
 WIDE_HOLD = True     # الجنب بيفضل على جنبه وهو داخل التلت الأخير
 AI_LEAD = 0.55       # ثانية قد إيه المدافع بياخد في حسابه وهو بيلحق كورة متحركة
 KEEPER_DIVE = True   # الحارس بيتحرك ناحية مكان ما الكورة هتعدي المرمى
@@ -581,18 +596,15 @@ class Match:
             return None
         src = b['owner']
         power = max(0.0, min(1.0, power))
-        acc = (src.attr.get('shoot', 70) - 60) / 100.0 - (1.0 - max(0.0, src.energy)) * 0.25
-        acc -= max(0.0, power - 0.6) * 0.35
         # التصويب زي الـAI بالظبط: على جنب المرمى مش في نصه (الحارس واقف في النص)،
-        # والخطأ بيكبر مع المسافة. قبل كده كان اللاعب بيصوّب على نص المرمى،
-        # وتسديدة من ٢٥ متر كانت مظبوطة زي واحدة من ١٢ متر.
+        # والخطأ بالأمتار بيكبر مع المسافة والقوة والتعب ويقل مع مهارة التسديد.
         _dist_goal = math.hypot(self.opp_goal_x - src.x, src.y)
-        err = max(0.15, 1.25 - acc) * (0.55 + _dist_goal / max(1.0, AI_SHOOT_RANGE))
+        _skill = max(0.0, min(1.0, (src.attr.get('shoot', 60) - 45.0) / 45.0))
+        _sigma = shot_sigma(_dist_goal, _skill, power, 1.0 - max(0.0, src.energy))
         _aim_sign = 1.0 if self.rng.random() < 0.5 else -1.0
-        _aim = GOAL_HALF * (0.55 + 0.45 * self.rng.random())
-        _spread = GOAL_HALF * 0.30 * max(0.2, err - 0.8)
+        _aim = GOAL_HALF * (0.62 + 0.33 * self.rng.random())
         self._comm('shot', who=src.name, side=src.side, zone=self._zone_key(src.x))
-        goal_y = _aim_sign * _aim + self.rng.uniform(-_spread, _spread)
+        goal_y = _aim_sign * _aim + self.rng.gauss(0.0, _sigma)
         dx = self.opp_goal_x - src.x
         dy = goal_y - src.y
         d = math.hypot(dx, dy)
@@ -2061,14 +2073,13 @@ class Match:
         if self.shot_cool <= 0.0 and (_box_shot or must_shoot or (
                 _long_shot and goal_dist < AI_SHOOT_RANGE * 0.85 and self.hold_time >= 0.6)):
             self._comm('shot', who=p.name, side=side, zone='att')
-            # اللي تسديده ضعيف بيبعد عن المرمى، والنجم بيلزقها في الزاوية
-            err = (1.45 - 0.45 * shoot_skill) + (1.15 - 0.35 * shoot_skill) * (
-                goal_dist / max(1.0, AI_SHOOT_RANGE))
-            # بيصوّب على جنب المرمى، مش في نصه: الحارس واقف في النص
+            # نفس معادلة اللاعب: تصويب على جنب المرمى، وخطأ بالأمتار بيكبر مع
+            # المسافة، فالتسديدة من بعيد ممكن تطلع بره المرمى فعلاً
+            _sigma = shot_sigma(goal_dist, min(1.0, shoot_skill), 0.5,
+                                1.0 - max(0.0, p.energy))
             aim_sign = 1.0 if self.rng.random() < 0.5 else -1.0
-            aim = GOAL_HALF * (0.55 + 0.45 * self.rng.random())
-            spread = GOAL_HALF * 0.30 * max(0.2, err - 0.8)
-            gy = aim_sign * aim + self.rng.uniform(-spread, spread)
+            aim = GOAL_HALF * (0.62 + 0.33 * self.rng.random())
+            gy = aim_sign * aim + self.rng.gauss(0.0, _sigma)
             dx = goal_x - p.x
             dy = gy - p.y
             d = math.hypot(dx, dy) or 1

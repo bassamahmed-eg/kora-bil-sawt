@@ -2416,6 +2416,16 @@
    "notes_es": [
     "Parada del portero: al despejar un disparo fuerte lo dirigía a la misma línea de gol, así que cada parada salía a córner. Ahora lo despeja hacia dentro del campo, al lado del palo, y el córner solo llega cuando la parada es en el propio palo. Medición: los córneres en cuatro partidos bajan de 43 a 17, con saques, tiros y goles igual."
    ]
+  },
+  {
+   "version": "2.10.154",
+   "date": "2026-12-13",
+   "notes": [
+    "التسديدة مكانتش تقدر تطلع بره المرمى: التصويب كان نقطة جوّه القائمين والخطأ كان كسر صغير من عرض المرمى، فالحارس كان الحكم الوحيد في كل تسديدة. الخطأ بقى بالأمتار وبيكبر مع المسافة والقوة والتعب ويقل مع مهارة التسديد، في مسار اللاعب والـAI. القياس في ٦ ماتشات: التسديدات اللي مسارها جوه المرمى ٨٨٪ → ٧٧٪، والتصديات ٢٤-٢٢ → ٢٠-١٨، والجون زي ما هو تقريبًا (٣٫٠-٣٫٠ → ٢٫٨-٢٫٣) لأن أهداف اللعبة بتيجي من جوّه المنطقة حيث الخطأ أصغر."
+   ],
+   "notes_en": [
+    "Shots could not miss the goal: the aim point sat inside the posts and the error was a small fraction of the goal width, so the keeper was the only judge of every shot. Error is now in metres, growing with distance and power and fatigue, falling with shooting skill, in both the player and the AI path. Six matches: shots whose path passes inside the goal mouth 88% -> 77%, saves 24-22 -> 20-18, goals about the same (3.0-3.0 -> 2.8-2.3) because goals come from inside the box where the error is small."
+   ]
   }
  ]
 }
