@@ -2626,6 +2626,16 @@
    "notes_en": [
     "The game is light and audible again. The bundled commentator engine, the one that made it heavy and left the stadium silent, is now off by itself: the game speaks through the screen reader straight away, and nothing waits on the network, because the model is no longer downloaded on its own at all; it downloads only when you choose «صوت المعلق لوحده» yourself. The stadium crowd bed also has two reserved mixer channels nothing can steal, so it is no longer taken away when sounds get busy. If you do pick the bundled voice, the game says it is downloading in the background and keeps playing with the screen reader meanwhile."
    ]
+  },
+  {
+   "version": "2.10.175",
+   "date": "2026-12-13",
+   "notes": [
+    "اللعبة خفيفة وصوتها شغال، والموديل مش جواها. صوت المعلق المضموم مقفول من نفسه (اللعبة بتتكلم بقارئ الشاشة على طول، ومفيش أي حاجة بتستنى نت)، وموديل الصوت (٦٣ ميجا) اتشال من الزيب لأن ترخيصه مش معلن ومش هيتحط في اللعبة غير لو وافقت. أرضية جمهور الملعب ليها قناتين محجوزين فمش بتتشال، والمعلق بيستنى القارئ يخلص جمله فمفيش صوتين مع بعض."
+   ],
+   "notes_en": [
+    "The game is light and audible, and the voice model is not inside it. The bundled commentator voice is off by itself (the game speaks through the screen reader immediately, nothing waits on the network), and the 63 MB voice model was removed from the zip because its licence is undeclared and it will not go into the game unless you agree. The stadium crowd bed has reserved channels so it cannot be taken away, and the commentator waits for the reader to finish, so no two voices talk at once."
+   ]
   }
  ]
 }

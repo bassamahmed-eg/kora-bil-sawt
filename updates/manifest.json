@@ -1,5 +1,5 @@
 {
- "version": "2.10.174",
+ "version": "2.10.175",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 209896,
-   "sha256": "ccd16c71c0c0d91a89cc3ae93582e7b6da386dcae21e579dfac54a2c15141220",
+   "size": 211108,
+   "sha256": "d6b662206f5b85a997d27736b105ed9a9c6f52bdb75d38d3e27b8bd157279ab5",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -13224,19 +13224,8 @@
   {
    "path": "version.txt",
    "size": 9,
-   "sha256": "a30943b749963a89f98520c50d8d633bbc79d65c436dd9b7c303fe549bf5a965",
+   "sha256": "7e3b2941b78c0bae0c32f36f2a7ecbfe05b3db8f7b4f956c464537a404793048",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
-  },
-  {
-   "path": "voice/ar_JO-kareem-low.onnx",
-   "size": 63201294,
-   "sha256": "2887e9d68b125965c747e1371fa21e1cef19555ea98d0795a0d5d71188b13890"
-  },
-  {
-   "path": "voice/ar_JO-kareem-low.onnx.json",
-   "size": 5022,
-   "sha256": "da328e52896826135508f797c1c77b45b35117e967c71befc377d654f100f328",
-   "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/voice/ar_JO-kareem-low.onnx.json"
   }
  ]
 }
