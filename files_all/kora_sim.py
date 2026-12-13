@@ -170,7 +170,8 @@ class Match:
         self.ai_chaser = {}
         self.kick_cool = 0.0
         self.bench = [[], []]
-        self.subs_left = [3, 3]
+        # Law 3: المسابقات بتسمح بـ٥ تبديلات في ٣ وقفات
+        self.subs_left = [5, 5]
         self.cards = [{'yellow': 0, 'red': 0}, {'yellow': 0, 'red': 0}]
         self.pass_from = None
         self.pass_ok_events = 0
@@ -1135,6 +1136,18 @@ class Match:
             if offender is not None:
                 # اتحذّر: بيلعب حذر بعد كده، مش بيخاطر بخطأ تاني
                 offender.booked = True
+                # Law 12: الإنذار التاني لنفس اللاعب = طرد
+                try:
+                    offender.stat['yellows'] = int(offender.stat.get('yellows', 0)) + 1
+                except Exception:
+                    offender.stat['yellows'] = 1
+                if offender.stat.get('yellows', 0) >= 2 and not getattr(offender, 'sent_off', False):
+                    card = 'red'
+                    self.cards[side]['yellow'] -= 1
+                    self.cards[side]['red'] += 1
+                    self._send_off(side, offender)
+                    self.events.append(('second_yellow', side, round(self.clock, 1),
+                                        offender.name))
         if offender is not None and rel >= 0.5:
             offender.injury = max(offender.injury, self.rng.uniform(0.15, 0.45))
             offender.stat['_inj_since'] = self.clock
@@ -1151,6 +1164,18 @@ class Match:
             self.injury_pause = 6.0
             self.ball['owner'] = None
             self.ball['vx'] = self.ball['vy'] = 0.0
+        # Law 5: مبدأ الاستفادة. لو الكورة مع الفريق اللي اتظلم وفي وضع أحسن
+        # من مكان الخطأ، الحكم بيسيب اللعب ماشي وبيتحفظ على الخطأ.
+        try:
+            _vic = self.ball.get('owner')
+            if (_vic is not None and _vic.side == 1 - side and card == 'none'
+                    and (_vic.x - x) * self.dir * (1 if _vic.side == 0 else -1) > 4.0):
+                self.events.append(('advantage', 1 - side, round(self.clock, 1),
+                                    _vic.name, round(x, 1)))
+                self._comm('flow', team=self.names[_vic.side], zone=self._zone_key())
+                return 'advantage'
+        except Exception:
+            pass
         self.events.append(('foul', side, round(self.clock, 1), card, round(x, 1), round(y, 1)))
         # الكورة بترجع للفريق اللي اتظلم
         victim_side = 1 - side

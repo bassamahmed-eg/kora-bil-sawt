@@ -7394,6 +7394,38 @@ def selftest():
     out['step_cheat'] = None
     out['close_methods'] = {n: hasattr(o, 'close') for n, o in
                             (('spk', g.spk), ('comm', g.comm), ('tones', g.tones))}
+    # Law 12: الإنذار التاني لنفس اللاعب = طرد، وفريقه بيكمّل بعشرة
+    try:
+        probe_seed_none = None
+        g.settings.update({'length': 1, 'comp': 'en', 'team_id': 'arsenal'})
+        g.start_match('chelsea'); g.screen = 'match'
+        mmc = g.match
+        off = mmc.players[1][5]
+        mmc.foul_cool = 0.0
+        mmc._foul(1, off.x, off.y, off, {'closing': 4.0, 'behind': False, 'denied': False})
+        y1 = int(off.stat.get('yellows', 0))
+        mmc.foul_cool = 0.0
+        mmc._foul(1, off.x, off.y, off, {'closing': 4.0, 'behind': False, 'denied': False})
+        out['second_yellow_first'] = y1
+        out['second_yellow_sent_off'] = bool(getattr(off, 'sent_off', False))
+        out['second_yellow_red_counted'] = bool(mmc.cards[1]['red'] >= 1)
+        out['subs_allowed'] = mmc.subs_left[0]
+        # Law 5: الكورة مع اللي اتظلم وأبعد من مكان الخطأ = استفادة، اللعب بيكمّل
+        mmv = mmc.players[0][7]
+        mmv.x, mmv.y = 10.0, 0.0
+        mmc.ball['owner'] = mmv
+        mmc.ball['x'], mmc.ball['y'] = 10.0, 0.0
+        before_adv = len(mmc.events)
+        mmc.foul_cool = 0.0
+        res = mmc._foul(1, -6.0, 0.0, mmc.players[1][6],
+                        {'closing': 0.1, 'behind': False, 'denied': False})
+        evs = [e[0] for e in mmc.events[before_adv:]]
+        out['advantage_called'] = (res == 'advantage')
+        out['advantage_kept_ball'] = mmc.ball['owner'] is mmv
+        out['advantage_event'] = 'advantage' in evs
+        g.match = None; g.go('menu')
+    except Exception as exc:
+        out['rules_error'] = repr(exc)[:160]
     # صوت المعلق المضموم (espeak جوّه اللعبة): الملفات موجودة؟ ولو مش قادر يشتغل
     # على الجهاز ده، بيرجع لقارئ الشاشة بدل ما يسكت؟
     try:
