@@ -2282,6 +2282,16 @@
    "notes_en": [
     "Your team now plays when you are not on the ball: the nearest player to the ball was always the one you control, and the AI gave up when it found him nearest, so nobody pressed and the opponent played alone. Measured: your possession was 6% against 88%, now 16-53% against 26-28%, and your team's shots went from 4 in 4 matches to 11 in 5."
    ]
+  },
+  {
+   "version": "2.10.143",
+   "date": "2026-12-13",
+   "notes": [
+    "زمايلك بيتحركوا وانت شايل الكورة: مدة الحمل كانت بتتحسب للـAI بس، فلما انت ماسك الكورة الزمايل ماكانوش بيعرفوا إنها واقفة عندك. دلوقتي الاتنين اللي حواليك بيبدلوا: واحد يوسّع والتاني يطلبها قصير وكل شوية العكس. القياس: حركة الزمايل من 0.60 لـ1.10 متر/ثانية، وخيارات التمرير المفتوحة 8.9 من 10 زي ما هي، ودقة التمرير في الماتشات 78% ← 82%."
+   ],
+   "notes_en": [
+    "Your teammates move while you hold the ball: hold time was only tracked for AI carriers, so when you had the ball your teammates never knew it was standing with you. Now the two nearest swap between stretching wide and dropping short. Measured: teammate movement 0.60 to 1.10 m/s, open passing options steady at 8.9 of 10, and match pass accuracy 78% to 82%."
+   ]
   }
  ]
 }

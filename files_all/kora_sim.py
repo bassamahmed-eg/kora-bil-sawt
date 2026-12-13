@@ -1237,6 +1237,15 @@ class Match:
                 self.injury_stretcher = False
             return None
         self.clock += dt
+        # مدة الحمل: الكورة عند نفس اللاعب من امتى. قبل كده كانت بتتحسب جوه
+        # _ai_attack بس، يعني لما انت شايل الكورة (مش الـAI) مكانتش بتزيد
+        # خالص، فحركة الزمايل والضغط ماكانوش بيعرفوا إنك ماسكها.
+        _own_now = self.ball['owner']
+        if _own_now is not None and _own_now is getattr(self, '_hold_prev', None):
+            self.hold_time = getattr(self, 'hold_time', 0.0) + dt
+        else:
+            self.hold_time = 0.0
+        self._hold_prev = _own_now
         # تغيّر التلت: المعلق بيحكي مرحلة اللعب، مش بس الأحداث
         _z = self._zone_key()
         if _z != getattr(self, 'last_third', None):
@@ -1922,11 +1931,7 @@ class Match:
             # زميل عنده مساحة، ودي اللي بتعمل الهجمة المرتدة.
             self._keeper_distribute(side, p, goal_x)
             return
-        if getattr(self, 'hold_owner', None) is p:
-            self.hold_time = getattr(self, 'hold_time', 0.0) + dt
-        else:
-            self.hold_owner = p
-            self.hold_time = 0.0
+        # مدة الحمل بقت بتتحسب في step لكل اللاعبين (اللاعب والـAI)
         dxg = goal_x - p.x
         dyg = -p.y * 0.35
         if WIDE_HOLD and abs(p.y) > 10.0 and abs(goal_x - p.x) < 40.0:
@@ -2241,8 +2246,15 @@ class Match:
                     if q in _near_two:
                         # دعم حقيقي: واحد قدام الكورة وواحد على الجنب،
                         # بدل ما الزمايل كلهم يزاحموا على نفس المكان
-                        _lat = 9.0 if (q.i % 2) else -9.0
-                        tx = p.x + fwd * 9.0
+                        # طول ما انت شايل الكورة وواقف، الاتنين بيبدلوا:
+                        # واحد يوسّع بعيد والتاني يقرب يطلبها قصير، وكل شوية
+                        # العكس — عشان يفضلوا بيتحركوا ويقدموا خيارات مختلفة
+                        # بدل ما يقفوا في نقطة واحدة (كانوا بيتحركوا 0.6 م/ث).
+                        _cycle = 2.5
+                        _swap = int((getattr(self, 'hold_time', 0.0)) / _cycle) % 2
+                        _lat = (9.0 if (q.i % 2) else -9.0) * (1 if _swap == 0 else -1)
+                        _fwd = 9.0 if _swap == 0 else 4.5
+                        tx = p.x + fwd * _fwd
                         ty = p.y + _lat
                     # طلب الكورة في مساحة: الزميل بيبعد عن اللي بيراقبه عشان
                     # يبقى فيه خيار تمرير حقيقي، مش واقف ورا ظهر المدافع
