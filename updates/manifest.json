@@ -1,5 +1,5 @@
 {
- "version": "2.10.150",
+ "version": "2.10.151",
  "files": [
   {
    "path": "KoraBilSawt-console.bat",
@@ -21,8 +21,8 @@
   },
   {
    "path": "changelog.json",
-   "size": 180188,
-   "sha256": "609b84c7df98f86d0f2ee60806aa634a6120cc43240600cf700f8ae60ff9cbbd",
+   "size": 181492,
+   "sha256": "3cb8785862af154b57f5247d1f76b8ccfe54535e91d594e5765422f3d68d3844",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/changelog.json"
   },
   {
@@ -33,14 +33,14 @@
   },
   {
    "path": "data/squads-sources.json",
-   "size": 11382,
-   "sha256": "e7377291b07f2b87fc4a32fce09ac6a0f03c056473f588452169ac4eb8be105c",
+   "size": 14106,
+   "sha256": "5511f431e3af68dae5d03b4795974a433a264c0505bedceaf73edacb119400d5",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/data/squads-sources.json"
   },
   {
    "path": "data/squads.json",
-   "size": 137719,
-   "sha256": "e397ce9c59b162f413a1f112c1b8e9b15d3a0747c0fa6a02837316bba7c8c7ee",
+   "size": 157337,
+   "sha256": "af41e8c386b0099b495190143a122637c12a0ac6bcbdcb21dc084fa1641c2904",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/data/squads.json"
   },
   {
@@ -10968,7 +10968,7 @@
   {
    "path": "version.txt",
    "size": 9,
-   "sha256": "aa9cbbdae5df54a2b9e88959845cd99e323611a525214e6a961809665f47a0a9",
+   "sha256": "e2e225ec9d2aa012dcd083d9d3eff1110ab72a80a754fc37539b69f982a9efa0",
    "url": "https://raw.githubusercontent.com/bassamahmed-eg/kora-bil-sawt/main/files_all/version.txt"
   }
  ]

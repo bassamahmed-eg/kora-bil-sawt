@@ -2368,6 +2368,22 @@
    "notes_es": [
     "Las listas y el registro de novedades hablan el idioma del juego, y los jugadores con nombre árabe tienen ahora su nombre inglés publicado (verificado como futbolistas en Wikidata). Medición: las cadenas árabes que quedan en inglés/italiano/español bajan de 22 a 8."
    ]
+  },
+  {
+   "version": "2.10.151",
+   "date": "2026-12-13",
+   "notes": [
+    "الدوري الإسباني بقى 20 فريق حقيقي بدل 4: الـ20 نادي من جدول ملاعب موسم 2026-27 على ويكيبيديا، وتشكيلة كل نادي من صفحته (أسماء وأرقام القمصان زي ما هي منشورة)، وأسماء الفرق بالعربي والإنجليزي والإيطالي والإسباني. التقييمات مش رسمية: الفرق الجديدة 78."
+   ],
+   "notes_en": [
+    "Spanish La Liga now has 20 real teams instead of 4: the 20 clubs from the 2026-27 stadium table on Wikipedia, each squad from its club page (names and shirt numbers as published), and club names in Arabic, English, Italian and Spanish. New teams are rated 78, not official."
+   ],
+   "notes_it": [
+    "La Liga spagnola passa da 4 a 20 squadre reali, con rose dalle pagine dei club su Wikipedia e nomi delle squadre in arabo, inglese, italiano e spagnolo. Le nuove squadre hanno valutazione 78, non ufficiale."
+   ],
+   "notes_es": [
+    "La Liga española pasa de 4 a 20 equipos reales, con plantillas de las páginas de los clubes en Wikipedia y nombres en árabe, inglés, italiano y español. Los equipos nuevos tienen valoración 78, no oficial."
+   ]
   }
  ]
 }

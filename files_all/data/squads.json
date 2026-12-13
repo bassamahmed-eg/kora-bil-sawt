@@ -3243,9 +3243,1098 @@
       "it": "Athletic Club",
       "es": "Athletic Club"
      }
+    },
+    {
+     "id": "alavs",
+     "name": "ديبورتيفو ألافيس",
+     "str": 78,
+     "names": {
+      "ar": "ديبورتيفو ألافيس",
+      "en": "Deportivo Alavés",
+      "it": "Deportivo Alavés",
+      "es": "Deportivo Alavés"
+     },
+     "players": [
+      {
+       "name": "Antonio Sivera",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Nicolás Valentini",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Youssef Enríquez",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Facundo Garcés",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Hugo Novoa",
+       "str": 78,
+       "num": 12
+      },
+      {
+       "name": "Denis Suárez",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Ander Guevara",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Ángel Pérez",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Antonio Blanco",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Mariano Díaz",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Toni Martínez",
+       "str": 78,
+       "num": 11
+      }
+     ]
+    },
+    {
+     "id": "rcceltavigo",
+     "name": "سيلتا فيغو",
+     "str": 78,
+     "names": {
+      "ar": "سيلتا فيغو",
+      "en": "RC Celta de Vigo",
+      "it": "Real Club Celta de Vigo",
+      "es": "Real Club Celta de Vigo"
+     },
+     "players": [
+      {
+       "name": "Altay Bayındır",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Carl Starfelt",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Marcos Alonso",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Abdoulaye Faye",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Sergio Carreira",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Ilaix Moriba",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Miguel Román",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Aleix Febas",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Andrés Antañón",
+       "str": 78,
+       "num": 28
+      },
+      {
+       "name": "Borja Iglesias",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Ferran Jutglà",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "acorua",
+     "name": "ديبورتيفو لاكورونيا",
+     "str": 78,
+     "names": {
+      "ar": "ديبورتيفو لاكورونيا",
+      "en": "Deportivo de A Coruña",
+      "it": "Deportivo de A Coruña",
+      "es": "Deportivo de A Coruña"
+     },
+     "players": [
+      {
+       "name": "Germán Parreño",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Adrià Altimira",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Arnau Comas",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Lucas Noubi",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Dani Barcia",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Marc Casadó",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Diego Villares",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Riki Rodríguez",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Lorenzo Amatucci",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Pierre-Emerick Aubameyang",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Zakaria Eddahchouri",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "elche",
+     "name": "نادي إلتشي",
+     "str": 78,
+     "names": {
+      "ar": "نادي إلتشي",
+      "en": "Elche CF",
+      "it": "Elche Club de Fútbol",
+      "es": "Elche Club de Fútbol"
+     },
+     "players": [
+      {
+       "name": "Matías Dituro",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Buba Sangaré",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Roy Revivo",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Bambo Diaby",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Pedro Bigas",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Federico Redondo",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Yago Santiago",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Marc Aguado",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Facundo Buonanotte",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Ezequiel Ponce",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Fer Niño",
+       "str": 78,
+       "num": 14
+      }
+     ]
+    },
+    {
+     "id": "rcdespanyol",
+     "name": "إسبانيول",
+     "str": 78,
+     "names": {
+      "ar": "إسبانيول",
+      "en": "RCD Espanyol de Barcelona",
+      "it": "RCD Espanyol de Barcelona",
+      "es": "RCD Espanyol de Barcelona"
+     },
+     "players": [
+      {
+       "name": "Ángel Fortuño",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Andoni Gorosabel",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Quilindschy Hartman",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Clemens Riedel",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Leandro Cabrera",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Urko González de Zárate",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Edu Expósito",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Pol Lozano",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Gabriel Moscardo",
+       "str": 78,
+       "num": 20
+      },
+      {
+       "name": "Javi Puado",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Roberto Fernández",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "getafe",
+     "name": "نادي خيتافي",
+     "str": 78,
+     "names": {
+      "ar": "نادي خيتافي",
+      "en": "Getafe CF",
+      "it": "Getafe Club de Fútbol",
+      "es": "Getafe Club de Fútbol"
+     },
+     "players": [
+      {
+       "name": "Jiří Letáček",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Davinchi",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Saba Sazonov",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Abdel Abqar",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Dani Carvajal",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Mario Martín",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Nemanja Gudelj",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Ramon Terrats",
+       "str": 78,
+       "num": 11
+      },
+      {
+       "name": "Francho Serrano",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Juanmi",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Borja Mayoral",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "levante",
+     "name": "نادي ليفانتي",
+     "str": 78,
+     "names": {
+      "ar": "نادي ليفانتي",
+      "en": "Levante UD",
+      "it": "Levante Unión Deportiva",
+      "es": "Levante Unión Deportiva"
+     },
+     "players": [
+      {
+       "name": "Pablo Campos",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Aïssa Mandi",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Ifeanyi Ndukwe",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Adrián Dela",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Jorge Cabello",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Hugo Sotelo",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Dani Requena",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Jon Ander Olasagasti",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Axel Tape",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Roger Brugué",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Iván Romero",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "mlaga",
+     "name": "نادي مالقة",
+     "str": 78,
+     "names": {
+      "ar": "نادي مالقة",
+      "en": "Málaga CF",
+      "it": "Málaga Club de Fútbol",
+      "es": "Málaga Club de Fútbol"
+     },
+     "players": [
+      {
+       "name": "Alfonso Herrero",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Carlos Puga",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Einar Galilea",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Álex Pastor",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "José Salinas",
+       "str": 78,
+       "num": 12
+      },
+      {
+       "name": "Jens Cajuste",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Ramón Enríquez",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Haitam Abaida",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Carlos Dotor",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Chupete",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Eneko Jauregi",
+       "str": 78,
+       "num": 17
+      }
+     ]
+    },
+    {
+     "id": "caosasuna",
+     "name": "أوساسونا",
+     "str": 78,
+     "names": {
+      "ar": "أوساسونا",
+      "en": "Club Atlético Osasuna",
+      "it": "Club Atlético Osasuna",
+      "es": "Club Atlético Osasuna"
+     },
+     "players": [
+      {
+       "name": "Sergio Herrera",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Jorge Herrando",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Diego Rico",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Valentin Rosier",
+       "str": 78,
+       "num": 19
+      },
+      {
+       "name": "Enzo Boyomo",
+       "str": 78,
+       "num": 22
+      },
+      {
+       "name": "Lucas Torró",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Jon Moncayola",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Iker Muñoz",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Aimar Oroz",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Raúl García",
+       "str": 78,
+       "num": 9
+      },
+      {
+       "name": "Kike Barja",
+       "str": 78,
+       "num": 11
+      }
+     ]
+    },
+    {
+     "id": "racingsantande",
+     "name": "راسينغ سانتاندير",
+     "str": 78,
+     "names": {
+      "ar": "راسينغ سانتاندير",
+      "en": "Racing de Santander",
+      "it": "Racing de Santander",
+      "es": "Racing de Santander"
+     },
+     "players": [
+      {
+       "name": "Simon Eriksson",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Álvaro Mantilla",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Aarón Martín",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Manu Hernando",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Pablo Ramón",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Íñigo Sainz-Maza",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "André Almeida",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Iñigo Vicente",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Maguette Gueye",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Giorgi Guliashvili",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Juan Carlos Arana",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "rayovallecano",
+     "name": "رايو فايكانو",
+     "str": 78,
+     "names": {
+      "ar": "رايو فايكانو",
+      "en": "Rayo Vallecano",
+      "it": "Rayo Vallecano de Madrid",
+      "es": "Rayo Vallecano"
+     },
+     "players": [
+      {
+       "name": "Dani Cárdenas",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Andrei Rațiu",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Marash Kumbulla",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Luiz Felipe",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Mujaid Sadick",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Pedro Díaz",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Pathé Ciss",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Unai López",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Giorgi Tsitaishvili",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Isi Palazón",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Alemão",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "betis",
+     "name": "ريال بيتيس",
+     "str": 78,
+     "names": {
+      "ar": "ريال بيتيس",
+      "en": "Real Betis Balompié",
+      "it": "Real Betis Balompié",
+      "es": "Real Betis Balompié"
+     },
+     "players": [
+      {
+       "name": "Álvaro Valles",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Héctor Bellerín",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Diego Llorente",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Natan",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Marc Bartra",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Facundo Bernal",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Pablo Fornals",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Álvaro Fidalgo",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Rodrigo Riquelme",
+       "str": 78,
+       "num": 17
+      },
+      {
+       "name": "Antony",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Cucho Hernández",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "sociedad",
+     "name": "ريال سوسيداد",
+     "str": 78,
+     "names": {
+      "ar": "ريال سوسيداد",
+      "en": "Real Sociedad",
+      "it": "Real Sociedad de Fútbol",
+      "es": "Real Sociedad de Fútbol"
+     },
+     "players": [
+      {
+       "name": "Álex Remiro",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Jon Aramburu",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Aihen Muñoz",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Igor Zubeldia",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Jon Martín",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Jon Gorrotxategi",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Beñat Turrientes",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Takefusa Kubo",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Pablo Marín",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Ander Barrenetxea",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Orri Óskarsson",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "sevilla",
+     "name": "نادي إشبيلية",
+     "str": 78,
+     "names": {
+      "ar": "نادي إشبيلية",
+      "en": "Sevilla FC",
+      "it": "Sevilla Fútbol Club",
+      "es": "Sevilla Fútbol Club"
+     },
+     "players": [
+      {
+       "name": "Odysseas Vlachodimos",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Juan Iglesias",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Julio Díaz",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Kike Salas",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "Andrés Castrín",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Lucien Agoumé",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Giorgi Kochorashvili",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Peque Fernández",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Manu Bueno",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Alfon González",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Robbie Ure",
+       "str": 78,
+       "num": 9
+      }
+     ]
+    },
+    {
+     "id": "valencia",
+     "name": "نادي فالنسيا",
+     "str": 78,
+     "names": {
+      "ar": "نادي فالنسيا",
+      "en": "Valencia CF",
+      "it": "Valencia Club de Fútbol",
+      "es": "Valencia Club de Fútbol"
+     },
+     "players": [
+      {
+       "name": "Stole Dimitrievski",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "José Copete",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Mouctar Diakhaby",
+       "str": 78,
+       "num": 4
+      },
+      {
+       "name": "César Tárrega",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Justin de Haas",
+       "str": 78,
+       "num": 12
+      },
+      {
+       "name": "Guido Rodríguez",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Javi Guerra",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Aliou Dieng",
+       "str": 78,
+       "num": 15
+      },
+      {
+       "name": "Pepelu",
+       "str": 78,
+       "num": 18
+      },
+      {
+       "name": "Umar Sadiq",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Arnaut Danjuma",
+       "str": 78,
+       "num": 7
+      }
+     ]
+    },
+    {
+     "id": "villar",
+     "name": "نادي فياريال",
+     "str": 78,
+     "names": {
+      "ar": "نادي فياريال",
+      "en": "Villarreal CF",
+      "it": "Villarreal CF",
+      "es": "Villarreal CF"
+     },
+     "players": [
+      {
+       "name": "Luiz Júnior",
+       "str": 78,
+       "num": 1
+      },
+      {
+       "name": "Logan Costa",
+       "str": 78,
+       "num": 2
+      },
+      {
+       "name": "Alex Freeman",
+       "str": 78,
+       "num": 3
+      },
+      {
+       "name": "Pau Navarro",
+       "str": 78,
+       "num": 6
+      },
+      {
+       "name": "Juan Foyth",
+       "str": 78,
+       "num": 8
+      },
+      {
+       "name": "Alassane Diatta",
+       "str": 78,
+       "num": 5
+      },
+      {
+       "name": "Alberto Moleiro",
+       "str": 78,
+       "num": 10
+      },
+      {
+       "name": "Santi Comesaña",
+       "str": 78,
+       "num": 14
+      },
+      {
+       "name": "Carlos Maciá",
+       "str": 78,
+       "num": 16
+      },
+      {
+       "name": "Gerard Moreno",
+       "str": 78,
+       "num": 7
+      },
+      {
+       "name": "Georges Mikautadze",
+       "str": 78,
+       "num": 9
+      }
+     ]
     }
    ],
-   "names_note": "أسماء الأندية بالعربي والإنجليزي والإيطالي والإسباني من تسميات ويكيميديا المنشورة (ويكيبيديا/ويكي‑داتا)، مش ترجمة من عندي. الاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير."
+   "names_note": "أسماء الأندية بالعربي والإنجليزي والإيطالي والإسباني من تسميات ويكيميديا المنشورة (ويكيبيديا/ويكي‑داتا)، مش ترجمة من عندي. الاسم الرسمي الطويل بيتقال بالشكل الإنجليزي القصير.",
+   "note": "جدول فرق موسم 2026-27 من صفحة الدوري على ويكيبيديا، وتشكيلة كل نادي من صفحته (قالب fs player): الأسماء وأرقام القمصان زي ما هي منشورة. التقييمات **مش رسمية**: الفرق الجديدة كلها 78 لأني مش عندي تقييم موثوق ليها."
   },
   "it": {
    "name": "الدوري الإيطالي",

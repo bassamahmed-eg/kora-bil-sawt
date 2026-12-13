@@ -386,6 +386,118 @@
    "players": 11,
    "bench": 0,
    "league": "de"
+  },
+  "alavs": {
+   "name": "ديبورتيفو ألافيس",
+   "source": "https://en.wikipedia.org/wiki/Deportivo_Alav%C3%A9s",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "rcceltavigo": {
+   "name": "سيلتا فيغو",
+   "source": "https://en.wikipedia.org/wiki/RC_Celta_de_Vigo",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "acorua": {
+   "name": "ديبورتيفو لاكورونيا",
+   "source": "https://en.wikipedia.org/wiki/Deportivo_de_A_Coru%C3%B1a",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "elche": {
+   "name": "نادي إلتشي",
+   "source": "https://en.wikipedia.org/wiki/Elche_CF",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "rcdespanyol": {
+   "name": "إسبانيول",
+   "source": "https://en.wikipedia.org/wiki/RCD_Espanyol",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "getafe": {
+   "name": "نادي خيتافي",
+   "source": "https://en.wikipedia.org/wiki/Getafe_CF",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "levante": {
+   "name": "نادي ليفانتي",
+   "source": "https://en.wikipedia.org/wiki/Levante_UD",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "mlaga": {
+   "name": "نادي مالقة",
+   "source": "https://en.wikipedia.org/wiki/M%C3%A1laga_CF",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "caosasuna": {
+   "name": "أوساسونا",
+   "source": "https://en.wikipedia.org/wiki/CA_Osasuna",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "racingsantande": {
+   "name": "راسينغ سانتاندير",
+   "source": "https://en.wikipedia.org/wiki/Racing_de_Santander",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "rayovallecano": {
+   "name": "رايو فايكانو",
+   "source": "https://en.wikipedia.org/wiki/Rayo_Vallecano",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "betis": {
+   "name": "ريال بيتيس",
+   "source": "https://en.wikipedia.org/wiki/Real_Betis",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "sociedad": {
+   "name": "ريال سوسيداد",
+   "source": "https://en.wikipedia.org/wiki/Real_Sociedad",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "sevilla": {
+   "name": "نادي إشبيلية",
+   "source": "https://en.wikipedia.org/wiki/Sevilla_FC",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "valencia": {
+   "name": "نادي فالنسيا",
+   "source": "https://en.wikipedia.org/wiki/Valencia_CF",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
+  },
+  "villar": {
+   "name": "نادي فياريال",
+   "source": "https://en.wikipedia.org/wiki/Villarreal_CF",
+   "players": 11,
+   "bench": 0,
+   "league": "es"
   }
  },
  "national_teams": {
