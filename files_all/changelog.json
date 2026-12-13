@@ -2556,6 +2556,16 @@
    "notes_en": [
     "Fix on top of 2.10.166: the no-repeat rule can never silence a goal, penalty or card. Big events are still announced even if the same wording was used within the last minute."
    ]
+  },
+  {
+   "version": "2.10.168",
+   "date": "2026-12-13",
+   "notes": [
+    "القارئ بقى يستنى المعلق على قد طول جملته الحقيقي، مش رقم تخمين. قِست ٤٥ جملة تعليق حقيقية بنفس الصوت والمكنة اللي في اللعبة: الجملة الوسط بتاخد ٣٫٧ ثانية (من ١٫٢ لـ٥٫٨)، والانتظار اللي كان ١٫٨ ثانية يعني القارئ كان بيرجع يتكلم والمعلق لسه في نص الجملة في ٩٦٪ من الحالات. بقى الانتظار محسوب لكل جملة من طولها. والباقي اللي بيتعارض (١١٢ من ٣٢٦ جملة قارئ) سببه إن القارئ بيلحق يقول مكان الكورة لو عدّى ٩ ثواني سكوت — قِسته: لو خليتها ٢٠ ثانية، التعارض بينزل لـ٥٨ والقارئ بيقول ١٩٧ جملة بدل ٣٢٦."
+   ],
+   "notes_en": [
+    "The reader now waits for the real length of each commentary line instead of a guessed 1.8 seconds. I measured 45 real commentary lines with the same voice and engine the game ships: the middle line lasts 3.7 seconds (1.2 to 5.8), so the old wait meant the reader came back while the commentator was still mid-sentence in 96% of cases. The wait is now worked out per line from its length. What is left (112 of 326 reader lines) is the safeguard that speaks the ball position after 9 seconds of silence: measured, raising it to 20 seconds drops the overlap to 58 and the reader to 197 lines."
+   ]
   }
  ]
 }

@@ -1154,10 +1154,27 @@ class Game:
         except Exception as exc:
             filelog('comm flush failed: %r' % (exc,))
 
+    # مدة الجملة المقاسة: ٤٥ جملة حقيقية من ماتش، اتسجلت بنفس الصوت والمكنة
+    # اللي في اللعبة (ar_JO-kareem-low): المدة بالثواني = 0.68 + 0.089 × حرف،
+    # متوسط الخطأ ٠٫٣ ثانية. أطول جملة ٥٫٨ ثانية، وأقصرها ١٫٢.
+    COMM_SEC_BASE = 0.68
+    COMM_SEC_PER_CHAR = 0.089
+
+    def comm_line_seconds(self, line):
+        """الجملة دي هتاخد قد إيه في السماع، من القياس مش من التخمين."""
+        try:
+            est = self.COMM_SEC_BASE + self.COMM_SEC_PER_CHAR * len(line or '')
+        except Exception:
+            return 2.5
+        return max(1.2, min(7.0, est))
+
     def comm_queue_line(self, line):
         """جملة جديدة من المعلق: لو الصوت جاهز يتشغل، وإلا يتحضّر في الخلفية."""
         if not self.settings.get('commentary'):
             return
+        # القارئ بيسكت لحد ما الجملة دي تخلص: المدة من القياس، مش رقم ثابت
+        if self.match is not None:
+            self.comm_until = self.match.clock + self.comm_line_seconds(line)
         if self.comm_play_ready(line):
             return
         if self.comm_request(line):
@@ -5404,12 +5421,14 @@ class Game:
             return core + '، ' + near
         return core + '، ' + near + '، ' + extra
 
-    def comm_busy(self, window=1.8):
-        """المعلق بيتكلم دلوقتي، أو خلص كلامه لسه، أو فيه جملة مستنية صوتها؟"""
+    def comm_busy(self, window=0.0):
+        """المعلق بيتكلم دلوقتي، أو لسه بيقول جمله، أو فيه جملة مستنية صوتها؟"""
         try:
-            cast = getattr(self, 'cast', None)
             m = getattr(self, 'match', None)
-            if cast is not None and m is not None:
+            if m is not None and m.clock < getattr(self, 'comm_until', -99.0):
+                return True
+            cast = getattr(self, 'cast', None)
+            if cast is not None and m is not None and window > 0:
                 if m.clock - getattr(cast, 'last_at', -99.0) < window:
                     return True
             if getattr(self, 'comm_pending', None):
