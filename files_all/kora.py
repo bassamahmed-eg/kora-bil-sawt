@@ -3257,10 +3257,31 @@ class Game:
         self.held = (0, 0)
         self.screen = 'prematch'
         self.idx = 0
+        # نهائي؟ الماتش بيبقى ليه جو مختلف: جمهور أعلى، وأبواق، وكلام عن الكأس
+        self.final_match = False
+        try:
+            if self.cup:
+                _fx = self.cup.next_fixture()
+                if _fx and int(_fx.get('round') or 0) >= 6:
+                    self.final_match = True
+        except Exception:
+            self.final_match = False
         if self.settings['crowd'] > 0.02:
-            self.sfx.play('crowd_wide', 0.0, 0.35 * self.settings['crowd'])
-        self.say('اللاعبين بيدخلوا الملعب. %s قصاد %s. الملعب النهاردة %s.' % (
-            self.match.names[0], self.match.names[1], STADIUMS[self.stadium_of_match()][0]))
+            _cv = self.settings['crowd']
+            if self.final_match:
+                # ملعب النهائي مليان: نفس التسجيلات الحقيقية بس أعلى ومعاها أبواق
+                self.sfx.play('crowd_wide', 0.0, 0.65 * _cv)
+                self.sfx.play('crowd_roar', 0.0, 0.55 * _cv)
+                self.sfx.play('horn_up', -0.4, 0.45 * _cv)
+                self.sfx.play('horn_up', 0.4, 0.45 * _cv)
+            else:
+                self.sfx.play('crowd_wide', 0.0, 0.35 * _cv)
+        if self.final_match:
+            self.say('نهائي! الملعب مليان. %s قصاد %s، والكأس مستنية اللي يكسب.' % (
+                self.match.names[0], self.match.names[1]))
+        else:
+            self.say('اللاعبين بيدخلوا الملعب. %s قصاد %s. الملعب النهاردة %s.' % (
+                self.match.names[0], self.match.names[1], STADIUMS[self.stadium_of_match()][0]))
         missing = []
         if not self.squad_is_verified(team):
             missing.append(self.match.names[0])
@@ -4923,6 +4944,20 @@ class Game:
             log('career record fail: %s' % exc)
         self.say_comm('نهاية الماتش. %s %s، %s %s.' % (m.names[0], ar_num(m.score[0]),
                                                        m.names[1], ar_num(m.score[1])))
+        # نهائي: النهاية ليها كلامها وجمهورها، كسبت أو خسرت
+        if getattr(self, 'final_match', False):
+            _cv = self.settings.get('crowd', 0.6)
+            if m.score[0] > m.score[1]:
+                if _cv > 0.02:
+                    self.sfx.play('crowd_roar', 0.0, 0.85 * _cv)
+                    self.sfx.play('horn_up', 0.0, 0.6 * _cv)
+                self.say('الكأس ليك! نهائي، وانت اللي كسبته.')
+            elif m.score[0] < m.score[1]:
+                if _cv > 0.02:
+                    self.sfx.play('crowd_groan', 0.0, 0.5 * _cv)
+                self.say('النهائي ضاع. الخصم خد الكأس.')
+            else:
+                self.say('النهائي خلص بالتعادل. محتاجين نعرف القاعدة بتاعة الكأس هنا.')
         self.say_match_report(m)
         # السجل والتحليل والإنجازات
         try:
