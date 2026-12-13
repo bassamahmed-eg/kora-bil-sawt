@@ -2222,6 +2222,16 @@
    "notes_en": [
     "Cup penalty shootouts: the announced score was reversed when you played away — you would win 3-2 and hear 2-3. Fixed: 27 of 60 cases were reversed, now 60 of 60 correct. Extra time and shootouts in knockout matches were also verified by measurement."
    ]
+  },
+  {
+   "version": "2.10.137",
+   "date": "2026-12-13",
+   "notes": [
+    "وقت الماتش ليل/نهار بقى يبان فورًا: قبل كده كان بيوعد بصدى أطول مكانش موجود، والجمهور مكانش بيتغير غير في الماتش الجاي. دلوقتي أرضية الجمهور بتوطى 20% لحظة ما تختار ليل، والكلام بيقول اللي بيحصل فعلاً."
+   ],
+   "notes_en": [
+    "Night/day now takes effect immediately: it used to promise a longer echo that did not exist, and the crowd only changed on the next match. Now the crowd bed drops 20% the moment you pick night, and the words match what actually happens."
+   ]
   }
  ]
 }

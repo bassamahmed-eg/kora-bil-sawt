@@ -2968,7 +2968,11 @@ class Game:
                 self.set_bed()
             elif key == 'night':
                 self.settings['night'] = not self.settings.get('night', False)
-                self.say('الماتش ' + ('بالليل، جمهور أهدى وصدى أطول' if self.settings['night'] else 'بالنهار'))
+                # الجمهور بيتغير فورًا، مش من الماتش الجاي. والكلام بيقول اللي
+                # بيحصل فعلاً: أرضية الجمهور بتوطى 35%، مفيش صدى مضاف.
+                self.set_bed()
+                self.say('الماتش ' + ('بالليل، أرضية الجمهور أوطى' if self.settings['night']
+                                      else 'بالنهار'))
             elif key == 'weather':
                 w = (int(self.settings.get('weather', 0) or 0) + 1) % 3
                 self.settings['weather'] = w
