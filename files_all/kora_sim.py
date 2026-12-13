@@ -1110,6 +1110,7 @@ class Match:
                 offender.booked = True
         if offender is not None and rel >= 0.5:
             offender.injury = max(offender.injury, self.rng.uniform(0.15, 0.45))
+            offender.stat['_inj_since'] = self.clock
             self.events.append(('injury', side, round(self.clock, 1), offender.name))
             self._comm('injury', who=offender.name, side=side)
             # الإصابة بتوقف اللعب: الحكم بيوقف، والدكتور بيدخل
@@ -1347,7 +1348,17 @@ class Match:
                         cost *= 1.1
                     p.energy = max(0.0, min(1.0, p.energy - cost))
                 if p.injury > 0:
-                    p.injury = max(0.0, p.injury - 0.004 * dt * 60)
+                    # الإصابة مش بتطيب في ثانيتين: اللاعب بيكمل وهو عرجان،
+                    # ولو لسه مش قادر بعد شوية بيطلب الخروج.
+                    p.injury = max(0.0, p.injury - 0.00002 * dt * 60)
+                    if (p.injury > 0.15 and not p.stat.get('wants_off')
+                            and p.stat.get('_inj_since') is not None
+                            and self.clock - p.stat['_inj_since'] > 90.0
+                            and self.phase == 'play'):
+                        p.stat['wants_off'] = True
+                        self.events.append(('sub_request', p.side, round(self.clock, 1),
+                                            p.name))
+                        self._comm('sub_request', who=p.name, side=p.side)
 
     def energy_report(self, side=0):
         """طاقة الفريق: الأقل طاقة الأول، عشان تعرف مين محتاج يخرج."""

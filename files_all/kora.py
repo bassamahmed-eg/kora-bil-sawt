@@ -3852,6 +3852,18 @@ class Game:
                 self.sfx.play('kick_2' if 'kick_2' in self.sfx.sounds else 'kick', pan_h, 0.85)
                 if self.settings.get('commentary'):
                     self.say_comm('رأسية! ' + (e[3] if len(e) > 3 else ''))
+            elif kind == 'sub_request':
+                # اللاعب المصاب طلب الخروج: لازم يتسمع، ويبقى فيه تبديل
+                _who = e[3] if len(e) > 3 else ''
+                _y = m.ball['y']
+                _pan = max(-1.0, min(1.0, _y * self.pan_sign() / 34.0 * self.settings['pan_width']))
+                self.sfx.play('crowd_2', _pan, 0.22)
+                if _who:
+                    self.say_ref('%s بيطلب الخروج، الإصابة مش سايبة.' % _who)
+                else:
+                    self.say_ref('فيه لاعب بيطلب الخروج بسبب الإصابة.')
+                if self.settings.get('commentary'):
+                    self.say_comm('طلب تبديل بسبب الإصابة.')
             elif kind == 'injury_stop':
                 # الإصابة: صافرة، اللعب واقف، والدكتور بيدخل الملعب
                 self.whistle('foul', 0.0, 0.8)

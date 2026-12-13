@@ -2182,6 +2182,16 @@
    "notes_en": [
     "Fitness now shows: sprinting costs double per metre (it used to drain the tank in 28 seconds), and you hear your own breathing while you sprint. Measured over a full match: jog 11,515 m ending at 0.78 energy, sprint 13,565 m ending at 0.60. Breathing: silent jogging fresh, 43 breaths a minute sprinting, 34 when tired."
    ]
+  },
+  {
+   "version": "2.10.133",
+   "date": "2026-12-13",
+   "notes": [
+    "الإصابة بقت تفضل مع اللاعب: بيكمل عرجان (سرعة أقل) وبعد دقيقة ونص بيطلب الخروج، والطلب بيتسمع بالكلام. قبل كده الإصابة كانت بتطيب في ثانيتين ومحدش كان بيطلب خروج."
+   ],
+   "notes_en": [
+    "Injuries now stick: the player carries on limping (slower), and after 90 seconds asks to come off, which is announced out loud. Before, an injury healed in two seconds and nobody ever asked to be substituted."
+   ]
   }
  ]
 }
