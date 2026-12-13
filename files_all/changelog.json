@@ -2496,6 +2496,16 @@
    "notes_en": [
     "English league shirt numbers reviewed: 230 numbers match the club squad templates on Wikipedia exactly, zero corrections, and 46 players (mostly substitutes) are not in the page templates so their numbers stay as they are and are not confirmed. Per-club sources are recorded in data/squads-sources.json and the league note says so. The kit-colour attempt from Wikipedia kit templates failed (8 of 20 clubs, and several were clearly an away or third kit, Chelsea came out mint green), so no colours were shipped rather than inventing them."
    ]
+  },
+  {
+   "version": "2.10.162",
+   "date": "2026-12-13",
+   "notes": [
+    "مراجعة أرقام القمصان للدوري الإسباني: ١٨٨ رقم مطابق بالحرف مع قوالب التشكيلات في صفحات الأندية على ويكيبيديا، صفر تصحيح، و٥٩ لاعب (أغلبهم بدلاء) مش موجودين في قالب الصفحة فبياناتهم مش مؤكدة. خمس أندية كانت أسماؤها الرسمية الطويلة مش بترد على ويكيبيديا (ريال مدريد، إسبانيول، أوساسونا، بيتيس، أتلتيك) فاتحلّت بالتحويل للأسماء الرسمية، وأتلتيك بيلباو لسه مش لاقي قالبه فبياناته كلها مش مؤكدة. المصادر لكل نادي في data/squads-sources.json، والملاحظة جوه الدوري بتقول الرقم."
+   ],
+   "notes_en": [
+    "Spanish league shirt numbers reviewed: 188 numbers match the club squad templates on Wikipedia exactly, zero corrections, and 59 players (mostly substitutes) are not in the page templates so their numbers stay unconfirmed. Five clubs were stored under their long official names that do not resolve on Wikipedia (Real Madrid, Espanyol, Osasuna, Betis, Athletic) and were resolved through the canonical titles; Athletic Bilbao's template still was not found, so that club stays unconfirmed. Per-club sources in data/squads-sources.json and the league note states the numbers."
+   ]
   }
  ]
 }
