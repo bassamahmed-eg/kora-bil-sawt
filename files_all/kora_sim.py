@@ -1718,17 +1718,29 @@ class Match:
                     self._comm('save', who=gk.name, side=side)
                     self.last_touch = gk
                     self.keeper_roll = None
-                    # تصدية بعيدة أو تسديدة قوية: الحارس بيبعدها برة القائم مش بيمسكها،
-                    # ودي اللي بتطلّع ركنية زي ما بتحصل في الملعب
+                    # تصدية بعيدة أو تسديدة قوية: الحارس بيبعدها **جوه الملعب** ناحية
+                    # برة القائم، مش على خط المرمى — التصدية اللي بتتوجه للخط بتخرج
+                    # ركنية كل مرة، والحارس الحقيقي بيبعدها لمساحة يلحقها الدفاع
                     if speed > 20.0 or gap > 1.6:
-                        _ty = (GOAL_HALF + 1.4) * (1.0 if cross_y >= 0.0 else -1.0)
-                        _dx, _dy = goal_x - b['x'], _ty - b['y']
+                        _away = 1.0 if goal_x > 0 else -1.0      # ناحية نص الملعب
+                        _side = 1.0 if cross_y >= 0.0 else -1.0
+                        # تصدية على القايم: مفيش مساحة جوه الملعب، فالحارس بيبعدها
+                        # برة القائم وبتطلع ركنية زي ما بتحصل في الملعب
+                        if abs(cross_y) >= GOAL_HALF - 1.2:
+                            _tx = goal_x + _away * 0.8
+                            _ty = _side * (GOAL_HALF + 1.6)
+                        else:
+                            # تصدية في مساحة: بعيد عن مرماه وجنب، مش في نص المنطقة
+                            _tx = goal_x - _away * self.rng.uniform(7.0, 10.0)
+                            _ty = _side * min(HALF_Y - 2.0,
+                                              abs(cross_y) + self.rng.uniform(3.0, 6.0))
+                        _dx, _dy = _tx - b['x'], _ty - b['y']
                         _dd = math.hypot(_dx, _dy) or 1.0
                         b['owner'] = None
-                        b['vx'] = _dx / _dd * 15.0
-                        b['vy'] = _dy / _dd * 15.0
-                        b['z'] = 0.6
-                        b['vz'] = 1.2
+                        b['vx'] = _dx / _dd * self.rng.uniform(11.0, 15.0)
+                        b['vy'] = _dy / _dd * self.rng.uniform(11.0, 15.0)
+                        b['z'] = 0.4
+                        b['vz'] = 1.0
                     else:
                         b['owner'] = gk
                         b['vx'] = b['vy'] = 0.0
