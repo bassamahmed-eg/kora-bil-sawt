@@ -3355,7 +3355,15 @@ class Game:
                 self.tones.tick(power, 0.0, 0.5)
         self.hold_delay = max(0.0, getattr(self, 'hold_delay', 0.0) - dt)
         if self.held != (0, 0) and self.hold_delay <= 0.0:
+            _slide_before = getattr(m, 'slide_at', None)
             m.move(self.held[0], self.held[1], dt, sprint=bool(getattr(m, 'sprint', False)))
+            # زحلقة على أرض مبلولة: صوت نعل حقيقي (تسجيل خطوة موجود، مش نسخة
+            # معدّلة) بيتقال مرة واحدة مع بداية الزحلقة
+            if getattr(m, 'slide_at', None) != _slide_before and \
+                    getattr(m, 'slide_at', None) is not None:
+                _sp = m.controlled_player()
+                _pan = max(-1.0, min(1.0, _sp.y * self.pan_sign() / 34.0))
+                self.sfx.play('step', _pan, 0.42)
             self.step_cool = getattr(self, 'step_cool', 0.0) - dt
             if self.step_cool <= 0.0 and ('step' in self.sfx.sounds or 'step' in self.sfx.families):
                 # خطوة كل قد إيه: أسرع لما يجري، وأهدى لما يبقى تعبان

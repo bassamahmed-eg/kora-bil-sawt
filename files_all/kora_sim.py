@@ -337,9 +337,16 @@ class Match:
             if cur > 0.6:
                 dot = (p.vx * tx + p.vy * ty) / max(0.001, cur * cap)
                 if dot < 0.35:
-                    # لفة حادة: بيفقد سرعة قبل ما يبنيها في الاتجاه الجديد
-                    p.vx *= TURN_KEEP
-                    p.vy *= TURN_KEEP
+                    # لفة حادة: بيفقد سرعة قبل ما يبنيها في الاتجاه الجديد.
+                    # على أرض مبلولة النعل مابيمسكش، فبيفضل ماشي شوية في
+                    # اتجاهه القديم (زحلقة). نفس معامل البلل اللي الكورة
+                    # بتستخدمه، مش رقم جديد.
+                    _keep = TURN_KEEP + (1.0 - TURN_KEEP) * 0.55 * self.wet
+                    p.vx *= _keep
+                    p.vy *= _keep
+                    if self.wet > 0.25 and cur > 4.0:
+                        self.slide_at = self.clock
+                        self.slide_pan = p.y
             acc = self.accel(p)
             dvx, dvy = tx - p.vx, ty - p.vy
             dv = math.hypot(dvx, dvy)

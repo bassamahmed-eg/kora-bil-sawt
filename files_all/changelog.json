@@ -2132,6 +2132,16 @@
    "notes_en": [
     "The where-am-I key now tells you your position against the last defender line, and warns when you are beyond it. Verified in 40 of 40 cases."
    ]
+  },
+  {
+   "version": "2.10.128",
+   "date": "2026-12-13",
+   "notes": [
+    "الزحلقة على أرض مبلولة: اللف بسرعة على أرض مبلولة بقى بيفقد تحكم، فاللاعب بيزحلق في اتجاهه القديم (0.24 م ناشف ← 0.62 م مبلول)، ومعاه صوت نعل حقيقي. الناشف زي ما هو بالحرف."
+   ],
+   "notes_en": [
+    "Turning at speed on a wet pitch now slides: the player keeps 2.6x more of his old direction (0.24 m dry to 0.62 m wet) with a real studs sound. Dry is unchanged."
+   ]
   }
  ]
 }
