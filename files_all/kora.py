@@ -362,6 +362,9 @@ class Tones:
         try:
             self.sounds['ping'] = self._make(1180, 0.11, 0.5)
             self.sounds['behind'] = self._make(155, 0.10, 0.42)
+            # خطوط الملعب: نص الملعب نغمة، وحدود المنطقة نغمة أعلى شوية
+            self.sounds['line_half'] = self._make(660, 0.09, 0.34)
+            self.sounds['line_box'] = self._make(990, 0.09, 0.34)
             for _, hz in self.BANDS:
                 self.sounds[hz] = self._make(hz, 0.34, 0.30)
             self.ok = True
@@ -380,6 +383,24 @@ class Tones:
         pcm = (wav * env * 32767).astype(np.int16)
         stereo = np.ascontiguousarray(np.stack([pcm, pcm], axis=1))
         return pygame.sndarray.make_sound(stereo)
+
+    def line_cue(self, which, pan=0.0, vol=1.0):
+        """تكة قصيرة لما الكورة تعدي خط: نص الملعب أو حدود المنطقة."""
+        if not self.ok:
+            return False
+        snd = self.sounds.get(which)
+        if snd is None:
+            return False
+        gl, gr = equal_power(pan)
+        try:
+            ch = snd.play()
+            if ch is None:
+                return False
+            ch.set_volume(gl * vol, gr * vol)
+            return True
+        except Exception as exc:
+            log('line cue failed: %r' % (exc,))
+            return False
 
     def band_for(self, dist):
         for limit, hz in self.BANDS:
@@ -2266,6 +2287,7 @@ class Game:
             ('offside', 'التسلل', 'شغال' if self.settings.get('offside', True) else 'مقفول'),
             ('keeper_level', 'مستوى حارس الخصم', self.STRICT[self.settings.get('keeper_level', 1)]),
             ('radar', 'نغمة الرادار', 'شغالة' if self.settings.get('radar') else 'مقفولة'),
+            ('line_cues', 'نغمة خطوط الملعب', 'شغالة' if self.settings.get('line_cues', True) else 'مقفولة'),
             ('pressure', 'نداء الضغط', 'شغال' if self.settings.get('pressure', True) else 'مقفول'),
             ('weak_device', 'جهاز ضعيف', 'شغال' if self.settings.get('weak_device') else 'مقفول'),
             ('comm_voice', 'المعلق يتكلم بصوت مين', self.comm_voice_label()),
@@ -2887,6 +2909,10 @@ class Game:
                 self.settings['comm_style'] = 1 - int(self.settings.get('comm_style', 0))
                 self.say('المعلق بقى ' + ('متحمس' if self.settings['comm_style'] else 'هادي'))
                 self.say_comm('الكورة في النص، واللعب حلو النهاردة.')
+            elif key == 'line_cues':
+                self.settings['line_cues'] = not self.settings.get('line_cues', True)
+                self.say('نغمة خطوط الملعب ' + ('شغالة: تكة عند نص الملعب وتكة أعلى عند حدود المنطقة'
+                                               if self.settings['line_cues'] else 'مقفولة'))
             elif key == 'adaptive':
                 self.settings['adaptive'] = not self.settings.get('adaptive', True)
                 self.say('الصعوبة بتتغير لوحدها: ' + ('شغالة' if self.settings['adaptive'] else 'مقفولة'))
@@ -3561,6 +3587,21 @@ class Game:
                 self.comm_queue_line(line)
             self.comm_tick()
             self.comm2_tick(m)
+        # خطوط الملعب: تكة قصيرة لما الكورة تعدي نص الملعب أو حدود المنطقة،
+        # عشان اللي بيسمع يعرف إن اللعب دخل التلت الأخير أو المنطقة.
+        if self.settings.get('line_cues', True):
+            _prog = (m.ball['x'] - m.my_goal_x) * m.dir
+            _prev = getattr(self, 'line_prev', None)
+            if _prev is not None and abs(_prog - _prev) < 12.0:
+                _half = sim.PITCH_X / 2.0
+                _box = sim.PITCH_X - sim.BOX_DEPTH
+                _pan = max(-1.0, min(1.0, m.ball['y'] * self.pan_sign() / 34.0))
+                _vol = 0.9 * max(0.15, self.settings.get('crowd', 0.6))
+                if (_prev < _half <= _prog) or (_prog < _half <= _prev):
+                    self.tones.line_cue('line_half', _pan, _vol)
+                if (_prev < _box <= _prog) or (_prog < _box <= _prev):
+                    self.tones.line_cue('line_box', _pan, _vol)
+            self.line_prev = _prog
         # المعلق: جملة كل شوية عن مكان اللعب (اتقفلت لصالح التعليق المستمر)
         if self.settings.get('commentary') and not getattr(self, 'cast', None):
             self.comm_gap = getattr(self, 'comm_gap', 12.0) - dt

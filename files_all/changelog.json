@@ -2102,6 +2102,16 @@
    "notes_en": [
     "A wide carrier keeps his width in the attacking third instead of being pulled inside: more crosses and more shots over 6 matches, goals unchanged within the spread."
    ]
+  },
+  {
+   "version": "2.10.125",
+   "date": "2026-12-13",
+   "notes": [
+    "خطوط الملعب بتتسمع: تكة قصيرة لما الكورة تعدي نص الملعب، وتكة أعلى عند حدود المنطقة (144 و35 عبور في ماتش، وتكة واحدة لكل عبور). إعداد جديد يطفّيها."
+   ],
+   "notes_en": [
+    "Pitch lines are audible: a short tick when the ball crosses the halfway line and a higher one at the box edge, one tick per crossing. A new setting turns it off."
+   ]
   }
  ]
 }
