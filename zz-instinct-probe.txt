@@ -1,1 +1,0 @@
-temporary probe written by Instinct to test whether the in-browser editor can commit. safe to delete.
