@@ -49,6 +49,8 @@ PLAN_SHIFT = {'def': -0.12, 'bal': 0.0, 'att': 0.12}
 PICK_R_FAST = 0.85
 PICK_SKIP = 0.35
 AI_SHOOT_RANGE = 24.0
+# أقل احتمال جون بتتسدد عشانه الكورة. القرار نفسه مقارنة بينه وبين قيمة التمريرة.
+AI_SHOOT_MIN = 0.055
 
 
 def shot_sigma(dist, skill, power=0.5, fatigue=0.0):
@@ -59,7 +61,7 @@ def shot_sigma(dist, skill, power=0.5, fatigue=0.0):
     التسديد بتقلله. قبل كده الخطأ كان كسر صغير من عرض المرمى، فالتسديدة مكانت
     تقدر تطلع بره المرمى أصلاً والحارس كان الحكم الوحيد في كل تسديدة.
     """
-    sigma = 0.30 + 0.075 * dist
+    sigma = 0.41 + 0.098 * dist
     sigma *= 1.55 - 0.85 * max(0.0, min(1.0, skill))
     sigma += 1.3 * max(0.0, power - 0.55)
     sigma += 0.8 * max(0.0, fatigue)
@@ -164,6 +166,11 @@ class Match:
         self.contact_pan = 0.0
         self.contact_power = 0.0
         self.keeper_roll = None
+        # التصدي: قرار واحد لكل تسديدة. قبل كده كان بيترمي كل فريم والكورة
+        # بتعدّي آخر ٤.٥ متر (حوالي ١٠ فريمات)، فاحتمال ٦٠٪ كان بيبقى مضمون.
+        self.shot_id = 0
+        self.save_shot_id = -1
+        self.save_roll = 1.0
         self.user_keeper = False
         # الملعب المبلول: الكورة بتجري أسرع وبتزحلق، والارتداد بيقل
         self.wet = float(RULES.get('wet', 0.0))
@@ -622,6 +629,7 @@ class Match:
         b['vy'] = dy / d * speed
         b['x'], b['y'] = src.x, src.y
         self.stats['shots'][0] += 1
+        self.shot_id += 1
         src.stat['shots'] += 1
         self.last_touch = src
         self.kick_cool = 0.35
@@ -1129,7 +1137,7 @@ class Match:
             card = 'red'
             self.cards[side]['red'] += 1
             self._send_off(side, offender)
-        elif rel >= 0.35 or (behind and rel >= 0.25):
+        elif rel >= 0.42 or (behind and rel >= 0.30):
             # داخل بسرعة أو من ورا بسرعة: إنذار
             card = 'yellow'
             self.cards[side]['yellow'] += 1
@@ -1580,6 +1588,17 @@ class Match:
             win = max(0.04, min(0.7, 0.28 + 0.18 * tack - 0.14 * drib))
             if _behind:
                 win *= 0.6
+            # جوّه منطقة جزاء نفسه: أي خطأ هنا بلنتي، فالمدافع مايدخلش غير وهو
+            # واثق إنه هياخد الكورة. قبل كده كان بيدخل بنفس الشراسة في المنطقة
+            # زي نص الملعب، فكان فيه بلنتي كل ماتش تقريباً.
+            _own_goal = self.my_goal_x if q.side == 0 else self.opp_goal_x
+            if abs(_own_goal - own.x) <= 16.5 and abs(own.y) <= 20.16 and win < 0.5:
+                # جوّه منطقته بيدخل بس وهو واثق، لكن ساعات بيتسرّع ويدخل
+                # متأخر — ودي اللي بتعمل البلنتي. قبل كده كان بيمتنع دايماً،
+                # فمكانش فيه بلنتي خالص (٠ في الماتش مقابل ٠٫٢٥).
+                if self.rng.random() > 0.04:
+                    continue
+                win = min(win, 0.12)
             roll = self.rng.random()
             if roll < win:
                 b['owner'] = q
@@ -1595,7 +1614,10 @@ class Match:
                 return
             # الخطأ بيجي من تدخل متسرع: المدافع اللي داخل بسرعة بيكسر أكتر
             _dv = math.hypot(q.stat.get('_vx', 0.0), q.stat.get('_vy', 0.0))
-            _foul_p = 0.02 + 0.09 * min(1.0, max(0.0, (_closing - 2.0) / 7.0))
+            # نسبة الخطأ في الالتحام. ٢٪ كانت بتطلع ٨٫٨ خطأ في الماتش
+            # مقابل ١٥-٢٧ في الحقيقي، وأغلب الالتحامات الحقيقية بتحصل فيها
+            # خبطة على الرجل أو الجسم.
+            _foul_p = 0.09 + 0.12 * min(1.0, max(0.0, (_closing - 2.0) / 7.0))
             if _behind:
                 _foul_p += 0.05
             if booked:
@@ -1757,12 +1779,19 @@ class Match:
                 if abs(cross_y) > GOAL_HALF + 1.2:
                     continue
                 gap = abs(cross_y - gk.y)
-                keep = (gk.attr.get('keep', 60) - 60) / 140.0
-                # الحارس بيغطي المرمى كله بغطسة: المسافة بينه وبين مكان عبور الكورة
-                chance = max(0.0, 1.0 - (gap / 2.6) ** 1.4) * (1.0 - min(0.35, (speed - 12.0) / 90.0)) + keep * 0.15
-                if self.rng.random() < max(0.05, min(0.85, chance)):
-                    self.stats['saves'][side] += 1
-                    gk.stat['saves'] += 1
+                # نفس معادلة الحارس اللي قرار التسديد بيقيس بيها
+                chance = self._keeper_save_chance(side, cross_y, speed)
+                # رمية واحدة لكل تسديدة: الكورة بتعدي آخر ٤.٥ متر في كام فريم،
+                # والرمية المتكررة كانت بتخلي التصدي شبه مضمون.
+                if self.save_shot_id != self.shot_id:
+                    self.save_shot_id = self.shot_id
+                    self.save_roll = self.rng.random()
+                if self.save_roll < max(0.05, min(0.85, chance)):
+                    # التصدي بيتحسب لما الكورة كانت داخلة المرمى فعلاً؛ اللمسة
+                    # اللي برة القايم مش تصدية، ومابتتحسبش في العدّاد.
+                    if abs(cross_y) <= GOAL_HALF + 0.05:
+                        self.stats['saves'][side] += 1
+                        gk.stat['saves'] += 1
                     # المسافة الجانبية اللي الحارس قطعها: منها بيبان إذا كان ارتمى
                     self.events.append(('save', side, round(self.clock, 1), round(gap, 2)))
                     self._comm('save', who=gk.name, side=side)
@@ -1828,6 +1857,11 @@ class Match:
             # مهارة القطع بتوسّع مدى اللاعب: اللي بيقطع كويس بيوصل للكورة قبل غير
             tack = (p.attr.get('tackle', 60) - 60.0) * 0.012
             radius = (1.1 + tack) if speed < 18.0 else (PICK_R_FAST + tack * 0.6)
+            # كورة عالية: اللاعب بينط لها براسه من مترين، مش بيستناها تنزل
+            # على رجله. المدى ده كان واحد للكورة الأرضية والعالية، فالرأسية
+            # مكانتش بتحصل أصلاً (٠٫٢ في الماتش مقابل رأسيات في كل عرضية).
+            if b.get('z', 0.0) > 0.8 and p.role != 'GK':
+                radius += 1.3
             # كورة في الهوا من تمريرة: الخصم بيعترضها لو بيتحرك ناحية مسارها
             if self.pass_from is not None and p.side != self.pass_from.side:
                 radius *= 0.55
@@ -1866,9 +1900,21 @@ class Match:
                     b['owner'] = p
                     b['vx'] = b['vy'] = 0.0
                     self.last_touch = p
-                    self.stats['saves'][p.side] += 1
-                    p.stat['saves'] += 1
-                    self.events.append(('save', p.side, round(self.clock, 1)))
+                    # الكورة دي كانت داخلة المرمى؟ التصدي بيتحسب للكورة اللي
+                    # كانت داخلة بس؛ كورة سايبة اتلمت دي استلام مش تصدّي.
+                    _gx = self.my_goal_x if p.side == 0 else self.opp_goal_x
+                    _on_t = False
+                    if b.get('vx'):
+                        _tt = (_gx - b['x']) / b['vx']
+                        if _tt > 0.0:
+                            _cy = b['y'] + b['vy'] * _tt
+                            _on_t = abs(_cy) <= GOAL_HALF + 0.05 and b.get('z', 0.0) <= 2.44
+                    if _on_t:
+                        self.stats['saves'][p.side] += 1
+                        p.stat['saves'] += 1
+                        self.events.append(('save', p.side, round(self.clock, 1)))
+                    else:
+                        self.events.append(('claim', p.side, round(self.clock, 1)))
                     break
                 continue
             if p.role == 'GK' and speed > 6.0:
@@ -1878,12 +1924,21 @@ class Match:
             # كورة سريعة جاية على مرماه: المدافع بيصدها بجسمه، وممكن تطلع ركنية
             own_goal = self.my_goal_x if p.side == 0 else self.opp_goal_x
             if speed >= 14.0 and (own_goal - b['x']) * b['vx'] > 0 and self.rng.random() < 0.45:
-                ang = math.atan2(b['vy'], b['vx']) + self.rng.uniform(-1.1, 1.1)
-                spd = speed * self.rng.uniform(0.25, 0.55)
                 b['owner'] = None
                 b['x'], b['y'] = p.x, p.y
-                b['vx'] = math.cos(ang) * spd
-                b['vy'] = math.sin(ang) * spd
+                if self.rng.random() < 0.35:
+                    # تصدية الكورة بجسمه لبرة خط المرمى = ركنية. دي أكتر
+                    # الركنيات في الكورة الحقيقية، وكانت مش موجودة خالص هنا
+                    # (٣٫٦ في الماتش مقابل ٨-١٣): كل تصدية كانت بترجع جوه.
+                    _sy = 1.0 if p.y >= 0 else -1.0
+                    b['y'] = _sy * (GOAL_HALF + 2.5)
+                    b['vx'] = (1.0 if own_goal > 0 else -1.0) * self.rng.uniform(7.0, 12.0)
+                    b['vy'] = _sy * self.rng.uniform(2.0, 5.0)
+                else:
+                    ang = math.atan2(b['vy'], b['vx']) + self.rng.uniform(-1.1, 1.1)
+                    spd = speed * self.rng.uniform(0.25, 0.55)
+                    b['vx'] = math.cos(ang) * spd
+                    b['vy'] = math.sin(ang) * spd
                 b['z'] = 0.0
                 b['vz'] = 0.0
                 self.last_touch = p
@@ -1894,17 +1949,27 @@ class Match:
             if b.get('z', 0.0) > 0.8 and p.role != 'GK':
                 goal_x = self.opp_goal_x if p.side == 0 else self.my_goal_x
                 if abs(goal_x - p.x) < 20.0:
-                    head_sk = max(0.0, min(1.3, (p.attr.get('shoot', 60) - 45.0) / 45.0))
-                    err = (1.0 - 0.35 * head_sk) * self.rng.uniform(-1.0, 1.0)
-                    gy = p.y * 0.4 + err * 4.0
+                    # الرأسية تسديدة زي أي تسديدة: بتتصوّب على جنب المرمى،
+                    # وبتتحسب في عدّاد التسديدات، والحارس بيقرر عليها بنفس
+                    # معادلته. قبل كده كانت بتطلع جول من غير ما تتحسب تسديدة
+                    # أصلاً، فالتسديدات كانت أقل من الحقيقي والجول أكتر.
+                    hd = math.hypot(goal_x - p.x, p.y)
+                    head_sk = max(0.0, min(1.0, (p.attr.get('shoot', 60) - 45.0) / 45.0))
+                    _hs = shot_sigma(hd, head_sk, 0.45, 1.0 - max(0.0, p.energy)) * 1.6
+                    _aim_sign = 1.0 if self.rng.random() < 0.5 else -1.0
+                    gy = (_aim_sign * GOAL_HALF * (0.62 + 0.33 * self.rng.random())
+                          + self.rng.gauss(0.0, _hs))
                     dx = goal_x - p.x
                     dy = gy - p.y
                     d = math.hypot(dx, dy) or 1
                     b['owner'] = None
-                    b['vx'] = dx / d * 18.0
-                    b['vy'] = dy / d * 18.0
+                    b['x'], b['y'] = p.x, p.y
+                    b['vx'] = dx / d * 14.0
+                    b['vy'] = dy / d * 14.0
                     b['z'] = 0.4
                     b['vz'] = 0.0
+                    self.stats['shots'][p.side] += 1
+                    self.shot_id += 1
                     self.events.append(('header', p.side, round(self.clock, 1), p.name))
                     self._comm('header', who=p.name, side=p.side, zone='att')
                     self.last_touch = p
@@ -1986,6 +2051,44 @@ class Match:
             return {'attack': 1.05, 'push': 1.02, 'shoot': 1.0, 'line': 3.0}
         return {'attack': 1.0, 'push': 1.0, 'shoot': 1.0, 'line': 0.0}
 
+    def _keeper_save_chance(self, dfn_side, cross_y, speed):
+        """احتمال إن حارس الفريق المدافع يوصل لكورة هتعدّي خط المرمى عند cross_y.
+
+        المسافة بين الحارس ومكان العبور هي الحاكم، ومعاها مهارته وسرعة الكورة.
+        قرار التسديد بيتحسب بنفس المعادلة، فاللاعب مابيقررش على حاجة غير اللي
+        بتتنفذ فعلاً.
+        """
+        if not self.players[dfn_side]:
+            return 0.0
+        gk = self.players[dfn_side][0]
+        gap = abs(cross_y - gk.y)
+        keep = (gk.attr.get('keep', 60) - 60) / 140.0
+        chance = 0.84 - 0.11 * max(0.0, gap - 1.2)
+        chance -= min(0.30, max(0.0, (speed - 18.0) / 90.0))
+        chance += keep * 0.18
+        return max(0.05, min(0.93, chance))
+
+    def _shot_chance(self, p, side, goal_x, goal_dist):
+        """احتمال الجون من تسديدة من مكان اللاعب ده، بالتصويب والخطأ الحقيقيين."""
+        sk = max(0.0, min(1.0, (p.attr.get('shoot', 60) - 45.0) / 45.0))
+        sg = shot_sigma(goal_dist, sk, 0.5, 1.0 - max(0.0, p.energy))
+        aim = GOAL_HALF * 0.80
+        margin = GOAL_HALF - aim + 0.10
+        p_on = math.erf(margin / (sg * math.sqrt(2.0)))
+        cross_y = aim * (1.0 if p.y >= 0 else -1.0)
+        p_save = self._keeper_save_chance(1 - side, cross_y, 28.0)
+        lane = 1.0
+        for o in self.players[1 - side]:
+            if o.role == 'GK':
+                continue
+            _vx, _vy = goal_x - p.x, cross_y - p.y
+            _ln = math.hypot(_vx, _vy) or 1.0
+            _ox, _oy = o.x - p.x, o.y - p.y
+            _t = (_ox * _vx + _oy * _vy) / _ln
+            if 0.0 < _t < _ln - 1.0 and abs(_ox * _vy - _oy * _vx) / _ln < 1.1:
+                lane = min(lane, 0.55)
+        return p_on * (1.0 - p_save) * lane
+
     def _ai_attack(self, side, p, dt, fx):
         """هجوم الفريق بالكورة: جري ناحية المرمى، تمرير لقدام، وتسديد لما يقرّب."""
         b = self.ball
@@ -2004,12 +2107,14 @@ class Match:
         if _deep:
             _press_c = min((math.hypot(o.x - p.x, o.y - p.y)
                             for o in self.players[1 - side] if o.role != 'GK'), default=99.0)
-            if _press_c < 5.0 and self.kick_cool <= 0 and self.rng.random() < 1.4 * dt:
-                # اتجاه التشييح: لقدام وبعيد ناحية أقرب خط تماس، وبعض العشوائية
+            if _press_c < 5.0 and self.kick_cool <= 0 and self.rng.random() < 0.55 * dt:
+                # اتجاه التشييح: لقدام وعلى طول الخط ناحية أقرب جنب. الزاوية
+                # العالية كانت بترمي الكورة برة خط التماس كل مرة (١٦٠ تشييح
+                # في الماتش و٩٩ رمية تماس مقابل ٣٥٫١ في الحقيقي).
                 _fwd = 1.0 if goal_x > p.x else -1.0
                 _side = 1.0 if p.y >= 0 else -1.0
-                _ang = self.rng.uniform(0.25, 0.85) * _side
-                _spd = self.rng.uniform(17.0, 24.0)
+                _ang = self.rng.uniform(0.12, 0.42) * _side
+                _spd = self.rng.uniform(14.0, 20.0)
                 b['owner'] = None
                 b['x'], b['y'] = p.x, p.y
                 b['vx'] = math.cos(_ang) * _spd * _fwd
@@ -2110,35 +2215,27 @@ class Match:
             else:
                 # مش تحت ضغط: بيمرر لو فيه خيار قدّام وممره مفتوح
                 want_pass = (self.hold_time > 0.7 and _best_score > 20.0)
-        # قرار واحد عند الاستلام جوّه المنطقة: ٦٠٪ بيسدد، والباقي بيكمّل لعب
-        if getattr(self, '_box_owner', None) is not p:
-            self._box_owner = p
-            self._box_who = None
-        _box_shot = False
-        if goal_dist < 16.0 and self.shot_cool <= 0.0:
-            if getattr(self, '_box_who', None) is not p:
-                self._box_who = p
-                self._box_roll = self.rng.random() < 0.60
-                self._box_fired = False
-            _box_shot = bool(getattr(self, '_box_roll', False)) and not getattr(self, '_box_fired', False)
-        near = max(0.0, 1.0 - goal_dist / max(1.0, AI_SHOOT_RANGE))
-        # مهارة التسديد بتحكم في القرار: الضعيف مابيجربش من بعيد، والنجم بيسدد أكتر
-        shoot_skill = max(0.0, min(1.4, (p.attr.get('shoot', 60) - 45.0) / 45.0))
-        # قرار التسديد من بعيد بيتاخد مرة واحدة مع كل استلام، مش زهر كل فريم:
-        # الاحتمال كل فريم كان بيخلي كل هجمة تخلص بتسديدة من ١٦-٢٠ متر
+        # قرار التسديد: تقدير احتمال الجون من التسديدة دي (المسافة، خطأ التصويب،
+        # الحارس ومكانه، والمدافع في الممر) ومقارنته بقيمة أحسن تمريرة متاحة.
+        # القرار بيتاخد مرة واحدة مع كل استلام، زي ما اللاعب بيقرر وهو بيستلم،
+        # مش كل فريم: قبل كده كان رمية ثابتة ٦٠٪ جوّه المنطقة وخطر ٣ في الثانية
+        # من ٩ متر، يعني مفيش أي تقدير للفرصة أصلاً.
         if getattr(self, '_shot_who', None) is not p:
             self._shot_who = p
             self._shot_fired = False
-            _p_shot = (0.55 - goal_dist / 55.0) * (0.45 + 0.85 * shoot_skill) * mood['shoot']
-            self._shot_roll = self.rng.random() < max(0.03, min(0.75, _p_shot))
-        _long_shot = bool(getattr(self, '_shot_roll', False)) and not getattr(self, '_shot_fired', False)
-        must_shoot = goal_dist < 9.0 and self.rng.random() < 3.0 * dt
-        if self.shot_cool <= 0.0 and (_box_shot or must_shoot or (
-                _long_shot and goal_dist < AI_SHOOT_RANGE * 0.85 and self.hold_time >= 0.6)):
+            _shot_p = self._shot_chance(p, side, goal_x, goal_dist) * mood['shoot']
+            if _mates:
+                _pass_p = min(0.9, max(0.0, _best_score - 6.0) / 42.0) * 0.30
+            else:
+                _pass_p = 0.0
+            self._shot_ok = (_shot_p >= AI_SHOOT_MIN and _shot_p >= _pass_p
+                             and goal_dist < AI_SHOOT_RANGE)
+        _shoot_now = bool(getattr(self, '_shot_ok', False)) and not getattr(self, '_shot_fired', False)
+        if self.shot_cool <= 0.0 and _shoot_now and self.hold_time >= 0.25:
             self._comm('shot', who=p.name, side=side, zone='att', voice=p.voice)
             # نفس معادلة اللاعب: تصويب على جنب المرمى، وخطأ بالأمتار بيكبر مع
             # المسافة، فالتسديدة من بعيد ممكن تطلع بره المرمى فعلاً
-            _sigma = shot_sigma(goal_dist, min(1.0, shoot_skill), 0.5,
+            _sigma = shot_sigma(goal_dist, min(1.0, max(0.0, min(1.4, (p.attr.get('shoot', 60) - 45.0) / 45.0))), 0.5,
                                 1.0 - max(0.0, p.energy))
             aim_sign = 1.0 if self.rng.random() < 0.5 else -1.0
             aim = GOAL_HALF * (0.62 + 0.33 * self.rng.random())
@@ -2149,10 +2246,9 @@ class Match:
             b['owner'] = None
             b['vx'] = dx / d * 28.0
             b['vy'] = dy / d * 28.0
-            if _box_shot:
-                self._box_fired = True
             self._shot_fired = True
             self.stats['shots'][side] += 1
+            self.shot_id += 1
             self.shot_cool = 0.35
             self.last_touch = p
             self.kick_cool = 0.35
@@ -2328,7 +2424,10 @@ class Match:
                              if d.role != 'GK' and not getattr(d, 'sent_off', False)]
                     if _cands and _defs:
                         _runner = max(_cands, key=lambda q: (q.x - _own_goal) * fwd)
-                        _line_x = _own_goal + fwd * (max(_defs) - 0.4)
+                        # التوقيت مش مظبوط كل مرة: الرِكض ورا الخط بيطلع ساعات
+                        # متأخر وساعات متقدم. كان دايماً ٠٫٤ متر جوه الخط،
+                        # فمكانش فيه تسلل أصلاً (٠ في الماتش مقابل ٤-٨).
+                        _line_x = _own_goal + fwd * (max(_defs) + self.rng.uniform(-1.2, 1.45))
                 for q in self.players[side]:
                     if q is me or getattr(q, 'sent_off', False):
                         continue
