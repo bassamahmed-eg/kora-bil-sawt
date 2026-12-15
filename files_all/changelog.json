@@ -1,6 +1,86 @@
 {
  "versions": [
   {
+   "version": "2.10.190",
+   "date": "2026-12-15",
+   "notes": [
+    "جدول مجموعات كأس الأبطال بقى بيوريك الماتشات اللي اتلعبت فعلاً بس. قبل كده كان بيحاكي باقي المجموعة كلها من أول ماتش، فكنت بتشوف خصومك كأنهم خلصوا المجموعة وانت لعبت ماتش واحد. نفس التصليح في الدوري في الجولة اللي انت بتقعد فيها."
+   ],
+   "notes_en": [
+    "The Champions Cup group table now shows only the matches actually played. It used to simulate the rest of the group from your first match, so opponents looked like they had finished the group while you had played one. The same fix applies to the league round you sit out."
+   ]
+  },
+  {
+   "version": "2.10.189",
+   "date": "2026-12-15",
+   "notes": [
+    "الدوري اللي فيه عدد فرق فردي بقى بيكمل جدوله صح (الدور اللي فريقي بيقعد فيه كان بيتسيب من غير نتايج)، وكأس الأبطال بقى بيعدّي لخروج المغلوب في كل أحجام المجموعات، والكأس مابقاش بيشيل فريقي من القرعة لما عدد الفرق فردي."
+   ],
+   "notes_en": [
+    "A league with an odd number of teams now completes its table properly (the round the player sits out used to be left unplayed), the Champions Cup now reaches the knockout stage for every group size, and the cup no longer drops my team from the draw when the team count is odd."
+   ]
+  },
+  {
+   "version": "2.10.188",
+   "date": "2026-12-15",
+   "notes": [
+    "«كمّل الماتش» كان بيقفل اللعبة أول فريم بعد الرجوع (المعلق ماكانش بيتظبط). اتصلح. وكمان الملفات اللي محتواها نوع غلط (نص أو قايمة مكان كائن) مابقيتش توقع اللعبة في شاشة الإنجازات أو عند تحميل التقدم."
+   ],
+   "notes_en": [
+    "Resuming a saved match used to crash the game on the first frame because the commentator was never set up; fixed. And a save file whose contents are the wrong type (a string or a list where an object belongs) no longer crashes the achievements screen or the progress load."
+   ]
+  },
+  {
+   "version": "2.10.187",
+   "date": "2026-12-15",
+   "notes": [
+    "الكأس كان بيقفل اللعبة في الدوريات الكبيرة: لما عدد الفرق الفايزة يبقى فردي كان بيحصل خطأ. اتصلح بالباي (فريق بيعدي من غير مباراة). والتعليق مابقاش يسكت لو التسجيل اتأخر: بيرجع لصوت espeak بدل ما يرمي الجملة. واللعبة مابقاش بتقفل لو ملف الفرق ناقص أو تالف."
+   ],
+   "notes_en": [
+    "The cup used to crash the game in the bigger leagues when the number of winners in a round was odd; fixed with byes. Commentary no longer goes silent when a render is late: it falls back to espeak instead of dropping the line. And the game no longer dies if the squad data file is missing or damaged."
+   ]
+  },
+  {
+   "version": "2.10.186",
+   "date": "2026-12-15",
+   "notes": [
+    "مراجعة تانية للكود: كل شاشة بقى ليها مخرج بإسكيب (شاشة كأس الأبطال واختيار الكابتن كانوا بيعلقوا)، والحفظ بقى آمن فمفيش إعدادات أو موسم بيتقطع لو اللعبة اتقفلت في نص الكتابة، ولوج اللعبة بقى مش بيحاول يفتح الملف المقفول كل سطر، ولو الفولدر مش مكتوب فيه اللعبة بتقولك."
+   ],
+   "notes_en": [
+    "Second code pass: every screen now has an escape route (the Champions Cup screen and the captain picker used to trap him), saves are written atomically so settings or a season cannot be truncated if the game closes mid-write, the log no longer retries a locked file on every line, and a read-only folder is announced out loud."
+   ]
+  },
+  {
+   "version": "2.10.185",
+   "date": "2026-12-15",
+   "notes": [
+    "المعلق رجع يشتغل: محرك espeak كان اسم ملفه غلط فمكانش بيقوم أصلاً، اتصلح. وصوت المعلق الحقيقي (piper) بقى جوه اللعبة قبل أول تشغيل، فمفيش تنزيل ٦٣ ميجا بعد كده، والتعليق بقى بيستخدمه هو الأول. وقائمة الفرق بقت بتوري فرق الدوري اللي اخترته بس."
+   ],
+   "notes_en": [
+    "The commentator works again: the bundled espeak engine had its DLL shipped under the wrong name, so it could never start. Fixed. The real commentator voice (piper) now ships inside the game before first run, so nothing downloads 63 MB later, and commentary uses it first. The team list now shows only the league you chose."
+   ]
+  },
+  {
+   "version": "2.10.184",
+   "date": "2026-12-14",
+   "notes": [
+    "الجول بقى أقرب للحقيقي: التسديدات بقت ٢٦ في الماتش والتصديات ٨٫٤، والجول نزل من ٥٫٥ لـ٤٫٨ لسه أعلى من الحقيقي ٢٫٧. والبلنتيات بقت بتحصل: ٠٫٦ في الماتش بعد ما كانت صفر."
+   ],
+   "notes_en": [
+    "Goals are closer: shots 26 a match and saves 8.4, and goals came down from 5.5 to 4.8, still above the real 2.7. Penalties happen now: 0.6 a match after being zero."
+   ]
+  },
+  {
+   "version": "2.10.183",
+   "date": "2026-12-14",
+   "notes": [
+    "الأخطاء بقت بتحصل زي الكورة الحقيقية: ١٧ خطأ في الماتش بدل ٨، والكروت الصفرا رجعت ٤ في الماتش. وتصدية المدافع بجسمه بقت تطلع ركنية زي ما بتحصل في الملعب، فالركنيات زادت من ٣٫٦ لـ٦٫٣."
+   ],
+   "notes_en": [
+    "Fouls happen like real football now: 17 a match instead of 8, and yellow cards are back at 4 a match. A defender's block with his body can now go behind for a corner as it does on a real pitch, so corners rose from 3.6 to 6.3."
+   ]
+  },
+  {
    "version": "2.10.63",
    "date": "2026-12-12",
    "notes": [
@@ -2698,4 +2778,4 @@
    ]
   }
  ]
-}
+    }
