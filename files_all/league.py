@@ -126,6 +126,18 @@ class Season:
             if any((a2 + '|' + b2) not in self.results for a2, b2 in self.rounds[self.round_idx]):
                 break
             self.round_idx += 1
+        # عدد فرق فردي = فيه دور اللاعب بيقعد فيه: لولا كده الجدول بيخلص ناقص.
+        # بنملا بس الأدوار اللي قبل ماتشك الجاي، عشان جدول الفرق مايبقاش قدامك
+        # بماتشات لسه ماتلعبتهاش (كان بيبان إن الخصوم لعبوا أكتر منك).
+        _nxt = self.next_fixture()
+        _upto = (_nxt['round'] - 1) if _nxt else len(self.rounds)
+        for rd in self.rounds[:_upto]:
+            if any(self.my_id in (x, y) for x, y in rd):
+                continue
+            for x, y in rd:
+                key = x + '|' + y
+                if key not in self.results:
+                    self.results[key] = [self.rng.randint(0, 3), self.rng.randint(0, 3)]
         pos = self.my_position()
         return {'ok': True, 'position': pos['pos'] if pos else None,
                 'points': pos['points'] if pos else 0,
@@ -164,7 +176,13 @@ class Cup:
     def _draw(self, ids):
         ids = ids[:]
         self.rng.shuffle(ids)
+        if len(ids) % 2 and ids[-1] == self.my_id and len(ids) > 2:
+            # الباي مش لفريقي، والتبديل قبل بناء الأدوار عشان فريقي مايتشالش من القرعة
+            ids[0], ids[-1] = ids[-1], ids[0]
         pairs = [(ids[i], ids[i + 1]) for i in range(0, len(ids) - 1, 2)]
+        if len(ids) % 2:
+            # عدد فردي: فريق بيكمل للدور اللي بعده من غير مباراة (bye)
+            pairs.append((ids[-1], None))
         self.rounds = [pairs]
         self.round_idx = 0
 
@@ -179,6 +197,8 @@ class Cup:
             return None
         for row in self.rounds[self.round_idx]:
             a, b = row[0], row[1]
+            if b is None:
+                continue
             if self.my_id in (a, b) and not self._played(a, b):
                 return {'opp': b if a == self.my_id else a, 'round': self.round_idx + 1,
                         'home': a == self.my_id}
@@ -209,6 +229,9 @@ class Cup:
         # باقي مباريات الدور
         winners = []
         for row in cur:
+            if row[1] is None:
+                winners.append(row[0])
+                continue
             if len(row) > 2:
                 x, y, gx, gy = row[0], row[1], row[2], row[3]
             else:
@@ -229,7 +252,13 @@ class Cup:
             self.champion = winners[0]
             return {'ok': True, 'champion': winners[0] == self.my_id,
                     'round': self.round_idx + 1, 'finished': True, 'pens': my_pens}
-        self.rounds.append([(winners[i], winners[i + 1]) for i in range(0, len(winners), 2)])
+        if len(winners) % 2 and winners[-1] == self.my_id and len(winners) > 1:
+            # الباي مش لفريقي: بنلف الترتيب عشان ألعب أنا
+            winners = winners[1:] + winners[:1]
+        nxt = [(winners[i], winners[i + 1]) for i in range(0, len(winners) - 1, 2)]
+        if len(winners) % 2:
+            nxt.append((winners[-1], None))
+        self.rounds.append(nxt)
         self.round_idx += 1
         return {'ok': True, 'advanced': True, 'round': self.round_idx, 'pens': my_pens}
 
@@ -260,16 +289,31 @@ class Progress:
     def load(self):
         try:
             with open(self.path, encoding='utf-8') as fh:
-                return json.load(fh)
+                data = json.load(fh)
+            # نوع غلط (قايمة أو نص) = مفيش تقدّم، مش كراش عند القراءة
+            return data if isinstance(data, dict) else {}
         except Exception:
             return {}
 
     def save(self, data):
+        """كتابة آمنة: ملف مؤقت واستبدال، فمافيش موسم بيتقطع في نص الكتابة."""
+        tmp = self.path + '.tmp'
         try:
-            with open(self.path, 'w', encoding='utf-8') as fh:
+            with open(tmp, 'w', encoding='utf-8') as fh:
                 json.dump(data, fh, ensure_ascii=False, indent=1)
+                try:
+                    fh.flush()
+                    os.fsync(fh.fileno())
+                except Exception:
+                    pass
+            os.replace(tmp, self.path)
             return True
         except Exception:
+            try:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+            except Exception:
+                pass
             return False
 
     def clear(self):
@@ -423,6 +467,17 @@ class ChampionsCup:
         self.results[a + '|' + b] = [ga, gb]
         if self.stage == 'group':
             self._sim_round(self.gfixtures[fx['round'] - 1])
+            # الجولات اللي فريقي مش بيلعب فيها (مجموعة عددها فردي) بتتحاكى كلها،
+            # وإلا المجموعات عمرها ما تخلص والدوري مايعديش لخروج المغلوب.
+            # بس لحد ماتشك الجاي بس: قبل كده كانت بتحاكي المجموعة كلها من أول
+            # ماتش، فالجدول كان بيوريك خصوم خلصوا المجموعة وانت لعبت ماتش واحد.
+            _nxt = self.next_fixture()
+            _upto = (_nxt['round'] - 1) if _nxt else len(self.gfixtures)
+            for _rd in self.gfixtures[:_upto]:
+                for _x, _y in _rd:
+                    if self.my_id in (_x, _y) or self._played(_x, _y):
+                        continue
+                    self.results[_x + '|' + _y] = [self.rng.randint(0, 3), self.rng.randint(0, 3)]
             if all(self._played(x, y) for rd in self.gfixtures for x, y in rd):
                 self._build_ko()
                 if self.stage == 'ko' and not any(
