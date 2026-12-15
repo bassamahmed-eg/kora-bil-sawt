@@ -21,7 +21,8 @@ def load(path, default):
             return out
         if isinstance(data, list) and isinstance(default, list):
             return data
-        return data
+        # نوع مختلف (نص أو رقم أو بوليان): بنرجع الافتراضي بدل ما نسمّم اللعبة
+        return default
     except Exception:
         return default
 
