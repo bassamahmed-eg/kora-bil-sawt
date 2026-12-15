@@ -1001,6 +1001,65 @@ class Commentator:
         self.ps = None
         if not self.com.ok:
             self.ps = SapiBackend(rate=0, volume=int(self.volume * 100), culture=self.language)
+        self.piper = PiperBackend()
+
+    def piper_ready(self):
+        """المعلق المضمون جاهز؟ (كان بينادي دالة مش موجودة، فالتعليق ماكانش بيشتغل)"""
+        pb = getattr(self, 'piper', None)
+        try:
+            return bool(pb is not None and pb.piper_ready())
+        except Exception:
+            return False
+
+    def fetch_voice(self, done=None):
+        pb = getattr(self, 'piper', None)
+        if pb is None:
+            return None
+        return pb.fetch_voice(done)
+
+    def _render_piper(self, text, path=None):
+        """جملة التعليق بصوت piper المضمون، ملف WAV، من غير شبكة."""
+        pb = getattr(self, 'piper', None)
+        if pb is None or not self.piper_ready():
+            return None
+        data = os.path.join(pb.folder, 'espeak-ng-data')
+        path = path or os.path.join(os.environ.get('TEMP', '.'), 'kora-comm-piper.wav')
+        try:
+            if os.path.exists(path):
+                os.remove(path)
+        except Exception:
+            pass
+        env = dict(os.environ)
+        if os.path.isdir(data):
+            env['ESPEAK_DATA_PATH'] = data
+        kw = {}
+        if sys.platform.startswith('win'):
+            kw['creationflags'] = 0x08000000
+        try:
+            p = subprocess.run([pb.binary, '-m', pb.voice, '-f', path,
+                                '--espeak_data', data,
+                                '--length_scale', '%.2f' % getattr(pb, 'rate', 1.0)],
+                               input=str(text).encode('utf-8'), capture_output=True,
+                               timeout=15, env=env, **kw)
+        except Exception as exc:
+            log('comm piper render failed %r' % (exc,))
+            return None
+        try:
+            if not os.path.exists(path) or os.path.getsize(path) < 1000:
+                log('comm piper render: no file %r' % ((getattr(p, 'stderr', b'') or b'')[-160:],))
+                return None
+        except Exception:
+            return None
+        try:
+            info = _measure_wav(path)
+        except Exception:
+            info = {}
+        if info and (info.get('peak', 0) < 300 or info.get('seconds', 0) < 0.15):
+            log('comm piper render: silent %r' % (info,))
+            return None
+        self.last_render = info
+        self.last_backend = 'piper'
+        return path
 
     def voice_name(self):
         """اسم الصوت اللي بيتكلم بيه فعلاً (من SAPI نفسه، مش من الإعدادات)."""
@@ -1170,6 +1229,9 @@ class Commentator:
         المكسر بيبقى ماسك الجهاز فيطلع صامت. التسجيل في ملف وتشغيله
         بالمكسر بيخلي التعليق يمشي على نفس مسار الأصوات اللي بيسمعها.
         """
+        got = self._render_piper(text)
+        if got:
+            return got
         if not sys.platform.startswith('win'):
             return None
         try:
@@ -1268,6 +1330,12 @@ class Commentator:
         """
         out = {'ok': False, 'backend': self.describe(), 'voice': '', 'seconds': 0.0,
                'peak': 0, 'rms': 0.0, 'path': '', 'error': '', 'render_backend': ''}
+        got = self._render_piper(text)
+        if got:
+            out.update(_measure_wav(got))
+            out.update({'ok': True, 'backend': 'piper', 'voice': 'ar_JO-kareem-low',
+                        'render_backend': 'piper', 'path': got, 'error': ''})
+            return out
         if not sys.platform.startswith('win'):
             out['error'] = 'not windows'
             return out
@@ -1401,4 +1469,3 @@ class EspeakBackend:
             res['error'] = repr(exc)[:200]
         self.report = res
         return res
-
